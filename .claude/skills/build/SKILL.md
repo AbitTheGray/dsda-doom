@@ -1,6 +1,6 @@
 ---
 name: build
-description: Build dsda-doom (game + spec suite) with clang-22 into prboom2/.cmake-build/claude. Use when asked to build, compile, or check that the project still compiles.
+description: Build dsda-doom (game + spec suite) with clang into prboom2/.cmake-build/claude. Use when asked to build, compile, or check that the project still compiles.
 ---
 
 # Build dsda-doom
@@ -17,13 +17,15 @@ re-configures by itself when a `CMakeLists.txt` changes.
 
 ```bash
 cmake -S prboom2 -B prboom2/.cmake-build/claude -G Ninja \
-    -DCMAKE_C_COMPILER=/bin/clang-22 \
-    -DCMAKE_CXX_COMPILER=/bin/clang++-22 \
+    -DCMAKE_C_COMPILER=/bin/clang \
+    -DCMAKE_CXX_COMPILER=/bin/clang++ \
     -DCMAKE_BUILD_TYPE=RelWithDebInfo \
     -DBUILD_SPEC=ON
 ```
 
 `BUILD_SPEC=ON` pulls in `spec/` (the GTest demo suite) beside the game.
+
+The unversioned `clang`/`clang++` follow the system's LLVM upgrades (23.1.5 as of 2026-12); check `/bin/clang++ --version` if a build behaves unexpectedly.
 
 ## 2. Build
 

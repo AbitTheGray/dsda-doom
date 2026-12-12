@@ -26,43 +26,6 @@ enum struct CheatFlag : uint32_t
 };
 ENUM_FLAGS_FUNC(CheatFlag)
 
-#ifdef __cplusplus
-extern "C"
-{
-#endif
-
-// The player data structure depends on a number
-// of other structs: items (internal inventory),
-// animation states (closely tied to the sprites
-// used to represent them, unfortunately).
-
-// In addition, the player is just a special
-// case of the generic moving object/actor.
-
-// Finally, for odd reasons, the player input
-// is buffered within the player data struct,
-// as commands per game tick.
-
-//
-// Player states.
-//
-enum struct PlayerState : int32_t
-{
-	// Playing or camping.
-	Live,
-	// Dead on the ground, view follows killer.
-	Dead,
-	// Ready to restart/respawn???
-	Reborn
-};
-
-// heretic
-typedef struct
-{
-	int type;
-	int count;
-} inventory_t;
-
 // heretic
 enum struct ArtiType : int32_t
 {
@@ -117,6 +80,86 @@ enum struct ArtiType : int32_t
 	HexenPuzzgear4,
 	HexenCount
 };
+
+// ticcmd_t::arti - which artifact to use this tic. It is a demo byte, so it stays a raw `byte`.
+// Heretic stores the artifact in the whole byte.
+// Hexen stores it in the low 6 bits and uses the top 2 bits as flags.
+// Some values are tested as a whole byte (zero, `ArtiCommandUseAll`, `ArtiCommandNextArtifact`); do not mask those tests.
+enum struct ArtiCommandFlag : uint8_t
+{
+	Suicide = Bit<uint8_t>(6u), // hexen: the player kills themselves (the menu's suicide option)
+	Jump = Bit<uint8_t>(7u),    // hexen: jump
+};
+ENUM_FLAGS_FUNC(ArtiCommandFlag)
+
+// The bits below the flags: the artifact.
+inline constexpr uint8_t ArtiCommandArtifactMask = Bits<uint8_t>(6u);
+
+// Hexen: use one of each artifact except puzzle items.
+// Hexen reuses the number of artifacts (its NUMARTIFACTS) for this; it is tested as the whole byte.
+inline constexpr uint8_t ArtiCommandUseAll = static_cast<uint8_t>(std::to_underlying(ArtiType::HexenCount));
+
+// Heretic: select the next artifact in the inventory.
+inline constexpr uint8_t ArtiCommandNextArtifact = 0xffu;
+
+// Hexen: the artifact part of `arti`.
+[[nodiscard]]
+inline constexpr ArtiType ArtiCommandArtifact(const uint8_t arti)
+{
+	return static_cast<ArtiType>(arti & ArtiCommandArtifactMask);
+}
+
+// Hexen: whether `arti` carries `flag`.
+[[nodiscard]]
+inline constexpr bool ArtiCommandHasFlag(const uint8_t arti, const ArtiCommandFlag flag)
+{
+	return (arti & std::to_underlying(flag)) != 0u;
+}
+
+// The values are a demo format, so they must not move.
+static_assert(std::to_underlying(ArtiCommandFlag::Suicide) == 0x40u && std::to_underlying(ArtiCommandFlag::Jump) == 0x80u);
+static_assert(ArtiCommandArtifactMask == 0x3Fu);
+static_assert(std::to_underlying(ArtiType::HexenCount) <= ArtiCommandArtifactMask); // fits in the artifact bits, so in a byte
+static_assert(ArtiCommandArtifact(0xC5u) == ArtiType::HexenSummon); // 5
+static_assert(ArtiCommandHasFlag(0xC5u, ArtiCommandFlag::Suicide) && ArtiCommandHasFlag(0xC5u, ArtiCommandFlag::Jump));
+static_assert(!ArtiCommandHasFlag(0x3Fu, ArtiCommandFlag::Suicide) && !ArtiCommandHasFlag(0x3Fu, ArtiCommandFlag::Jump));
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+// The player data structure depends on a number
+// of other structs: items (internal inventory),
+// animation states (closely tied to the sprites
+// used to represent them, unfortunately).
+
+// In addition, the player is just a special
+// case of the generic moving object/actor.
+
+// Finally, for odd reasons, the player input
+// is buffered within the player data struct,
+// as commands per game tick.
+
+//
+// Player states.
+//
+enum struct PlayerState : int32_t
+{
+	// Playing or camping.
+	Live,
+	// Dead on the ground, view follows killer.
+	Dead,
+	// Ready to restart/respawn???
+	Reborn
+};
+
+// heretic
+typedef struct
+{
+	int type;
+	int count;
+} inventory_t;
 
 #define NUMINVENTORYSLOTS	std::to_underlying(ArtiType::HexenCount)
 

@@ -633,7 +633,7 @@ void G_BuildTiccmd(ticcmd_t* cmd)
 			}
 			else
 			{
-				cmd->arti |= players[consoleplayer].inventory[inv_ptr].type & AFLAG_MASK;
+				cmd->arti |= players[consoleplayer].inventory[inv_ptr].type & ArtiCommandArtifactMask;
 			}
 		}
 
@@ -643,12 +643,12 @@ void G_BuildTiccmd(ticcmd_t* cmd)
 
 			if(dsda_InputActive(InputId::Jump))
 			{
-				cmd->arti |= AFLAG_JUMP;
+				cmd->arti |= std::to_underlying(ArtiCommandFlag::Jump);
 			}
 
 			if(mn_SuicideConsole)
 			{
-				cmd->arti |= AFLAG_SUICIDE;
+				cmd->arti |= std::to_underlying(ArtiCommandFlag::Suicide);
 				mn_SuicideConsole = false;
 			}
 

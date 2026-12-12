@@ -62,7 +62,6 @@ Convert a few groups per batch, then build and run the spec suite.
 
 Candidates found by scanning for 3+ adjacent numeric `#define`s with a shared prefix; check each one, some may turn out to be plain constants:
 - **Flags:** `RDC_` (`r_draw.cpp`: only used in `#if` inside `r_drawcolumn.inl`/`r_drawflush.inl`, which `r_draw.cpp` includes once per pipeline - it needs those files turned into templates with `if constexpr`, not just an enum).
-- **Flags with a packed field** (need extractor functions): `AFLAG_` (`doomdef.hpp`: `ticcmd_t::arti` holds an artifact id, these two flags around it, or a sentinel - `0xff` (Heretic: next artifact) or `ArtiType::HexenCount` (the number of Hexen artifacts, which Hexen's original code reuses as "use one of each artifact", `p_user.cpp`) - and it is a demo byte, so it needs a design first).
 - **Plain enumerations:** `PRB_MB_` (`e6y.hpp`; really a packed Windows `MessageBox` type - a button set plus `DEFBUTTON` bits - and only `PRB_MB_OK` is used). The `PRB_ID*` return codes next to it are never read by a caller, and `I_MessageBox` only does something on Windows, so a change there cannot be checked by a Linux build.
 
 The scan misses two-entry groups like the old `SKILL4`/`SKILL5`, so expect a few more.

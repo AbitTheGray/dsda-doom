@@ -510,12 +510,6 @@ extern dboolean heretic;
 
 //hexen
 
-// The top 3 bits of the artifact field in the ticcmd_t struct are used
-//              as additional flags
-#define AFLAG_MASK    0x3F
-#define AFLAG_SUICIDE 0x40
-#define AFLAG_JUMP    0x80
-
 enum struct ArmorType : int32_t
 {
 	Armor,

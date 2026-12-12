@@ -55,7 +55,7 @@ typedef struct
 
 	// heretic
 	byte lookfly; // look/fly up/down/centering
-	byte arti;    // artitype_t to use
+	byte arti;    // artifact to use; its layout (and the ArtiCommand* names) is described at ArtiCommandFlag in d_player.hpp
 
 	// dsda extension
 	excmd_t ex;

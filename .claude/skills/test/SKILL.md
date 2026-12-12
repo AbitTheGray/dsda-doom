@@ -43,6 +43,8 @@ Other selections:
 - The IWADs live in `spec/support/wads`. A test whose WAD or demo is missing is
   reported as *skipped*, not failed - do not read skips as passes, and say how
   many were skipped.
+- If WADs are missing, say which and ask the user where they are. Do not search
+  or link anything outside the repository on your own.
 - A failing demo prints the expected and actual time or category. Quote those
   numbers; they are the whole point of the suite.
 - The suite passes `-noautoload` so the game ignores the developer's own

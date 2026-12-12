@@ -768,7 +768,7 @@ void P_PlayerThink(player_t* player)
 		if(cmd->arti)
 		{
 			// Use an artifact
-			if((cmd->arti & AFLAG_JUMP) && onground && !player->jumpTics)
+			if(ArtiCommandHasFlag(cmd->arti, ArtiCommandFlag::Jump) && onground && !player->jumpTics)
 			{
 				if(player->morphTics)
 				{
@@ -781,11 +781,11 @@ void P_PlayerThink(player_t* player)
 				player->mo->flags2 -= MobjFlag2::OnMobj;
 				player->jumpTics = 18;
 			}
-			else if(cmd->arti & AFLAG_SUICIDE)
+			else if(ArtiCommandHasFlag(cmd->arti, ArtiCommandFlag::Suicide))
 			{
 				P_DamageMobj(player->mo, nullptr, nullptr, 10000);
 			}
-			if(cmd->arti == std::to_underlying(ArtiType::HexenCount))
+			if(cmd->arti == ArtiCommandUseAll)
 			{
 				// use one of each artifact (except puzzle artifacts)
 				int i;
@@ -797,7 +797,7 @@ void P_PlayerThink(player_t* player)
 			}
 			else
 			{
-				P_PlayerUseArtifact(player, static_cast<ArtiType>(cmd->arti & AFLAG_MASK));
+				P_PlayerUseArtifact(player, ArtiCommandArtifact(cmd->arti));
 			}
 		}
 	}
@@ -806,7 +806,7 @@ void P_PlayerThink(player_t* player)
 		if(cmd->arti)
 		{
 			// Use an artifact
-			if(cmd->arti == 0xff)
+			if(cmd->arti == ArtiCommandNextArtifact)
 			{
 				P_PlayerNextArtifact(player);
 			}
