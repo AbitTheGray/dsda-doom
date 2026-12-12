@@ -16,26 +16,28 @@ static void dsda_UpdateSideScrollerPosition(scroll_t* s, fixed_t dx, fixed_t dy)
 		return;
 
 	side = sides + s->affectee;
-	if(!s->flags)
+	if(ScrollsWholeSide(*s))
 	{
 		side->textureoffset += dx;
 		side->rowoffset += dy;
 	}
 	else
 	{
-		if(s->flags & SCROLL_TOP)
+		const SideScrollPart parts = SideScrollParts(*s);
+
+		if((parts & SideScrollPart::Top) != SideScrollPart{})
 		{
 			side->textureoffset_top += dx;
 			side->rowoffset_top += dy;
 		}
 
-		if(s->flags & SCROLL_MID)
+		if((parts & SideScrollPart::Mid) != SideScrollPart{})
 		{
 			side->textureoffset_mid += dx;
 			side->rowoffset_mid += dy;
 		}
 
-		if(s->flags & SCROLL_BOTTOM)
+		if((parts & SideScrollPart::Bottom) != SideScrollPart{})
 		{
 			side->textureoffset_bottom += dx;
 			side->rowoffset_bottom += dy;
@@ -195,13 +197,15 @@ void dsda_UpdateZDoomFloorScroller(scroll_t* s)
 
 	sec = sectors + s->affectee;
 
-	if(s->flags & SCROLL_TEXTURE)
+	const ScrollFlag scroll_flags = ScrollFlags(*s);
+
+	if((scroll_flags & ScrollFlag::Texture) != ScrollFlag{})
 	{
 		sec->floor_xoffs -= s->dx;
 		sec->floor_yoffs += s->dy;
 	}
 
-	if(s->flags & (SCROLL_STATIC | SCROLL_PLAYER | SCROLL_MONSTER))
+	if((scroll_flags & ScrollFlag::Things) != ScrollFlag{})
 	{
 		fixed_t height;
 		fixed_t waterheight;
@@ -231,17 +235,17 @@ void dsda_UpdateZDoomFloorScroller(scroll_t* s)
 				scroll_it = false;
 				if(thing->type == MobjType::Skull || (thing->flags & MobjFlag::CountKill) != MobjFlag{})
 				{
-					if(s->flags & SCROLL_MONSTER)
+					if((scroll_flags & ScrollFlag::Monster) != ScrollFlag{})
 						scroll_it = true;
 				}
 				else if(thing->player)
 				{
-					if(s->flags & SCROLL_PLAYER)
+					if((scroll_flags & ScrollFlag::Player) != ScrollFlag{})
 						scroll_it = true;
 				}
 				else
 				{
-					if(s->flags & SCROLL_STATIC)
+					if((scroll_flags & ScrollFlag::Static) != ScrollFlag{})
 						scroll_it = true;
 				}
 
@@ -265,13 +269,15 @@ void dsda_UpdateZDoomCeilingScroller(scroll_t* s)
 
 	sec = sectors + s->affectee;
 
-	if(s->flags & SCROLL_TEXTURE)
+	const ScrollFlag scroll_flags = ScrollFlags(*s);
+
+	if((scroll_flags & ScrollFlag::Texture) != ScrollFlag{})
 	{
 		sec->ceiling_xoffs -= s->dx;
 		sec->ceiling_yoffs += s->dy;
 	}
 
-	if(s->flags & (SCROLL_STATIC | SCROLL_PLAYER | SCROLL_MONSTER))
+	if((scroll_flags & ScrollFlag::Things) != ScrollFlag{})
 	{
 		msecnode_t* node;
 		mobj_t* thing;
@@ -292,17 +298,17 @@ void dsda_UpdateZDoomCeilingScroller(scroll_t* s)
 				scroll_it = false;
 				if(thing->type == MobjType::Skull || (thing->flags & MobjFlag::CountKill) != MobjFlag{})
 				{
-					if(s->flags & SCROLL_MONSTER)
+					if((scroll_flags & ScrollFlag::Monster) != ScrollFlag{})
 						scroll_it = true;
 				}
 				else if(thing->player)
 				{
-					if(s->flags & SCROLL_PLAYER)
+					if((scroll_flags & ScrollFlag::Player) != ScrollFlag{})
 						scroll_it = true;
 				}
 				else
 				{
-					if(s->flags & SCROLL_STATIC)
+					if((scroll_flags & ScrollFlag::Static) != ScrollFlag{})
 						scroll_it = true;
 				}
 
@@ -328,6 +334,8 @@ void dsda_UpdateThruster(scroll_t* s)
 
 	sec = sectors + s->affectee;
 
+	const ThrustFlag thrust_flags = ThrustFlags(*s);
+
 	for(node = sec->touching_thinglist; node; node = node->m_snext)
 	{
 		dboolean thrust_it;
@@ -340,7 +348,7 @@ void dsda_UpdateThruster(scroll_t* s)
 
 		if((thing->flags & MobjFlag::NoGravity) == MobjFlag{} && thing->z <= thing->floorz)
 		{
-			if(s->flags & THRUST_GROUNDED)
+			if((thrust_flags & ThrustFlag::Grounded) != ThrustFlag{})
 				thrust_it = true;
 		}
 		else if(
@@ -349,12 +357,12 @@ void dsda_UpdateThruster(scroll_t* s)
 			thing->z + thing->height == sec->ceilingheight
 		)
 		{
-			if(s->flags & THRUST_CEILING)
+			if((thrust_flags & ThrustFlag::Ceiling) != ThrustFlag{})
 				thrust_it = true;
 		}
 		else if((thing->flags & MobjFlag::NoGravity) != MobjFlag{} || thing->z > thing->floorz)
 		{
-			if(s->flags & THRUST_AIRBORNE)
+			if((thrust_flags & ThrustFlag::Airborne) != ThrustFlag{})
 				thrust_it = true;
 		}
 
@@ -362,26 +370,26 @@ void dsda_UpdateThruster(scroll_t* s)
 		{
 			thrust_it = false;
 
-			if((thing->flags2 & MobjFlag2::WindThrust) != MobjFlag2{} && s->flags & THRUST_WINDTHRUST)
+			if((thing->flags2 & MobjFlag2::WindThrust) != MobjFlag2{} && (thrust_flags & ThrustFlag::WindThrust) != ThrustFlag{})
 				thrust_it = true;
 			else if(thing->type == MobjType::Skull || (thing->flags & MobjFlag::CountKill) != MobjFlag{})
 			{
-				if(s->flags & THRUST_MONSTER)
+				if((thrust_flags & ThrustFlag::Monster) != ThrustFlag{})
 					thrust_it = true;
 			}
 			else if(thing->player)
 			{
-				if(s->flags & THRUST_PLAYER)
+				if((thrust_flags & ThrustFlag::Player) != ThrustFlag{})
 					thrust_it = true;
 			}
 			else if((thing->flags & MobjFlag::Missile) != MobjFlag{})
 			{
-				if(s->flags & THRUST_PROJECTILE)
+				if((thrust_flags & ThrustFlag::Projectile) != ThrustFlag{})
 					thrust_it = true;
 			}
 			else
 			{
-				if(s->flags & THRUST_STATIC)
+				if((thrust_flags & ThrustFlag::Static) != ThrustFlag{})
 					thrust_it = true;
 			}
 
@@ -395,7 +403,7 @@ void dsda_UpdateThruster(scroll_t* s)
 	}
 }
 
-static void dsda_InitScroller(scroll_t* scroll, fixed_t dx, fixed_t dy, int affectee, int flags)
+static void dsda_InitScroller(scroll_t* scroll, fixed_t dx, fixed_t dy, int affectee, int32_t flags)
 {
 	scroll->dx = dx;
 	scroll->dy = dy;
@@ -415,7 +423,7 @@ static void dsda_InitControlScroller(control_scroll_t* scroll, int control, int 
 		scroll->last_height = sectors[control].floorheight + sectors[control].ceilingheight;
 }
 
-void dsda_AddSideScroller(fixed_t dx, fixed_t dy, int affectee, int flags)
+void dsda_AddSideScroller(fixed_t dx, fixed_t dy, int affectee, int32_t flags)
 {
 	scroll_t* scroll;
 
@@ -426,7 +434,7 @@ void dsda_AddSideScroller(fixed_t dx, fixed_t dy, int affectee, int flags)
 }
 
 void dsda_AddControlSideScroller(fixed_t dx, fixed_t dy,
-	int control, int affectee, int accel, int flags)
+	int control, int affectee, int accel, int32_t flags)
 {
 	control_scroll_t* scroll;
 
@@ -437,7 +445,7 @@ void dsda_AddControlSideScroller(fixed_t dx, fixed_t dy,
 	P_AddThinker(&scroll->scroll.thinker);
 }
 
-void dsda_AddFloorScroller(fixed_t dx, fixed_t dy, int affectee, int flags)
+void dsda_AddFloorScroller(fixed_t dx, fixed_t dy, int affectee, int32_t flags)
 {
 	scroll_t* scroll;
 
@@ -448,7 +456,7 @@ void dsda_AddFloorScroller(fixed_t dx, fixed_t dy, int affectee, int flags)
 }
 
 void dsda_AddControlFloorScroller(fixed_t dx, fixed_t dy,
-	int control, int affectee, int accel, int flags)
+	int control, int affectee, int accel, int32_t flags)
 {
 	control_scroll_t* scroll;
 
@@ -459,7 +467,7 @@ void dsda_AddControlFloorScroller(fixed_t dx, fixed_t dy,
 	P_AddThinker(&scroll->scroll.thinker);
 }
 
-void dsda_AddCeilingScroller(fixed_t dx, fixed_t dy, int affectee, int flags)
+void dsda_AddCeilingScroller(fixed_t dx, fixed_t dy, int affectee, int32_t flags)
 {
 	scroll_t* scroll;
 
@@ -470,7 +478,7 @@ void dsda_AddCeilingScroller(fixed_t dx, fixed_t dy, int affectee, int flags)
 }
 
 void dsda_AddControlCeilingScroller(fixed_t dx, fixed_t dy,
-	int control, int affectee, int accel, int flags)
+	int control, int affectee, int accel, int32_t flags)
 {
 	control_scroll_t* scroll;
 
@@ -481,7 +489,7 @@ void dsda_AddControlCeilingScroller(fixed_t dx, fixed_t dy,
 	P_AddThinker(&scroll->scroll.thinker);
 }
 
-void dsda_AddFloorCarryScroller(fixed_t dx, fixed_t dy, int affectee, int flags)
+void dsda_AddFloorCarryScroller(fixed_t dx, fixed_t dy, int affectee, int32_t flags)
 {
 	scroll_t* scroll;
 
@@ -492,7 +500,7 @@ void dsda_AddFloorCarryScroller(fixed_t dx, fixed_t dy, int affectee, int flags)
 }
 
 void dsda_AddControlFloorCarryScroller(fixed_t dx, fixed_t dy,
-	int control, int affectee, int accel, int flags)
+	int control, int affectee, int accel, int32_t flags)
 {
 	control_scroll_t* scroll;
 
@@ -503,7 +511,7 @@ void dsda_AddControlFloorCarryScroller(fixed_t dx, fixed_t dy,
 	P_AddThinker(&scroll->scroll.thinker);
 }
 
-void dsda_AddZDoomFloorScroller(fixed_t dx, fixed_t dy, int affectee, int flags)
+void dsda_AddZDoomFloorScroller(fixed_t dx, fixed_t dy, int affectee, int32_t flags)
 {
 	scroll_t* scroll;
 
@@ -513,7 +521,7 @@ void dsda_AddZDoomFloorScroller(fixed_t dx, fixed_t dy, int affectee, int flags)
 	P_AddThinker(&scroll->thinker);
 }
 
-void dsda_AddZDoomCeilingScroller(fixed_t dx, fixed_t dy, int affectee, int flags)
+void dsda_AddZDoomCeilingScroller(fixed_t dx, fixed_t dy, int affectee, int32_t flags)
 {
 	scroll_t* scroll;
 
@@ -523,7 +531,7 @@ void dsda_AddZDoomCeilingScroller(fixed_t dx, fixed_t dy, int affectee, int flag
 	P_AddThinker(&scroll->thinker);
 }
 
-void dsda_AddThruster(fixed_t dx, fixed_t dy, int affectee, int flags)
+void dsda_AddThruster(fixed_t dx, fixed_t dy, int affectee, int32_t flags)
 {
 	scroll_t* scroll;
 

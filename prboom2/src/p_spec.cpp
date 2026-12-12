@@ -3716,7 +3716,7 @@ static void Add_WallScroller(fixed_t dx, fixed_t dy, const line_t* l,
 }
 
 // Amount (dx,dy) vector linedef is shifted right to get scroll amount
-#define SCROLL_SHIFT 5
+static constexpr int32_t ScrollShift = 5;
 
 // Factor to scale scrolling effect into mobj-carrying properties = 3/32.
 // (This is so scrolling floors and objects on them can move at same speed.)
@@ -3724,8 +3724,8 @@ static void Add_WallScroller(fixed_t dx, fixed_t dy, const line_t* l,
 
 extern "C" void P_SpawnCompatibleScroller(line_t* l, int i)
 {
-	fixed_t dx = l->dx >> SCROLL_SHIFT; // direction and speed of scrolling
-	fixed_t dy = l->dy >> SCROLL_SHIFT;
+	fixed_t dx = l->dx >> ScrollShift; // direction and speed of scrolling
+	fixed_t dy = l->dy >> ScrollShift;
 	int control = -1, accel = 0; // no control sector or acceleration
 	int special = l->special;
 
@@ -3888,8 +3888,8 @@ extern "C" void P_SpawnZDoomScroller(line_t* l, int i)
 		{
 			// The line housing the special controls the
 			// direction and speed of scrolling.
-			dx = l->dx >> SCROLL_SHIFT;
-			dy = l->dy >> SCROLL_SHIFT;
+			dx = l->dx >> ScrollShift;
+			dy = l->dy >> ScrollShift;
 		}
 		else
 		{

@@ -892,7 +892,7 @@ static void P_LoadUDMFSectors(int lump)
 
 		if((ms->xthrust || ms->ythrust) && ms->thrustgroup && ms->thrustlocation)
 			dsda_AddThruster(dsda_StringToFixed(ms->xthrust), dsda_StringToFixed(ms->ythrust),
-				i, ms->thrustgroup + (ms->thrustlocation << THRUST_LOCATION_SHIFT));
+				i, ThrustFlagsFromUdmf(ms->thrustgroup, ms->thrustlocation));
 
 		if((ms->flags & UdmfSectorFlag::DamageHazard) != UdmfSectorFlag{})
 			ss->flags |= SectorFlag::Hazard;
@@ -2557,15 +2557,15 @@ static void P_LoadUDMFSideDefs(int lump)
 
 		if(msd->xscrolltop || msd->yscrolltop)
 			dsda_AddSideScroller(dsda_FloatToFixed(msd->xscrolltop),
-				dsda_FloatToFixed(msd->yscrolltop), i, SCROLL_TOP);
+				dsda_FloatToFixed(msd->yscrolltop), i, std::to_underlying(SideScrollPart::Top));
 
 		if(msd->xscrollmid || msd->yscrollmid)
 			dsda_AddSideScroller(dsda_FloatToFixed(msd->xscrollmid),
-				dsda_FloatToFixed(msd->yscrollmid), i, SCROLL_MID);
+				dsda_FloatToFixed(msd->yscrollmid), i, std::to_underlying(SideScrollPart::Mid));
 
 		if(msd->xscrollbottom || msd->yscrollbottom)
 			dsda_AddSideScroller(dsda_FloatToFixed(msd->xscrollbottom),
-				dsda_FloatToFixed(msd->yscrollbottom), i, SCROLL_BOTTOM);
+				dsda_FloatToFixed(msd->yscrollbottom), i, std::to_underlying(SideScrollPart::Bottom));
 
 		sd->flags = msd->flags;
 

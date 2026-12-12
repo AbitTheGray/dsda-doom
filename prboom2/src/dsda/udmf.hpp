@@ -186,20 +186,6 @@ extern "C"
 		const char* y;
 	} udmf_vertex_t;
 
-#define UDMF_SCROLL_TEXTURE 0x01
-#define UDMF_SCROLL_STATIC  0x02
-#define UDMF_SCROLL_PLAYER  0x04
-#define UDMF_SCROLL_MONSTER 0x08
-
-#define UDMF_THRUST_STATIC     0x01
-#define UDMF_THRUST_PLAYER     0x02
-#define UDMF_THRUST_MONSTER    0x04
-#define UDMF_THRUST_PROJECTILE 0x08
-#define UDMF_THRUST_GROUNDED   0x10
-#define UDMF_THRUST_AIRBORNE   0x20
-#define UDMF_THRUST_CEILING    0x40
-#define UDMF_THRUST_WINDTHRUST 0x80
-
 	typedef struct
 	{
 		int heightfloor;

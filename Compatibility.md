@@ -18,6 +18,9 @@ We do the subtraction in `uint32_t` instead, which wraps exactly as vanilla did,
 Verified with `competn/doom/movie/e2fa3655.zip` (`fp2-3655.lmp`), which desyncs in E2M3 without either fix.
 The other demo upstream names, `dmn01m909.lmp` for `dmnsns.wad`, was not found.
 
+The UDMF thruster flags (`ThrustFlagsFromUdmf`, `prboom2/src/dsda/scroll.hpp`) are `thrustgroup + (thrustlocation << 5)`, which upstream computes in `int` and can overflow for absurd map values.
+We compute it in `uint32_t`; for every value that does not overflow the result is the same.
+
 ## Unreadable autoload files are skipped
 
 A `.wad`, `.lmp` or `.zip` found in an autoload directory that cannot be read, a
