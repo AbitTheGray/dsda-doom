@@ -93,7 +93,9 @@ Only what really has to be a macro (e.g. build configuration tested in `#if`, or
 
 Method: add the new constant beside the old macro with a temporary `static_assert(std::is_same_v<decltype(OLD), std::remove_cv_t<decltype(New)>> && OLD == New)`, build, then switch the uses and delete both; the layout constants have no test coverage, so this is the proof that nothing changed.
 The assert cannot see precedence: a body without outer parentheses (e.g. `KORAX_BOLT_HEIGHT 48*FRACUNIT`) can bind differently as a variable, so read every use of such a macro.
-Done so far: `USE_*_AMMO_*` (`doomdef.hpp`, now `<Weapon>AmmoPerShot`/`<Weapon>AmmoPerShotLevel2`), `AMMO_*_WIMPY`/`_HEFTY` (`p_mobj.hpp`, `<Weapon>AmmoWimpy`/`<Weapon>AmmoHefty`), `SORCBALL_`/`SORC_DEFENSE_` (`p_enemy.cpp`), `STAIR_` (`p_floor.cpp`) and `CARRYFACTOR` (`p_spec.cpp`).
+Done so far: `USE_*_AMMO_*` (`doomdef.hpp`, now `<Weapon>AmmoPerShot`/`<Weapon>AmmoPerShotLevel2`), `AMMO_*_WIMPY`/`_HEFTY` (`p_mobj.hpp`, `<Weapon>AmmoWimpy`/`<Weapon>AmmoHefty`), `SORCBALL_`/`SORC_DEFENSE_` (`p_enemy.cpp`), `STAIR_` (`p_floor.cpp`) and `CARRYFACTOR` (`p_spec.cpp`); the Sorcerer and Korax blocks (`p_enemy.cpp`), `TALLY_` (`hexen/in_lude.cpp`) and the stats-screen coordinates (`wi_stuff.cpp`, `NG_STATSX` is now the function `NetgameStatsX()`).
+Batch 2 also compared the disassembly (`objdump -dr`) of the changed object files before and after: identical, which proves the untested layout constants too.
+`objdump -d` covers only code: a constant used in a static table initializer (as batch 1's `heretic/info.cpp` and `d_items.cpp`) lands in a data section, so for those also compare the data (e.g. `objdump -s -j .data -j .rodata`).
 
 ## Review keypad digits in typed input
 
@@ -136,3 +138,46 @@ Test it with spec unit tests that decode known files and compare CRC-32s - the t
 In `spec/support/archive/*.json`, the time upstream `measured` differs from the listed `time` for 985 Compet-N and 1500 SDA demos (433 and 1151 of them measured `00:00`, i.e. no level finished).
 The suite compares against `measured`, so nothing fails, but the differences are unexplained.
 Sort them into causes - a wrong PWAD version, a demo that does not finish a level on purpose or desyncs, a zip whose one listed time covers several demos (e.g. SDA's `0-a/10lvls.zip`), a different way of counting time (e.g. Compet-N's `doom/built/ep2-0428.zip`: listed 4:28, measured 5:02) - and record the cause per demo, so the real desyncs stand out.
+
+## `fixed_t` and `angle_t` as real types
+
+For later; the highest priority of this section and the two after it.
+
+`fixed_t` is `typedef int` (`m_fixed.hpp`) and is used as a plain integer everywhere: about 1,575 `fixed_t`, 2,455 `FRACUNIT` (2,060 of them `n * FRACUNIT`), 420 `FRACBITS` (`>>`/`<<`), 530 `FixedMul` and 110 `FixedDiv`, across ~110 files.
+A 4-byte trivially copyable struct with `constexpr` inline operators keeps the layout (savegames copy `mobj_t`/`player_t` byte for byte; pin it with `static_assert` on size and alignment) and should compile to the same code (check hot functions with a disassembly diff and a timedemo).
+Gains: `fixed * fixed` stops compiling (it must go through `FixedMul`), and add/subtract can wrap through `uint32_t` as vanilla did, removing a class of signed-overflow UB.
+Hard parts: every int <-> fixed crossing needs a named conversion (`FromInt`/`ToInt`, plus a raw accessor for bit tricks such as FixedDiv's `(a ^ b) >> 31`, the trig tables and DEHACKED writing raw values into `radius`); the `info.cpp` tables (thousands of `20*FRACUNIT`) need a `constexpr` constructor to stay constant data; float conversions (UDMF, OpenGL); and field types such as `mobj_t::x` are shared by the whole program, so it cannot be converted one module at a time.
+Path: first, while it is still an `int`, replace `* FRACUNIT` / `>> FRACBITS` with named functions (mechanical, behaviour-preserving, demo-checked); then switch the typedef to the struct and let the compiler list the remaining mixing. `ufixed_t` goes along.
+
+`angle_t` (`unsigned`, ~360 uses plus the `ANG*` macros, `tables.hpp`) is the same kind of type at a smaller scale: a binary angle that wraps on purpose, turned into a trig-table index with `>> ANGLETOFINESHIFT`, and often cast to `int` for signed comparisons. Do it after `fixed_t`.
+
+## Other plain-int types
+
+For later.
+
+- **`dboolean`** (`int` used as a bool, ~1,820 uses): switching to `bool` changes the size of fields in structs the savegame copies byte for byte (`player_t` has 8, `mobj_t` 9), and some `dboolean`s hold values other than 0/1. Needs a field-by-field review.
+- **`byte`** -> `uint8_t` (`lighttable_t` too): a plain rename.
+- **Indices without their own type today**: tic counts (`gametic`, `leveltime`), lump numbers (`int` with the `LUMP_NOT_FOUND` sentinel), sector/line/side indices, trig-table indices made from `angle_t`. All `int`, so mixing them compiles; distinct types (`Tic`, `LumpId`, `SectorIndex`) would catch it, which matters more once gameplay is a library.
+
+## Split gameplay into a library
+
+For later; this is the final goal stated at the top of this file.
+
+Already there: snapshots - the savegame code (`p_saveg.cpp`) serializes the game state and `dsda/key_frame.cpp` uses it to store/restore in memory for rewind; running without output - the spec suite uses `-fastdemo ... -nosound -nomusic -nodraw` (not yet checked whether a window still opens).
+
+Coupling, counted in the 21 core gameplay files (`p_*.cpp`, `g_game.cpp`):
+- `S_*` ~440 calls - sound events, not logic.
+- `R_*` ~150 - mostly geometry and data (`R_PointToAngle2` 53, `R_PointInSector`, texture/flat lookups by name), plus interpolation resets.
+- `AM_`/`ST_`/`HU_`/`V_`/`M_`/`I_` ~50 - automap, status bar, messages.
+- `dsda_*` ~610 - demo, analysis, HUD and config reads; compatibility settings read during gameplay are game state in disguise.
+State: ~1,000 `extern` declarations in headers, 211 file-level variables and 51 function-level `static`s in those 21 files (hidden state a snapshot would miss), and the level itself (`sectors`, `lines`, thinkers, `players`, RNG, `gametic`) in globals.
+
+Plausible order:
+1. Inventory the globals by owner: game state, presentation, config, tooling.
+2. Move the geometry helpers out of the renderer (`R_PointToAngle2`, `R_PointInSector`).
+3. Turn presentation calls into events the game emits and the front end handles (sounds, HUD messages, interpolation resets, automap marks).
+4. Gather game state into one world object (start with one global instance); snapshots then follow from it.
+5. Read config into that state at level start instead of during gameplay.
+6. Split the build: a gameplay library (game, WAD data, demos) and an executable (SDL, OpenGL, sound, menu, HUD).
+7. Make the spec suite the first headless client of the library.
+Demo sync and savegame compatibility constrain every step; `fixed_t`/`angle_t` as real types would make the library's interface much clearer.

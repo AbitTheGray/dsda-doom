@@ -59,39 +59,38 @@ extern dboolean deh_pars;
 
 
 // GLOBAL LOCATIONS
-#define WI_TITLEY      2
-#define WI_SPACINGY   33
+static constexpr int32_t TitleY = 2;
+static constexpr int32_t SpacingY = 33;
 
 // SINGLE-PLAYER STUFF
-#define SP_STATSX     50
-#define SP_STATSY     50
+static constexpr int32_t SingleStatsX = 50;
+static constexpr int32_t SingleStatsY = 50;
 
-#define SP_TIMEX      8
+static constexpr int32_t SingleTimeX = 8;
 // proff/nicolas 09/20/98 -- changed for hi-res
-#define SP_TIMEY      160
+static constexpr int32_t SingleTimeY = 160;
 //#define SP_TIMEY      (SCREENHEIGHT-32)
 
 
 // NET GAME STUFF
-#define NG_STATSY     50
-#define NG_STATSX     (32 + V_NamePatchWidth(star)/2 + 32*!dofrags)
+static constexpr int32_t NetgameStatsY = 50;
 
-#define NG_SPACINGX   64
+static constexpr int32_t NetgameSpacingX = 64;
 
 
 // Used to display the frags matrix at endgame
 // DEATHMATCH STUFF
-#define DM_MATRIXX    42
-#define DM_MATRIXY    68
+static constexpr int32_t DeathmatchMatrixX = 42;
+static constexpr int32_t DeathmatchMatrixY = 68;
 
-#define DM_SPACINGX   40
+static constexpr int32_t DeathmatchSpacingX = 40;
 
-#define DM_TOTALSX   269
+static constexpr int32_t DeathmatchTotalsX = 269;
 
-#define DM_KILLERSX   10
-#define DM_KILLERSY  100
-#define DM_VICTIMSX    5
-#define DM_VICTIMSY   50
+static constexpr int32_t DeathmatchKillersX = 10;
+static constexpr int32_t DeathmatchKillersY = 100;
+static constexpr int32_t DeathmatchVictimsX = 5;
+static constexpr int32_t DeathmatchVictimsY = 50;
 
 
 // These animation variables, structures, etc. are used for the
@@ -562,7 +561,7 @@ const char* lf_author;
 
 void WI_drawLF()
 {
-	int y = WI_TITLEY;
+	int y = TitleY;
 	char lname[9];
 
 	dsda_PrepareFinished();
@@ -619,7 +618,7 @@ const char* el_author;
 
 void WI_drawEL()
 {
-	int y = WI_TITLEY;
+	int y = TitleY;
 	char lname[9];
 
 	// draw "Entering"
@@ -651,7 +650,7 @@ void WI_drawEL()
 
 		// fullscreen cwilv graphic
 		if(V_NamePatchHeight(lname) == 200)
-			y = WI_TITLEY;
+			y = TitleY;
 
 		// CPhipps - patch drawing updated
 		// draw level
@@ -1039,11 +1038,11 @@ void WI_initNoState()
 
 static void WI_drawTimeStats(int cnt_time, int cnt_total_time, int cnt_par)
 {
-	V_DrawNamePatch(SP_TIMEX, SP_TIMEY, FB, time1, ColorRange::Default, PatchTranslation::Stretch);
-	WI_drawTime(320 / 2 - SP_TIMEX, SP_TIMEY, cnt_time);
+	V_DrawNamePatch(SingleTimeX, SingleTimeY, FB, time1, ColorRange::Default, PatchTranslation::Stretch);
+	WI_drawTime(320 / 2 - SingleTimeX, SingleTimeY, cnt_time);
 
-	V_DrawNamePatch(SP_TIMEX, (SP_TIMEY+200)/2, FB, total, ColorRange::Default, PatchTranslation::Stretch);
-	WI_drawTime(320 / 2 - SP_TIMEX, (SP_TIMEY + 200) / 2, cnt_total_time);
+	V_DrawNamePatch(SingleTimeX, (SingleTimeY+200)/2, FB, total, ColorRange::Default, PatchTranslation::Stretch);
+	WI_drawTime(320 / 2 - SingleTimeX, (SingleTimeY + 200) / 2, cnt_total_time);
 
 	// Ty 04/11/98: redid logic: should skip only if with pwad but
 	// without deh patch
@@ -1062,8 +1061,8 @@ static void WI_drawTimeStats(int cnt_time, int cnt_total_time, int cnt_par)
 			display_count =
 				wbs->fake_partime && cnt_par >= 0 ? wbs->fake_partime / TICRATE : cnt_par;
 
-			V_DrawNamePatch(320/2 + SP_TIMEX, SP_TIMEY, FB, par, ColorRange::Default, PatchTranslation::Stretch);
-			WI_drawTime(320 - SP_TIMEX, SP_TIMEY, display_count);
+			V_DrawNamePatch(320/2 + SingleTimeX, SingleTimeY, FB, par, ColorRange::Default, PatchTranslation::Stretch);
+			WI_drawTime(320 - SingleTimeX, SingleTimeY, display_count);
 		}
 	}
 
@@ -1446,47 +1445,47 @@ void WI_drawDeathmatchStats()
 	WI_drawLF();
 
 	// draw stat titles (top line)
-	V_DrawNamePatch(DM_TOTALSX-V_NamePatchWidth(total)/2,
-		DM_MATRIXY-WI_SPACINGY+10, FB, total, ColorRange::Default, PatchTranslation::Stretch);
+	V_DrawNamePatch(DeathmatchTotalsX-V_NamePatchWidth(total)/2,
+		DeathmatchMatrixY-SpacingY+10, FB, total, ColorRange::Default, PatchTranslation::Stretch);
 
-	V_DrawNamePatch(DM_KILLERSX, DM_KILLERSY, FB, killers, ColorRange::Default, PatchTranslation::Stretch);
-	V_DrawNamePatch(DM_VICTIMSX, DM_VICTIMSY, FB, victims, ColorRange::Default, PatchTranslation::Stretch);
+	V_DrawNamePatch(DeathmatchKillersX, DeathmatchKillersY, FB, killers, ColorRange::Default, PatchTranslation::Stretch);
+	V_DrawNamePatch(DeathmatchVictimsX, DeathmatchVictimsY, FB, victims, ColorRange::Default, PatchTranslation::Stretch);
 
 	// draw P?
-	x = DM_MATRIXX + DM_SPACINGX;
-	y = DM_MATRIXY;
+	x = DeathmatchMatrixX + DeathmatchSpacingX;
+	y = DeathmatchMatrixY;
 
 	for(i = 0; i < g_maxplayers; i++)
 	{
 		if(playeringame[i])
 		{
 			//int trans = playernumtotrans[i];
-			V_DrawNamePatch(x-halfface, DM_MATRIXY - WI_SPACINGY,
+			V_DrawNamePatch(x-halfface, DeathmatchMatrixY - SpacingY,
 				FB, facebackp, i ? static_cast<ColorRange>(std::to_underlying(ColorRange::Limit) + i) : ColorRange::Default,
 				(i ? PatchTranslation::Stretch | PatchTranslation::Trans : PatchTranslation::Stretch));
-			V_DrawNamePatch(DM_MATRIXX-halfface, y,
+			V_DrawNamePatch(DeathmatchMatrixX-halfface, y,
 				FB, facebackp, i ? static_cast<ColorRange>(std::to_underlying(ColorRange::Limit) + i) : ColorRange::Default,
 				(i ? PatchTranslation::Stretch | PatchTranslation::Trans : PatchTranslation::Stretch));
 
 			if(i == me)
 			{
-				V_DrawNamePatch(x-halfface, DM_MATRIXY - WI_SPACINGY,
+				V_DrawNamePatch(x-halfface, DeathmatchMatrixY - SpacingY,
 					FB, bstar, ColorRange::Default, PatchTranslation::Stretch);
-				V_DrawNamePatch(DM_MATRIXX-halfface, y,
+				V_DrawNamePatch(DeathmatchMatrixX-halfface, y,
 					FB, star, ColorRange::Default, PatchTranslation::Stretch);
 			}
 		}
-		x += DM_SPACINGX;
-		y += WI_SPACINGY;
+		x += DeathmatchSpacingX;
+		y += SpacingY;
 	}
 
 	// draw stats
-	y = DM_MATRIXY + 10;
+	y = DeathmatchMatrixY + 10;
 	w = num[0].width;
 
 	for(i = 0; i < g_maxplayers; i++)
 	{
-		x = DM_MATRIXX + DM_SPACINGX;
+		x = DeathmatchMatrixX + DeathmatchSpacingX;
 
 		if(playeringame[i])
 		{
@@ -1495,11 +1494,11 @@ void WI_drawDeathmatchStats()
 				if(playeringame[j])
 					WI_drawNum(x + w, y, dm_frags[i][j], 2);
 
-				x += DM_SPACINGX;
+				x += DeathmatchSpacingX;
 			}
-			WI_drawNum(DM_TOTALSX + w, y, dm_totals[i], 2);
+			WI_drawNum(DeathmatchTotalsX + w, y, dm_totals[i], 2);
 		}
-		y += WI_SPACINGY;
+		y += SpacingY;
 	}
 }
 
@@ -1513,6 +1512,13 @@ static int* cnt_items;
 static int* cnt_secret;
 static int* cnt_frags;
 static int dofrags;
+
+// The x of the net game stats' first column: past the face (`star`), and further right without a frags column.
+[[nodiscard]]
+static int32_t NetgameStatsX()
+{
+	return 32 + V_NamePatchWidth(star) / 2 + 32 * !dofrags;
+}
 static NetgameStatsState ng_state;
 
 // ====================================================================
@@ -1750,21 +1756,21 @@ void WI_drawNetgameStats()
 	WI_drawLF();
 
 	// draw stat titles (top line)
-	V_DrawNamePatch(NG_STATSX+NG_SPACINGX-V_NamePatchWidth(kills),
-		NG_STATSY, FB, kills, ColorRange::Default, PatchTranslation::Stretch);
+	V_DrawNamePatch(NetgameStatsX()+NetgameSpacingX-V_NamePatchWidth(kills),
+		NetgameStatsY, FB, kills, ColorRange::Default, PatchTranslation::Stretch);
 
-	V_DrawNamePatch(NG_STATSX+2*NG_SPACINGX-V_NamePatchWidth(items),
-		NG_STATSY, FB, items, ColorRange::Default, PatchTranslation::Stretch);
+	V_DrawNamePatch(NetgameStatsX()+2*NetgameSpacingX-V_NamePatchWidth(items),
+		NetgameStatsY, FB, items, ColorRange::Default, PatchTranslation::Stretch);
 
-	V_DrawNamePatch(NG_STATSX+3*NG_SPACINGX-V_NamePatchWidth(secret),
-		NG_STATSY, FB, secret, ColorRange::Default, PatchTranslation::Stretch);
+	V_DrawNamePatch(NetgameStatsX()+3*NetgameSpacingX-V_NamePatchWidth(secret),
+		NetgameStatsY, FB, secret, ColorRange::Default, PatchTranslation::Stretch);
 
 	if(dofrags)
-		V_DrawNamePatch(NG_STATSX+4*NG_SPACINGX-V_NamePatchWidth(frags),
-		NG_STATSY, FB, frags, ColorRange::Default, PatchTranslation::Stretch);
+		V_DrawNamePatch(NetgameStatsX()+4*NetgameSpacingX-V_NamePatchWidth(frags),
+		NetgameStatsY, FB, frags, ColorRange::Default, PatchTranslation::Stretch);
 
 	// draw stats
-	y = NG_STATSY + V_NamePatchHeight(kills);
+	y = NetgameStatsY + V_NamePatchHeight(kills);
 
 	for(i = 0; i < g_maxplayers; i++)
 	{
@@ -1772,7 +1778,7 @@ void WI_drawNetgameStats()
 		if(!playeringame[i])
 			continue;
 
-		x = NG_STATSX;
+		x = NetgameStatsX();
 		V_DrawNamePatch(x-fwidth, y, FB, facebackp,
 			i ? static_cast<ColorRange>(std::to_underlying(ColorRange::Limit) + i) : ColorRange::Default,
 			(i ? PatchTranslation::Stretch | PatchTranslation::Trans : PatchTranslation::Stretch));
@@ -1780,24 +1786,24 @@ void WI_drawNetgameStats()
 		if(i == me)
 			V_DrawNamePatch(x-fwidth, y, FB, star, ColorRange::Default, PatchTranslation::Stretch);
 
-		x += NG_SPACINGX;
+		x += NetgameSpacingX;
 		if(cnt_kills)
 			WI_drawPercent(x - pwidth, y + 10, cnt_kills[i]);
-		x += NG_SPACINGX;
+		x += NetgameSpacingX;
 		if(cnt_items)
 			WI_drawPercent(x - pwidth, y + 10, cnt_items[i]);
-		x += NG_SPACINGX;
+		x += NetgameSpacingX;
 		if(cnt_secret)
 			WI_drawPercent(x - pwidth, y + 10, cnt_secret[i]);
-		x += NG_SPACINGX;
+		x += NetgameSpacingX;
 
 		if(dofrags && cnt_frags)
 			WI_drawNum(x, y + 10, cnt_frags[i], -1);
 
-		y += WI_SPACINGY;
+		y += SpacingY;
 	}
 
-	if(y <= SP_TIMEY)
+	if(y <= SingleTimeY)
 		// cph - show times in coop on the entering screen
 		WI_drawTimeStats(plrs[me].stime / TICRATE, wbs->totaltimes / TICRATE, wbs->partime / TICRATE);
 }
@@ -1992,17 +1998,17 @@ void WI_drawStats()
 
 	WI_drawLF();
 
-	V_DrawNamePatch(SP_STATSX, SP_STATSY, FB, kills, ColorRange::Default, PatchTranslation::Stretch);
+	V_DrawNamePatch(SingleStatsX, SingleStatsY, FB, kills, ColorRange::Default, PatchTranslation::Stretch);
 	if(cnt_kills)
-		WI_drawPercent(320 - SP_STATSX, SP_STATSY, cnt_kills[0]);
+		WI_drawPercent(320 - SingleStatsX, SingleStatsY, cnt_kills[0]);
 
-	V_DrawNamePatch(SP_STATSX, SP_STATSY+lh, FB, items, ColorRange::Default, PatchTranslation::Stretch);
+	V_DrawNamePatch(SingleStatsX, SingleStatsY+lh, FB, items, ColorRange::Default, PatchTranslation::Stretch);
 	if(cnt_items)
-		WI_drawPercent(320 - SP_STATSX, SP_STATSY + lh, cnt_items[0]);
+		WI_drawPercent(320 - SingleStatsX, SingleStatsY + lh, cnt_items[0]);
 
-	V_DrawNamePatch(SP_STATSX, SP_STATSY+2*lh, FB, sp_secret, ColorRange::Default, PatchTranslation::Stretch);
+	V_DrawNamePatch(SingleStatsX, SingleStatsY+2*lh, FB, sp_secret, ColorRange::Default, PatchTranslation::Stretch);
 	if(cnt_secret)
-		WI_drawPercent(320 - SP_STATSX, SP_STATSY + 2 * lh, cnt_secret[0]);
+		WI_drawPercent(320 - SingleStatsX, SingleStatsY + 2 * lh, cnt_secret[0]);
 
 	WI_drawTimeStats(cnt_time, cnt_total_time, cnt_par);
 }

@@ -290,18 +290,18 @@ void Hexen_IN_Drawer()
 	}
 }
 
-#define TALLY_EFFECT_TICKS 20
-#define TALLY_FINAL_X_DELTA (23*FRACUNIT)
-#define TALLY_FINAL_Y_DELTA (13*FRACUNIT)
-#define TALLY_START_XPOS (178*FRACUNIT)
-#define TALLY_STOP_XPOS (90*FRACUNIT)
-#define TALLY_START_YPOS (132*FRACUNIT)
-#define TALLY_STOP_YPOS (83*FRACUNIT)
-#define TALLY_TOP_X 85
-#define TALLY_TOP_Y 9
-#define TALLY_LEFT_X 7
-#define TALLY_LEFT_Y 71
-#define TALLY_TOTALS_X 291
+static constexpr int32_t TallyEffectTicks = 20;
+static constexpr fixed_t TallyFinalXDelta = 23 * FRACUNIT;
+static constexpr fixed_t TallyFinalYDelta = 13 * FRACUNIT;
+static constexpr fixed_t TallyStartXPos = 178 * FRACUNIT;
+static constexpr fixed_t TallyStopXPos = 90 * FRACUNIT;
+static constexpr fixed_t TallyStartYPos = 132 * FRACUNIT;
+static constexpr fixed_t TallyStopYPos = 83 * FRACUNIT;
+static constexpr int32_t TallyTopX = 85;
+static constexpr int32_t TallyTopY = 9;
+static constexpr int32_t TallyLeftX = 7;
+static constexpr int32_t TallyLeftY = 71;
+static constexpr int32_t TallyTotalsX = 291;
 
 static void DrDeathTally()
 {
@@ -314,29 +314,29 @@ static void DrDeathTally()
 	static dboolean showTotals;
 	int temp;
 
-	V_DrawNamePatch(TALLY_TOP_X, TALLY_TOP_Y, 0, "tallytop", ColorRange::Default, PatchTranslation::Stretch);
-	V_DrawNamePatch(TALLY_LEFT_X, TALLY_LEFT_Y, 0, "tallylft", ColorRange::Default, PatchTranslation::Stretch);
-	if(intertime < TALLY_EFFECT_TICKS)
+	V_DrawNamePatch(TallyTopX, TallyTopY, 0, "tallytop", ColorRange::Default, PatchTranslation::Stretch);
+	V_DrawNamePatch(TallyLeftX, TallyLeftY, 0, "tallylft", ColorRange::Default, PatchTranslation::Stretch);
+	if(intertime < TallyEffectTicks)
 	{
 		showTotals = false;
-		scale = (intertime * FRACUNIT) / TALLY_EFFECT_TICKS;
-		xDelta = FixedMul(scale, TALLY_FINAL_X_DELTA);
-		yDelta = FixedMul(scale, TALLY_FINAL_Y_DELTA);
-		xStart = TALLY_START_XPOS - FixedMul(scale,
-			TALLY_START_XPOS -
-			TALLY_STOP_XPOS);
+		scale = (intertime * FRACUNIT) / TallyEffectTicks;
+		xDelta = FixedMul(scale, TallyFinalXDelta);
+		yDelta = FixedMul(scale, TallyFinalYDelta);
+		xStart = TallyStartXPos - FixedMul(scale,
+			TallyStartXPos -
+			TallyStopXPos);
 		yPos =
-			TALLY_START_YPOS - FixedMul(scale,
-				TALLY_START_YPOS - TALLY_STOP_YPOS);
+			TallyStartYPos - FixedMul(scale,
+				TallyStartYPos - TallyStopYPos);
 	}
 	else
 	{
-		xDelta = TALLY_FINAL_X_DELTA;
-		yDelta = TALLY_FINAL_Y_DELTA;
-		xStart = TALLY_STOP_XPOS;
-		yPos = TALLY_STOP_YPOS;
+		xDelta = TallyFinalXDelta;
+		yDelta = TallyFinalYDelta;
+		xStart = TallyStopXPos;
+		yPos = TallyStopYPos;
 	}
-	if(intertime >= TALLY_EFFECT_TICKS && showTotals == false)
+	if(intertime >= TallyEffectTicks && showTotals == false)
 	{
 		showTotals = true;
 		S_StartVoidSound(SfxId::HexenPlatformStop);
@@ -376,7 +376,7 @@ static void DrDeathTally()
 		if(showTotals && playeringame[i]
 			&& !((slaughterboy & (1 << i)) && !(intertime & 16)))
 		{
-			DrNumber(totalFrags[i], TALLY_TOTALS_X, y, 1000);
+			DrNumber(totalFrags[i], TallyTotalsX, y, 1000);
 		}
 		yPos += yDelta;
 		y = yPos >> FRACBITS;

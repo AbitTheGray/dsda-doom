@@ -7594,9 +7594,9 @@ static constexpr int32_t SorcBallTerminalSpeed = 25;
 static constexpr int32_t SorcBallSpeedRotations = 5;
 static constexpr int32_t SorcDefenseTime = 255;
 static constexpr int32_t SorcDefenseHeight = 45;
-#define BOUNCE_TIME_UNIT			(TICRATE/2)
-#define SORCFX4_RAPIDFIRE_TIME		(6*3)   // 3 seconds
-#define SORCFX4_SPREAD_ANGLE		20
+static constexpr int32_t BounceTimeUnit = TICRATE / 2;
+static constexpr int32_t SorcFx4RapidFireTime = 6 * 3; // 3 seconds
+static constexpr int32_t SorcFx4SpreadAngle = 20;
 
 // How the Sorcerer's balls orbit; the Sorcerer keeps it in special_args[3].
 enum struct SorcererBallMode : int32_t
@@ -7610,9 +7610,9 @@ enum struct SorcererBallMode : int32_t
 	FiringSpell = 6,
 };
 
-#define BALL1_ANGLEOFFSET	0
-#define BALL2_ANGLEOFFSET	(ANGLE_MAX/3)
-#define BALL3_ANGLEOFFSET	((ANGLE_MAX/3)*2)
+static constexpr angle_t Ball1AngleOffset = 0;
+static constexpr angle_t Ball2AngleOffset = ANGLE_MAX / 3;
+static constexpr angle_t Ball3AngleOffset = (ANGLE_MAX / 3) * 2;
 
 extern "C" void A_SorcBallOrbit(mobj_t* actor);
 extern "C" void A_SorcSpinBalls(mobj_t* actor);
@@ -7646,7 +7646,7 @@ extern "C" void A_SorcSpinBalls(mobj_t* actor)
 	if(mo)
 	{
 		P_SetTarget(&mo->target, actor);
-		mo->special2.i = SORCFX4_RAPIDFIRE_TIME;
+		mo->special2.i = SorcFx4RapidFireTime;
 	}
 	mo = P_SpawnMobj(actor->x, actor->y, z, MobjType::HexenSorcball2);
 	if(mo)
@@ -7672,13 +7672,13 @@ extern "C" void A_SorcBallOrbit(mobj_t* actor)
 	switch(actor->type)
 	{
 		case MobjType::HexenSorcball1:
-			angle = baseangle + BALL1_ANGLEOFFSET;
+			angle = baseangle + Ball1AngleOffset;
 			break;
 		case MobjType::HexenSorcball2:
-			angle = baseangle + BALL2_ANGLEOFFSET;
+			angle = baseangle + Ball2AngleOffset;
 			break;
 		case MobjType::HexenSorcball3:
-			angle = baseangle + BALL3_ANGLEOFFSET;
+			angle = baseangle + Ball3AngleOffset;
 			break;
 		default:
 			Log::Fatal("corrupted sorcerer");
@@ -7714,15 +7714,15 @@ extern "C" void A_SorcBallOrbit(mobj_t* actor)
 				{
 					case MobjType::HexenSorcball1:
 						parent->special1.i = (int)(parent->angle -
-							BALL1_ANGLEOFFSET);
+							Ball1AngleOffset);
 						break;
 					case MobjType::HexenSorcball2:
 						parent->special1.i = (int)(parent->angle -
-							BALL2_ANGLEOFFSET);
+							Ball2AngleOffset);
 						break;
 					case MobjType::HexenSorcball3:
 						parent->special1.i = (int)(parent->angle -
-							BALL3_ANGLEOFFSET);
+							Ball3AngleOffset);
 						break;
 					default:
 						break;
@@ -7743,7 +7743,7 @@ extern "C" void A_SorcBallOrbit(mobj_t* actor)
 				if(actor->type == MobjType::HexenSorcball1 && P_Random(RandomClass::Hexen) < 200)
 				{
 					S_StartVoidSound(SfxId::HexenSorcererSpellcast);
-					actor->special2.i = SORCFX4_RAPIDFIRE_TIME;
+					actor->special2.i = SorcFx4RapidFireTime;
 					actor->special_args[4] = 128;
 					parent->special_args[3] = std::to_underlying(SorcererBallMode::FiringSpell);
 				}
@@ -7936,7 +7936,7 @@ extern "C" void A_SorcOffense1(mobj_t* actor)
 	{
 		P_SetTarget(&mo->target, parent);
 		P_SetTarget(&mo->special1.m, parent->target);
-		mo->special_args[4] = BOUNCE_TIME_UNIT;
+		mo->special_args[4] = BounceTimeUnit;
 		mo->special_args[3] = 15; // Bounce time in seconds
 	}
 	mo = P_SpawnMissileAngle(parent, MobjType::HexenSorcfx1, ang2, 0);
@@ -7944,7 +7944,7 @@ extern "C" void A_SorcOffense1(mobj_t* actor)
 	{
 		P_SetTarget(&mo->target, parent);
 		P_SetTarget(&mo->special1.m, parent->target);
-		mo->special_args[4] = BOUNCE_TIME_UNIT;
+		mo->special_args[4] = BounceTimeUnit;
 		mo->special_args[3] = 15; // Bounce time in seconds
 	}
 }
@@ -7961,7 +7961,7 @@ extern "C" void A_SorcOffense2(mobj_t* actor)
 	index = actor->special_args[4] << 5;
 	actor->special_args[4] += 15;
 	actor->special_args[4] &= 0xff;
-	delta = (finesine[index]) * SORCFX4_SPREAD_ANGLE;
+	delta = (finesine[index]) * SorcFx4SpreadAngle;
 	delta = (delta >> FRACBITS) * ANG1;
 	ang1 = actor->angle + delta;
 	mo = P_SpawnMissileAngle(parent, MobjType::HexenSorcfx4, ang1, 0);
@@ -8150,7 +8150,7 @@ extern "C" void A_SorcBallPop(mobj_t* actor)
 	actor->momy = ((P_Random(RandomClass::Hexen) % 10) - 5) << FRACBITS;
 	actor->momz = (2 + (P_Random(RandomClass::Hexen) % 3)) << FRACBITS;
 	actor->special2.i = 4 * FRACUNIT;          // Initial bounce factor
-	actor->special_args[4] = BOUNCE_TIME_UNIT; // Bounce time unit
+	actor->special_args[4] = BounceTimeUnit; // Bounce time unit
 	actor->special_args[3] = 5;                // Bounce time in seconds
 }
 
@@ -8177,7 +8177,7 @@ extern "C" void A_BounceCheck(mobj_t* actor)
 		}
 		else
 		{
-			actor->special_args[4] = BOUNCE_TIME_UNIT;
+			actor->special_args[4] = BounceTimeUnit;
 		}
 	}
 }
@@ -8383,9 +8383,9 @@ extern "C" void A_CheckFloor(mobj_t* actor)
 //      250-254         For use in respective control scripts
 //      255             For use in death script (spawn spots)
 //===========================================================================
-#define KORAX_SPIRIT_LIFETIME	(5*(TICRATE/5))      // 5 seconds
-#define KORAX_COMMAND_HEIGHT	(120*FRACUNIT)
-#define KORAX_COMMAND_OFFSET	(27*FRACUNIT)
+static constexpr int32_t KoraxSpiritLifetime = 5 * (TICRATE / 5); // 5 seconds: counted down once per 5-tic roam state
+static constexpr fixed_t KoraxCommandHeight = 120 * FRACUNIT;
+static constexpr fixed_t KoraxCommandOffset = 27 * FRACUNIT;
 
 extern "C" void KoraxFire1(mobj_t* actor, MobjType type);
 extern "C" void KoraxFire2(mobj_t* actor, MobjType type);
@@ -8395,9 +8395,8 @@ extern "C" void KoraxFire5(mobj_t* actor, MobjType type);
 extern "C" void KoraxFire6(mobj_t* actor, MobjType type);
 extern "C" void KSpiritInit(mobj_t* spirit, mobj_t* korax);
 
-#define KORAX_TID					(245)
-#define KORAX_FIRST_TELEPORT_TID	(248)
-#define KORAX_TELEPORT_TID			(249)
+static constexpr int32_t KoraxFirstTeleportTid = 248;
+static constexpr int32_t KoraxTeleportTid = 249;
 
 extern "C" void A_KoraxChase(mobj_t* actor)
 {
@@ -8409,7 +8408,7 @@ extern "C" void A_KoraxChase(mobj_t* actor)
 		(actor->health <= (P_MobjSpawnHealth(actor) / 2)))
 	{
 		lastfound = 0;
-		spot = P_FindMobjFromTID(KORAX_FIRST_TELEPORT_TID, &lastfound);
+		spot = P_FindMobjFromTID(KoraxFirstTeleportTid, &lastfound);
 		if(spot)
 		{
 			P_Teleport(actor, spot->x, spot->y, spot->angle, true);
@@ -8439,7 +8438,7 @@ extern "C" void A_KoraxChase(mobj_t* actor)
 		if(P_Random(RandomClass::Hexen) < 10)
 		{
 			lastfound = actor->special1.i;
-			spot = P_FindMobjFromTID(KORAX_TELEPORT_TID, &lastfound);
+			spot = P_FindMobjFromTID(KoraxTeleportTid, &lastfound);
 			actor->special1.i = lastfound;
 			if(spot)
 			{
@@ -8502,7 +8501,7 @@ extern "C" void KSpiritInit(mobj_t* spirit, mobj_t* korax)
 	int i;
 	mobj_t *tail, *next;
 
-	spirit->health = KORAX_SPIRIT_LIFETIME;
+	spirit->health = KoraxSpiritLifetime;
 
 	P_SetTarget(&spirit->special1.m, korax);            // Swarm around korax
 	spirit->special2.i = 32 + (P_Random(RandomClass::Hexen) & 7); // Float bob index
@@ -8590,9 +8589,9 @@ extern "C" void A_KoraxCommand(mobj_t* actor)
 
 	// Shoot stream of lightning to ceiling
 	ang = (actor->angle - ANG90) >> ANGLETOFINESHIFT;
-	x = actor->x + FixedMul(KORAX_COMMAND_OFFSET, finecosine[ang]);
-	y = actor->y + FixedMul(KORAX_COMMAND_OFFSET, finesine[ang]);
-	z = actor->z + KORAX_COMMAND_HEIGHT;
+	x = actor->x + FixedMul(KoraxCommandOffset, finecosine[ang]);
+	y = actor->y + FixedMul(KoraxCommandOffset, finesine[ang]);
+	z = actor->z + KoraxCommandHeight;
 	P_SpawnMobj(x, y, z, MobjType::HexenKoraxBolt);
 
 	args[0] = args[1] = args[2] = args[3] = args[4] = 0;
@@ -8631,16 +8630,16 @@ extern "C" void A_KoraxCommand(mobj_t* actor)
 	}
 }
 
-#define KORAX_DELTAANGLE			(85*ANG1)
-#define KORAX_ARM_EXTENSION_SHORT	(40*FRACUNIT)
-#define KORAX_ARM_EXTENSION_LONG	(55*FRACUNIT)
+static constexpr int32_t KoraxDeltaAngle = 85 * ANG1;
+static constexpr fixed_t KoraxArmExtensionShort = 40 * FRACUNIT;
+static constexpr fixed_t KoraxArmExtensionLong = 55 * FRACUNIT;
 
-#define KORAX_ARM1_HEIGHT			(108*FRACUNIT)
-#define KORAX_ARM2_HEIGHT			(82*FRACUNIT)
-#define KORAX_ARM3_HEIGHT			(54*FRACUNIT)
-#define KORAX_ARM4_HEIGHT			(104*FRACUNIT)
-#define KORAX_ARM5_HEIGHT			(86*FRACUNIT)
-#define KORAX_ARM6_HEIGHT			(53*FRACUNIT)
+static constexpr fixed_t KoraxArm1Height = 108 * FRACUNIT;
+static constexpr fixed_t KoraxArm2Height = 82 * FRACUNIT;
+static constexpr fixed_t KoraxArm3Height = 54 * FRACUNIT;
+static constexpr fixed_t KoraxArm4Height = 104 * FRACUNIT;
+static constexpr fixed_t KoraxArm5Height = 86 * FRACUNIT;
+static constexpr fixed_t KoraxArm6Height = 53 * FRACUNIT;
 
 // Arm projectiles
 //              arm positions numbered:
@@ -8656,10 +8655,10 @@ extern "C" void KoraxFire1(mobj_t* actor, MobjType type)
 	angle_t ang;
 	fixed_t x, y, z;
 
-	ang = (actor->angle - KORAX_DELTAANGLE) >> ANGLETOFINESHIFT;
-	x = actor->x + FixedMul(KORAX_ARM_EXTENSION_SHORT, finecosine[ang]);
-	y = actor->y + FixedMul(KORAX_ARM_EXTENSION_SHORT, finesine[ang]);
-	z = actor->z - actor->floorclip + KORAX_ARM1_HEIGHT;
+	ang = (actor->angle - KoraxDeltaAngle) >> ANGLETOFINESHIFT;
+	x = actor->x + FixedMul(KoraxArmExtensionShort, finecosine[ang]);
+	y = actor->y + FixedMul(KoraxArmExtensionShort, finesine[ang]);
+	z = actor->z - actor->floorclip + KoraxArm1Height;
 	P_SpawnKoraxMissile(x, y, z, actor, actor->target, static_cast<MobjType>(type));
 }
 
@@ -8668,10 +8667,10 @@ extern "C" void KoraxFire2(mobj_t* actor, MobjType type)
 	angle_t ang;
 	fixed_t x, y, z;
 
-	ang = (actor->angle - KORAX_DELTAANGLE) >> ANGLETOFINESHIFT;
-	x = actor->x + FixedMul(KORAX_ARM_EXTENSION_LONG, finecosine[ang]);
-	y = actor->y + FixedMul(KORAX_ARM_EXTENSION_LONG, finesine[ang]);
-	z = actor->z - actor->floorclip + KORAX_ARM2_HEIGHT;
+	ang = (actor->angle - KoraxDeltaAngle) >> ANGLETOFINESHIFT;
+	x = actor->x + FixedMul(KoraxArmExtensionLong, finecosine[ang]);
+	y = actor->y + FixedMul(KoraxArmExtensionLong, finesine[ang]);
+	z = actor->z - actor->floorclip + KoraxArm2Height;
 	P_SpawnKoraxMissile(x, y, z, actor, actor->target, static_cast<MobjType>(type));
 }
 
@@ -8680,10 +8679,10 @@ extern "C" void KoraxFire3(mobj_t* actor, MobjType type)
 	angle_t ang;
 	fixed_t x, y, z;
 
-	ang = (actor->angle - KORAX_DELTAANGLE) >> ANGLETOFINESHIFT;
-	x = actor->x + FixedMul(KORAX_ARM_EXTENSION_LONG, finecosine[ang]);
-	y = actor->y + FixedMul(KORAX_ARM_EXTENSION_LONG, finesine[ang]);
-	z = actor->z - actor->floorclip + KORAX_ARM3_HEIGHT;
+	ang = (actor->angle - KoraxDeltaAngle) >> ANGLETOFINESHIFT;
+	x = actor->x + FixedMul(KoraxArmExtensionLong, finecosine[ang]);
+	y = actor->y + FixedMul(KoraxArmExtensionLong, finesine[ang]);
+	z = actor->z - actor->floorclip + KoraxArm3Height;
 	P_SpawnKoraxMissile(x, y, z, actor, actor->target, static_cast<MobjType>(type));
 }
 
@@ -8692,10 +8691,10 @@ extern "C" void KoraxFire4(mobj_t* actor, MobjType type)
 	angle_t ang;
 	fixed_t x, y, z;
 
-	ang = (actor->angle + KORAX_DELTAANGLE) >> ANGLETOFINESHIFT;
-	x = actor->x + FixedMul(KORAX_ARM_EXTENSION_SHORT, finecosine[ang]);
-	y = actor->y + FixedMul(KORAX_ARM_EXTENSION_SHORT, finesine[ang]);
-	z = actor->z - actor->floorclip + KORAX_ARM4_HEIGHT;
+	ang = (actor->angle + KoraxDeltaAngle) >> ANGLETOFINESHIFT;
+	x = actor->x + FixedMul(KoraxArmExtensionShort, finecosine[ang]);
+	y = actor->y + FixedMul(KoraxArmExtensionShort, finesine[ang]);
+	z = actor->z - actor->floorclip + KoraxArm4Height;
 	P_SpawnKoraxMissile(x, y, z, actor, actor->target, static_cast<MobjType>(type));
 }
 
@@ -8704,10 +8703,10 @@ extern "C" void KoraxFire5(mobj_t* actor, MobjType type)
 	angle_t ang;
 	fixed_t x, y, z;
 
-	ang = (actor->angle + KORAX_DELTAANGLE) >> ANGLETOFINESHIFT;
-	x = actor->x + FixedMul(KORAX_ARM_EXTENSION_LONG, finecosine[ang]);
-	y = actor->y + FixedMul(KORAX_ARM_EXTENSION_LONG, finesine[ang]);
-	z = actor->z - actor->floorclip + KORAX_ARM5_HEIGHT;
+	ang = (actor->angle + KoraxDeltaAngle) >> ANGLETOFINESHIFT;
+	x = actor->x + FixedMul(KoraxArmExtensionLong, finecosine[ang]);
+	y = actor->y + FixedMul(KoraxArmExtensionLong, finesine[ang]);
+	z = actor->z - actor->floorclip + KoraxArm5Height;
 	P_SpawnKoraxMissile(x, y, z, actor, actor->target, static_cast<MobjType>(type));
 }
 
@@ -8716,10 +8715,10 @@ extern "C" void KoraxFire6(mobj_t* actor, MobjType type)
 	angle_t ang;
 	fixed_t x, y, z;
 
-	ang = (actor->angle + KORAX_DELTAANGLE) >> ANGLETOFINESHIFT;
-	x = actor->x + FixedMul(KORAX_ARM_EXTENSION_LONG, finecosine[ang]);
-	y = actor->y + FixedMul(KORAX_ARM_EXTENSION_LONG, finesine[ang]);
-	z = actor->z - actor->floorclip + KORAX_ARM6_HEIGHT;
+	ang = (actor->angle + KoraxDeltaAngle) >> ANGLETOFINESHIFT;
+	x = actor->x + FixedMul(KoraxArmExtensionLong, finecosine[ang]);
+	y = actor->y + FixedMul(KoraxArmExtensionLong, finesine[ang]);
+	z = actor->z - actor->floorclip + KoraxArm6Height;
 	P_SpawnKoraxMissile(x, y, z, actor, actor->target, static_cast<MobjType>(type));
 }
 
@@ -8843,8 +8842,8 @@ extern "C" void A_KBolt(mobj_t* actor)
 	}
 }
 
-#define KORAX_BOLT_HEIGHT		48*FRACUNIT
-#define KORAX_BOLT_LIFETIME		3
+static constexpr fixed_t KoraxBoltHeight = 48 * FRACUNIT;
+static constexpr int32_t KoraxBoltLifetime = 3;
 
 extern "C" void A_KBoltRaise(mobj_t* actor)
 {
@@ -8852,14 +8851,14 @@ extern "C" void A_KBoltRaise(mobj_t* actor)
 	fixed_t z;
 
 	// Spawn a child upward
-	z = actor->z + KORAX_BOLT_HEIGHT;
+	z = actor->z + KoraxBoltHeight;
 
-	if((z + KORAX_BOLT_HEIGHT) < actor->ceilingz)
+	if((z + KoraxBoltHeight) < actor->ceilingz)
 	{
 		mo = P_SpawnMobj(actor->x, actor->y, z, MobjType::HexenKoraxBolt);
 		if(mo)
 		{
-			mo->special1.i = KORAX_BOLT_LIFETIME;
+			mo->special1.i = KoraxBoltLifetime;
 		}
 	}
 	else
