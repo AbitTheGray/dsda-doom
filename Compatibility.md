@@ -72,6 +72,25 @@ Code: `M_VerifyForcedLoadGame` in `prboom2/src/m_menu.cpp`.
 
 Behaviour that looks like an upstream bug, kept as it is here for compatibility.
 
+## Dead single-player stats state `#define`s removed
+
+`wi_stuff.cpp` defined states for the single-player stats screen that nothing used, and that do not match the states the code steps through:
+
+| `#define` | Value | What the code uses |
+| --- | --- | --- |
+| `SP_KILLS` | 0 | kills are counted in state 2 |
+| `SP_ITEMS` | 2 | items in state 4 |
+| `SP_SECRET` | 4 | secrets in state 6 |
+| `SP_FRAGS` | 6 | single-player has no frags stage (state 6 is secrets) |
+| `SP_TIME` | 8 | time is counted in state 8 (the only match) |
+| `SP_PAR` | `ST_TIME` | `ST_TIME` is not defined anywhere; par is counted with the time in state 8 |
+| `SP_PAUSE` | 1 | every odd state is a pause, not just 1 |
+
+They were removed with the switch to the `SingleStatsState`, `NetgameStatsState` and `DeathmatchStatsState` enums, which keep the numbers the code always used.
+Behaviour is unchanged. Here they are removed; upstream could remove them too.
+
+Code: the stats screens in `prboom2/src/wi_stuff.cpp` (`WI_updateStats`, `WI_updateNetgameStats`, `WI_updateDeathmatchStats`).
+
 ## `analysis.txt` writes `signature -1`
 
 Every flag in `analysis.txt` is written as 0 or 1, and `signature` reads like one of

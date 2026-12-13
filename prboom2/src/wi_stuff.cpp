@@ -4,6 +4,8 @@
  *  Intermission screens.
  */
 
+#include <cstdint>
+#include <type_traits>
 #include <utility>
 
 #include "doomstat.hpp"
@@ -266,15 +268,66 @@ static wi_anim_t* anims[NUMEPISODES] =
 #define FB 0
 
 
-// States for single-player
-#define SP_KILLS    0
-#define SP_ITEMS    2
-#define SP_SECRET   4
-#define SP_FRAGS    6
-#define SP_TIME     8
-#define SP_PAR      ST_TIME
+// The stages of the three stats screens.
+// Even values count something up, odd values are the pause before the next stage.
+// The numbers are the ones the code has always stepped through (`Next...` adds to them), so keep them.
 
-#define SP_PAUSE    1
+// Single-player stats (WI_updateStats).
+enum struct SingleStatsState : int32_t
+{
+	StartPause = 1,
+	Kills = 2,
+	KillsPause = 3,
+	Items = 4,
+	ItemsPause = 5,
+	Secrets = 6,
+	SecretsPause = 7,
+	Time = 8,
+	TimePause = 9,
+	Done = 10,
+};
+
+// Co-op stats (WI_updateNetgameStats); frags are counted only when `dofrags` is set.
+enum struct NetgameStatsState : int32_t
+{
+	StartPause = 1,
+	Kills = 2,
+	KillsPause = 3,
+	Items = 4,
+	ItemsPause = 5,
+	Secrets = 6,
+	SecretsPause = 7,
+	Frags = 8,
+	FragsPause = 9,
+	Done = 10,
+};
+
+// Deathmatch stats (WI_updateDeathmatchStats).
+enum struct DeathmatchStatsState : int32_t
+{
+	StartPause = 1,
+	Frags = 2,
+	FragsPause = 3,
+	Done = 4,
+};
+
+// Whether `state` is one of the pauses between stages.
+template<typename T>
+	requires std::is_enum_v<T>
+[[nodiscard]]
+static constexpr bool IsStatsPause(const T state)
+{
+	return (std::to_underlying(state) & 1) != 0;
+}
+
+// The stage after `state`.
+template<typename T>
+	requires std::is_enum_v<T>
+[[nodiscard]]
+static constexpr T NextStatsState(const T state)
+{
+	return static_cast<T>(std::to_underlying(state) + 1);
+}
 
 // in seconds
 #define SHOWNEXTLOCDELAY  4
@@ -1205,7 +1258,7 @@ int WI_fragSum(int playernum)
 	return frags;
 }
 
-static int dm_state;
+static DeathmatchStatsState dm_state;
 // CPhipps - short, dynamically allocated
 static short int** dm_frags; // frags matrix
 static short int* dm_totals; // totals by player
@@ -1227,7 +1280,7 @@ void WI_initDeathmatchStats()
 
 	state = WiState::StatCount; // We're doing stats
 	acceleratestage = 0;
-	dm_state = 1; // count how many times we've done a complete stat
+	dm_state = DeathmatchStatsState::StartPause; // count how many times we've done a complete stat
 
 	cnt_pause = TICRATE;
 
@@ -1278,7 +1331,7 @@ void WI_updateDeathmatchStats()
 
 	WI_updateAnimatedBack();
 
-	if(acceleratestage && dm_state != 4) // still ticking
+	if(acceleratestage && dm_state != DeathmatchStatsState::Done) // still ticking
 	{
 		acceleratestage = 0;
 
@@ -1295,11 +1348,11 @@ void WI_updateDeathmatchStats()
 		}
 
 		S_StartOptionalSound(g_sfx_inttot, SfxId::Barexp, false);
-		dm_state = 4; // we're done with all 4 (or all we have to do)
+		dm_state = DeathmatchStatsState::Done; // we're done with all 4 (or all we have to do)
 	}
 
 
-	if(dm_state == 2)
+	if(dm_state == DeathmatchStatsState::Frags)
 	{
 		if(!(bcnt & 3))
 			S_StartOptionalSound(g_sfx_inttic, SfxId::Pistol, false); // noise while counting
@@ -1342,10 +1395,10 @@ void WI_updateDeathmatchStats()
 		if(!stillticking)
 		{
 			S_StartOptionalSound(g_sfx_inttot, SfxId::Barexp, false);
-			dm_state++;
+			dm_state = DeathmatchStatsState::FragsPause;
 		}
 	}
-	else if(dm_state == 4)
+	else if(dm_state == DeathmatchStatsState::Done)
 	{
 		if(acceleratestage)
 		{
@@ -1357,11 +1410,11 @@ void WI_updateDeathmatchStats()
 				WI_initShowNextLoc();
 		}
 	}
-	else if(dm_state & 1)
+	else if(IsStatsPause(dm_state))
 	{
 		if(!--cnt_pause)
 		{
-			dm_state++;
+			dm_state = NextStatsState(dm_state);
 			cnt_pause = TICRATE;
 		}
 	}
@@ -1460,7 +1513,7 @@ static int* cnt_items;
 static int* cnt_secret;
 static int* cnt_frags;
 static int dofrags;
-static int ng_state;
+static NetgameStatsState ng_state;
 
 // ====================================================================
 // CPhipps - WI_endNetgameStats
@@ -1492,7 +1545,7 @@ void WI_initNetgameStats()
 
 	state = WiState::StatCount;
 	acceleratestage = 0;
-	ng_state = 1;
+	ng_state = NetgameStatsState::StartPause;
 
 	cnt_pause = TICRATE;
 
@@ -1528,7 +1581,7 @@ void WI_updateNetgameStats()
 
 	WI_updateAnimatedBack();
 
-	if(acceleratestage && ng_state != 10)
+	if(acceleratestage && ng_state != NetgameStatsState::Done)
 	{
 		acceleratestage = 0;
 
@@ -1545,10 +1598,10 @@ void WI_updateNetgameStats()
 				cnt_frags[i] = WI_fragSum(i); // we had frags
 		}
 		S_StartOptionalSound(g_sfx_inttot, SfxId::Barexp, false);
-		ng_state = 10;
+		ng_state = NetgameStatsState::Done;
 	}
 
-	if(ng_state == 2)
+	if(ng_state == NetgameStatsState::Kills)
 	{
 		if(!(bcnt & 3))
 			S_StartOptionalSound(g_sfx_inttic, SfxId::Pistol, false);
@@ -1571,10 +1624,10 @@ void WI_updateNetgameStats()
 		if(!stillticking)
 		{
 			S_StartOptionalSound(g_sfx_inttot, SfxId::Barexp, false);
-			ng_state++;
+			ng_state = NetgameStatsState::KillsPause;
 		}
 	}
-	else if(ng_state == 4)
+	else if(ng_state == NetgameStatsState::Items)
 	{
 		if(!(bcnt & 3))
 			S_StartOptionalSound(g_sfx_inttic, SfxId::Pistol, false);
@@ -1596,10 +1649,10 @@ void WI_updateNetgameStats()
 		if(!stillticking)
 		{
 			S_StartOptionalSound(g_sfx_inttot, SfxId::Barexp, false);
-			ng_state++;
+			ng_state = NetgameStatsState::ItemsPause;
 		}
 	}
-	else if(ng_state == 6)
+	else if(ng_state == NetgameStatsState::Secrets)
 	{
 		if(!(bcnt & 3))
 			S_StartOptionalSound(g_sfx_inttic, SfxId::Pistol, false);
@@ -1622,10 +1675,10 @@ void WI_updateNetgameStats()
 		if(!stillticking)
 		{
 			S_StartOptionalSound(g_sfx_inttot, SfxId::Barexp, false);
-			ng_state += 1 + 2 * !dofrags;
+			ng_state = dofrags ? NetgameStatsState::SecretsPause : NetgameStatsState::FragsPause; // without frags, skip their stage
 		}
 	}
-	else if(ng_state == 8)
+	else if(ng_state == NetgameStatsState::Frags)
 	{
 		if(!(bcnt & 3))
 			S_StartOptionalSound(g_sfx_inttic, SfxId::Pistol, false);
@@ -1648,10 +1701,10 @@ void WI_updateNetgameStats()
 		if(!stillticking)
 		{
 			S_StartOptionalSound(g_sfx_intnet, SfxId::Pldeth, false);
-			ng_state++;
+			ng_state = NetgameStatsState::FragsPause;
 		}
 	}
-	else if(ng_state == 10)
+	else if(ng_state == NetgameStatsState::Done)
 	{
 		if(acceleratestage)
 		{
@@ -1662,11 +1715,11 @@ void WI_updateNetgameStats()
 				WI_initShowNextLoc();
 		}
 	}
-	else if(ng_state & 1)
+	else if(IsStatsPause(ng_state))
 	{
 		if(!--cnt_pause)
 		{
-			ng_state++;
+			ng_state = NextStatsState(ng_state);
 			cnt_pause = TICRATE;
 		}
 	}
@@ -1749,7 +1802,7 @@ void WI_drawNetgameStats()
 		WI_drawTimeStats(plrs[me].stime / TICRATE, wbs->totaltimes / TICRATE, wbs->partime / TICRATE);
 }
 
-static int sp_state;
+static SingleStatsState sp_state;
 
 // ====================================================================
 // WI_initStats
@@ -1763,7 +1816,7 @@ void WI_initStats()
 {
 	state = WiState::StatCount;
 	acceleratestage = 0;
-	sp_state = 1;
+	sp_state = SingleStatsState::StartPause;
 
 	// CPhipps - allocate (awful code, I know, but saves changing it all) and initialise
 	*(cnt_kills = static_cast<int*>(Z_Malloc(sizeof(*cnt_kills)))) =
@@ -1788,7 +1841,7 @@ void WI_updateStats()
 
 	WI_updateAnimatedBack();
 
-	if(acceleratestage && sp_state != 10)
+	if(acceleratestage && sp_state != SingleStatsState::Done)
 	{
 		acceleratestage = 0;
 		cnt_kills[0] = WI_killPercent(me);
@@ -1799,10 +1852,10 @@ void WI_updateStats()
 		cnt_time = plrs[me].stime / TICRATE;
 		cnt_par = wbs->partime / TICRATE;
 		S_StartOptionalSound(g_sfx_inttot, SfxId::Barexp, false);
-		sp_state = 10;
+		sp_state = SingleStatsState::Done;
 	}
 
-	if(sp_state == 2)
+	if(sp_state == SingleStatsState::Kills)
 	{
 		cnt_kills[0] += 2;
 
@@ -1813,10 +1866,10 @@ void WI_updateStats()
 		{
 			cnt_kills[0] = WI_killPercent(me);
 			S_StartOptionalSound(g_sfx_inttot, SfxId::Barexp, false);
-			sp_state++;
+			sp_state = SingleStatsState::KillsPause;
 		}
 	}
-	else if(sp_state == 4)
+	else if(sp_state == SingleStatsState::Items)
 	{
 		cnt_items[0] += 2;
 
@@ -1827,10 +1880,10 @@ void WI_updateStats()
 		{
 			cnt_items[0] = WI_itemPercent(me);
 			S_StartOptionalSound(g_sfx_inttot, SfxId::Barexp, false);
-			sp_state++;
+			sp_state = SingleStatsState::ItemsPause;
 		}
 	}
-	else if(sp_state == 6)
+	else if(sp_state == SingleStatsState::Secrets)
 	{
 		cnt_secret[0] += 2;
 
@@ -1841,10 +1894,10 @@ void WI_updateStats()
 		{
 			cnt_secret[0] = WI_secretPercent(me);
 			S_StartOptionalSound(g_sfx_inttot, SfxId::Barexp, false);
-			sp_state++;
+			sp_state = SingleStatsState::SecretsPause;
 		}
 	}
-	else if(sp_state == 8)
+	else if(sp_state == SingleStatsState::Time)
 	{
 		if(!(bcnt & 3) && play_early_explosion) //e6y: do not play count sound after explosion sound
 			S_StartOptionalSound(g_sfx_inttic, SfxId::Pistol, false);
@@ -1890,11 +1943,11 @@ void WI_updateStats()
 
 				if(!modifiedgame) //e6y: do not play explosion sound if it was already played
 					S_StartOptionalSound(g_sfx_inttot, SfxId::Barexp, false);
-				sp_state++;
+				sp_state = SingleStatsState::TimePause;
 			}
 		}
 	}
-	else if(sp_state == 10)
+	else if(sp_state == SingleStatsState::Done)
 	{
 		if(acceleratestage)
 		{
@@ -1906,12 +1959,12 @@ void WI_updateStats()
 				WI_initShowNextLoc();
 		}
 	}
-	else if(sp_state & 1)
+	else if(IsStatsPause(sp_state))
 	{
 		play_early_explosion = true; //e6y
 		if(!--cnt_pause)
 		{
-			sp_state++;
+			sp_state = NextStatsState(sp_state);
 			cnt_pause = TICRATE;
 		}
 	}
