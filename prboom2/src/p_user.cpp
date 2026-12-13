@@ -1015,7 +1015,7 @@ void P_PlayerThink(player_t* player)
 					!= &states[std::to_underlying(StateId::HereticPhoenixup)]))
 			{
 				P_SetPsprite(player, PspNum::Weapon, StateId::HereticPhoenixready);
-				player->ammo[std::to_underlying(AmmoType::PhoenixRod)] -= USE_PHRD_AMMO_2;
+				player->ammo[std::to_underlying(AmmoType::PhoenixRod)] -= PhoenixRodAmmoPerShotLevel2;
 				player->refire = 0;
 			}
 			else if((player->readyweapon == WeaponType::Gauntlets)

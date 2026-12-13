@@ -5367,7 +5367,7 @@ raven_mobjinfo_t heretic_mobjinfo[std::to_underlying(MobjType::HereticCount)] = 
 		// MT_AMGWNDWIMPY
 		10,              // doomednum
 		StateId::HereticAmg1,  // spawnstate
-		AMMO_GWND_WIMPY, // spawnhealth
+		GoldWandAmmoWimpy, // spawnhealth
 		StateId::HereticNull,  // seestate
 		SfxId::None,        // seesound
 		8,               // reactiontime
@@ -5395,7 +5395,7 @@ raven_mobjinfo_t heretic_mobjinfo[std::to_underlying(MobjType::HereticCount)] = 
 		// MT_AMGWNDHEFTY
 		12,               // doomednum
 		StateId::HereticAmg21, // spawnstate
-		AMMO_GWND_HEFTY,  // spawnhealth
+		GoldWandAmmoHefty,  // spawnhealth
 		StateId::HereticNull,   // seestate
 		SfxId::None,         // seesound
 		8,                // reactiontime
@@ -5423,7 +5423,7 @@ raven_mobjinfo_t heretic_mobjinfo[std::to_underlying(MobjType::HereticCount)] = 
 		// MT_AMMACEWIMPY
 		13,              // doomednum
 		StateId::HereticAmm1,  // spawnstate
-		AMMO_MACE_WIMPY, // spawnhealth
+		MaceAmmoWimpy, // spawnhealth
 		StateId::HereticNull,  // seestate
 		SfxId::None,        // seesound
 		8,               // reactiontime
@@ -5451,7 +5451,7 @@ raven_mobjinfo_t heretic_mobjinfo[std::to_underlying(MobjType::HereticCount)] = 
 		// MT_AMMACEHEFTY
 		16,              // doomednum
 		StateId::HereticAmm2,  // spawnstate
-		AMMO_MACE_HEFTY, // spawnhealth
+		MaceAmmoHefty, // spawnhealth
 		StateId::HereticNull,  // seestate
 		SfxId::None,        // seesound
 		8,               // reactiontime
@@ -5479,7 +5479,7 @@ raven_mobjinfo_t heretic_mobjinfo[std::to_underlying(MobjType::HereticCount)] = 
 		// MT_AMCBOWWIMPY
 		18,              // doomednum
 		StateId::HereticAmc1,  // spawnstate
-		AMMO_CBOW_WIMPY, // spawnhealth
+		CrossbowAmmoWimpy, // spawnhealth
 		StateId::HereticNull,  // seestate
 		SfxId::None,        // seesound
 		8,               // reactiontime
@@ -5507,7 +5507,7 @@ raven_mobjinfo_t heretic_mobjinfo[std::to_underlying(MobjType::HereticCount)] = 
 		// MT_AMCBOWHEFTY
 		19,               // doomednum
 		StateId::HereticAmc21, // spawnstate
-		AMMO_CBOW_HEFTY,  // spawnhealth
+		CrossbowAmmoHefty,  // spawnhealth
 		StateId::HereticNull,   // seestate
 		SfxId::None,         // seesound
 		8,                // reactiontime
@@ -5535,7 +5535,7 @@ raven_mobjinfo_t heretic_mobjinfo[std::to_underlying(MobjType::HereticCount)] = 
 		// MT_AMSKRDWIMPY
 		20,               // doomednum
 		StateId::HereticAms11, // spawnstate
-		AMMO_SKRD_WIMPY,  // spawnhealth
+		SkullRodAmmoWimpy,  // spawnhealth
 		StateId::HereticNull,   // seestate
 		SfxId::None,         // seesound
 		8,                // reactiontime
@@ -5563,7 +5563,7 @@ raven_mobjinfo_t heretic_mobjinfo[std::to_underlying(MobjType::HereticCount)] = 
 		// MT_AMSKRDHEFTY
 		21,               // doomednum
 		StateId::HereticAms21, // spawnstate
-		AMMO_SKRD_HEFTY,  // spawnhealth
+		SkullRodAmmoHefty,  // spawnhealth
 		StateId::HereticNull,   // seestate
 		SfxId::None,         // seesound
 		8,                // reactiontime
@@ -5591,7 +5591,7 @@ raven_mobjinfo_t heretic_mobjinfo[std::to_underlying(MobjType::HereticCount)] = 
 		// MT_AMPHRDWIMPY
 		22,               // doomednum
 		StateId::HereticAmp11, // spawnstate
-		AMMO_PHRD_WIMPY,  // spawnhealth
+		PhoenixRodAmmoWimpy,  // spawnhealth
 		StateId::HereticNull,   // seestate
 		SfxId::None,         // seesound
 		8,                // reactiontime
@@ -5619,7 +5619,7 @@ raven_mobjinfo_t heretic_mobjinfo[std::to_underlying(MobjType::HereticCount)] = 
 		// MT_AMPHRDHEFTY
 		23,               // doomednum
 		StateId::HereticAmp21, // spawnstate
-		AMMO_PHRD_HEFTY,  // spawnhealth
+		PhoenixRodAmmoHefty,  // spawnhealth
 		StateId::HereticNull,   // seestate
 		SfxId::None,         // seesound
 		8,                // reactiontime
@@ -5647,7 +5647,7 @@ raven_mobjinfo_t heretic_mobjinfo[std::to_underlying(MobjType::HereticCount)] = 
 		// MT_AMBLSRWIMPY
 		54,               // doomednum
 		StateId::HereticAmb11, // spawnstate
-		AMMO_BLSR_WIMPY,  // spawnhealth
+		BlasterAmmoWimpy,  // spawnhealth
 		StateId::HereticNull,   // seestate
 		SfxId::None,         // seesound
 		8,                // reactiontime
@@ -5675,7 +5675,7 @@ raven_mobjinfo_t heretic_mobjinfo[std::to_underlying(MobjType::HereticCount)] = 
 		// MT_AMBLSRHEFTY
 		55,               // doomednum
 		StateId::HereticAmb21, // spawnstate
-		AMMO_BLSR_HEFTY,  // spawnhealth
+		BlasterAmmoHefty,  // spawnhealth
 		StateId::HereticNull,   // seestate
 		SfxId::None,         // seesound
 		8,                // reactiontime

@@ -207,7 +207,7 @@ weaponinfo_t wpnlev1info[std::to_underlying(WeaponType::Count)] = {
 		StateId::HereticGoldwandatk11, // atkstate
 		StateId::HereticGoldwandatk11, // holdatkstate
 		StateId::HereticNull,           // flashstate
-		USE_GWND_AMMO_1,          // ammopershot
+		GoldWandAmmoPerShot,          // ammopershot
 		WeaponIntFlag{},                        // intflags
 		WeaponFlag{}
 	},
@@ -220,7 +220,7 @@ weaponinfo_t wpnlev1info[std::to_underlying(WeaponType::Count)] = {
 		StateId::HereticCrbowatk11, // atkstate
 		StateId::HereticCrbowatk11, // holdatkstate
 		StateId::HereticNull,        // flashstate
-		USE_CBOW_AMMO_1,       // ammopershot
+		CrossbowAmmoPerShot,       // ammopershot
 		WeaponIntFlag{},                     // intflags
 		WeaponFlag{}
 	},
@@ -233,7 +233,7 @@ weaponinfo_t wpnlev1info[std::to_underlying(WeaponType::Count)] = {
 		StateId::HereticBlasteratk11, // atkstate
 		StateId::HereticBlasteratk13, // holdatkstate
 		StateId::HereticNull,          // flashstate
-		USE_BLSR_AMMO_1,         // ammopershot
+		BlasterAmmoPerShot,         // ammopershot
 		WeaponIntFlag{},                       // intflags
 		WeaponFlag{}
 	},
@@ -246,7 +246,7 @@ weaponinfo_t wpnlev1info[std::to_underlying(WeaponType::Count)] = {
 		StateId::HereticHornrodatk11, // atkstate
 		StateId::HereticHornrodatk11, // holdatkstate
 		StateId::HereticNull,          // flashstate
-		USE_SKRD_AMMO_1,         // ammopershot
+		SkullRodAmmoPerShot,         // ammopershot
 		WeaponIntFlag{},                       // intflags
 		WeaponFlag{}
 	},
@@ -259,7 +259,7 @@ weaponinfo_t wpnlev1info[std::to_underlying(WeaponType::Count)] = {
 		StateId::HereticPhoenixatk11, // atkstate
 		StateId::HereticPhoenixatk11, // holdatkstate
 		StateId::HereticNull,          // flashstate
-		USE_PHRD_AMMO_1,         // ammopershot
+		PhoenixRodAmmoPerShot,         // ammopershot
 		WeaponIntFlag{},                       // intflags
 		WeaponFlag::NoAutoFire
 	},
@@ -272,7 +272,7 @@ weaponinfo_t wpnlev1info[std::to_underlying(WeaponType::Count)] = {
 		StateId::HereticMaceatk11, // atkstate
 		StateId::HereticMaceatk12, // holdatkstate
 		StateId::HereticNull,       // flashstate
-		USE_MACE_AMMO_1,      // ammopershot
+		MaceAmmoPerShot,      // ammopershot
 		WeaponIntFlag{},                    // intflags
 		WeaponFlag{}
 	},
@@ -327,7 +327,7 @@ weaponinfo_t wpnlev2info[std::to_underlying(WeaponType::Count)] = {
 		StateId::HereticGoldwandatk21, // atkstate
 		StateId::HereticGoldwandatk21, // holdatkstate
 		StateId::HereticNull,           // flashstate
-		USE_GWND_AMMO_2,          // ammopershot
+		GoldWandAmmoPerShotLevel2,          // ammopershot
 		WeaponIntFlag{},                        // intflags
 		WeaponFlag{}
 	},
@@ -340,7 +340,7 @@ weaponinfo_t wpnlev2info[std::to_underlying(WeaponType::Count)] = {
 		StateId::HereticCrbowatk21, // atkstate
 		StateId::HereticCrbowatk21, // holdatkstate
 		StateId::HereticNull,        // flashstate
-		USE_CBOW_AMMO_2,       // ammopershot
+		CrossbowAmmoPerShotLevel2,       // ammopershot
 		WeaponIntFlag{},                     // intflags
 		WeaponFlag{}
 	},
@@ -353,7 +353,7 @@ weaponinfo_t wpnlev2info[std::to_underlying(WeaponType::Count)] = {
 		StateId::HereticBlasteratk21, // atkstate
 		StateId::HereticBlasteratk23, // holdatkstate
 		StateId::HereticNull,          // flashstate
-		USE_BLSR_AMMO_2,         // ammopershot
+		BlasterAmmoPerShotLevel2,         // ammopershot
 		WeaponIntFlag{},                       // intflags
 		WeaponFlag{}
 	},
@@ -366,7 +366,7 @@ weaponinfo_t wpnlev2info[std::to_underlying(WeaponType::Count)] = {
 		StateId::HereticHornrodatk21, // atkstate
 		StateId::HereticHornrodatk21, // holdatkstate
 		StateId::HereticNull,          // flashstate
-		USE_SKRD_AMMO_2,         // ammopershot
+		SkullRodAmmoPerShotLevel2,         // ammopershot
 		WeaponIntFlag{},                       // intflags
 		WeaponFlag{}
 	},
@@ -379,7 +379,7 @@ weaponinfo_t wpnlev2info[std::to_underlying(WeaponType::Count)] = {
 		StateId::HereticPhoenixatk21, // atkstate
 		StateId::HereticPhoenixatk22, // holdatkstate
 		StateId::HereticNull,          // flashstate
-		USE_PHRD_AMMO_2,         // ammopershot
+		PhoenixRodAmmoPerShotLevel2,         // ammopershot
 		WeaponIntFlag{},                       // intflags
 		WeaponFlag::NoAutoFire
 	},
@@ -392,7 +392,7 @@ weaponinfo_t wpnlev2info[std::to_underlying(WeaponType::Count)] = {
 		StateId::HereticMaceatk21, // atkstate
 		StateId::HereticMaceatk21, // holdatkstate
 		StateId::HereticNull,       // flashstate
-		USE_MACE_AMMO_2,      // ammopershot
+		MaceAmmoPerShotLevel2,      // ammopershot
 		WeaponIntFlag{},                    // intflags
 		WeaponFlag{}
 	},

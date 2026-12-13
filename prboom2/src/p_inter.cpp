@@ -1931,11 +1931,11 @@ static void Heretic_P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 				}
 				player->backpack = true;
 			}
-			P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::GoldWand), AMMO_GWND_WIMPY);
-			P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::Blaster), AMMO_BLSR_WIMPY);
-			P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::Crossbow), AMMO_CBOW_WIMPY);
-			P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::SkullRod), AMMO_SKRD_WIMPY);
-			P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::PhoenixRod), AMMO_PHRD_WIMPY);
+			P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::GoldWand), GoldWandAmmoWimpy);
+			P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::Blaster), BlasterAmmoWimpy);
+			P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::Crossbow), CrossbowAmmoWimpy);
+			P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::SkullRod), SkullRodAmmoWimpy);
+			P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::PhoenixRod), PhoenixRodAmmoWimpy);
 			P_SetMessage(player, HERETIC_TXT_ITEMBAGOFHOLDING, false);
 			break;
 		case SpriteId::HereticSpmp: // Item_SuperMap

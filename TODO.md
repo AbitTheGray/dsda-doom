@@ -7,6 +7,20 @@ We should end up with a library and an executable projects.
 Things below are noted for later.
 Nothing here is being worked on right now.
 
+## Approach notes
+
+Lessons from the cleanup series that will matter again, also once we start restructuring real C++ code.
+
+- **Convert by contiguous block or by file, not by name prefix.**
+  Grouping by prefix leaves blocks half converted: after `SORCBALL_`/`SORC_DEFENSE_` (`p_enemy.cpp`), `BOUNCE_TIME_UNIT`, `SORCFX4_RAPIDFIRE_TIME` and `SORCFX4_SPREAD_ANGLE` are still macros right below the new constants.
+- **Take an inventory before planning a series.**
+  A read-only script (in the scratch folder, not in the repo) that classifies every candidate - for `#define`s: a value, a function-like macro, used in `#if`/`#ifdef`/`defined()`, text or string - shows how much is real work and which items need a design rather than a mechanical change.
+  Rerun the same idea for later series (globals, `extern`s, C arrays).
+- **Parallel named constants may want to become one table keyed by an enum.**
+  E.g. the Heretic ammo values: `<Weapon>AmmoPerShot`/`<Weapon>AmmoPerShotLevel2` (keyed by weapon) and `<Weapon>AmmoWimpy`/`<Weapon>AmmoHefty` (keyed by ammo type) could be `constexpr` tables, as `CLAUDE.md` asks for tables.
+  This is a redesign, not a cleanup, and must respect DEHACKED: a patch writes into the runtime tables (`weaponinfo` via `Weapon N` / `Ammo per shot`, `mobjinfo` via `Thing N` / `Hit points`), while a constant used directly in code is never patched.
+  Upstream reads some values from the table and some from the constant (Heretic's fire functions in `p_pspr.cpp` subtract the constant, while `Heretic_P_CheckAmmo` reads `ammopershot` from `wpnlev1info`/`wpnlev2info`), so merging the two changes behaviour under patches.
+
 ## Tables left on C designators
 
 These still use clang's C99 designator extension (`[x] = ...`), because `EnumArray` / `DesignatedArray` do not fit them yet.
@@ -76,6 +90,10 @@ A `#define` that only names a value (a size, a speed, a coordinate, like the `TA
 A function-like `#define` becomes an `inline` (or `constexpr`) function.
 Sentinel values that share an `int` with real indices stay integers, e.g. `MOBJ_NULL`/`MOBJ_XX_PLAYER` (`hexen/sv_save.cpp`, written into the savegame's mobj references) and `LUMP_NOT_FOUND` (`w_wad.hpp`).
 Only what really has to be a macro (e.g. build configuration tested in `#if`, or text pasting) stays one.
+
+Method: add the new constant beside the old macro with a temporary `static_assert(std::is_same_v<decltype(OLD), std::remove_cv_t<decltype(New)>> && OLD == New)`, build, then switch the uses and delete both; the layout constants have no test coverage, so this is the proof that nothing changed.
+The assert cannot see precedence: a body without outer parentheses (e.g. `KORAX_BOLT_HEIGHT 48*FRACUNIT`) can bind differently as a variable, so read every use of such a macro.
+Done so far: `USE_*_AMMO_*` (`doomdef.hpp`, now `<Weapon>AmmoPerShot`/`<Weapon>AmmoPerShotLevel2`), `AMMO_*_WIMPY`/`_HEFTY` (`p_mobj.hpp`, `<Weapon>AmmoWimpy`/`<Weapon>AmmoHefty`), `SORCBALL_`/`SORC_DEFENSE_` (`p_enemy.cpp`), `STAIR_` (`p_floor.cpp`) and `CARRYFACTOR` (`p_spec.cpp`).
 
 ## Review keypad digits in typed input
 

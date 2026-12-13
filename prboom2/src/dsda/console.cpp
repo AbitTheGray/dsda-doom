@@ -488,7 +488,7 @@ static dboolean console_PlayerRemovePower(const char* command, const char* args)
 					!= &states[std::to_underlying(StateId::HereticPhoenixup)]))
 			{
 				P_SetPsprite(&target_player, PspNum::Weapon, StateId::HereticPhoenixready);
-				target_player.ammo[std::to_underlying(AmmoType::PhoenixRod)] -= USE_PHRD_AMMO_2;
+				target_player.ammo[std::to_underlying(AmmoType::PhoenixRod)] -= PhoenixRodAmmoPerShotLevel2;
 				target_player.refire = 0;
 			}
 			else if((target_player.readyweapon == WeaponType::Gauntlets)

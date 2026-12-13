@@ -106,3 +106,15 @@ separate keys.
 Code: `DemoEx_GetFeatures` in `prboom2/src/dsda/exdemo.cpp` sets the value
 (`Signature` in `prboom2/src/dsda/exdemo_signature.hpp`), and `dsda_WriteAnalysis`
 in `prboom2/src/dsda/analysis.cpp` writes it.
+
+## Heretic ignores a patched "Ammo per shot" when firing
+
+A DEHACKED `Weapon N` block can set `Ammo per shot`, which writes `weaponinfo[N].ammopershot`; in Heretic `weaponinfo` is `wpnlev1info`.
+Heretic reads that field only to decide whether the weapon has enough ammo (`Heretic_P_CheckAmmo`, also when picking a weapon to switch to).
+The fire functions subtract fixed amounts instead (`A_FireGoldWandPL1` and the others subtract `GoldWandAmmoPerShot` and so on, upstream's `USE_GWND_AMMO_1`...).
+So a patch that changes it changes when the weapon can fire, but not how much each shot uses: with `Ammo per shot = 5` the Gold Wand needs 5 ammo to fire and still uses 1 per shot.
+
+We keep this, as changing it would change behaviour under patches.
+Upstream could make the fire functions subtract `ammopershot`, as Doom's weapons do through `P_SubtractAmmo` for MBF21.
+
+Code: `Heretic_P_CheckAmmo` and the Heretic `A_Fire...` functions in `prboom2/src/p_pspr.cpp`; the patch is applied in `deh_procWeapon` (`prboom2/src/d_deh.cpp`).

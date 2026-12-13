@@ -30,6 +30,20 @@ enum struct MobjIntFlag : uint32_t
 };
 ENUM_FLAGS_FUNC(MobjIntFlag)
 
+// heretic: ammo in the small (wimpy) and large (hefty) pickup of each weapon.
+inline constexpr int32_t GoldWandAmmoWimpy = 10;
+inline constexpr int32_t GoldWandAmmoHefty = 50;
+inline constexpr int32_t CrossbowAmmoWimpy = 5;
+inline constexpr int32_t CrossbowAmmoHefty = 20;
+inline constexpr int32_t BlasterAmmoWimpy = 10;
+inline constexpr int32_t BlasterAmmoHefty = 25;
+inline constexpr int32_t SkullRodAmmoWimpy = 20;
+inline constexpr int32_t SkullRodAmmoHefty = 100;
+inline constexpr int32_t PhoenixRodAmmoWimpy = 1;
+inline constexpr int32_t PhoenixRodAmmoHefty = 10;
+inline constexpr int32_t MaceAmmoWimpy = 20;
+inline constexpr int32_t MaceAmmoHefty = 100;
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -328,19 +342,6 @@ void P_ExplodeMissile(mobj_t*);        // killough
 void P_RemoveMonsters();
 
 // heretic
-
-#define AMMO_GWND_WIMPY 10
-#define AMMO_GWND_HEFTY 50
-#define AMMO_CBOW_WIMPY 5
-#define AMMO_CBOW_HEFTY 20
-#define AMMO_BLSR_WIMPY 10
-#define AMMO_BLSR_HEFTY 25
-#define AMMO_SKRD_WIMPY 20
-#define AMMO_SKRD_HEFTY 100
-#define AMMO_PHRD_WIMPY 1
-#define AMMO_PHRD_HEFTY 10
-#define AMMO_MACE_WIMPY 20
-#define AMMO_MACE_HEFTY 100
 
 extern mobj_t* MissileMobj;
 

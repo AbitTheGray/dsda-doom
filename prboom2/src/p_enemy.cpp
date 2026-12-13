@@ -7589,11 +7589,11 @@ extern "C" void A_IceGuyMissileExplode(mobj_t* actor)
 //              args[0]                 If set, don't play the bounce sound when bouncing
 //============================================================================
 
-#define SORCBALL_INITIAL_SPEED 		7
-#define SORCBALL_TERMINAL_SPEED		25
-#define SORCBALL_SPEED_ROTATIONS 	5
-#define SORC_DEFENSE_TIME			255
-#define SORC_DEFENSE_HEIGHT			45
+static constexpr int32_t SorcBallInitialSpeed = 7;
+static constexpr int32_t SorcBallTerminalSpeed = 25;
+static constexpr int32_t SorcBallSpeedRotations = 5;
+static constexpr int32_t SorcDefenseTime = 255;
+static constexpr int32_t SorcDefenseHeight = 45;
 #define BOUNCE_TIME_UNIT			(TICRATE/2)
 #define SORCFX4_RAPIDFIRE_TIME		(6*3)   // 3 seconds
 #define SORCFX4_SPREAD_ANGLE		20
@@ -7638,7 +7638,7 @@ extern "C" void A_SorcSpinBalls(mobj_t* actor)
 	A_SlowBalls(actor);
 	actor->special_args[0] = 0; // Currently no defense
 	actor->special_args[3] = std::to_underlying(SorcererBallMode::Normal);
-	actor->special_args[4] = SORCBALL_INITIAL_SPEED; // Initial orbit speed
+	actor->special_args[4] = SorcBallInitialSpeed; // Initial orbit speed
 	actor->special1.i = ANG1;
 	z = actor->z - actor->floorclip + actor->info->height;
 
@@ -7702,7 +7702,7 @@ extern "C" void A_SorcBallOrbit(mobj_t* actor)
 			break;
 		case SorcererBallMode::Stopping: // Balls stopping
 			if((parent->special2.i == std::to_underlying(actor->type)) &&
-				(parent->special_args[1] > SORCBALL_SPEED_ROTATIONS) &&
+				(parent->special_args[1] > SorcBallSpeedRotations) &&
 				(abs((int)angle - (int)(parent->angle >> ANGLETOFINESHIFT)) <
 					(30 << 5)))
 			{
@@ -7777,7 +7777,7 @@ extern "C" void A_SorcBallOrbit(mobj_t* actor)
 			break;
 	}
 
-	if((angle < prevangle) && (parent->special_args[4] == SORCBALL_TERMINAL_SPEED))
+	if((angle < prevangle) && (parent->special_args[4] == SorcBallTerminalSpeed))
 	{
 		parent->special_args[1]++; // Bump rotation counter
 		// Completed full rotation - make woosh sound
@@ -7794,13 +7794,13 @@ extern "C" void A_SorcBallOrbit(mobj_t* actor)
 extern "C" void A_SpeedBalls(mobj_t* actor)
 {
 	actor->special_args[3] = std::to_underlying(SorcererBallMode::Accelerate);         // speed mode
-	actor->special_args[2] = SORCBALL_TERMINAL_SPEED; // target speed
+	actor->special_args[2] = SorcBallTerminalSpeed; // target speed
 }
 
 extern "C" void A_SlowBalls(mobj_t* actor)
 {
 	actor->special_args[3] = std::to_underlying(SorcererBallMode::Decelerate);        // slow mode
-	actor->special_args[2] = SORCBALL_INITIAL_SPEED; // target speed
+	actor->special_args[2] = SorcBallInitialSpeed; // target speed
 }
 
 extern "C" void A_StopBalls(mobj_t* actor)
@@ -7835,7 +7835,7 @@ extern "C" void A_AccelBalls(mobj_t* actor)
 	else
 	{
 		sorc->special_args[3] = std::to_underlying(SorcererBallMode::Normal);
-		if(sorc->special_args[4] >= SORCBALL_TERMINAL_SPEED)
+		if(sorc->special_args[4] >= SorcBallTerminalSpeed)
 		{
 			// Reached terminal velocity - stop balls
 			A_StopBalls(sorc);
@@ -7886,10 +7886,10 @@ extern "C" void A_CastSorcererSpell(mobj_t* actor)
 			break;
 		case MobjType::HexenSorcball2: // Defensive
 			z = parent->z - parent->floorclip +
-				SORC_DEFENSE_HEIGHT * FRACUNIT;
+				SorcDefenseHeight * FRACUNIT;
 			mo = P_SpawnMobj(actor->x, actor->y, z, MobjType::HexenSorcfx2);
 			parent->flags2 |= MobjFlag2::Reflective | MobjFlag2::Invulnerable;
-			parent->special_args[0] = SORC_DEFENSE_TIME;
+			parent->special_args[0] = SorcDefenseTime;
 			if(mo)
 				P_SetTarget(&mo->target, parent);
 			break;
@@ -7979,7 +7979,7 @@ extern "C" void A_SorcOffense2(mobj_t* actor)
 extern "C" void A_SorcBossAttack(mobj_t* actor)
 {
 	actor->special_args[3] = std::to_underlying(SorcererBallMode::Accelerate);
-	actor->special_args[2] = SORCBALL_INITIAL_SPEED;
+	actor->special_args[2] = SorcBallInitialSpeed;
 }
 
 extern "C" void A_SpawnFizzle(mobj_t* actor)
@@ -8082,7 +8082,7 @@ extern "C" void A_SorcFX2Orbit(mobj_t* actor)
 		angle = ((angle_t)actor->special1.i) >> ANGLETOFINESHIFT;
 		x = parent->x + FixedMul(dist, finecosine[angle]);
 		y = parent->y + FixedMul(dist, finesine[angle]);
-		z = parent->z - parent->floorclip + SORC_DEFENSE_HEIGHT * FRACUNIT;
+		z = parent->z - parent->floorclip + SorcDefenseHeight * FRACUNIT;
 		z += FixedMul(15 * FRACUNIT, finecosine[angle]);
 		// Spawn trailer
 		P_SpawnMobj(x, y, z, MobjType::HexenSorcfx2T1);
@@ -8093,7 +8093,7 @@ extern "C" void A_SorcFX2Orbit(mobj_t* actor)
 		angle = ((angle_t)actor->special1.i) >> ANGLETOFINESHIFT;
 		x = parent->x + FixedMul(dist, finecosine[angle]);
 		y = parent->y + FixedMul(dist, finesine[angle]);
-		z = parent->z - parent->floorclip + SORC_DEFENSE_HEIGHT * FRACUNIT;
+		z = parent->z - parent->floorclip + SorcDefenseHeight * FRACUNIT;
 		z += FixedMul(20 * FRACUNIT, finesine[angle]);
 		// Spawn trailer
 		P_SpawnMobj(x, y, z, MobjType::HexenSorcfx2T1);

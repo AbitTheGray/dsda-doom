@@ -3720,7 +3720,7 @@ static constexpr int32_t ScrollShift = 5;
 
 // Factor to scale scrolling effect into mobj-carrying properties = 3/32.
 // (This is so scrolling floors and objects on them can move at same speed.)
-#define CARRYFACTOR ((fixed_t)(FRACUNIT*.09375))
+static constexpr fixed_t CarryFactor = static_cast<fixed_t>(FRACUNIT * .09375);
 
 extern "C" void P_SpawnCompatibleScroller(line_t* l, int i)
 {
@@ -3770,8 +3770,8 @@ extern "C" void P_SpawnCompatibleScroller(line_t* l, int i)
 		// fallthrough
 
 		case 252: // carry objects on floor
-			dx = FixedMul(dx, CARRYFACTOR);
-			dy = FixedMul(dy, CARRYFACTOR);
+			dx = FixedMul(dx, CarryFactor);
+			dy = FixedMul(dy, CarryFactor);
 			FIND_SECTORS(id_p, l->special_args[0])
 				dsda_AddControlFloorCarryScroller(dx, dy, control, *id_p, accel, 0);
 			break;
@@ -3937,8 +3937,8 @@ extern "C" void P_SpawnZDoomScroller(line_t* l, int i)
 			if(l->special_args[2] > 0)
 			{
 				// carry objects on the floor
-				dx = FixedMul(dx, CARRYFACTOR);
-				dy = FixedMul(dy, CARRYFACTOR);
+				dx = FixedMul(dx, CarryFactor);
+				dy = FixedMul(dy, CarryFactor);
 				FIND_SECTORS(id_p, l->special_args[0])
 					dsda_AddControlFloorCarryScroller(dx, dy, control, *id_p, accel, 0);
 

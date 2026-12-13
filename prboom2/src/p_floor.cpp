@@ -1564,15 +1564,15 @@ int EV_DoFloorAndCeiling(line_t* line, byte* args, dboolean raise)
 	return (floor | ceiling);
 }
 
-#define STAIR_SECTOR_TYPE       26
-#define STAIR_QUEUE_SIZE        32
+static constexpr int32_t StairSectorType = 26;
+static constexpr int32_t StairQueueSize = 32;
 
 struct
 {
 	sector_t* sector;
 	int type;
 	int height;
-} StairQueue[STAIR_QUEUE_SIZE];
+} StairQueue[StairQueueSize];
 
 static int QueueHead;
 static int QueueTail;
@@ -1588,7 +1588,7 @@ static int StartHeight;
 
 static void QueueStairSector(sector_t* sec, int type, int height)
 {
-	if((QueueTail + 1) % STAIR_QUEUE_SIZE == QueueHead)
+	if((QueueTail + 1) % StairQueueSize == QueueHead)
 	{
 		Log::Fatal("BuildStairs:  Too many branches located.\n");
 	}
@@ -1596,7 +1596,7 @@ static void QueueStairSector(sector_t* sec, int type, int height)
 	StairQueue[QueueTail].type = type;
 	StairQueue[QueueTail].height = height;
 
-	QueueTail = (QueueTail + 1) % STAIR_QUEUE_SIZE;
+	QueueTail = (QueueTail + 1) % StairQueueSize;
 }
 
 static sector_t* DequeueStairSector(int* type, int* height)
@@ -1611,7 +1611,7 @@ static sector_t* DequeueStairSector(int* type, int* height)
 	*type = StairQueue[QueueHead].type;
 	*height = StairQueue[QueueHead].height;
 	sec = StairQueue[QueueHead].sector;
-	QueueHead = (QueueHead + 1) % STAIR_QUEUE_SIZE;
+	QueueHead = (QueueHead + 1) % StairQueueSize;
 
 	return sec;
 }
@@ -1673,7 +1673,7 @@ static void ProcessStairSector(sector_t* sec, int type, int height,
 			continue;
 		}
 		tsec = (sec->lines[i])->frontsector;
-		if(tsec->special == type + STAIR_SECTOR_TYPE && !tsec->floordata && !tsec->ceilingdata
+		if(tsec->special == type + StairSectorType && !tsec->floordata && !tsec->ceilingdata
 			&& tsec->floorpic == Texture && tsec->validcount != validcount)
 		{
 			QueueStairSector(tsec, type ^ 1, height);
@@ -1681,7 +1681,7 @@ static void ProcessStairSector(sector_t* sec, int type, int height,
 			//tsec->special = 0;
 		}
 		tsec = (sec->lines[i])->backsector;
-		if(tsec->special == type + STAIR_SECTOR_TYPE && !tsec->floordata && !tsec->ceilingdata
+		if(tsec->special == type + StairSectorType && !tsec->floordata && !tsec->ceilingdata
 			&& tsec->floorpic == Texture && tsec->validcount != validcount)
 		{
 			QueueStairSector(tsec, type ^ 1, height);

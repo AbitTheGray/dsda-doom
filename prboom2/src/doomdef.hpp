@@ -193,6 +193,20 @@ inline constexpr char ToChar(const KeyCode key)
 	return static_cast<char>(std::to_underlying(key));
 }
 
+// heretic: ammo each weapon uses per shot, normally and powered up by the Tome of Power (weapon level 2).
+inline constexpr int32_t GoldWandAmmoPerShot = 1;
+inline constexpr int32_t GoldWandAmmoPerShotLevel2 = 1;
+inline constexpr int32_t CrossbowAmmoPerShot = 1;
+inline constexpr int32_t CrossbowAmmoPerShotLevel2 = 1;
+inline constexpr int32_t BlasterAmmoPerShot = 1;
+inline constexpr int32_t BlasterAmmoPerShotLevel2 = 5;
+inline constexpr int32_t SkullRodAmmoPerShot = 1;
+inline constexpr int32_t SkullRodAmmoPerShotLevel2 = 5;
+inline constexpr int32_t PhoenixRodAmmoPerShot = 1;
+inline constexpr int32_t PhoenixRodAmmoPerShotLevel2 = 1;
+inline constexpr int32_t MaceAmmoPerShot = 1;
+inline constexpr int32_t MaceAmmoPerShotLevel2 = 5;
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -365,14 +379,14 @@ enum struct WeaponType : int32_t
 	Chainsaw,
 	Supershotgun,
 
-	// heretic
+	// heretic (upstream's abbreviation in the comment)
 	Staff = 0,
-	GoldWand,
-	Crossbow,
-	Blaster,
-	SkullRod,
-	PhoenixRod,
-	Mace,
+	GoldWand,   // GWND
+	Crossbow,   // CBOW
+	Blaster,    // BLSR
+	SkullRod,   // SKRD
+	PhoenixRod, // PHRD
+	Mace,       // MACE
 	Gauntlets,
 	Beak,
 
@@ -396,13 +410,13 @@ enum struct AmmoType : int32_t
 	Misl,  // Missile launcher.
 	DoomCount,
 
-	// heretic
-	GoldWand = 0,
-	Crossbow,
-	Blaster,
-	SkullRod,
-	PhoenixRod,
-	Mace,
+	// heretic (upstream's abbreviation in the comment)
+	GoldWand = 0, // GWND
+	Crossbow,     // CBOW
+	Blaster,      // BLSR
+	SkullRod,     // SKRD
+	PhoenixRod,   // PHRD
+	Mace,         // MACE
 	HereticCount,
 
 	Count = HereticCount,
@@ -486,19 +500,6 @@ enum struct FloorType : int32_t
 	Lava,
 	Sludge
 };
-
-#define USE_GWND_AMMO_1 1
-#define USE_GWND_AMMO_2 1
-#define USE_CBOW_AMMO_1 1
-#define USE_CBOW_AMMO_2 1
-#define USE_BLSR_AMMO_1 1
-#define USE_BLSR_AMMO_2 5
-#define USE_SKRD_AMMO_1 1
-#define USE_SKRD_AMMO_2 5
-#define USE_PHRD_AMMO_1 1
-#define USE_PHRD_AMMO_2 1
-#define USE_MACE_AMMO_1 1
-#define USE_MACE_AMMO_2 5
 
 #define TOCENTER -8
 
