@@ -44,8 +44,8 @@ extern dboolean deh_pars;
 // This is supposedly ignored for commercial
 //  release (aka DOOM II), which had 34 maps
 //  in one episode. So there.
-#define NUMEPISODES 4
-#define NUMMAPS     9
+static constexpr int32_t NumEpisodes = 4;
+static constexpr int32_t NumMaps = 9;
 
 
 // GLOBAL LOCATIONS
@@ -146,7 +146,7 @@ typedef struct
 } wi_anim_t;
 
 
-static point_t lnodes[NUMEPISODES][NUMMAPS] =
+static point_t lnodes[NumEpisodes][NumMaps] =
 {
 	// Episode 0 World Map
 	{
@@ -231,14 +231,14 @@ static wi_anim_t epsd2animinfo[] =
 	{AnimType::Always, TicRate / 4, 3, {40, 0}}
 };
 
-static int NUMANIMS[NUMEPISODES] =
+static int NUMANIMS[NumEpisodes] =
 {
 	sizeof(epsd0animinfo) / sizeof(wi_anim_t),
 	sizeof(epsd1animinfo) / sizeof(wi_anim_t),
 	sizeof(epsd2animinfo) / sizeof(wi_anim_t)
 };
 
-static wi_anim_t* anims[NUMEPISODES] =
+static wi_anim_t* anims[NumEpisodes] =
 {
 	epsd0animinfo,
 	epsd1animinfo,
@@ -253,7 +253,7 @@ static wi_anim_t* anims[NUMEPISODES] =
 //
 // Locally used stuff.
 //
-#define FB 0
+static constexpr int32_t FrameBuffer = 0;
 
 
 // The stages of the three stats screens.
@@ -318,7 +318,7 @@ static constexpr T NextStatsState(const T state)
 }
 
 // in seconds
-#define SHOWNEXTLOCDELAY  4
+static constexpr int32_t ShowNextLocDelay = 4;
 
 
 // used to accelerate or skip a stage
@@ -409,7 +409,6 @@ const char *exitpic, *enterpic;
 
 static void WI_endDeathmatchStats();
 static void WI_endNetgameStats();
-#define WI_endStats WI_endNetgameStats
 
 /* ====================================================================
  * WI_levelNameLump
@@ -491,10 +490,10 @@ static void WI_slamBackground()
 	V_ClearBorder();
 
 	// background
-	V_DrawNamePatchFS(0, 0, FB, name, ColorRange::Default, PatchTranslation::Stretch);
+	V_DrawNamePatchFS(0, 0, FrameBuffer, name, ColorRange::Default, PatchTranslation::Stretch);
 }
 
-#define SPACEWIDTH 4
+static constexpr int32_t SpaceWidth = 4;
 
 static void WI_DrawString(int cx, int cy, const char* ch)
 {
@@ -510,7 +509,7 @@ static void WI_DrawString(int cx, int cy, const char* ch)
 		c = toupper(c) - HU_FONTSTART;
 		if(c < 0 || c > HU_FONTSIZE)
 		{
-			width += SPACEWIDTH; // space
+			width += SpaceWidth; // space
 			continue;
 		}
 		width += hud_font.font[c].width;
@@ -525,7 +524,7 @@ static void WI_DrawString(int cx, int cy, const char* ch)
 		c = toupper(c) - HU_FONTSTART;
 		if(c < 0 || c > HU_FONTSIZE)
 		{
-			cx += SPACEWIDTH; // space
+			cx += SpaceWidth; // space
 			continue;
 		}
 		w = hud_font.font[c].width;
@@ -575,7 +574,7 @@ void WI_drawLF()
 
 		// CPhipps - patch drawing updated
 		V_DrawNamePatchFS((320 - V_NamePatchWidth(lname)) / 2, y,
-			FB, lname, ColorRange::Default, PatchTranslation::Stretch);
+			FrameBuffer, lname, ColorRange::Default, PatchTranslation::Stretch);
 
 		y += (5 * V_NamePatchHeight(lname)) / 4;
 	}
@@ -590,7 +589,7 @@ void WI_drawLF()
 	// CPhipps - patch drawing updated
 	// draw "Finished!"
 	V_DrawNamePatch((320 - V_NamePatchWidth(finished))/2, y,
-		FB, finished, ColorRange::Default, PatchTranslation::Stretch);
+		FrameBuffer, finished, ColorRange::Default, PatchTranslation::Stretch);
 }
 
 
@@ -612,7 +611,7 @@ void WI_drawEL()
 	// draw "Entering"
 	// CPhipps - patch drawing updated
 	V_DrawNamePatch((320 - V_NamePatchWidth(entering)) / 2,
-		y, FB, entering, ColorRange::Default, PatchTranslation::Stretch);
+		y, FrameBuffer, entering, ColorRange::Default, PatchTranslation::Stretch);
 
 	y += (5 * V_NamePatchHeight(entering)) / 4;
 
@@ -642,7 +641,7 @@ void WI_drawEL()
 
 		// CPhipps - patch drawing updated
 		// draw level
-		V_DrawNamePatchFS((320 - V_NamePatchWidth(lname)) / 2, y, FB,
+		V_DrawNamePatchFS((320 - V_NamePatchWidth(lname)) / 2, y, FrameBuffer,
 			lname, ColorRange::Default, PatchTranslation::Stretch);
 
 		y += (5 * V_NamePatchHeight(lname)) / 4;
@@ -703,7 +702,7 @@ WI_drawOnLnode // draw stuff at a location by episode/map#
 	{
 		// CPhipps - patch drawing updated
 		V_DrawNamePatch(lnodes[wbs->epsd][n].x, lnodes[wbs->epsd][n].y,
-			FB, c[i], ColorRange::Default, PatchTranslation::Stretch);
+			FrameBuffer, c[i], ColorRange::Default, PatchTranslation::Stretch);
 	}
 	else
 	{
@@ -842,7 +841,7 @@ void WI_drawAnimatedBack()
 	{
 		a = &anims[1][7];
 
-		V_DrawNumPatch(a->loc.x, a->loc.y, FB, a->p[2].lumpnum, ColorRange::Default, PatchTranslation::Stretch);
+		V_DrawNumPatch(a->loc.x, a->loc.y, FrameBuffer, a->p[2].lumpnum, ColorRange::Default, PatchTranslation::Stretch);
 	}
 
 	for(i = 0; i < NUMANIMS[wbs->epsd]; i++)
@@ -851,7 +850,7 @@ void WI_drawAnimatedBack()
 
 		if(a->ctr >= 0)
 			// CPhipps - patch drawing updated
-			V_DrawNumPatch(a->loc.x, a->loc.y, FB, a->p[a->ctr].lumpnum, ColorRange::Default, PatchTranslation::Stretch);
+			V_DrawNumPatch(a->loc.x, a->loc.y, FrameBuffer, a->p[a->ctr].lumpnum, ColorRange::Default, PatchTranslation::Stretch);
 	}
 }
 
@@ -905,14 +904,14 @@ static int WI_drawNum(int x, int y, int n, int digits)
 	{
 		x -= fontwidth;
 		// CPhipps - patch drawing updated
-		V_DrawNumPatch(x, y, FB, num[ n % 10 ].lumpnum, ColorRange::Default, PatchTranslation::Stretch);
+		V_DrawNumPatch(x, y, FrameBuffer, num[ n % 10 ].lumpnum, ColorRange::Default, PatchTranslation::Stretch);
 		n /= 10;
 	}
 
 	// draw a minus sign if necessary
 	if(neg)
 		// CPhipps - patch drawing updated
-		V_DrawNamePatch(x-=8, y, FB, wiminus, ColorRange::Default, PatchTranslation::Stretch);
+		V_DrawNamePatch(x-=8, y, FrameBuffer, wiminus, ColorRange::Default, PatchTranslation::Stretch);
 
 	return x;
 }
@@ -932,7 +931,7 @@ static void WI_drawPercent(int x, int y, int p)
 		return;
 
 	// CPhipps - patch drawing updated
-	V_DrawNamePatch(x, y, FB, percent, ColorRange::Default, PatchTranslation::Stretch);
+	V_DrawNamePatch(x, y, FrameBuffer, percent, ColorRange::Default, PatchTranslation::Stretch);
 	WI_drawNum(x, y, p, -1);
 }
 
@@ -965,12 +964,12 @@ static void WI_drawTime(int x, int y, int t)
 			// draw
 			if(t)
 				// CPhipps - patch drawing updated
-				V_DrawNamePatch(x, y, FB, colon, ColorRange::Default, PatchTranslation::Stretch);
+				V_DrawNamePatch(x, y, FrameBuffer, colon, ColorRange::Default, PatchTranslation::Stretch);
 			else break;
 		}
 	else // "sucks" (maybe should be "addicted", even I've never had a 100 hour game ;)
 		V_DrawNamePatch(x - V_NamePatchWidth(sucks),
-		y, FB, sucks, ColorRange::Default, PatchTranslation::Stretch);
+		y, FrameBuffer, sucks, ColorRange::Default, PatchTranslation::Stretch);
 }
 
 
@@ -989,14 +988,19 @@ void WI_End()
 	else if(netgame)
 		WI_endNetgameStats();
 	else
-		WI_endStats();
+		WI_endNetgameStats(); // the single-player stats use the same buffers
 }
 
-#define WI_LONGER_NOW_ENTERING (allow_incompatibility && gamemode == GameMode::Commercial && !netgame)
+// Doom II shows "Now entering" longer, outside demos and net games.
+[[nodiscard]]
+static bool LongerNowEntering()
+{
+	return allow_incompatibility && gamemode == GameMode::Commercial && !netgame;
+}
 
 void WI_wait()
 {
-	if(WI_LONGER_NOW_ENTERING && !F_ShowCast())
+	if(LongerNowEntering() && !F_ShowCast())
 		cnt = TicRate + 10;
 	else
 		cnt = 10;
@@ -1026,10 +1030,10 @@ void WI_initNoState()
 
 static void WI_drawTimeStats(int cnt_time, int cnt_total_time, int cnt_par)
 {
-	V_DrawNamePatch(SingleTimeX, SingleTimeY, FB, time1, ColorRange::Default, PatchTranslation::Stretch);
+	V_DrawNamePatch(SingleTimeX, SingleTimeY, FrameBuffer, time1, ColorRange::Default, PatchTranslation::Stretch);
 	WI_drawTime(320 / 2 - SingleTimeX, SingleTimeY, cnt_time);
 
-	V_DrawNamePatch(SingleTimeX, (SingleTimeY+200)/2, FB, total, ColorRange::Default, PatchTranslation::Stretch);
+	V_DrawNamePatch(SingleTimeX, (SingleTimeY+200)/2, FrameBuffer, total, ColorRange::Default, PatchTranslation::Stretch);
 	WI_drawTime(320 / 2 - SingleTimeX, (SingleTimeY + 200) / 2, cnt_total_time);
 
 	// Ty 04/11/98: redid logic: should skip only if with pwad but
@@ -1049,7 +1053,7 @@ static void WI_drawTimeStats(int cnt_time, int cnt_total_time, int cnt_par)
 			display_count =
 				wbs->fake_partime && cnt_par >= 0 ? wbs->fake_partime / TicRate : cnt_par;
 
-			V_DrawNamePatch(320/2 + SingleTimeX, SingleTimeY, FB, par, ColorRange::Default, PatchTranslation::Stretch);
+			V_DrawNamePatch(320/2 + SingleTimeX, SingleTimeY, FrameBuffer, par, ColorRange::Default, PatchTranslation::Stretch);
 			WI_drawTime(320 - SingleTimeX, SingleTimeY, display_count);
 		}
 	}
@@ -1067,7 +1071,7 @@ void WI_updateNoState()
 {
 	WI_updateAnimatedBack();
 
-	if(!--cnt || (WI_LONGER_NOW_ENTERING && acceleratestage))
+	if(!--cnt || (LongerNowEntering() && acceleratestage))
 		G_WorldDone();
 }
 
@@ -1123,7 +1127,7 @@ void WI_initShowNextLoc()
 	if(compatibility_level == CompLevel::Tasdoom)
 		cnt = 60;
 	else
-		cnt = SHOWNEXTLOCDELAY * TicRate;
+		cnt = ShowNextLocDelay * TicRate;
 
 	WI_initAnimatedBack(true);
 }
@@ -1434,10 +1438,10 @@ void WI_drawDeathmatchStats()
 
 	// draw stat titles (top line)
 	V_DrawNamePatch(DeathmatchTotalsX-V_NamePatchWidth(total)/2,
-		DeathmatchMatrixY-SpacingY+10, FB, total, ColorRange::Default, PatchTranslation::Stretch);
+		DeathmatchMatrixY-SpacingY+10, FrameBuffer, total, ColorRange::Default, PatchTranslation::Stretch);
 
-	V_DrawNamePatch(DeathmatchKillersX, DeathmatchKillersY, FB, killers, ColorRange::Default, PatchTranslation::Stretch);
-	V_DrawNamePatch(DeathmatchVictimsX, DeathmatchVictimsY, FB, victims, ColorRange::Default, PatchTranslation::Stretch);
+	V_DrawNamePatch(DeathmatchKillersX, DeathmatchKillersY, FrameBuffer, killers, ColorRange::Default, PatchTranslation::Stretch);
+	V_DrawNamePatch(DeathmatchVictimsX, DeathmatchVictimsY, FrameBuffer, victims, ColorRange::Default, PatchTranslation::Stretch);
 
 	// draw P?
 	x = DeathmatchMatrixX + DeathmatchSpacingX;
@@ -1449,18 +1453,18 @@ void WI_drawDeathmatchStats()
 		{
 			//int trans = playernumtotrans[i];
 			V_DrawNamePatch(x-halfface, DeathmatchMatrixY - SpacingY,
-				FB, facebackp, i ? static_cast<ColorRange>(std::to_underlying(ColorRange::Limit) + i) : ColorRange::Default,
+				FrameBuffer, facebackp, i ? static_cast<ColorRange>(std::to_underlying(ColorRange::Limit) + i) : ColorRange::Default,
 				(i ? PatchTranslation::Stretch | PatchTranslation::Trans : PatchTranslation::Stretch));
 			V_DrawNamePatch(DeathmatchMatrixX-halfface, y,
-				FB, facebackp, i ? static_cast<ColorRange>(std::to_underlying(ColorRange::Limit) + i) : ColorRange::Default,
+				FrameBuffer, facebackp, i ? static_cast<ColorRange>(std::to_underlying(ColorRange::Limit) + i) : ColorRange::Default,
 				(i ? PatchTranslation::Stretch | PatchTranslation::Trans : PatchTranslation::Stretch));
 
 			if(i == me)
 			{
 				V_DrawNamePatch(x-halfface, DeathmatchMatrixY - SpacingY,
-					FB, bstar, ColorRange::Default, PatchTranslation::Stretch);
+					FrameBuffer, bstar, ColorRange::Default, PatchTranslation::Stretch);
 				V_DrawNamePatch(DeathmatchMatrixX-halfface, y,
-					FB, star, ColorRange::Default, PatchTranslation::Stretch);
+					FrameBuffer, star, ColorRange::Default, PatchTranslation::Stretch);
 			}
 		}
 		x += DeathmatchSpacingX;
@@ -1745,17 +1749,17 @@ void WI_drawNetgameStats()
 
 	// draw stat titles (top line)
 	V_DrawNamePatch(NetgameStatsX()+NetgameSpacingX-V_NamePatchWidth(kills),
-		NetgameStatsY, FB, kills, ColorRange::Default, PatchTranslation::Stretch);
+		NetgameStatsY, FrameBuffer, kills, ColorRange::Default, PatchTranslation::Stretch);
 
 	V_DrawNamePatch(NetgameStatsX()+2*NetgameSpacingX-V_NamePatchWidth(items),
-		NetgameStatsY, FB, items, ColorRange::Default, PatchTranslation::Stretch);
+		NetgameStatsY, FrameBuffer, items, ColorRange::Default, PatchTranslation::Stretch);
 
 	V_DrawNamePatch(NetgameStatsX()+3*NetgameSpacingX-V_NamePatchWidth(secret),
-		NetgameStatsY, FB, secret, ColorRange::Default, PatchTranslation::Stretch);
+		NetgameStatsY, FrameBuffer, secret, ColorRange::Default, PatchTranslation::Stretch);
 
 	if(dofrags)
 		V_DrawNamePatch(NetgameStatsX()+4*NetgameSpacingX-V_NamePatchWidth(frags),
-		NetgameStatsY, FB, frags, ColorRange::Default, PatchTranslation::Stretch);
+		NetgameStatsY, FrameBuffer, frags, ColorRange::Default, PatchTranslation::Stretch);
 
 	// draw stats
 	y = NetgameStatsY + V_NamePatchHeight(kills);
@@ -1767,12 +1771,12 @@ void WI_drawNetgameStats()
 			continue;
 
 		x = NetgameStatsX();
-		V_DrawNamePatch(x-fwidth, y, FB, facebackp,
+		V_DrawNamePatch(x-fwidth, y, FrameBuffer, facebackp,
 			i ? static_cast<ColorRange>(std::to_underlying(ColorRange::Limit) + i) : ColorRange::Default,
 			(i ? PatchTranslation::Stretch | PatchTranslation::Trans : PatchTranslation::Stretch));
 
 		if(i == me)
-			V_DrawNamePatch(x-fwidth, y, FB, star, ColorRange::Default, PatchTranslation::Stretch);
+			V_DrawNamePatch(x-fwidth, y, FrameBuffer, star, ColorRange::Default, PatchTranslation::Stretch);
 
 		x += NetgameSpacingX;
 		if(cnt_kills)
@@ -1986,15 +1990,15 @@ void WI_drawStats()
 
 	WI_drawLF();
 
-	V_DrawNamePatch(SingleStatsX, SingleStatsY, FB, kills, ColorRange::Default, PatchTranslation::Stretch);
+	V_DrawNamePatch(SingleStatsX, SingleStatsY, FrameBuffer, kills, ColorRange::Default, PatchTranslation::Stretch);
 	if(cnt_kills)
 		WI_drawPercent(320 - SingleStatsX, SingleStatsY, cnt_kills[0]);
 
-	V_DrawNamePatch(SingleStatsX, SingleStatsY+lh, FB, items, ColorRange::Default, PatchTranslation::Stretch);
+	V_DrawNamePatch(SingleStatsX, SingleStatsY+lh, FrameBuffer, items, ColorRange::Default, PatchTranslation::Stretch);
 	if(cnt_items)
 		WI_drawPercent(320 - SingleStatsX, SingleStatsY + lh, cnt_items[0]);
 
-	V_DrawNamePatch(SingleStatsX, SingleStatsY+2*lh, FB, sp_secret, ColorRange::Default, PatchTranslation::Stretch);
+	V_DrawNamePatch(SingleStatsX, SingleStatsY+2*lh, FrameBuffer, sp_secret, ColorRange::Default, PatchTranslation::Stretch);
 	if(cnt_secret)
 		WI_drawPercent(320 - SingleStatsX, SingleStatsY + 2 * lh, cnt_secret[0]);
 

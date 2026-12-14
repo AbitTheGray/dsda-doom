@@ -2186,7 +2186,7 @@ extern "C" void A_VileAttack(mobj_t* actor)
 // Doesn't look like it.
 //
 
-#define FATSPREAD       (ANG90/8)
+static constexpr angle_t FatSpread = ANG90 / 8;
 
 extern "C" void A_FatRaise(mobj_t* actor)
 {
@@ -2206,12 +2206,12 @@ extern "C" void A_FatAttack1(mobj_t* actor)
 	A_FaceTarget(actor);
 
 	// Change direction  to ...
-	actor->angle += FATSPREAD;
+	actor->angle += FatSpread;
 	target = P_SubstNullMobj(actor->target);
 	P_SpawnMissile(actor, target, MobjType::Fatshot);
 
 	mo = P_SpawnMissile(actor, target, MobjType::Fatshot);
-	mo->angle += FATSPREAD;
+	mo->angle += FatSpread;
 	an = mo->angle >> ANGLETOFINESHIFT;
 	mo->momx = FixedMul(mo->info->speed, finecosine[an]);
 	mo->momy = FixedMul(mo->info->speed, finesine[an]);
@@ -2228,12 +2228,12 @@ extern "C" void A_FatAttack2(mobj_t* actor)
 
 	A_FaceTarget(actor);
 	// Now here choose opposite deviation.
-	actor->angle -= FATSPREAD;
+	actor->angle -= FatSpread;
 	target = P_SubstNullMobj(actor->target);
 	P_SpawnMissile(actor, target, MobjType::Fatshot);
 
 	mo = P_SpawnMissile(actor, target, MobjType::Fatshot);
-	mo->angle -= FATSPREAD * 2;
+	mo->angle -= FatSpread * 2;
 	an = mo->angle >> ANGLETOFINESHIFT;
 	mo->momx = FixedMul(mo->info->speed, finecosine[an]);
 	mo->momy = FixedMul(mo->info->speed, finesine[an]);
@@ -2253,13 +2253,13 @@ extern "C" void A_FatAttack3(mobj_t* actor)
 	target = P_SubstNullMobj(actor->target);
 
 	mo = P_SpawnMissile(actor, target, MobjType::Fatshot);
-	mo->angle -= FATSPREAD / 2;
+	mo->angle -= FatSpread / 2;
 	an = mo->angle >> ANGLETOFINESHIFT;
 	mo->momx = FixedMul(mo->info->speed, finecosine[an]);
 	mo->momy = FixedMul(mo->info->speed, finesine[an]);
 
 	mo = P_SpawnMissile(actor, target, MobjType::Fatshot);
-	mo->angle += FATSPREAD / 2;
+	mo->angle += FatSpread / 2;
 	an = mo->angle >> ANGLETOFINESHIFT;
 	mo->momx = FixedMul(mo->info->speed, finecosine[an]);
 	mo->momy = FixedMul(mo->info->speed, finesine[an]);
@@ -2270,7 +2270,7 @@ extern "C" void A_FatAttack3(mobj_t* actor)
 // SkullAttack
 // Fly at the player like a missile.
 //
-#define SKULLSPEED              (20*FRACUNIT)
+static constexpr fixed_t SkullSpeed = 20 * FRACUNIT;
 
 extern "C" void A_SkullAttack(mobj_t* actor)
 {
@@ -2287,10 +2287,10 @@ extern "C" void A_SkullAttack(mobj_t* actor)
 	S_StartMobjSound(actor, actor->info->attacksound);
 	A_FaceTarget(actor);
 	an = actor->angle >> ANGLETOFINESHIFT;
-	actor->momx = FixedMul(SKULLSPEED, finecosine[an]);
-	actor->momy = FixedMul(SKULLSPEED, finesine[an]);
+	actor->momx = FixedMul(SkullSpeed, finecosine[an]);
+	actor->momy = FixedMul(SkullSpeed, finesine[an]);
 	dist = P_AproxDistance(dest->x - actor->x, dest->y - actor->y);
-	dist = dist / SKULLSPEED;
+	dist = dist / SkullSpeed;
 
 	if(dist < 1)
 		dist = 1;
@@ -3727,7 +3727,7 @@ extern "C" void A_RemoveFlags(mobj_t* actor)
 
 #include "heretic/def.hpp"
 
-#define MAX_BOSS_SPOTS 8
+static constexpr int32_t MaxBossSpots = 8;
 
 typedef struct
 {
@@ -3737,7 +3737,7 @@ typedef struct
 } BossSpot_t;
 
 static int BossSpotCount;
-static BossSpot_t BossSpots[MAX_BOSS_SPOTS];
+static BossSpot_t BossSpots[MaxBossSpots];
 
 void P_InitMonsters()
 {
@@ -3746,7 +3746,7 @@ void P_InitMonsters()
 
 void P_AddBossSpot(fixed_t x, fixed_t y, angle_t angle)
 {
-	if(BossSpotCount == MAX_BOSS_SPOTS)
+	if(BossSpotCount == MaxBossSpots)
 	{
 		Log::Fatal("Too many boss spots.");
 	}
@@ -4771,7 +4771,7 @@ extern "C" void A_RemovePod(mobj_t* actor)
 	}
 }
 
-#define MAX_GEN_PODS 16
+static constexpr int32_t MaxGenPods = 16;
 
 extern "C" void A_MakePod(mobj_t* actor)
 {
@@ -4779,7 +4779,7 @@ extern "C" void A_MakePod(mobj_t* actor)
 	fixed_t x;
 	fixed_t y;
 
-	if(actor->special1.i == MAX_GEN_PODS)
+	if(actor->special1.i == MaxGenPods)
 	{
 		// Too many generated pods
 		return;
@@ -5115,7 +5115,7 @@ void Heretic_A_BossDeath(mobj_t* actor)
 	EV_DoFloor(&dummyLine, FloorKind::LowerFloor);
 }
 
-#define MONS_LOOK_LIMIT 64
+static constexpr int32_t MonsterLookLimit = 64;
 
 // Not proxied by P_LookForMonsters - this is post-death brawling
 dboolean Heretic_P_LookForMonsters(mobj_t* actor)
@@ -5153,7 +5153,7 @@ dboolean Heretic_P_LookForMonsters(mobj_t* actor)
 			// Skip
 			continue;
 		}
-		if(count++ > MONS_LOOK_LIMIT)
+		if(count++ > MonsterLookLimit)
 		{
 			// Stop searching
 			return (false);
@@ -5269,8 +5269,8 @@ dboolean Raven_P_LookForPlayers(mobj_t* actor, dboolean allaround)
 extern fixed_t FloatBobOffsets[64];
 
 // Corpse queue for monsters - this should be saved out
-#define CORPSEQUEUESIZE	64
-mobj_t* corpseQueue[CORPSEQUEUESIZE];
+static constexpr int32_t CorpseQueueSize = 64;
+mobj_t* corpseQueue[CorpseQueueSize];
 int corpseQueueSlot;
 
 // throw another corpse on the queue
@@ -5278,14 +5278,14 @@ extern "C" void A_QueueCorpse(mobj_t* actor)
 {
 	mobj_t* corpse;
 
-	if(corpseQueueSlot >= CORPSEQUEUESIZE)
+	if(corpseQueueSlot >= CorpseQueueSize)
 	{
 		// Too many corpses - remove an old one
-		corpse = corpseQueue[corpseQueueSlot % CORPSEQUEUESIZE];
+		corpse = corpseQueue[corpseQueueSlot % CorpseQueueSize];
 		if(corpse)
 			P_RemoveMobj(corpse);
 	}
-	corpseQueue[corpseQueueSlot % CORPSEQUEUESIZE] = actor;
+	corpseQueue[corpseQueueSlot % CorpseQueueSize] = actor;
 	corpseQueueSlot++;
 }
 
@@ -5294,7 +5294,7 @@ extern "C" void A_DeQueueCorpse(mobj_t* actor)
 {
 	int slot;
 
-	for(slot = 0; slot < CORPSEQUEUESIZE; slot++)
+	for(slot = 0; slot < CorpseQueueSize; slot++)
 	{
 		if(corpseQueue[slot] == actor)
 		{
@@ -5311,7 +5311,7 @@ void P_InitCreatureCorpseQueue(dboolean corpseScan)
 
 	// Initialize queue
 	corpseQueueSlot = 0;
-	memset(corpseQueue, 0, sizeof(mobj_t*) * CORPSEQUEUESIZE);
+	memset(corpseQueue, 0, sizeof(mobj_t*) * CorpseQueueSize);
 
 	if(!corpseScan)
 		return;
@@ -5646,7 +5646,7 @@ extern "C" void A_MinotaurRoam(mobj_t* actor)
 	}
 }
 
-#define MINOTAUR_LOOK_DIST		(16*54*FRACUNIT)
+static constexpr fixed_t MinotaurLookDist = 16 * 54 * FRACUNIT;
 
 extern "C" void A_MinotaurLook(mobj_t* actor)
 {
@@ -5671,7 +5671,7 @@ extern "C" void A_MinotaurLook(mobj_t* actor)
 			if(mo->health <= 0)
 				continue;
 			dist = P_AproxDistance(actor->x - mo->x, actor->y - mo->y);
-			if(dist > MINOTAUR_LOOK_DIST)
+			if(dist > MinotaurLookDist)
 				continue;
 			P_SetTarget(&actor->target, mo);
 			break;
@@ -5702,7 +5702,7 @@ extern "C" void A_MinotaurLook(mobj_t* actor)
 			if((mo->flags & MobjFlag::Shootable) == MobjFlag{})
 				continue;
 			dist = P_AproxDistance(actor->x - mo->x, actor->y - mo->y);
-			if(dist > MINOTAUR_LOOK_DIST)
+			if(dist > MinotaurLookDist)
 				continue;
 			if((mo == master) || (mo == actor))
 				continue;
@@ -7241,7 +7241,7 @@ extern "C" void A_SmBounce(mobj_t* actor)
 	actor->momy = P_Random(RandomClass::Hexen) % 3 << FRACBITS;
 }
 
-#define FIREDEMON_ATTACK_RANGE	64*8*FRACUNIT
+static constexpr fixed_t FireDemonAttackRange = 64 * 8 * FRACUNIT;
 
 extern "C" void A_FiredChase(mobj_t* actor)
 {
@@ -7282,7 +7282,7 @@ extern "C" void A_FiredChase(mobj_t* actor)
 		actor->special2.i = 0;
 		actor->momx = actor->momy = 0;
 		dist = P_AproxDistance(actor->x - target->x, actor->y - target->y);
-		if(dist < FIREDEMON_ATTACK_RANGE)
+		if(dist < FireDemonAttackRange)
 		{
 			if(P_Random(RandomClass::Hexen) < 30)
 			{
@@ -8182,7 +8182,7 @@ extern "C" void A_BounceCheck(mobj_t* actor)
 	}
 }
 
-#define CLASS_BOSS_STRAFE_RANGE	64*10*FRACUNIT
+static constexpr fixed_t ClassBossStrafeRange = 64 * 10 * FRACUNIT;
 
 extern "C" void A_FastChase(mobj_t* actor)
 {
@@ -8263,7 +8263,7 @@ extern "C" void A_FastChase(mobj_t* actor)
 		actor->special2.i = 0;
 		actor->momx = actor->momy = 0;
 		dist = P_AproxDistance(actor->x - target->x, actor->y - target->y);
-		if(dist < CLASS_BOSS_STRAFE_RANGE)
+		if(dist < ClassBossStrafeRange)
 		{
 			if(P_Random(RandomClass::Hexen) < 100)
 			{

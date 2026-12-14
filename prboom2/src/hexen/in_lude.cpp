@@ -25,8 +25,8 @@
 
 #include "in_lude.hpp"
 
-#define TEXTSPEED 3
-#define TEXTWAIT 140
+static constexpr int32_t TextSpeed = 3;
+static constexpr int32_t TextWait = 140;
 
 enum struct GameType : int32_t
 {
@@ -131,7 +131,7 @@ static void InitStats()
 				memcpy(ClusterMessage, W_LumpByNum(msgLump), msgSize);
 				ClusterMessage[msgSize] = '\0'; // Append terminator
 				HubText = ClusterMessage;
-				HubCount = strlen(HubText) * TEXTSPEED + TEXTWAIT;
+				HubCount = strlen(HubText) * TextSpeed + TextWait;
 				S_StartSongName("hub", true);
 			}
 		}
@@ -417,7 +417,7 @@ static void DrawHubText()
 	cy = 5;
 	cx = 10;
 	ch = HubText;
-	count = (intertime - 10) / TEXTSPEED;
+	count = (intertime - 10) / TextSpeed;
 	if(count < 0)
 	{
 		count = 0;
