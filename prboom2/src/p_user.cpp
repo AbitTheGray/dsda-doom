@@ -2252,7 +2252,7 @@ static dboolean Hexen_P_UseArtifact(player_t* player, ArtiType arti)
 			}
 			else
 			{
-				P_SetYellowMessage(player, TXT_USEPUZZLEFAILED, false);
+				P_SetYellowMessage(player, HexenTextUsePuzzleFailed, false);
 				return false;
 			}
 			break;

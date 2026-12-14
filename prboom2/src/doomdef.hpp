@@ -271,6 +271,24 @@ inline constexpr int32_t PhoenixRodAmmoPerShotLevel2 = 1;
 inline constexpr int32_t MaceAmmoPerShot = 1;
 inline constexpr int32_t MaceAmmoPerShotLevel2 = 5;
 
+// hexen: puzzle artifacts
+
+inline constexpr const char* HexenTextArtifactPuzzleSkull = "YORICK'S SKULL";
+inline constexpr const char* HexenTextArtifactPuzzleGemBig = "HEART OF D'SPARIL";
+inline constexpr const char* HexenTextArtifactPuzzleGemRed = "RUBY PLANET";
+inline constexpr const char* HexenTextArtifactPuzzleGemGreen1 = "EMERALD PLANET";
+inline constexpr const char* HexenTextArtifactPuzzleGemGreen2 = "EMERALD PLANET";
+inline constexpr const char* HexenTextArtifactPuzzleGemBlue1 = "SAPPHIRE PLANET";
+inline constexpr const char* HexenTextArtifactPuzzleGemBlue2 = "SAPPHIRE PLANET";
+inline constexpr const char* HexenTextArtifactPuzzleBook1 = "DAEMON CODEX";
+inline constexpr const char* HexenTextArtifactPuzzleBook2 = "LIBER OSCURA";
+inline constexpr const char* HexenTextArtifactPuzzleSkull2 = "FLAME MASK";
+inline constexpr const char* HexenTextArtifactPuzzleFighterWeapon = "GLAIVE SEAL";
+inline constexpr const char* HexenTextArtifactPuzzleClericWeapon = "HOLY RELIC";
+inline constexpr const char* HexenTextArtifactPuzzleMageWeapon = "SIGIL OF THE MAGUS";
+inline constexpr const char* HexenTextArtifactPuzzleGear = "CLOCK GEAR";
+inline constexpr const char* HexenTextUsePuzzleFailed = "YOU CANNOT USE THIS HERE";
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -580,24 +598,6 @@ enum struct SeqType : int32_t
 	Metal2,
 	Numseq
 };
-
-// Puzzle artifacts
-
-#define TXT_ARTIPUZZSKULL      "YORICK'S SKULL"
-#define TXT_ARTIPUZZGEMBIG     "HEART OF D'SPARIL"
-#define TXT_ARTIPUZZGEMRED     "RUBY PLANET"
-#define TXT_ARTIPUZZGEMGREEN1  "EMERALD PLANET"
-#define TXT_ARTIPUZZGEMGREEN2  "EMERALD PLANET"
-#define TXT_ARTIPUZZGEMBLUE1   "SAPPHIRE PLANET"
-#define TXT_ARTIPUZZGEMBLUE2   "SAPPHIRE PLANET"
-#define TXT_ARTIPUZZBOOK1      "DAEMON CODEX"
-#define TXT_ARTIPUZZBOOK2      "LIBER OSCURA"
-#define TXT_ARTIPUZZSKULL2     "FLAME MASK"
-#define TXT_ARTIPUZZFWEAPON    "GLAIVE SEAL"
-#define TXT_ARTIPUZZCWEAPON    "HOLY RELIC"
-#define TXT_ARTIPUZZMWEAPON    "SIGIL OF THE MAGUS"
-#define TXT_ARTIPUZZGEAR       "CLOCK GEAR"
-#define TXT_USEPUZZLEFAILED    "YOU CANNOT USE THIS HERE"
 
 extern dboolean hexen;
 

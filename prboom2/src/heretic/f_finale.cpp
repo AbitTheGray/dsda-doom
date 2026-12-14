@@ -63,23 +63,23 @@ void Heretic_F_StartFinale()
 	{
 		case 1:
 			finaleflat = "FLOOR25";
-			finaletext = HERETIC_E1TEXT;
+			finaletext = HereticEpisode1Text;
 			break;
 		case 2:
 			finaleflat = "FLATHUH1";
-			finaletext = HERETIC_E2TEXT;
+			finaletext = HereticEpisode2Text;
 			break;
 		case 3:
 			finaleflat = "FLTWAWA2";
-			finaletext = HERETIC_E3TEXT;
+			finaletext = HereticEpisode3Text;
 			break;
 		case 4:
 			finaleflat = "FLOOR28";
-			finaletext = HERETIC_E4TEXT;
+			finaletext = HereticEpisode4Text;
 			break;
 		case 5:
 			finaleflat = "FLOOR08";
-			finaletext = HERETIC_E5TEXT;
+			finaletext = HereticEpisode5Text;
 			break;
 	}
 

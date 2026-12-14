@@ -181,3 +181,17 @@ Here the attributes are comments (see `TODO.md`); these three keep the "pure" no
 Upstream could remove `PUREFUNC` from them.
 
 Code: `prboom2/src/r_data.cpp`, `prboom2/src/p_mobj.cpp`.
+
+## DEH cannot replace six automap messages
+
+The automap's "Rotate Mode ON/OFF", "Overlay Mode ON/OFF" and "Textured Mode ON/OFF" messages have the
+same kind of replaceable string variable as every other message (`s_AMSTR_ROTATEON`, ...), but no row in
+DEH's string table, so a BEX `[STRINGS]` entry such as `AMSTR_ROTATEON = ...` is ignored and an old-style
+`Text` replacement cannot find them. Every other automap message (`AMSTR_FOLLOWON`, `AMSTR_GRIDON`, ...) can
+be replaced. It looks like the rows were forgotten when the messages were added.
+
+Kept as it is: here they stay not replaceable (an empty DEH name in the planned `DehNames` table).
+Upstream could add the six rows.
+
+Code: `deh_strlookup` in `prboom2/src/d_deh.cpp` (rows), the `s_AMSTR_*` variables next to it, and their
+use in `prboom2/src/am_map.cpp`.

@@ -896,7 +896,7 @@ void Heretic_EV_VerticalDoor(line_t* line, mobj_t* thing)
 			}
 			if(!player->cards[std::to_underlying(Card::KeyBlue)])
 			{
-				P_SetMessage(player, HERETIC_TXT_NEEDBLUEKEY, false);
+				P_SetMessage(player, HereticTextNeedBlueKey, false);
 				S_StartVoidSound(SfxId::HereticPlroof);
 				return;
 			}
@@ -909,7 +909,7 @@ void Heretic_EV_VerticalDoor(line_t* line, mobj_t* thing)
 			}
 			if(!player->cards[std::to_underlying(Card::KeyYellow)])
 			{
-				P_SetMessage(player, HERETIC_TXT_NEEDYELLOWKEY, false);
+				P_SetMessage(player, HereticTextNeedYellowKey, false);
 				S_StartVoidSound(SfxId::HereticPlroof);
 				return;
 			}
@@ -922,7 +922,7 @@ void Heretic_EV_VerticalDoor(line_t* line, mobj_t* thing)
 			}
 			if(!player->cards[std::to_underlying(Card::KeyGreen)])
 			{
-				P_SetMessage(player, HERETIC_TXT_NEEDGREENKEY, false);
+				P_SetMessage(player, HereticTextNeedGreenKey, false);
 				S_StartVoidSound(SfxId::HereticPlroof);
 				return;
 			}

@@ -598,7 +598,7 @@ extern "C" void M_Episode(int choice)
 	//
 	if(heretic && gamemode == GameMode::Shareware && choice && episodes[choice].vanilla)
 	{
-		M_StartMessage(HERETIC_SWSTRING, nullptr, false); // externalized
+		M_StartMessage(HereticSharewareString, nullptr, false); // externalized
 		M_SetupNextMenu(&InfoDef1);
 		return;
 	}
@@ -645,7 +645,7 @@ extern "C" void M_NewGame(int choice)
 	{
 		/* killough 5/26/98: exclude during demo recordings */
 		M_StartMessage("you can't start a new game\n"
-			"while recording a demo!\n\n" PRESSKEY,
+			"while recording a demo!\n\npress a key.",
 			nullptr, false); // killough 5/26/98: not externalized
 		return;
 	}
@@ -903,7 +903,7 @@ void M_LoadSelect(int choice)
 	{
 		M_StartMessage(
 			"you can't load this game\n"
-			"under these conditions!\n\n" PRESSKEY,
+			"under these conditions!\n\npress a key.",
 			nullptr, false); // killough 5/26/98: not externalized
 		return;
 	}
@@ -948,7 +948,7 @@ extern "C" void M_LoadGame(int choice)
 	{
 		M_StartMessage(
 			"you can't load a game\n"
-			"under these conditions!\n\n" PRESSKEY,
+			"under these conditions!\n\npress a key.",
 			nullptr, false); // killough 5/26/98: not externalized
 		return;
 	}
@@ -1189,7 +1189,7 @@ extern "C" void M_SaveGame(int choice)
 	{
 		M_StartMessage(
 			"you can't save the game\n"
-			"under these conditions!\n\n" PRESSKEY,
+			"under these conditions!\n\npress a key.",
 			nullptr, false); // killough 5/26/98: not externalized
 		return;
 	}
@@ -1464,7 +1464,7 @@ static void M_QuickSave()
 	{
 		M_StartMessage(
 			"you can't save the game\n"
-			"under these conditions!\n\n" PRESSKEY,
+			"under these conditions!\n\npress a key.",
 			nullptr, false); // killough 5/26/98: not externalized
 		return;
 	}
@@ -1506,7 +1506,7 @@ static void M_QuickLoad()
 	{
 		M_StartMessage(
 			"you can't load a game\n"
-			"under these conditions!\n\n" PRESSKEY,
+			"under these conditions!\n\npress a key.",
 			nullptr, false); // killough 5/26/98: not externalized
 		return;
 	}
@@ -1515,7 +1515,7 @@ static void M_QuickLoad()
 	{
 		M_StartMessage(
 			"you can't load this game\n"
-			"under these conditions!\n\n" PRESSKEY,
+			"under these conditions!\n\npress a key.",
 			nullptr, false); // killough 5/26/98: not externalized
 		return;
 	}

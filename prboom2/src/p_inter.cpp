@@ -1906,21 +1906,21 @@ static void Heretic_P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 			{
 				return;
 			}
-			P_SetMessage(player, HERETIC_TXT_ITEMHEALTH, false);
+			P_SetMessage(player, HereticTextItemHealth, false);
 			break;
 		case SpriteId::HereticShld: // Item_Shield1
 			if(!P_GiveArmor(player, 1))
 			{
 				return;
 			}
-			P_SetMessage(player, HERETIC_TXT_ITEMSHIELD1, false);
+			P_SetMessage(player, HereticTextItemShield1, false);
 			break;
 		case SpriteId::HereticShd2: // Item_Shield2
 			if(!P_GiveArmor(player, 2))
 			{
 				return;
 			}
-			P_SetMessage(player, HERETIC_TXT_ITEMSHIELD2, false);
+			P_SetMessage(player, HereticTextItemShield2, false);
 			break;
 		case SpriteId::HereticBagh: // Item_BagOfHolding
 			if(!player->backpack)
@@ -1936,21 +1936,21 @@ static void Heretic_P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 			P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::Crossbow), CrossbowAmmoWimpy);
 			P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::SkullRod), SkullRodAmmoWimpy);
 			P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::PhoenixRod), PhoenixRodAmmoWimpy);
-			P_SetMessage(player, HERETIC_TXT_ITEMBAGOFHOLDING, false);
+			P_SetMessage(player, HereticTextItemBagOfHolding, false);
 			break;
 		case SpriteId::HereticSpmp: // Item_SuperMap
 			if(!P_GivePower(player, PowerType::AllMap))
 			{
 				return;
 			}
-			P_SetMessage(player, HERETIC_TXT_ITEMSUPERMAP, false);
+			P_SetMessage(player, HereticTextItemSuperMap, false);
 			break;
 
 		// Keys
 		case SpriteId::HereticBkyy: // Key_Blue
 			if(!player->cards[std::to_underlying(Card::KeyBlue)])
 			{
-				P_SetMessage(player, HERETIC_TXT_GOTBLUEKEY, false);
+				P_SetMessage(player, HereticTextGotBlueKey, false);
 			}
 			P_GiveCard(player, Card::KeyBlue);
 			sound = SfxId::HereticKeyup;
@@ -1962,7 +1962,7 @@ static void Heretic_P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 		case SpriteId::HereticCkyy: // Key_Yellow
 			if(!player->cards[std::to_underlying(Card::KeyYellow)])
 			{
-				P_SetMessage(player, HERETIC_TXT_GOTYELLOWKEY, false);
+				P_SetMessage(player, HereticTextGotYellowKey, false);
 			}
 			sound = SfxId::HereticKeyup;
 			P_GiveCard(player, Card::KeyYellow);
@@ -1974,7 +1974,7 @@ static void Heretic_P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 		case SpriteId::HereticAkyy: // Key_Green
 			if(!player->cards[std::to_underlying(Card::KeyGreen)])
 			{
-				P_SetMessage(player, HERETIC_TXT_GOTGREENKEY, false);
+				P_SetMessage(player, HereticTextGotGreenKey, false);
 			}
 			sound = SfxId::HereticKeyup;
 			P_GiveCard(player, Card::KeyGreen);
@@ -1988,70 +1988,70 @@ static void Heretic_P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 		case SpriteId::HereticPtn2: // Arti_HealingPotion
 			if(P_GiveArtifact(player, static_cast<ArtiType>(ArtiType::Health), special))
 			{
-				P_SetMessage(player, HERETIC_TXT_ARTIHEALTH, false);
+				P_SetMessage(player, HereticTextArtifactHealth, false);
 				P_SetDormantArtifact(special);
 			}
 			return;
 		case SpriteId::HereticSoar: // Arti_Fly
 			if(P_GiveArtifact(player, static_cast<ArtiType>(ArtiType::Fly), special))
 			{
-				P_SetMessage(player, HERETIC_TXT_ARTIFLY, false);
+				P_SetMessage(player, HereticTextArtifactFly, false);
 				P_SetDormantArtifact(special);
 			}
 			return;
 		case SpriteId::HereticInvu: // Arti_Invulnerability
 			if(P_GiveArtifact(player, static_cast<ArtiType>(ArtiType::Invulnerability), special))
 			{
-				P_SetMessage(player, HERETIC_TXT_ARTIINVULNERABILITY, false);
+				P_SetMessage(player, HereticTextArtifactInvulnerability, false);
 				P_SetDormantArtifact(special);
 			}
 			return;
 		case SpriteId::HereticPwbk: // Arti_TomeOfPower
 			if(P_GiveArtifact(player, static_cast<ArtiType>(ArtiType::TomeOfPower), special))
 			{
-				P_SetMessage(player, HERETIC_TXT_ARTITOMEOFPOWER, false);
+				P_SetMessage(player, HereticTextArtifactTomeOfPower, false);
 				P_SetDormantArtifact(special);
 			}
 			return;
 		case SpriteId::HereticInvs: // Arti_Invisibility
 			if(P_GiveArtifact(player, static_cast<ArtiType>(ArtiType::Invisibility), special))
 			{
-				P_SetMessage(player, HERETIC_TXT_ARTIINVISIBILITY, false);
+				P_SetMessage(player, HereticTextArtifactInvisibility, false);
 				P_SetDormantArtifact(special);
 			}
 			return;
 		case SpriteId::HereticEggc: // Arti_Egg
 			if(P_GiveArtifact(player, static_cast<ArtiType>(ArtiType::Egg), special))
 			{
-				P_SetMessage(player, HERETIC_TXT_ARTIEGG, false);
+				P_SetMessage(player, HereticTextArtifactEgg, false);
 				P_SetDormantArtifact(special);
 			}
 			return;
 		case SpriteId::HereticSphl: // Arti_SuperHealth
 			if(P_GiveArtifact(player, static_cast<ArtiType>(ArtiType::SuperHealth), special))
 			{
-				P_SetMessage(player, HERETIC_TXT_ARTISUPERHEALTH, false);
+				P_SetMessage(player, HereticTextArtifactSuperHealth, false);
 				P_SetDormantArtifact(special);
 			}
 			return;
 		case SpriteId::HereticTrch: // Arti_Torch
 			if(P_GiveArtifact(player, static_cast<ArtiType>(ArtiType::Torch), special))
 			{
-				P_SetMessage(player, HERETIC_TXT_ARTITORCH, false);
+				P_SetMessage(player, HereticTextArtifactTorch, false);
 				P_SetDormantArtifact(special);
 			}
 			return;
 		case SpriteId::HereticFbmb: // Arti_FireBomb
 			if(P_GiveArtifact(player, static_cast<ArtiType>(ArtiType::Firebomb), special))
 			{
-				P_SetMessage(player, HERETIC_TXT_ARTIFIREBOMB, false);
+				P_SetMessage(player, HereticTextArtifactFireBomb, false);
 				P_SetDormantArtifact(special);
 			}
 			return;
 		case SpriteId::HereticAtlp: // Arti_Teleport
 			if(P_GiveArtifact(player, static_cast<ArtiType>(ArtiType::Teleport), special))
 			{
-				P_SetMessage(player, HERETIC_TXT_ARTITELEPORT, false);
+				P_SetMessage(player, HereticTextArtifactTeleport, false);
 				P_SetDormantArtifact(special);
 			}
 			return;
@@ -2062,84 +2062,84 @@ static void Heretic_P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 			{
 				return;
 			}
-			P_SetMessage(player, HERETIC_TXT_AMMOGOLDWAND1, false);
+			P_SetMessage(player, HereticTextAmmoGoldWand1, false);
 			break;
 		case SpriteId::HereticAmg2: // Ammo_GoldWandHefty
 			if(!P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::GoldWand), special->health))
 			{
 				return;
 			}
-			P_SetMessage(player, HERETIC_TXT_AMMOGOLDWAND2, false);
+			P_SetMessage(player, HereticTextAmmoGoldWand2, false);
 			break;
 		case SpriteId::HereticAmm1: // Ammo_MaceWimpy
 			if(!P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::Mace), special->health))
 			{
 				return;
 			}
-			P_SetMessage(player, HERETIC_TXT_AMMOMACE1, false);
+			P_SetMessage(player, HereticTextAmmoMace1, false);
 			break;
 		case SpriteId::HereticAmm2: // Ammo_MaceHefty
 			if(!P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::Mace), special->health))
 			{
 				return;
 			}
-			P_SetMessage(player, HERETIC_TXT_AMMOMACE2, false);
+			P_SetMessage(player, HereticTextAmmoMace2, false);
 			break;
 		case SpriteId::HereticAmc1: // Ammo_CrossbowWimpy
 			if(!P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::Crossbow), special->health))
 			{
 				return;
 			}
-			P_SetMessage(player, HERETIC_TXT_AMMOCROSSBOW1, false);
+			P_SetMessage(player, HereticTextAmmoCrossbow1, false);
 			break;
 		case SpriteId::HereticAmc2: // Ammo_CrossbowHefty
 			if(!P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::Crossbow), special->health))
 			{
 				return;
 			}
-			P_SetMessage(player, HERETIC_TXT_AMMOCROSSBOW2, false);
+			P_SetMessage(player, HereticTextAmmoCrossbow2, false);
 			break;
 		case SpriteId::HereticAmb1: // Ammo_BlasterWimpy
 			if(!P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::Blaster), special->health))
 			{
 				return;
 			}
-			P_SetMessage(player, HERETIC_TXT_AMMOBLASTER1, false);
+			P_SetMessage(player, HereticTextAmmoBlaster1, false);
 			break;
 		case SpriteId::HereticAmb2: // Ammo_BlasterHefty
 			if(!P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::Blaster), special->health))
 			{
 				return;
 			}
-			P_SetMessage(player, HERETIC_TXT_AMMOBLASTER2, false);
+			P_SetMessage(player, HereticTextAmmoBlaster2, false);
 			break;
 		case SpriteId::HereticAms1: // Ammo_SkullRodWimpy
 			if(!P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::SkullRod), special->health))
 			{
 				return;
 			}
-			P_SetMessage(player, HERETIC_TXT_AMMOSKULLROD1, false);
+			P_SetMessage(player, HereticTextAmmoSkullRod1, false);
 			break;
 		case SpriteId::HereticAms2: // Ammo_SkullRodHefty
 			if(!P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::SkullRod), special->health))
 			{
 				return;
 			}
-			P_SetMessage(player, HERETIC_TXT_AMMOSKULLROD2, false);
+			P_SetMessage(player, HereticTextAmmoSkullRod2, false);
 			break;
 		case SpriteId::HereticAmp1: // Ammo_PhoenixRodWimpy
 			if(!P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::PhoenixRod), special->health))
 			{
 				return;
 			}
-			P_SetMessage(player, HERETIC_TXT_AMMOPHOENIXROD1, false);
+			P_SetMessage(player, HereticTextAmmoPhoenixRod1, false);
 			break;
 		case SpriteId::HereticAmp2: // Ammo_PhoenixRodHefty
 			if(!P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::PhoenixRod), special->health))
 			{
 				return;
 			}
-			P_SetMessage(player, HERETIC_TXT_AMMOPHOENIXROD2, false);
+			P_SetMessage(player, HereticTextAmmoPhoenixRod2, false);
 			break;
 
 		// Weapons
@@ -2148,7 +2148,7 @@ static void Heretic_P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 			{
 				return;
 			}
-			P_SetMessage(player, HERETIC_TXT_WPNMACE, false);
+			P_SetMessage(player, HereticTextWeaponMace, false);
 			sound = SfxId::HereticWpnup;
 			break;
 		case SpriteId::HereticWbow: // Weapon_Crossbow
@@ -2156,7 +2156,7 @@ static void Heretic_P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 			{
 				return;
 			}
-			P_SetMessage(player, HERETIC_TXT_WPNCROSSBOW, false);
+			P_SetMessage(player, HereticTextWeaponCrossbow, false);
 			sound = SfxId::HereticWpnup;
 			break;
 		case SpriteId::HereticWbls: // Weapon_Blaster
@@ -2164,7 +2164,7 @@ static void Heretic_P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 			{
 				return;
 			}
-			P_SetMessage(player, HERETIC_TXT_WPNBLASTER, false);
+			P_SetMessage(player, HereticTextWeaponBlaster, false);
 			sound = SfxId::HereticWpnup;
 			break;
 		case SpriteId::HereticWskl: // Weapon_SkullRod
@@ -2172,7 +2172,7 @@ static void Heretic_P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 			{
 				return;
 			}
-			P_SetMessage(player, HERETIC_TXT_WPNSKULLROD, false);
+			P_SetMessage(player, HereticTextWeaponSkullRod, false);
 			sound = SfxId::HereticWpnup;
 			break;
 		case SpriteId::HereticWphx: // Weapon_PhoenixRod
@@ -2180,7 +2180,7 @@ static void Heretic_P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 			{
 				return;
 			}
-			P_SetMessage(player, HERETIC_TXT_WPNPHOENIXROD, false);
+			P_SetMessage(player, HereticTextWeaponPhoenixRod, false);
 			sound = SfxId::HereticWpnup;
 			break;
 		case SpriteId::HereticWgnt: // Weapon_Gauntlets
@@ -2188,7 +2188,7 @@ static void Heretic_P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 			{
 				return;
 			}
-			P_SetMessage(player, HERETIC_TXT_WPNGAUNTLETS, false);
+			P_SetMessage(player, HereticTextWeaponGauntlets, false);
 			sound = SfxId::HereticWpnup;
 			break;
 		default:
@@ -2609,75 +2609,75 @@ void P_AutoUseHealth(player_t* player, int saveHealth)
 
 // hexen
 
-#define TXT_MANA_1    "BLUE MANA"
-#define TXT_MANA_2    "GREEN MANA"
-#define TXT_MANA_BOTH "COMBINED MANA"
+static constexpr const char* HexenTextMana1 = "BLUE MANA";
+static constexpr const char* HexenTextMana2 = "GREEN MANA";
+static constexpr const char* HexenTextManaBoth = "COMBINED MANA";
 
-#define TXT_KEY_STEEL   "STEEL KEY"
-#define TXT_KEY_CAVE    "CAVE KEY"
-#define TXT_KEY_AXE     "AXE KEY"
-#define TXT_KEY_FIRE    "FIRE KEY"
-#define TXT_KEY_EMERALD "EMERALD KEY"
-#define TXT_KEY_DUNGEON "DUNGEON KEY"
-#define TXT_KEY_SILVER  "SILVER KEY"
-#define TXT_KEY_RUSTED  "RUSTED KEY"
-#define TXT_KEY_HORN    "HORN KEY"
-#define TXT_KEY_SWAMP   "SWAMP KEY"
-#define TXT_KEY_CASTLE  "CASTLE KEY"
+static constexpr const char* HexenTextKeySteel = "STEEL KEY";
+static constexpr const char* HexenTextKeyCave = "CAVE KEY";
+static constexpr const char* HexenTextKeyAxe = "AXE KEY";
+static constexpr const char* HexenTextKeyFire = "FIRE KEY";
+static constexpr const char* HexenTextKeyEmerald = "EMERALD KEY";
+static constexpr const char* HexenTextKeyDungeon = "DUNGEON KEY";
+static constexpr const char* HexenTextKeySilver = "SILVER KEY";
+static constexpr const char* HexenTextKeyRusted = "RUSTED KEY";
+static constexpr const char* HexenTextKeyHorn = "HORN KEY";
+static constexpr const char* HexenTextKeySwamp = "SWAMP KEY";
+static constexpr const char* HexenTextKeyCastle = "CASTLE KEY";
 
-#define TXT_ARTIINVULNERABILITY "ICON OF THE DEFENDER"
-#define TXT_ARTIHEALTH          "QUARTZ FLASK"
-#define TXT_ARTISUPERHEALTH     "MYSTIC URN"
-#define TXT_ARTIHEALINGRADIUS   "MYSTIC AMBIT INCANT"
-#define TXT_ARTISUMMON          "DARK SERVANT"
-#define TXT_ARTITORCH           "TORCH"
-#define TXT_ARTIEGG             "PORKALATOR"
-#define TXT_ARTIFLY             "WINGS OF WRATH"
-#define TXT_ARTIBLASTRADIUS     "DISC OF REPULSION"
-#define TXT_ARTIPOISONBAG       "FLECHETTE"
-#define TXT_ARTITELEPORTOTHER   "BANISHMENT DEVICE"
-#define TXT_ARTISPEED           "BOOTS OF SPEED"
-#define TXT_ARTIBOOSTMANA       "KRATER OF MIGHT"
-#define TXT_ARTIBOOSTARMOR      "DRAGONSKIN BRACERS"
-#define TXT_ARTITELEPORT        "CHAOS DEVICE"
+static constexpr const char* HexenTextArtifactInvulnerability = "ICON OF THE DEFENDER";
+static constexpr const char* HexenTextArtifactHealth = "QUARTZ FLASK";
+static constexpr const char* HexenTextArtifactSuperHealth = "MYSTIC URN";
+static constexpr const char* HexenTextArtifactHealingRadius = "MYSTIC AMBIT INCANT";
+static constexpr const char* HexenTextArtifactSummon = "DARK SERVANT";
+static constexpr const char* HexenTextArtifactTorch = "TORCH";
+static constexpr const char* HexenTextArtifactEgg = "PORKALATOR";
+static constexpr const char* HexenTextArtifactFly = "WINGS OF WRATH";
+static constexpr const char* HexenTextArtifactBlastRadius = "DISC OF REPULSION";
+static constexpr const char* HexenTextArtifactPoisonBag = "FLECHETTE";
+static constexpr const char* HexenTextArtifactTeleportOther = "BANISHMENT DEVICE";
+static constexpr const char* HexenTextArtifactSpeed = "BOOTS OF SPEED";
+static constexpr const char* HexenTextArtifactBoostMana = "KRATER OF MIGHT";
+static constexpr const char* HexenTextArtifactBoostArmor = "DRAGONSKIN BRACERS";
+static constexpr const char* HexenTextArtifactTeleport = "CHAOS DEVICE";
 
-#define TXT_ITEMHEALTH        "CRYSTAL VIAL"
-#define TXT_ITEMBAGOFHOLDING "BAG OF HOLDING"
-#define TXT_ITEMSHIELD1      "SILVER SHIELD"
-#define TXT_ITEMSHIELD2      "ENCHANTED SHIELD"
-#define TXT_ITEMSUPERMAP     "MAP SCROLL"
+static constexpr const char* HexenTextItemHealth = "CRYSTAL VIAL";
+[[maybe_unused]] static constexpr const char* HexenTextItemBagOfHolding = "BAG OF HOLDING";
+[[maybe_unused]] static constexpr const char* HexenTextItemShield1 = "SILVER SHIELD";
+[[maybe_unused]] static constexpr const char* HexenTextItemShield2 = "ENCHANTED SHIELD";
+[[maybe_unused]] static constexpr const char* HexenTextItemSuperMap = "MAP SCROLL";
 
-#define TXT_ARMOR1 "MESH ARMOR"
-#define TXT_ARMOR2 "FALCON SHIELD"
-#define TXT_ARMOR3 "PLATINUM HELMET"
-#define TXT_ARMOR4 "AMULET OF WARDING"
+static constexpr const char* HexenTextArmor1 = "MESH ARMOR";
+static constexpr const char* HexenTextArmor2 = "FALCON SHIELD";
+static constexpr const char* HexenTextArmor3 = "PLATINUM HELMET";
+static constexpr const char* HexenTextArmor4 = "AMULET OF WARDING";
 
-#define TXT_WEAPON_F2 "TIMON'S AXE"
-#define TXT_WEAPON_F3 "HAMMER OF RETRIBUTION"
-#define TXT_WEAPON_F4 "QUIETUS ASSEMBLED"
-#define TXT_WEAPON_C2 "SERPENT STAFF"
-#define TXT_WEAPON_C3 "FIRESTORM"
-#define TXT_WEAPON_C4 "WRAITHVERGE ASSEMBLED"
-#define TXT_WEAPON_M2 "FROST SHARDS"
-#define TXT_WEAPON_M3 "ARC OF DEATH"
-#define TXT_WEAPON_M4 "BLOODSCOURGE ASSEMBLED"
+static constexpr const char* HexenTextWeaponFighter2 = "TIMON'S AXE";
+static constexpr const char* HexenTextWeaponFighter3 = "HAMMER OF RETRIBUTION";
+static constexpr const char* HexenTextWeaponFighter4 = "QUIETUS ASSEMBLED";
+static constexpr const char* HexenTextWeaponCleric2 = "SERPENT STAFF";
+static constexpr const char* HexenTextWeaponCleric3 = "FIRESTORM";
+static constexpr const char* HexenTextWeaponCleric4 = "WRAITHVERGE ASSEMBLED";
+static constexpr const char* HexenTextWeaponMage2 = "FROST SHARDS";
+static constexpr const char* HexenTextWeaponMage3 = "ARC OF DEATH";
+static constexpr const char* HexenTextWeaponMage4 = "BLOODSCOURGE ASSEMBLED";
 
-#define TXT_QUIETUS_PIECE      "SEGMENT OF QUIETUS"
-#define TXT_WRAITHVERGE_PIECE  "SEGMENT OF WRAITHVERGE"
-#define TXT_BLOODSCOURGE_PIECE "SEGMENT OF BLOODSCOURGE"
+static constexpr const char* HexenTextQuietusPiece = "SEGMENT OF QUIETUS";
+static constexpr const char* HexenTextWraithvergePiece = "SEGMENT OF WRAITHVERGE";
+static constexpr const char* HexenTextBloodscourgePiece = "SEGMENT OF BLOODSCOURGE";
 
 const char* TextKeyMessages[] = {
-	TXT_KEY_STEEL,
-	TXT_KEY_CAVE,
-	TXT_KEY_AXE,
-	TXT_KEY_FIRE,
-	TXT_KEY_EMERALD,
-	TXT_KEY_DUNGEON,
-	TXT_KEY_SILVER,
-	TXT_KEY_RUSTED,
-	TXT_KEY_HORN,
-	TXT_KEY_SWAMP,
-	TXT_KEY_CASTLE
+	HexenTextKeySteel,
+	HexenTextKeyCave,
+	HexenTextKeyAxe,
+	HexenTextKeyFire,
+	HexenTextKeyEmerald,
+	HexenTextKeyDungeon,
+	HexenTextKeySilver,
+	HexenTextKeyRusted,
+	HexenTextKeyHorn,
+	HexenTextKeySwamp,
+	HexenTextKeyCastle
 };
 
 void P_FallingDamage(player_t* player)
@@ -2972,15 +2972,15 @@ static void TryPickupWeaponPiece(player_t* player, PClass matchClass,
 	int gaveMana;
 	static const char* fourthWeaponText[] = {
 		nullptr,
-		TXT_WEAPON_F4,
-		TXT_WEAPON_C4,
-		TXT_WEAPON_M4
+		HexenTextWeaponFighter4,
+		HexenTextWeaponCleric4,
+		HexenTextWeaponMage4
 	};
 	static const char* weaponPieceText[] = {
 		nullptr,
-		TXT_QUIETUS_PIECE,
-		TXT_WRAITHVERGE_PIECE,
-		TXT_BLOODSCOURGE_PIECE
+		HexenTextQuietusPiece,
+		HexenTextWraithvergePiece,
+		HexenTextBloodscourgePiece
 	};
 	// coop: picking up a piece gives it and the pieces after it; indexed by the piece's value
 	static WeaponPiece pieceValueTrans[] = {
@@ -3136,44 +3136,44 @@ static void TryPickupArtifact(player_t* player, ArtiType artifactType, mobj_t* a
 {
 	static const char* artifactMessages[std::to_underlying(ArtiType::HexenCount)] = {
 		nullptr,
-		TXT_ARTIINVULNERABILITY,
-		TXT_ARTIHEALTH,
-		TXT_ARTISUPERHEALTH,
-		TXT_ARTIHEALINGRADIUS,
-		TXT_ARTISUMMON,
-		TXT_ARTITORCH,
-		TXT_ARTIEGG,
-		TXT_ARTIFLY,
-		TXT_ARTIBLASTRADIUS,
-		TXT_ARTIPOISONBAG,
-		TXT_ARTITELEPORTOTHER,
-		TXT_ARTISPEED,
-		TXT_ARTIBOOSTMANA,
-		TXT_ARTIBOOSTARMOR,
-		TXT_ARTITELEPORT,
-		TXT_ARTIPUZZSKULL,
-		TXT_ARTIPUZZGEMBIG,
-		TXT_ARTIPUZZGEMRED,
-		TXT_ARTIPUZZGEMGREEN1,
-		TXT_ARTIPUZZGEMGREEN2,
-		TXT_ARTIPUZZGEMBLUE1,
-		TXT_ARTIPUZZGEMBLUE2,
-		TXT_ARTIPUZZBOOK1,
-		TXT_ARTIPUZZBOOK2,
-		TXT_ARTIPUZZSKULL2,
-		TXT_ARTIPUZZFWEAPON,
-		TXT_ARTIPUZZCWEAPON,
-		TXT_ARTIPUZZMWEAPON,
-		TXT_ARTIPUZZGEAR, // All gear pickups use the same text
-		TXT_ARTIPUZZGEAR,
-		TXT_ARTIPUZZGEAR,
-		TXT_ARTIPUZZGEAR
+		HexenTextArtifactInvulnerability,
+		HexenTextArtifactHealth,
+		HexenTextArtifactSuperHealth,
+		HexenTextArtifactHealingRadius,
+		HexenTextArtifactSummon,
+		HexenTextArtifactTorch,
+		HexenTextArtifactEgg,
+		HexenTextArtifactFly,
+		HexenTextArtifactBlastRadius,
+		HexenTextArtifactPoisonBag,
+		HexenTextArtifactTeleportOther,
+		HexenTextArtifactSpeed,
+		HexenTextArtifactBoostMana,
+		HexenTextArtifactBoostArmor,
+		HexenTextArtifactTeleport,
+		HexenTextArtifactPuzzleSkull,
+		HexenTextArtifactPuzzleGemBig,
+		HexenTextArtifactPuzzleGemRed,
+		HexenTextArtifactPuzzleGemGreen1,
+		HexenTextArtifactPuzzleGemGreen2,
+		HexenTextArtifactPuzzleGemBlue1,
+		HexenTextArtifactPuzzleGemBlue2,
+		HexenTextArtifactPuzzleBook1,
+		HexenTextArtifactPuzzleBook2,
+		HexenTextArtifactPuzzleSkull2,
+		HexenTextArtifactPuzzleFighterWeapon,
+		HexenTextArtifactPuzzleClericWeapon,
+		HexenTextArtifactPuzzleMageWeapon,
+		HexenTextArtifactPuzzleGear, // All gear pickups use the same text
+		HexenTextArtifactPuzzleGear,
+		HexenTextArtifactPuzzleGear,
+		HexenTextArtifactPuzzleGear
 	};
 
 	if(gamemode == GameMode::Shareware)
 	{
-		artifactMessages[std::to_underlying(ArtiType::HexenBlastradius)] = TXT_ARTITELEPORT;
-		artifactMessages[std::to_underlying(ArtiType::HexenTeleport)] = TXT_ARTIBLASTRADIUS;
+		artifactMessages[std::to_underlying(ArtiType::HexenBlastradius)] = HexenTextArtifactTeleport;
+		artifactMessages[std::to_underlying(ArtiType::HexenTeleport)] = HexenTextArtifactBlastRadius;
 	}
 
 	if(P_GiveArtifact(player, static_cast<ArtiType>(artifactType), artifact))
@@ -3233,35 +3233,35 @@ static void Hexen_P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 			{
 				return;
 			}
-			P_SetMessage(player, TXT_ITEMHEALTH, false);
+			P_SetMessage(player, HexenTextItemHealth, false);
 			break;
 		case SpriteId::HexenArm1:
 			if(!Hexen_P_GiveArmor(player, ArmorType::Armor, -1))
 			{
 				return;
 			}
-			P_SetMessage(player, TXT_ARMOR1, false);
+			P_SetMessage(player, HexenTextArmor1, false);
 			break;
 		case SpriteId::HexenArm2:
 			if(!Hexen_P_GiveArmor(player, ArmorType::Shield, -1))
 			{
 				return;
 			}
-			P_SetMessage(player, TXT_ARMOR2, false);
+			P_SetMessage(player, HexenTextArmor2, false);
 			break;
 		case SpriteId::HexenArm3:
 			if(!Hexen_P_GiveArmor(player, ArmorType::Helmet, -1))
 			{
 				return;
 			}
-			P_SetMessage(player, TXT_ARMOR3, false);
+			P_SetMessage(player, HexenTextArmor3, false);
 			break;
 		case SpriteId::HexenArm4:
 			if(!Hexen_P_GiveArmor(player, ArmorType::Amulet, -1))
 			{
 				return;
 			}
-			P_SetMessage(player, TXT_ARMOR4, false);
+			P_SetMessage(player, HexenTextArmor4, false);
 			break;
 
 		// Keys
@@ -3411,14 +3411,14 @@ static void Hexen_P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 			{
 				return;
 			}
-			P_SetMessage(player, TXT_MANA_1, false);
+			P_SetMessage(player, HexenTextMana1, false);
 			break;
 		case SpriteId::HexenMan2:
 			if(!P_GiveMana(player, AmmoType::Mana2, 15))
 			{
 				return;
 			}
-			P_SetMessage(player, TXT_MANA_2, false);
+			P_SetMessage(player, HexenTextMana2, false);
 			break;
 		case SpriteId::HexenMan3: // Double Mana Dodecahedron
 			if(!P_GiveMana(player, AmmoType::Mana1, 20))
@@ -3432,37 +3432,37 @@ static void Hexen_P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 			{
 				P_GiveMana(player, AmmoType::Mana2, 20);
 			}
-			P_SetMessage(player, TXT_MANA_BOTH, false);
+			P_SetMessage(player, HexenTextManaBoth, false);
 			break;
 
 		// 2nd and 3rd Mage Weapons
 		case SpriteId::HexenWmcs: // Frost Shards
 			TryPickupWeapon(player, PClass::Mage, WeaponType::Second,
-				special, TXT_WEAPON_M2);
+				special, HexenTextWeaponMage2);
 			return;
 		case SpriteId::HexenWmlg: // Arc of Death
 			TryPickupWeapon(player, PClass::Mage, WeaponType::Third,
-				special, TXT_WEAPON_M3);
+				special, HexenTextWeaponMage3);
 			return;
 
 		// 2nd and 3rd Fighter Weapons
 		case SpriteId::HexenWfax: // Timon's Axe
 			TryPickupWeapon(player, PClass::Fighter, WeaponType::Second,
-				special, TXT_WEAPON_F2);
+				special, HexenTextWeaponFighter2);
 			return;
 		case SpriteId::HexenWfhm: // Hammer of Retribution
 			TryPickupWeapon(player, PClass::Fighter, WeaponType::Third,
-				special, TXT_WEAPON_F3);
+				special, HexenTextWeaponFighter3);
 			return;
 
 		// 2nd and 3rd Cleric Weapons
 		case SpriteId::HexenWcss: // Serpent Staff
 			TryPickupWeapon(player, PClass::Cleric, WeaponType::Second,
-				special, TXT_WEAPON_C2);
+				special, HexenTextWeaponCleric2);
 			return;
 		case SpriteId::HexenWcfm: // Firestorm
 			TryPickupWeapon(player, PClass::Cleric, WeaponType::Third,
-				special, TXT_WEAPON_C3);
+				special, HexenTextWeaponCleric3);
 			return;
 
 		// Fourth Weapon Pieces
