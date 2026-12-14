@@ -59,7 +59,7 @@ extern "C" void T_CompatiblePlatRaise(plat_t* plat)
 			}
 
 			// if encountered an obstacle, and not a crush type, reverse direction
-			if(res == MoveResult::Crushed && plat->crush == NO_CRUSH)
+			if(res == MoveResult::Crushed && plat->crush == NoCrush)
 			{
 				plat->count = plat->wait;
 				plat->status = PlatState::Down;
@@ -114,7 +114,7 @@ extern "C" void T_CompatiblePlatRaise(plat_t* plat)
 			break;
 
 		case PlatState::Down: // plat moving down
-			res = T_MoveFloorPlane(plat->sector, plat->speed, plat->low, NO_CRUSH, -1, false);
+			res = T_MoveFloorPlane(plat->sector, plat->speed, plat->low, NoCrush, -1, false);
 
 			// handle reaching end of down stroke
 			if(res == MoveResult::PastDest)
@@ -192,7 +192,7 @@ extern "C" void T_ZDoomPlatRaise(plat_t* plat)
 					S_LoopSectorSound(plat->sector, g_sfx_stnmov_plats, 8);
 			}
 
-			if(res == MoveResult::Crushed && plat->crush == NO_CRUSH)
+			if(res == MoveResult::Crushed && plat->crush == NoCrush)
 			{
 				plat->count = plat->wait;
 				plat->status = PlatState::Down;
@@ -230,7 +230,7 @@ extern "C" void T_ZDoomPlatRaise(plat_t* plat)
 			}
 			break;
 		case PlatState::Down:
-			res = T_MoveFloorPlane(plat->sector, plat->speed, plat->low, NO_CRUSH, -1, false);
+			res = T_MoveFloorPlane(plat->sector, plat->speed, plat->low, NoCrush, -1, false);
 
 			if(res == MoveResult::PastDest)
 			{
@@ -257,7 +257,7 @@ extern "C" void T_ZDoomPlatRaise(plat_t* plat)
 					plat->status = PlatState::InStasis;
 				}
 			}
-			else if(res == MoveResult::Crushed && plat->crush == NO_CRUSH && plat->type != PlatType::PlatToggle)
+			else if(res == MoveResult::Crushed && plat->crush == NoCrush && plat->type != PlatType::PlatToggle)
 			{
 				plat->count = plat->wait;
 				plat->status = PlatState::Up;
@@ -355,7 +355,7 @@ int EV_DoZDoomPlat(int tag, line_t* line, PlatType type, fixed_t height,
 		sec->floordata = plat;
 		plat->thinker.function = reinterpret_cast<think_t>(T_PlatRaise);
 		plat->type = type;
-		plat->crush = NO_CRUSH;
+		plat->crush = NoCrush;
 		plat->tag = tag;
 		plat->speed = speed;
 		plat->wait = delay;
@@ -421,7 +421,7 @@ int EV_DoZDoomPlat(int tag, line_t* line, PlatType type, fixed_t height,
 				S_StartSectorSound(sec, g_sfx_pstart);
 				break;
 			case PlatType::PlatToggle:
-				plat->crush = DOOM_CRUSH;
+				plat->crush = DoomCrush;
 				plat->low = sec->ceilingheight;
 				plat->status = PlatState::Down;
 				break;
@@ -494,7 +494,7 @@ int EV_DoPlat
 		plat->sector = sec;
 		plat->sector->floordata = plat; //jff 2/23/98 multiple thinkers
 		plat->thinker.function = reinterpret_cast<think_t>(T_PlatRaise);
-		plat->crush = NO_CRUSH;
+		plat->crush = NoCrush;
 		plat->tag = line->special_args[0];
 
 		//jff 1/26/98 Avoid raise plat bouncing a head off a ceiling and then
@@ -505,7 +505,7 @@ int EV_DoPlat
 		switch(type)
 		{
 			case PlatType::RaiseToNearestAndChange:
-				plat->speed = PLATSPEED / 2;
+				plat->speed = PlatSpeed / 2;
 				sec->floorpic = sides[line->sidenum[0]].sector->floorpic;
 				plat->high = P_FindNextHighestFloor(sec, sec->floorheight);
 				plat->wait = 0;
@@ -516,7 +516,7 @@ int EV_DoPlat
 				break;
 
 			case PlatType::RaiseAndChange:
-				plat->speed = PLATSPEED / 2;
+				plat->speed = PlatSpeed / 2;
 				sec->floorpic = sides[line->sidenum[0]].sector->floorpic;
 				plat->high = sec->floorheight + amount * FRACUNIT;
 				plat->wait = 0;
@@ -526,33 +526,33 @@ int EV_DoPlat
 				break;
 
 			case PlatType::DownWaitUpStay:
-				plat->speed = PLATSPEED * 4;
+				plat->speed = PlatSpeed * 4;
 				plat->low = P_FindLowestFloorSurrounding(sec);
 
 				if(plat->low > sec->floorheight)
 					plat->low = sec->floorheight;
 
 				plat->high = sec->floorheight;
-				plat->wait = TicRate * PLATWAIT;
+				plat->wait = TicRate * PlatWait;
 				plat->status = PlatState::Down;
 				S_StartSectorSound(sec, g_sfx_pstart);
 				break;
 
 			case PlatType::BlazeDWUS:
-				plat->speed = PLATSPEED * 8;
+				plat->speed = PlatSpeed * 8;
 				plat->low = P_FindLowestFloorSurrounding(sec);
 
 				if(plat->low > sec->floorheight)
 					plat->low = sec->floorheight;
 
 				plat->high = sec->floorheight;
-				plat->wait = TicRate * PLATWAIT;
+				plat->wait = TicRate * PlatWait;
 				plat->status = PlatState::Down;
 				S_StartSectorSound(sec, SfxId::Pstart);
 				break;
 
 			case PlatType::PerpetualRaise:
-				plat->speed = PLATSPEED;
+				plat->speed = PlatSpeed;
 				plat->low = P_FindLowestFloorSurrounding(sec);
 
 				if(plat->low > sec->floorheight)
@@ -563,16 +563,16 @@ int EV_DoPlat
 				if(plat->high < sec->floorheight)
 					plat->high = sec->floorheight;
 
-				plat->wait = TicRate * PLATWAIT;
+				plat->wait = TicRate * PlatWait;
 				plat->status = static_cast<PlatState>(P_Random(RandomClass::Plats) & 1);
 
 				S_StartSectorSound(sec, g_sfx_pstart);
 				break;
 
 			case PlatType::ToggleUpDn:                //jff 3/14/98 add new type to support instant toggle
-				plat->speed = PLATSPEED;    //not used
-				plat->wait = TicRate * PLATWAIT; //not used
-				plat->crush = DOOM_CRUSH;   //jff 3/14/98 crush anything in the way
+				plat->speed = PlatSpeed;    //not used
+				plat->wait = TicRate * PlatWait; //not used
+				plat->crush = DoomCrush;   //jff 3/14/98 crush anything in the way
 
 				// set up toggling between ceiling, floor inclusive
 				plat->low = sec->ceilingheight;
@@ -736,7 +736,7 @@ extern "C" void T_HexenPlatRaise(plat_t* plat)
 	{
 		case PlatState::Up:
 			res = T_MoveFloorPlane(plat->sector, plat->speed, plat->high, plat->crush, 1, true);
-			if(res == MoveResult::Crushed && plat->crush == NO_CRUSH)
+			if(res == MoveResult::Crushed && plat->crush == NoCrush)
 			{
 				plat->count = plat->wait;
 				plat->status = PlatState::Down;
@@ -760,7 +760,7 @@ extern "C" void T_HexenPlatRaise(plat_t* plat)
 			}
 			break;
 		case PlatState::Down:
-			res = T_MoveFloorPlane(plat->sector, plat->speed, plat->low, NO_CRUSH, -1, true);
+			res = T_MoveFloorPlane(plat->sector, plat->speed, plat->low, NoCrush, -1, true);
 			if(res == MoveResult::PastDest)
 			{
 				plat->count = plat->wait;
@@ -819,7 +819,7 @@ int EV_DoHexenPlat(line_t* line, byte* args, PlatType type, int amount)
 		plat->sector = sec;
 		plat->sector->floordata = plat;
 		plat->thinker.function = reinterpret_cast<think_t>(T_PlatRaise);
-		plat->crush = NO_CRUSH;
+		plat->crush = NoCrush;
 		plat->tag = args[0];
 		plat->speed = args[1] * (FRACUNIT / 8);
 		switch(type)

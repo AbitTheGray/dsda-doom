@@ -119,20 +119,20 @@ void T_Glow(glow_t* g)
 	{
 		case -1:
 			// light dims
-			g->sector->lightlevel -= GLOWSPEED;
+			g->sector->lightlevel -= GlowSpeed;
 			if(g->sector->lightlevel <= g->minlight)
 			{
-				g->sector->lightlevel += GLOWSPEED;
+				g->sector->lightlevel += GlowSpeed;
 				g->direction = 1;
 			}
 			break;
 
 		case 1:
 			// light brightens
-			g->sector->lightlevel += GLOWSPEED;
+			g->sector->lightlevel += GlowSpeed;
 			if(g->sector->lightlevel >= g->maxlight)
 			{
-				g->sector->lightlevel -= GLOWSPEED;
+				g->sector->lightlevel -= GlowSpeed;
 				g->direction = -1;
 			}
 			break;
@@ -230,7 +230,7 @@ void P_SpawnStrobeFlash
 	flash->sector = sector;
 	sector->lightingdata = flash;
 	flash->darktime = fastOrSlow;
-	flash->brighttime = STROBEBRIGHT;
+	flash->brighttime = StrobeBright;
 	flash->thinker.function = reinterpret_cast<think_t>(T_StrobeFlash);
 	flash->maxlight = sector->lightlevel;
 	flash->minlight = P_FindMinSurroundingLight(sector, sector->lightlevel);
@@ -305,7 +305,7 @@ int EV_StartLightStrobing(line_t* line)
 		if(demo_compatibility && P_PlaneActive(sec))
 			continue;
 
-		P_SpawnStrobeFlash(sec,SLOWDARK, 0);
+		P_SpawnStrobeFlash(sec,SlowDark, 0);
 	}
 	return 1;
 }

@@ -52,7 +52,7 @@ static int* switchlist;     // killough
 static int max_numswitches; // killough
 static int numswitches;     // killough
 
-button_t buttonlist[MAXBUTTONS];
+button_t buttonlist[MaxButtons];
 
 const switchlist_t* alphSwitchList; //jff 3/23/98 pointer to switch table
 
@@ -161,11 +161,11 @@ void P_StartButton
 
 	if(!raven)
 		// See if button is already pressed
-		for(i = 0; i < MAXBUTTONS; i++)
+		for(i = 0; i < MaxButtons; i++)
 			if(buttonlist[i].btimer && buttonlist[i].line == line)
 				return;
 
-	for(i = 0; i < MAXBUTTONS; i++)
+	for(i = 0; i < MaxButtons; i++)
 		if(!buttonlist[i].btimer) // use first unused element of list
 		{
 			buttonlist[i].line = line;
@@ -262,7 +262,7 @@ void P_ChangeSwitchTexture
 	S_StartLineSound(line, soundorg, sound);
 
 	if(useAgain)
-		P_StartButton(line, position, switchlist[i], BUTTONTIME);
+		P_StartButton(line, position, switchlist[i], ButtonTime);
 }
 
 static dboolean P_IsSwitchTexture(short texture)
@@ -457,8 +457,8 @@ P_UseSpecialLine
 		else if((unsigned)line->special >= GenFloorBase)
 		{
 			if(!thing->player && !bossaction)
-				if((line->special & FloorChange) || !(line->special & FloorModel))
-					return false;                                    // FloorModel is "Allow Monsters" if FloorChange is 0
+				if((line->special & GenFloorChangeMask) || !(line->special & GenFloorModelMask))
+					return false;                                    // GenFloorModelMask is "Allow Monsters" if GenFloorChangeMask is 0
 			if(!line->special_args[0] && ((line->special & 6) != 6)) //jff 2/27/98 all non-manual
 				return false;                                        // generalized types require tag
 			linefunc = EV_DoGenFloor;
@@ -466,8 +466,8 @@ P_UseSpecialLine
 		else if((unsigned)line->special >= GenCeilingBase)
 		{
 			if(!thing->player && !bossaction)
-				if((line->special & CeilingChange) || !(line->special & CeilingModel))
-					return false;                                    // CeilingModel is "Allow Monsters" if CeilingChange is 0
+				if((line->special & GenCeilingChangeMask) || !(line->special & GenCeilingModelMask))
+					return false;                                    // GenCeilingModelMask is "Allow Monsters" if GenCeilingChangeMask is 0
 			if(!line->special_args[0] && ((line->special & 6) != 6)) //jff 2/27/98 all non-manual
 				return false;                                        // generalized types require tag
 			linefunc = EV_DoGenCeiling;
@@ -476,7 +476,7 @@ P_UseSpecialLine
 		{
 			if(!thing->player && !bossaction)
 			{
-				if(!(line->special & DoorMonster))
+				if(!(line->special & GenDoorMonsterMask))
 					return false;           // monsters disallowed from this door
 				if((line->flags & LineFlag::Secret) != LineFlag{}) // they can't open secret doors either
 					return false;
@@ -499,7 +499,7 @@ P_UseSpecialLine
 		else if((unsigned)line->special >= GenLiftBase)
 		{
 			if(!thing->player && !bossaction)
-				if(!(line->special & LiftMonster))
+				if(!(line->special & GenLiftMonsterMask))
 					return false;                                    // monsters disallowed
 			if(!line->special_args[0] && ((line->special & 6) != 6)) //jff 2/27/98 all non-manual
 				return false;                                        // generalized types require tag
@@ -508,7 +508,7 @@ P_UseSpecialLine
 		else if((unsigned)line->special >= GenStairsBase)
 		{
 			if(!thing->player && !bossaction)
-				if(!(line->special & StairMonster))
+				if(!(line->special & GenStairMonsterMask))
 					return false;                                    // monsters disallowed
 			if(!line->special_args[0] && ((line->special & 6) != 6)) //jff 2/27/98 all non-manual
 				return false;                                        // generalized types require tag
@@ -517,7 +517,7 @@ P_UseSpecialLine
 		else if((unsigned)line->special >= GenCrusherBase)
 		{
 			if(!thing->player && !bossaction)
-				if(!(line->special & CrusherMonster))
+				if(!(line->special & GenCrusherMonsterMask))
 					return false;                                    // monsters disallowed
 			if(!line->special_args[0] && ((line->special & 6) != 6)) //jff 2/27/98 all non-manual
 				return false;                                        // generalized types require tag
@@ -525,7 +525,7 @@ P_UseSpecialLine
 		}
 
 		if(linefunc)
-			switch(static_cast<GenTriggerType>((line->special & TriggerType) >> TriggerTypeShift))
+			switch(static_cast<GenTriggerType>((line->special & GenTriggerTypeMask) >> GenTriggerTypeShift))
 			{
 				case GenTriggerType::PushOnce:
 					if(!side)

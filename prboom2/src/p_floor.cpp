@@ -384,7 +384,7 @@ void T_MoveElevator(elevator_t* elevator)
 			elevator->sector,
 			elevator->speed,
 			elevator->ceilingdestheight,
-			NO_CRUSH,
+			NoCrush,
 			elevator->direction,
 			false
 		);
@@ -394,7 +394,7 @@ void T_MoveElevator(elevator_t* elevator)
 				elevator->sector,
 				elevator->speed,
 				elevator->floordestheight,
-				NO_CRUSH,
+				NoCrush,
 				elevator->direction,
 				false
 			);
@@ -406,7 +406,7 @@ void T_MoveElevator(elevator_t* elevator)
 			elevator->sector,
 			elevator->speed,
 			elevator->floordestheight,
-			NO_CRUSH,
+			NoCrush,
 			elevator->direction,
 			false
 		);
@@ -416,7 +416,7 @@ void T_MoveElevator(elevator_t* elevator)
 				elevator->sector,
 				elevator->speed,
 				elevator->ceilingdestheight,
-				NO_CRUSH,
+				NoCrush,
 				elevator->direction,
 				false
 			);
@@ -480,7 +480,7 @@ int EV_DoFloor
 		sec->floordata = floor; //jff 2/22/98
 		floor->thinker.function = reinterpret_cast<think_t>(T_MoveFloor);
 		floor->type = floortype;
-		floor->crush = NO_CRUSH;
+		floor->crush = NoCrush;
 
 		// setup the thinker according to the linedef type
 		switch(floortype)
@@ -488,7 +488,7 @@ int EV_DoFloor
 			case FloorKind::LowerFloor:
 				floor->direction = -1;
 				floor->sector = sec;
-				floor->speed = FLOORSPEED;
+				floor->speed = FloorSpeed;
 				floor->floordestheight = P_FindHighestFloorSurrounding(sec);
 				break;
 
@@ -496,7 +496,7 @@ int EV_DoFloor
 			case FloorKind::LowerFloor24:
 				floor->direction = -1;
 				floor->sector = sec;
-				floor->speed = FLOORSPEED;
+				floor->speed = FloorSpeed;
 				floor->floordestheight = floor->sector->floorheight + 24 * FRACUNIT;
 				break;
 
@@ -504,14 +504,14 @@ int EV_DoFloor
 			case FloorKind::LowerFloor32Turbo:
 				floor->direction = -1;
 				floor->sector = sec;
-				floor->speed = FLOORSPEED * 4;
+				floor->speed = FloorSpeed * 4;
 				floor->floordestheight = floor->sector->floorheight + 32 * FRACUNIT;
 				break;
 
 			case FloorKind::LowerFloorToLowest:
 				floor->direction = -1;
 				floor->sector = sec;
-				floor->speed = FLOORSPEED;
+				floor->speed = FloorSpeed;
 				floor->floordestheight = P_FindLowestFloorSurrounding(sec);
 				break;
 
@@ -519,7 +519,7 @@ int EV_DoFloor
 			case FloorKind::LowerFloorToNearest:
 				floor->direction = -1;
 				floor->sector = sec;
-				floor->speed = FLOORSPEED;
+				floor->speed = FloorSpeed;
 				floor->floordestheight =
 					P_FindNextLowestFloor(sec, floor->sector->floorheight);
 				break;
@@ -527,7 +527,7 @@ int EV_DoFloor
 			case FloorKind::TurboLower:
 				floor->direction = -1;
 				floor->sector = sec;
-				floor->speed = FLOORSPEED * 4;
+				floor->speed = FloorSpeed * 4;
 				floor->floordestheight = P_FindHighestFloorSurrounding(sec);
 				if(compatibility_level == CompLevel::Doom12 ||
 					floor->floordestheight != sec->floorheight)
@@ -535,12 +535,12 @@ int EV_DoFloor
 				break;
 
 			case FloorKind::RaiseFloorCrush:
-				floor->crush = DOOM_CRUSH;
+				floor->crush = DoomCrush;
 			// fallthrough
 			case FloorKind::RaiseFloor:
 				floor->direction = 1;
 				floor->sector = sec;
-				floor->speed = FLOORSPEED;
+				floor->speed = FloorSpeed;
 				floor->floordestheight = P_FindLowestCeilingSurrounding(sec);
 				if(floor->floordestheight > sec->ceilingheight)
 					floor->floordestheight = sec->ceilingheight;
@@ -550,21 +550,21 @@ int EV_DoFloor
 			case FloorKind::RaiseFloorTurbo:
 				floor->direction = 1;
 				floor->sector = sec;
-				floor->speed = FLOORSPEED * 4;
+				floor->speed = FloorSpeed * 4;
 				floor->floordestheight = P_FindNextHighestFloor(sec, sec->floorheight);
 				break;
 
 			case FloorKind::RaiseFloorToNearest:
 				floor->direction = 1;
 				floor->sector = sec;
-				floor->speed = FLOORSPEED;
+				floor->speed = FloorSpeed;
 				floor->floordestheight = P_FindNextHighestFloor(sec, sec->floorheight);
 				break;
 
 			case FloorKind::RaiseFloor24:
 				floor->direction = 1;
 				floor->sector = sec;
-				floor->speed = FLOORSPEED;
+				floor->speed = FloorSpeed;
 				floor->floordestheight = floor->sector->floorheight + 24 * FRACUNIT;
 				break;
 
@@ -572,21 +572,21 @@ int EV_DoFloor
 			case FloorKind::RaiseFloor32Turbo:
 				floor->direction = 1;
 				floor->sector = sec;
-				floor->speed = FLOORSPEED * 4;
+				floor->speed = FloorSpeed * 4;
 				floor->floordestheight = floor->sector->floorheight + 32 * FRACUNIT;
 				break;
 
 			case FloorKind::RaiseFloor512:
 				floor->direction = 1;
 				floor->sector = sec;
-				floor->speed = FLOORSPEED;
+				floor->speed = FloorSpeed;
 				floor->floordestheight = floor->sector->floorheight + 512 * FRACUNIT;
 				break;
 
 			case FloorKind::RaiseFloor24AndChange:
 				floor->direction = 1;
 				floor->sector = sec;
-				floor->speed = FLOORSPEED;
+				floor->speed = FloorSpeed;
 				floor->floordestheight = floor->sector->floorheight + 24 * FRACUNIT;
 				sec->floorpic = line->frontsector->floorpic;
 				P_CopySectorSpecial(sec, line->frontsector);
@@ -601,7 +601,7 @@ int EV_DoFloor
 				if(!comp[std::to_underlying(CompOption::Model)]) minsize = 32000 << FRACBITS;
 				floor->direction = 1;
 				floor->sector = sec;
-				floor->speed = FLOORSPEED;
+				floor->speed = FloorSpeed;
 				for(i = 0; i < sec->linecount; i++)
 				{
 					if(twoSided(*id_p, i))
@@ -636,7 +636,7 @@ int EV_DoFloor
 			case FloorKind::LowerAndChange:
 				floor->direction = -1;
 				floor->sector = sec;
-				floor->speed = FLOORSPEED;
+				floor->speed = FloorSpeed;
 				floor->floordestheight = P_FindLowestFloorSurrounding(sec);
 				floor->texture = sec->floorpic;
 
@@ -779,7 +779,7 @@ int EV_BuildStairs
 			floor->direction = 1;
 			floor->sector = sec;
 			floor->type = FloorKind::BuildStair; //jff 3/31/98 do not leave uninited
-			floor->crush = NO_CRUSH;
+			floor->crush = NoCrush;
 			crush = floor->crush;
 
 			// set up the speed and stepsize according to the stairs type
@@ -787,10 +787,10 @@ int EV_BuildStairs
 			{
 				default: // killough -- prevent compiler warning
 				case StairType::Build8:
-					speed = FLOORSPEED / 4;
+					speed = FloorSpeed / 4;
 					stairsize = 8 * FRACUNIT;
 					if(!demo_compatibility)
-						crush = NO_CRUSH; //jff 2/27/98 fix uninitialized crush field
+						crush = NoCrush; //jff 2/27/98 fix uninitialized crush field
 					// e6y
 					// Uninitialized crush field will not be equal to 0 or 1 (true)
 					// with high probability. So, initialize it with any other value
@@ -805,10 +805,10 @@ int EV_BuildStairs
 
 					break;
 				case StairType::Turbo16:
-					speed = FLOORSPEED * 4;
+					speed = FloorSpeed * 4;
 					stairsize = 16 * FRACUNIT;
 					if(!demo_compatibility)
-						crush = DOOM_CRUSH; //jff 2/27/98 fix uninitialized crush field
+						crush = DoomCrush; //jff 2/27/98 fix uninitialized crush field
 					// e6y
 					// Uninitialized crush field will not be equal to 0 or 1 (true)
 					// with high probability. So, initialize it with any other value
@@ -820,13 +820,13 @@ int EV_BuildStairs
 
 					break;
 				case StairType::HereticBuild8:
-					speed = FLOORSPEED;
+					speed = FloorSpeed;
 					stairsize = 8 * FRACUNIT;
 					crush = STAIRS_UNINITIALIZED_CRUSH_FIELD_VALUE; // heretic_note: I guess
 
 					break;
 				case StairType::HereticTurbo16:
-					speed = FLOORSPEED;
+					speed = FloorSpeed;
 					stairsize = 16 * FRACUNIT;
 					crush = STAIRS_UNINITIALIZED_CRUSH_FIELD_VALUE; // heretic_note: I guess
 
@@ -1049,7 +1049,7 @@ int P_SpawnDonut(int secnum, line_t* line, fixed_t pillarspeed, fixed_t slimespe
 		s2->floordata = floor; //jff 2/22/98
 		floor->thinker.function = reinterpret_cast<think_t>(T_MoveFloor);
 		floor->type = FloorKind::DonutRaise;
-		floor->crush = NO_CRUSH;
+		floor->crush = NoCrush;
 		floor->direction = 1;
 		floor->sector = s2;
 		floor->speed = slimespeed;
@@ -1063,7 +1063,7 @@ int P_SpawnDonut(int secnum, line_t* line, fixed_t pillarspeed, fixed_t slimespe
 		s1->floordata = floor; //jff 2/22/98
 		floor->thinker.function = reinterpret_cast<think_t>(T_MoveFloor);
 		floor->type = FloorKind::LowerFloor;
-		floor->crush = NO_CRUSH;
+		floor->crush = NoCrush;
 		floor->direction = -1;
 		floor->sector = s1;
 		floor->speed = pillarspeed;
@@ -1081,7 +1081,7 @@ int EV_DoDonut(line_t* line)
 
 	// do function on all sectors with same tag as linedef
 	FIND_SECTORS(id_p, line->special_args[0])
-		rtn |= P_SpawnDonut(*id_p, line, FLOORSPEED / 2, FLOORSPEED / 2);
+		rtn |= P_SpawnDonut(*id_p, line, FloorSpeed / 2, FloorSpeed / 2);
 
 	return rtn;
 }
@@ -1198,7 +1198,7 @@ int EV_DoElevator
 			continue;
 
 		rtn = 1;
-		P_SpawnElevator(sec, line, elevtype, ELEVATORSPEED, 0);
+		P_SpawnElevator(sec, line, elevtype, ElevatorSpeed, 0);
 	}
 	return rtn;
 }
@@ -1435,7 +1435,7 @@ int Hexen_EV_DoFloor(line_t* line, byte* args, FloorKind floortype)
 		sec->floordata = floor;
 		floor->thinker.function = reinterpret_cast<think_t>(T_MoveFloor);
 		floor->type = floortype;
-		floor->crush = NO_CRUSH;
+		floor->crush = NoCrush;
 		floor->speed = args[1] * (FRACUNIT / 8);
 		if(floortype == FloorKind::FlevLowertimes8instant ||
 			floortype == FloorKind::FlevRaisetimes8instant)
@@ -1636,7 +1636,7 @@ static void ProcessStairSector(sector_t* sec, int type, int height,
 	floor->direction = Direction;
 	floor->sector = sec;
 	floor->floordestheight = height;
-	floor->crush = NO_CRUSH;
+	floor->crush = NoCrush;
 	switch(stairsType)
 	{
 		case StairsMode::Normal:
@@ -1739,8 +1739,8 @@ static void P_SpawnZDoomStair(sector_t* sec, StairType type, fixed_t stairstep,
 			((usespecials & StairFlag::UseSpecials) == StairFlag{} && speed == 4 * FRACUNIT) ||
 			(usespecials & StairFlag::Crush) != StairFlag{}
 		)
-		? DOOM_CRUSH
-		: NO_CRUSH;
+		? DoomCrush
+		: NoCrush;
 	floor->hexencrush = false;
 
 	if((usespecials & StairFlag::Sync) != StairFlag{})
@@ -2003,13 +2003,13 @@ extern "C" void T_BuildZDoomPillar(pillar_t* pillar)
 		if(res1 == MoveResult::Crushed)
 		{
 			T_MoveFloorPlane(pillar->sector, pillar->floorSpeed, oldfloorheight,
-				NO_CRUSH, -1, pillar->hexencrush);
+				NoCrush, -1, pillar->hexencrush);
 		}
 
 		if(res2 == MoveResult::Crushed)
 		{
 			T_MoveCeilingPlane(pillar->sector, pillar->ceilingSpeed, oldceilingheight,
-				NO_CRUSH, 1, pillar->hexencrush);
+				NoCrush, 1, pillar->hexencrush);
 		}
 	}
 }
@@ -2203,7 +2203,7 @@ int EV_OpenPillar(line_t* line, byte* args)
 		P_AddThinker(&pillar->thinker);
 		pillar->thinker.function = reinterpret_cast<think_t>(T_BuildPillar);
 		pillar->sector = sec;
-		pillar->crush = NO_CRUSH;
+		pillar->crush = NoCrush;
 		if(!args[2])
 		{
 			pillar->floordest = P_FindLowestFloorSurrounding(sec);

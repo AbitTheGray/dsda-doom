@@ -60,13 +60,13 @@ int EV_DoGenFloor
 
 	// parse the bit fields in the line's special type
 
-	int Crsh = (value & FloorCrush) >> FloorCrushShift;
-	GenFloorChange ChgT = static_cast<GenFloorChange>((value & FloorChange) >> FloorChangeShift);
-	GenFloorTarget Targ = static_cast<GenFloorTarget>((value & FloorTarget) >> FloorTargetShift);
-	int Dirn = (value & FloorDirection) >> FloorDirectionShift;
-	GenFloorModel ChgM = static_cast<GenFloorModel>((value & FloorModel) >> FloorModelShift);
-	MotionSpeed Sped = static_cast<MotionSpeed>((value & FloorSpeed) >> FloorSpeedShift);
-	GenTriggerType Trig = static_cast<GenTriggerType>((value & TriggerType) >> TriggerTypeShift);
+	int Crsh = (value & GenFloorCrushMask) >> GenFloorCrushShift;
+	GenFloorChange ChgT = static_cast<GenFloorChange>((value & GenFloorChangeMask) >> GenFloorChangeShift);
+	GenFloorTarget Targ = static_cast<GenFloorTarget>((value & GenFloorTargetMask) >> GenFloorTargetShift);
+	int Dirn = (value & GenFloorDirectionMask) >> GenFloorDirectionShift;
+	GenFloorModel ChgM = static_cast<GenFloorModel>((value & GenFloorModelMask) >> GenFloorModelShift);
+	MotionSpeed Sped = static_cast<MotionSpeed>((value & GenFloorSpeedMask) >> GenFloorSpeedShift);
+	GenTriggerType Trig = static_cast<GenTriggerType>((value & GenTriggerTypeMask) >> GenTriggerTypeShift);
 
 	rtn = 0;
 
@@ -87,7 +87,7 @@ int EV_DoGenFloor
 		P_AddThinker(&floor->thinker);
 		sec->floordata = floor;
 		floor->thinker.function = reinterpret_cast<think_t>(T_MoveFloor);
-		floor->crush = (Crsh ? DOOM_CRUSH : NO_CRUSH);
+		floor->crush = (Crsh ? DoomCrush : NoCrush);
 		floor->direction = Dirn ? 1 : -1;
 		floor->sector = sec;
 		floor->texture = sec->floorpic;
@@ -98,16 +98,16 @@ int EV_DoGenFloor
 		switch(Sped)
 		{
 			case MotionSpeed::Slow:
-				floor->speed = FLOORSPEED;
+				floor->speed = FloorSpeed;
 				break;
 			case MotionSpeed::Normal:
-				floor->speed = FLOORSPEED * 2;
+				floor->speed = FloorSpeed * 2;
 				break;
 			case MotionSpeed::Fast:
-				floor->speed = FLOORSPEED * 4;
+				floor->speed = FloorSpeed * 4;
 				break;
 			case MotionSpeed::Turbo:
-				floor->speed = FLOORSPEED * 8;
+				floor->speed = FloorSpeed * 8;
 				break;
 			default:
 				break;
@@ -232,13 +232,13 @@ int EV_DoGenCeiling
 
 	// parse the bit fields in the line's special type
 
-	int Crsh = (value & CeilingCrush) >> CeilingCrushShift;
-	GenCeilingChange ChgT = static_cast<GenCeilingChange>((value & CeilingChange) >> CeilingChangeShift);
-	GenCeilingTarget Targ = static_cast<GenCeilingTarget>((value & CeilingTarget) >> CeilingTargetShift);
-	int Dirn = (value & CeilingDirection) >> CeilingDirectionShift;
-	GenCeilingModel ChgM = static_cast<GenCeilingModel>((value & CeilingModel) >> CeilingModelShift);
-	MotionSpeed Sped = static_cast<MotionSpeed>((value & CeilingSpeed) >> CeilingSpeedShift);
-	GenTriggerType Trig = static_cast<GenTriggerType>((value & TriggerType) >> TriggerTypeShift);
+	int Crsh = (value & GenCeilingCrushMask) >> GenCeilingCrushShift;
+	GenCeilingChange ChgT = static_cast<GenCeilingChange>((value & GenCeilingChangeMask) >> GenCeilingChangeShift);
+	GenCeilingTarget Targ = static_cast<GenCeilingTarget>((value & GenCeilingTargetMask) >> GenCeilingTargetShift);
+	int Dirn = (value & GenCeilingDirectionMask) >> GenCeilingDirectionShift;
+	GenCeilingModel ChgM = static_cast<GenCeilingModel>((value & GenCeilingModelMask) >> GenCeilingModelShift);
+	MotionSpeed Sped = static_cast<MotionSpeed>((value & GenCeilingSpeedMask) >> GenCeilingSpeedShift);
+	GenTriggerType Trig = static_cast<GenTriggerType>((value & GenTriggerTypeMask) >> GenTriggerTypeShift);
 
 	rtn = 0;
 
@@ -259,7 +259,7 @@ int EV_DoGenCeiling
 		P_AddThinker(&ceiling->thinker);
 		sec->ceilingdata = ceiling; //jff 2/22/98
 		ceiling->thinker.function = reinterpret_cast<think_t>(T_MoveCeiling);
-		ceiling->crush = (Crsh ? DOOM_CRUSH : NO_CRUSH);
+		ceiling->crush = (Crsh ? DoomCrush : NoCrush);
 		ceiling->direction = Dirn ? 1 : -1;
 		ceiling->sector = sec;
 		ceiling->texture = sec->ceilingpic;
@@ -271,16 +271,16 @@ int EV_DoGenCeiling
 		switch(Sped)
 		{
 			case MotionSpeed::Slow:
-				ceiling->speed = CEILSPEED;
+				ceiling->speed = CeilingSpeed;
 				break;
 			case MotionSpeed::Normal:
-				ceiling->speed = CEILSPEED * 2;
+				ceiling->speed = CeilingSpeed * 2;
 				break;
 			case MotionSpeed::Fast:
-				ceiling->speed = CEILSPEED * 4;
+				ceiling->speed = CeilingSpeed * 4;
 				break;
 			case MotionSpeed::Turbo:
-				ceiling->speed = CEILSPEED * 8;
+				ceiling->speed = CeilingSpeed * 8;
 				break;
 			default:
 				break;
@@ -405,10 +405,10 @@ int EV_DoGenLift
 
 	// parse the bit fields in the line's special type
 
-	GenLiftTarget Targ = static_cast<GenLiftTarget>((value & LiftTarget) >> LiftTargetShift);
-	int Dely = (value & LiftDelay) >> LiftDelayShift;
-	MotionSpeed Sped = static_cast<MotionSpeed>((value & LiftSpeed) >> LiftSpeedShift);
-	GenTriggerType Trig = static_cast<GenTriggerType>((value & TriggerType) >> TriggerTypeShift);
+	GenLiftTarget Targ = static_cast<GenLiftTarget>((value & GenLiftTargetMask) >> GenLiftTargetShift);
+	int Dely = (value & GenLiftDelayMask) >> GenLiftDelayShift;
+	MotionSpeed Sped = static_cast<MotionSpeed>((value & GenLiftSpeedMask) >> GenLiftSpeedShift);
+	GenTriggerType Trig = static_cast<GenTriggerType>((value & GenTriggerTypeMask) >> GenTriggerTypeShift);
 
 	rtn = 0;
 
@@ -436,7 +436,7 @@ int EV_DoGenLift
 		plat->sector = sec;
 		plat->sector->floordata = plat;
 		plat->thinker.function = reinterpret_cast<think_t>(T_PlatRaise);
-		plat->crush = NO_CRUSH;
+		plat->crush = NoCrush;
 		plat->tag = line->special_args[0];
 
 		plat->type = PlatType::GenLift;
@@ -477,16 +477,16 @@ int EV_DoGenLift
 		switch(Sped)
 		{
 			case MotionSpeed::Slow:
-				plat->speed = PLATSPEED * 2;
+				plat->speed = PlatSpeed * 2;
 				break;
 			case MotionSpeed::Normal:
-				plat->speed = PLATSPEED * 4;
+				plat->speed = PlatSpeed * 4;
 				break;
 			case MotionSpeed::Fast:
-				plat->speed = PLATSPEED * 8;
+				plat->speed = PlatSpeed * 8;
 				break;
 			case MotionSpeed::Turbo:
-				plat->speed = PLATSPEED * 16;
+				plat->speed = PlatSpeed * 16;
 				break;
 			default:
 				break;
@@ -499,7 +499,7 @@ int EV_DoGenLift
 				plat->wait = 1 * TicRate;
 				break;
 			case 1:
-				plat->wait = PLATWAIT * TicRate;
+				plat->wait = PlatWait * TicRate;
 				break;
 			case 2:
 				plat->wait = 5 * TicRate;
@@ -548,11 +548,11 @@ int EV_DoGenStairs
 
 	// parse the bit fields in the line's special type
 
-	int Igno = (value & StairIgnore) >> StairIgnoreShift;
-	int Dirn = (value & StairDirection) >> StairDirectionShift;
-	int Step = (value & StairStep) >> StairStepShift;
-	MotionSpeed Sped = static_cast<MotionSpeed>((value & StairSpeed) >> StairSpeedShift);
-	GenTriggerType Trig = static_cast<GenTriggerType>((value & TriggerType) >> TriggerTypeShift);
+	int Igno = (value & GenStairIgnoreMask) >> GenStairIgnoreShift;
+	int Dirn = (value & GenStairDirectionMask) >> GenStairDirectionShift;
+	int Step = (value & GenStairStepMask) >> GenStairStepShift;
+	MotionSpeed Sped = static_cast<MotionSpeed>((value & GenStairSpeedMask) >> GenStairSpeedShift);
+	GenTriggerType Trig = static_cast<GenTriggerType>((value & GenTriggerTypeMask) >> GenTriggerTypeShift);
 
 	rtn = 0;
 
@@ -583,16 +583,16 @@ int EV_DoGenStairs
 		{
 			default:
 			case MotionSpeed::Slow:
-				floor->speed = FLOORSPEED / 4;
+				floor->speed = FloorSpeed / 4;
 				break;
 			case MotionSpeed::Normal:
-				floor->speed = FLOORSPEED / 2;
+				floor->speed = FloorSpeed / 2;
 				break;
 			case MotionSpeed::Fast:
-				floor->speed = FLOORSPEED * 2;
+				floor->speed = FloorSpeed * 2;
 				break;
 			case MotionSpeed::Turbo:
-				floor->speed = FLOORSPEED * 4;
+				floor->speed = FloorSpeed * 4;
 				break;
 		}
 
@@ -618,7 +618,7 @@ int EV_DoGenStairs
 		height = sec->floorheight + floor->direction * stairsize;
 		floor->floordestheight = height;
 		texture = sec->floorpic;
-		floor->crush = NO_CRUSH;
+		floor->crush = NoCrush;
 		floor->type = FloorKind::GenBuildStair; // jff 3/31/98 do not leave uninited
 
 		sec->stairlock = -2; // jff 2/26/98 set up lock on current sector
@@ -682,7 +682,7 @@ int EV_DoGenStairs
 				floor->sector = sec;
 				floor->speed = speed;
 				floor->floordestheight = height;
-				floor->crush = NO_CRUSH;
+				floor->crush = NoCrush;
 				floor->type = FloorKind::GenBuildStair; // jff 3/31/98 do not leave uninited
 
 				ok = 1;
@@ -693,7 +693,7 @@ int EV_DoGenStairs
 	}
 	// retriggerable generalized stairs build up or down alternately
 	if(rtn)
-		line->special ^= StairDirection; // alternate dir on succ activations
+		line->special ^= GenStairDirectionMask; // alternate dir on succ activations
 	return rtn;
 }
 
@@ -717,9 +717,9 @@ int EV_DoGenCrusher
 
 	// parse the bit fields in the line's special type
 
-	int Slnt = (value & CrusherSilent) >> CrusherSilentShift;
-	MotionSpeed Sped = static_cast<MotionSpeed>((value & CrusherSpeed) >> CrusherSpeedShift);
-	GenTriggerType Trig = static_cast<GenTriggerType>((value & TriggerType) >> TriggerTypeShift);
+	int Slnt = (value & GenCrusherSilentMask) >> GenCrusherSilentShift;
+	MotionSpeed Sped = static_cast<MotionSpeed>((value & GenCrusherSpeedMask) >> GenCrusherSpeedShift);
+	GenTriggerType Trig = static_cast<GenTriggerType>((value & GenTriggerTypeMask) >> GenTriggerTypeShift);
 
 	//jff 2/22/98  Reactivate in-stasis ceilings...for certain types.
 	//jff 4/5/98 return if activated
@@ -742,7 +742,7 @@ int EV_DoGenCrusher
 		P_AddThinker(&ceiling->thinker);
 		sec->ceilingdata = ceiling; //jff 2/22/98
 		ceiling->thinker.function = reinterpret_cast<think_t>(T_MoveCeiling);
-		ceiling->crush = DOOM_CRUSH;
+		ceiling->crush = DoomCrush;
 		ceiling->direction = -1;
 		ceiling->sector = sec;
 		ceiling->texture = sec->ceilingpic;
@@ -757,16 +757,16 @@ int EV_DoGenCrusher
 		switch(Sped)
 		{
 			case MotionSpeed::Slow:
-				ceiling->speed = CEILSPEED;
+				ceiling->speed = CeilingSpeed;
 				break;
 			case MotionSpeed::Normal:
-				ceiling->speed = CEILSPEED * 2;
+				ceiling->speed = CeilingSpeed * 2;
 				break;
 			case MotionSpeed::Fast:
-				ceiling->speed = CEILSPEED * 4;
+				ceiling->speed = CeilingSpeed * 4;
 				break;
 			case MotionSpeed::Turbo:
-				ceiling->speed = CEILSPEED * 8;
+				ceiling->speed = CeilingSpeed * 8;
 				break;
 			default:
 				break;
@@ -798,9 +798,9 @@ int EV_DoGenLockedDoor
 
 	// parse the bit fields in the line's special type
 
-	GenDoorKind Kind = static_cast<GenDoorKind>((value & LockedKind) >> LockedKindShift);
-	MotionSpeed Sped = static_cast<MotionSpeed>((value & LockedSpeed) >> LockedSpeedShift);
-	GenTriggerType Trig = static_cast<GenTriggerType>((value & TriggerType) >> TriggerTypeShift);
+	GenDoorKind Kind = static_cast<GenDoorKind>((value & GenLockedKindMask) >> GenLockedKindShift);
+	MotionSpeed Sped = static_cast<MotionSpeed>((value & GenLockedSpeedMask) >> GenLockedSpeedShift);
+	GenTriggerType Trig = static_cast<GenTriggerType>((value & GenTriggerTypeMask) >> GenTriggerTypeShift);
 
 	rtn = 0;
 
@@ -825,7 +825,7 @@ int EV_DoGenLockedDoor
 
 		door->thinker.function = reinterpret_cast<think_t>(T_VerticalDoor);
 		door->sector = sec;
-		door->topwait = VDOORWAIT;
+		door->topwait = VerticalDoorWait;
 		door->line = line;
 		door->topheight = P_FindLowestCeilingSurrounding(sec);
 		door->topheight -= 4 * FRACUNIT;
@@ -844,26 +844,26 @@ int EV_DoGenLockedDoor
 			default:
 			case MotionSpeed::Slow:
 				door->type = Kind != GenDoorKind::OpenDelayClose ? VerticalDoorType::GenOpen : VerticalDoorType::GenRaise;
-				door->speed = VDOORSPEED;
+				door->speed = VerticalDoorSpeed;
 				break;
 			case MotionSpeed::Normal:
 				door->type = Kind != GenDoorKind::OpenDelayClose ? VerticalDoorType::GenOpen : VerticalDoorType::GenRaise;
-				door->speed = VDOORSPEED * 2;
+				door->speed = VerticalDoorSpeed * 2;
 				break;
 			case MotionSpeed::Fast:
 				door->type = Kind != GenDoorKind::OpenDelayClose ? VerticalDoorType::GenBlazeOpen : VerticalDoorType::GenBlazeRaise;
-				door->speed = VDOORSPEED * 4;
+				door->speed = VerticalDoorSpeed * 4;
 				break;
 			case MotionSpeed::Turbo:
 				door->type = Kind != GenDoorKind::OpenDelayClose ? VerticalDoorType::GenBlazeOpen : VerticalDoorType::GenBlazeRaise;
-				door->speed = VDOORSPEED * 8;
+				door->speed = VerticalDoorSpeed * 8;
 
 				break;
 		}
 
 		// killough 4/15/98: fix generalized door opening sounds
 		// (previously they always had the blazing door close sound)
-		S_StartSectorSound(door->sector, door->speed >= VDOORSPEED * 4 ? SfxId::Bdopn : SfxId::Doropn);
+		S_StartSectorSound(door->sector, door->speed >= VerticalDoorSpeed * 4 ? SfxId::Bdopn : SfxId::Doropn);
 	}
 	return rtn;
 }
@@ -888,10 +888,10 @@ int EV_DoGenDoor
 
 	// parse the bit fields in the line's special type
 
-	int Dely = (value & DoorDelay) >> DoorDelayShift;
-	GenDoorKind Kind = static_cast<GenDoorKind>((value & DoorKind) >> DoorKindShift);
-	MotionSpeed Sped = static_cast<MotionSpeed>((value & DoorSpeed) >> DoorSpeedShift);
-	GenTriggerType Trig = static_cast<GenTriggerType>((value & TriggerType) >> TriggerTypeShift);
+	int Dely = (value & GenDoorDelayMask) >> GenDoorDelayShift;
+	GenDoorKind Kind = static_cast<GenDoorKind>((value & GenDoorKindMask) >> GenDoorKindShift);
+	MotionSpeed Sped = static_cast<MotionSpeed>((value & GenDoorSpeedMask) >> GenDoorSpeedShift);
+	GenTriggerType Trig = static_cast<GenTriggerType>((value & GenTriggerTypeMask) >> GenTriggerTypeShift);
 
 	rtn = 0;
 
@@ -924,13 +924,13 @@ int EV_DoGenDoor
 				door->topwait = TicRate;
 				break;
 			case 1:
-				door->topwait = VDOORWAIT;
+				door->topwait = VerticalDoorWait;
 				break;
 			case 2:
-				door->topwait = 2 * VDOORWAIT;
+				door->topwait = 2 * VerticalDoorWait;
 				break;
 			case 3:
-				door->topwait = 7 * VDOORWAIT;
+				door->topwait = 7 * VerticalDoorWait;
 				break;
 		}
 
@@ -939,16 +939,16 @@ int EV_DoGenDoor
 		{
 			default:
 			case MotionSpeed::Slow:
-				door->speed = VDOORSPEED;
+				door->speed = VerticalDoorSpeed;
 				break;
 			case MotionSpeed::Normal:
-				door->speed = VDOORSPEED * 2;
+				door->speed = VerticalDoorSpeed * 2;
 				break;
 			case MotionSpeed::Fast:
-				door->speed = VDOORSPEED * 4;
+				door->speed = VerticalDoorSpeed * 4;
 				break;
 			case MotionSpeed::Turbo:
-				door->speed = VDOORSPEED * 8;
+				door->speed = VerticalDoorSpeed * 8;
 				break;
 		}
 		door->line = line; // jff 1/31/98 remember line that triggered us

@@ -21,6 +21,20 @@ Lessons from the cleanup series that will matter again, also once we start restr
   This is a redesign, not a cleanup, and must respect DEHACKED: a patch writes into the runtime tables (`weaponinfo` via `Weapon N` / `Ammo per shot`, `mobjinfo` via `Thing N` / `Hit points`), while a constant used directly in code is never patched.
   Upstream reads some values from the table and some from the constant (Heretic's fire functions in `p_pspr.cpp` subtract the constant, while `Heretic_P_CheckAmmo` reads `ammopershot` from `wpnlev1info`/`wpnlev2info`), so merging the two changes behaviour under patches.
 
+## C arrays
+
+For later; `CLAUDE.md` already asks for `std::array` and `std::inplace_vector`.
+A rough scan (2026-12-14) finds about 980 C array declarations: ~440 at file level, ~420 nested (struct fields and locals), 118 `extern` declarations; ~290 of them are `char`/`byte` buffers. Most are in `m_menu.cpp` (111), `d_deh.cpp` (58) and `wi_stuff.cpp` (33).
+Take a proper inventory first (see "Approach notes"); the kinds need different handling:
+- **Fields of structs the savegame copies byte for byte** (`player_t`, `mobj_t`, the thinkers): `std::array` has the same layout in practice; pin each with a `static_assert` on the struct's size.
+- **`extern T x[];` without a size:** the declaration must carry the size.
+- **A fixed array plus a "used" count** (e.g. `BossSpots` + `BossSpotCount` in `p_enemy.cpp`): `std::inplace_vector`.
+- **Arrays indexed by an enum:** `EnumArray` (`cpp/Util.hpp`); tables that still need C designators are listed below.
+- **Array parameters:** `std::span` (see "Buffers as `std::span`").
+- **`char` buffers:** part of the string work - `std::string`, or `std::array<char, N>` where a C API writes into it.
+- **Reads outside the array on purpose** (`finecosine = finesine + 2048`, vanilla's out-of-bounds reads that `G_CheckSpot` emulates): keep plain indexing there, never `.at()`, and keep the same memory layout.
+Prove each batch with the stripped-object comparison; an inlined `std::array` index should compile to the same code.
+
 ## Tables left on C designators
 
 These still use clang's C99 designator extension (`[x] = ...`), because `EnumArray` / `DesignatedArray` do not fit them yet.
@@ -97,6 +111,7 @@ Method: add the new constant beside the old macro with a temporary `static_asser
 The assert cannot see precedence: a body without outer parentheses (e.g. `KORAX_BOLT_HEIGHT 48*FRACUNIT`) can bind differently as a variable, so read every use of such a macro.
 Done so far: `USE_*_AMMO_*` (`doomdef.hpp`, now `<Weapon>AmmoPerShot`/`<Weapon>AmmoPerShotLevel2`), `AMMO_*_WIMPY`/`_HEFTY` (`p_mobj.hpp`, `<Weapon>AmmoWimpy`/`<Weapon>AmmoHefty`), `SORCBALL_`/`SORC_DEFENSE_` (`p_enemy.cpp`), `STAIR_` (`p_floor.cpp`) and `CARRYFACTOR` (`p_spec.cpp`); the Sorcerer and Korax blocks (`p_enemy.cpp`), `TALLY_` (`hexen/in_lude.cpp`) and the stats-screen coordinates (`wi_stuff.cpp`, `NG_STATSX` is now the function `NetgameStatsX()`).
 Batch 3 finished `p_enemy.cpp`, `hexen/in_lude.cpp` and `wi_stuff.cpp` (`WI_LONGER_NOW_ENTERING` is now the function `LongerNowEntering()`, the alias `WI_endStats` a direct call).
+Batch 4 converted `p_spec.hpp`: the generalized linedef masks and shifts are now `Gen<Category><Field>Mask`/`...Shift` (e.g. `GenFloorSpeedMask`), freeing the plain names for the motion constants (`FloorSpeed`, `CeilingSpeed`, ...); `MO_TELEPORTMAN` (unused, the teleport destination's doomednum) was dropped.
 Batch 2 also compared the disassembly (`objdump -dr`) of the changed object files before and after: identical, which proves the untested layout constants too.
 `objdump -d` covers only code: a constant used in a static table initializer (as batch 1's `heretic/info.cpp` and `d_items.cpp`) lands in a data section, so for those also compare the data (e.g. `objdump -s -j .data -j .rodata`).
 
@@ -210,3 +225,12 @@ Log the change in `Compatibility.md`; it changes gameplay (polyobject timing) fo
 For later; see the rule in `CLAUDE.md`.
 The blocks are left over from the C code and nothing external depends on them: 235 headers still have one, and 76 `.cpp` files define functions as `extern "C"` (mostly the action functions the state tables point at).
 They shrink as code moves out (types, enums and helpers go above the block). Once a header needs no C linkage, drop the block and its `#ifdef __cplusplus` guards; the `.cpp` side must change together with its declaration, so every declaration and definition of a function keeps the same linkage.
+
+## Decode generalized linedef specials
+
+For later (found while converting `p_spec.hpp`).
+Boom's generalized line specials pack their options into `line->special`: the range tells the category (`GenCrusherBase` 0x2F80 ... `GenFloorBase` 0x6000 ... `GenEnd` 0x8000), and bit fields inside hold the options (`GenFloorSpeedMask` / `GenFloorSpeedShift` and so on). The decoded values already have enums (`GenTriggerType`, `MotionSpeed`, `GenFloorTarget`, ...).
+- **A category enum:** `GenSpecialCategory(special)` returning `enum struct { None, Crusher, Stairs, Lift, Locked, Door, Ceiling, Floor }` would replace the three copies of the `>= GenEnd / >= GenFloorBase / ...` chain (`p_spec.cpp` twice, `p_switch.cpp` once). Mind that only `P_CrossCompatibleSpecialLine` checks `mbf21 &&` before the crusher range; `P_ShootCompatibleSpecialLine` and the use code in `p_switch.cpp` do not.
+- **Extractor functions** (the `CLAUDE.md` rule for packed fields, as `HexenLineSpacIndex`): one per field returning its enum (`GenTrigger(special)`, `GenFloorSpeed(special)`, ...), or one decoder per category returning a small struct. The masks and shifts then become internal. About 100 use sites in `p_genlin.cpp`, `p_spec.cpp`, `p_switch.cpp` and `dsda/map_format.cpp`; `p_genlin.cpp` subtracts the base first, the others mask the raw special (the same result, because the fields sit below the base bits).
+- **Quirk:** the crusher branches in `p_spec.cpp` test `GenStairMonsterMask` where `p_switch.cpp` tests `GenCrusherMonsterMask`; both are 0x0020, so it works, but the decoder should use the crusher one.
+- `MaxButtons` (the `buttonlist` size) and `MaxAmbientSfx` are array sizes; see "C arrays".

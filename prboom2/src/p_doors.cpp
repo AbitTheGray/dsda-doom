@@ -115,7 +115,7 @@ extern "C" void T_VerticalCompatibleDoor(vldoor_t* door)
 				door->sector,
 				door->speed,
 				door->sector->floorheight,
-				NO_CRUSH,
+				NoCrush,
 				door->direction,
 				false
 			);
@@ -232,7 +232,7 @@ extern "C" void T_VerticalCompatibleDoor(vldoor_t* door)
 				door->sector,
 				door->speed,
 				door->topheight,
-				NO_CRUSH,
+				NoCrush,
 				door->direction,
 				false
 			);
@@ -343,7 +343,7 @@ extern "C" void T_VerticalHexenDoor(vldoor_t* door)
 			break;
 		case -1: // DOWN
 			res = T_MoveCeilingPlane(door->sector, door->speed,
-				door->sector->floorheight, NO_CRUSH,
+				door->sector->floorheight, NoCrush,
 				door->direction, true);
 			if(res == MoveResult::PastDest)
 			{
@@ -378,7 +378,7 @@ extern "C" void T_VerticalHexenDoor(vldoor_t* door)
 			break;
 		case 1: // UP
 			res = T_MoveCeilingPlane(door->sector, door->speed,
-				door->topheight, NO_CRUSH, door->direction, true);
+				door->topheight, NoCrush, door->direction, true);
 			if(res == MoveResult::PastDest)
 			{
 				SN_StopSequence((mobj_t*)&door->sector->soundorg);
@@ -511,8 +511,8 @@ int EV_DoDoor
 		door->thinker.function = reinterpret_cast<think_t>(T_VerticalDoor);
 		door->sector = sec;
 		door->type = type;
-		door->topwait = VDOORWAIT;
-		door->speed = VDOORSPEED;
+		door->topwait = VerticalDoorWait;
+		door->speed = VerticalDoorSpeed;
 		door->line = line;  // jff 1/31/98 remember line that triggered us
 		door->lighttag = 0; /* killough 10/98: no light effects with tagged doors */
 
@@ -523,7 +523,7 @@ int EV_DoDoor
 				door->topheight = P_FindLowestCeilingSurrounding(sec);
 				door->topheight -= 4 * FRACUNIT;
 				door->direction = -1;
-				door->speed = VDOORSPEED * 4;
+				door->speed = VerticalDoorSpeed * 4;
 				S_StartSectorSound(door->sector, SfxId::Bdcls);
 				break;
 
@@ -547,14 +547,14 @@ int EV_DoDoor
 				door->direction = 1;
 				door->topheight = P_FindLowestCeilingSurrounding(sec);
 				door->topheight -= 4 * FRACUNIT;
-				door->speed = VDOORSPEED * 4;
+				door->speed = VerticalDoorSpeed * 4;
 				if(door->topheight != sec->ceilingheight)
 					S_StartSectorSound(door->sector, SfxId::Bdopn);
 				break;
 
 			case VerticalDoorType::VldNormalTurbo:
 				door->type = VerticalDoorType::VldNormal;
-				door->speed = VDOORSPEED * 3;
+				door->speed = VerticalDoorSpeed * 3;
 			// fall through
 
 			case VerticalDoorType::Normal:
@@ -751,8 +751,8 @@ int EV_VerticalDoor
 	door->thinker.function = reinterpret_cast<think_t>(T_VerticalDoor);
 	door->sector = sec;
 	door->direction = 1;
-	door->speed = VDOORSPEED;
-	door->topwait = VDOORWAIT;
+	door->speed = VerticalDoorSpeed;
+	door->topwait = VerticalDoorWait;
 	door->line = line; // jff 1/31/98 remember line that triggered us
 
 	/* killough 10/98: use gradual lighting changes if nonzero tag given */
@@ -778,12 +778,12 @@ int EV_VerticalDoor
 
 		case 117: // blazing door raise
 			door->type = VerticalDoorType::BlazeRaise;
-			door->speed = VDOORSPEED * 4;
+			door->speed = VerticalDoorSpeed * 4;
 			break;
 		case 118: // blazing door open
 			door->type = VerticalDoorType::BlazeOpen;
 			line->special = 0;
-			door->speed = VDOORSPEED * 4;
+			door->speed = VerticalDoorSpeed * 4;
 			break;
 
 		default:
@@ -828,7 +828,7 @@ void P_SpawnDoorCloseIn30(sector_t* sec)
 	door->sector = sec;
 	door->direction = 0;
 	door->type = static_cast<VerticalDoorType>(g_door_normal);
-	door->speed = VDOORSPEED;
+	door->speed = VerticalDoorSpeed;
 	door->topcountdown = 30 * TicRate;
 	door->line = nullptr;  // jff 1/31/98 remember line that triggered us
 	door->lighttag = 0; /* killough 10/98: no lighting changes */
@@ -860,10 +860,10 @@ void P_SpawnDoorRaiseIn5Mins
 	door->sector = sec;
 	door->direction = 2;
 	door->type = static_cast<VerticalDoorType>(g_door_raise_in_5_mins);
-	door->speed = VDOORSPEED;
+	door->speed = VerticalDoorSpeed;
 	door->topheight = P_FindLowestCeilingSurrounding(sec);
 	door->topheight -= 4 * FRACUNIT;
-	door->topwait = VDOORWAIT;
+	door->topwait = VerticalDoorWait;
 	door->topcountdown = 5 * 60 * TicRate;
 	door->line = nullptr;  // jff 1/31/98 remember line that triggered us
 	door->lighttag = 0; /* killough 10/98: no lighting changes */
@@ -969,8 +969,8 @@ void Heretic_EV_VerticalDoor(line_t* line, mobj_t* thing)
 	door->thinker.function = reinterpret_cast<think_t>(T_VerticalDoor);
 	door->sector = sec;
 	door->direction = 1;
-	door->speed = VDOORSPEED;
-	door->topwait = VDOORWAIT;
+	door->speed = VerticalDoorSpeed;
+	door->topwait = VerticalDoorWait;
 	door->line = line; // heretic_note: this is from doom
 	door->lighttag = 0;
 	switch(line->special)

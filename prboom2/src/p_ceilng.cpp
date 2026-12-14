@@ -155,7 +155,7 @@ extern "C" void T_MoveCompatibleCeiling(ceiling_t* ceiling)
 				ceiling->sector,
 				ceiling->speed,
 				ceiling->topheight,
-				NO_CRUSH,
+				NoCrush,
 				ceiling->direction,
 				false
 			);
@@ -236,7 +236,7 @@ extern "C" void T_MoveCompatibleCeiling(ceiling_t* ceiling)
 					// start back up
 					case CeilingKind::GenSilentCrusher:
 					case CeilingKind::GenCrusher:
-						if(ceiling->oldspeed < CEILSPEED * 3)
+						if(ceiling->oldspeed < CeilingSpeed * 3)
 							ceiling->speed = ceiling->oldspeed;
 						ceiling->direction = 1; //jff 2/22/98 make it go back up!
 						break;
@@ -247,7 +247,7 @@ extern "C" void T_MoveCompatibleCeiling(ceiling_t* ceiling)
 						S_StartSectorSound(ceiling->sector, SfxId::Pstop);
 					// fallthrough
 					case CeilingKind::CrushAndRaise:
-						ceiling->speed = CEILSPEED;
+						ceiling->speed = CeilingSpeed;
 					// fallthrough
 					case CeilingKind::FastCrushAndRaise:
 						ceiling->direction = 1;
@@ -297,13 +297,13 @@ extern "C" void T_MoveCompatibleCeiling(ceiling_t* ceiling)
 						//jff 02/08/98 slow down slow crushers on obstacle
 						case CeilingKind::GenCrusher:
 						case CeilingKind::GenSilentCrusher:
-							if(ceiling->oldspeed < CEILSPEED * 3)
-								ceiling->speed = CEILSPEED / 8;
+							if(ceiling->oldspeed < CeilingSpeed * 3)
+								ceiling->speed = CeilingSpeed / 8;
 							break;
 						case CeilingKind::SilentCrushAndRaise:
 						case CeilingKind::CrushAndRaise:
 						case CeilingKind::LowerAndCrush:
-							ceiling->speed = CEILSPEED / 8;
+							ceiling->speed = CeilingSpeed / 8;
 							break;
 
 						case CeilingKind::CeilCrushAndRaise:
@@ -331,7 +331,7 @@ extern "C" void T_MoveHexenCeiling(ceiling_t* ceiling)
 		//                      break;
 		case 1: // UP
 			res = T_MoveCeilingPlane(ceiling->sector, ceiling->speed,
-				ceiling->topheight, NO_CRUSH,
+				ceiling->topheight, NoCrush,
 				ceiling->direction, true);
 			if(res == MoveResult::PastDest)
 			{
@@ -439,23 +439,23 @@ int EV_DoCeiling
 		sec->ceilingdata = ceiling; //jff 2/22/98
 		ceiling->thinker.function = reinterpret_cast<think_t>(T_MoveCeiling);
 		ceiling->sector = sec;
-		ceiling->crush = NO_CRUSH;
+		ceiling->crush = NoCrush;
 
 		// setup ceiling structure according to type of function
 		switch(type)
 		{
 			case CeilingKind::FastCrushAndRaise:
-				ceiling->crush = DOOM_CRUSH;
+				ceiling->crush = DoomCrush;
 				ceiling->topheight = sec->ceilingheight;
 				ceiling->bottomheight = sec->floorheight + (8 * FRACUNIT);
 				ceiling->direction = -1;
-				ceiling->speed = CEILSPEED * 2;
+				ceiling->speed = CeilingSpeed * 2;
 				break;
 
 			case CeilingKind::SilentCrushAndRaise:
 				ceiling->silent = 1;
 			case CeilingKind::CrushAndRaise:
-				ceiling->crush = DOOM_CRUSH;
+				ceiling->crush = DoomCrush;
 				ceiling->topheight = sec->ceilingheight;
 			// fallthrough
 			case CeilingKind::LowerAndCrush:
@@ -464,25 +464,25 @@ int EV_DoCeiling
 				if(type != CeilingKind::LowerToFloor)
 					ceiling->bottomheight += 8 * FRACUNIT;
 				ceiling->direction = -1;
-				ceiling->speed = CEILSPEED;
+				ceiling->speed = CeilingSpeed;
 				break;
 
 			case CeilingKind::RaiseToHighest:
 				ceiling->topheight = P_FindHighestCeilingSurrounding(sec);
 				ceiling->direction = 1;
-				ceiling->speed = CEILSPEED;
+				ceiling->speed = CeilingSpeed;
 				break;
 
 			case CeilingKind::LowerToLowest:
 				ceiling->bottomheight = P_FindLowestCeilingSurrounding(sec);
 				ceiling->direction = -1;
-				ceiling->speed = CEILSPEED;
+				ceiling->speed = CeilingSpeed;
 				break;
 
 			case CeilingKind::LowerToMaxFloor:
 				ceiling->bottomheight = P_FindHighestFloorSurrounding(sec);
 				ceiling->direction = -1;
-				ceiling->speed = CEILSPEED;
+				ceiling->speed = CeilingSpeed;
 				break;
 
 			default:
@@ -984,7 +984,7 @@ int Hexen_EV_DoCeiling(line_t* line, byte* arg, CeilingKind type)
 		sec->ceilingdata = ceiling;
 		ceiling->thinker.function = reinterpret_cast<think_t>(T_MoveCeiling);
 		ceiling->sector = sec;
-		ceiling->crush = NO_CRUSH;
+		ceiling->crush = NoCrush;
 		ceiling->speed = arg[1] * (FRACUNIT / 8);
 		switch(type)
 		{

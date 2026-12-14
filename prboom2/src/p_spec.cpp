@@ -868,7 +868,7 @@ sector_t* P_FindModelCeilingSector(fixed_t ceildestheight, int secnum)
 // Converts Hexen's 0 (meaning no crush) to the internal value
 int P_ConvertHexenCrush(int crush)
 {
-	return (crush ? crush : NO_CRUSH);
+	return (crush ? crush : NoCrush);
 }
 
 //
@@ -920,10 +920,10 @@ dboolean P_CanUnlockGenDoor
 	player_t* player)
 {
 	// does this line special distinguish between skulls and keys?
-	int skulliscard = (line->special & LockedNKeys) >> LockedNKeysShift;
+	int skulliscard = (line->special & GenLockedNKeysMask) >> GenLockedNKeysShift;
 
 	// determine for each case of lock type if player's keys are adequate
-	switch(static_cast<KeyKind>((line->special & LockedKey) >> LockedKeyShift))
+	switch(static_cast<KeyKind>((line->special & GenLockedKeyMask) >> GenLockedKeyShift))
 	{
 		case KeyKind::Any:
 			if
@@ -1629,8 +1629,8 @@ extern "C" void P_CrossCompatibleSpecialLine(line_t* line, int side, mobj_t* thi
 		else if((unsigned)line->special >= GenFloorBase)
 		{
 			if(!thing->player && !bossaction)
-				if((line->special & FloorChange) || !(line->special & FloorModel))
-					return;            // FloorModel is "Allow Monsters" if FloorChange is 0
+				if((line->special & GenFloorChangeMask) || !(line->special & GenFloorModelMask))
+					return;            // GenFloorModelMask is "Allow Monsters" if GenFloorChangeMask is 0
 			if(!line->special_args[0]) //jff 2/27/98 all walk generalized types require tag
 				return;
 			linefunc = EV_DoGenFloor;
@@ -1638,8 +1638,8 @@ extern "C" void P_CrossCompatibleSpecialLine(line_t* line, int side, mobj_t* thi
 		else if((unsigned)line->special >= GenCeilingBase)
 		{
 			if(!thing->player && !bossaction)
-				if((line->special & CeilingChange) || !(line->special & CeilingModel))
-					return;            // CeilingModel is "Allow Monsters" if CeilingChange is 0
+				if((line->special & GenCeilingChangeMask) || !(line->special & GenCeilingModelMask))
+					return;            // GenCeilingModelMask is "Allow Monsters" if GenCeilingChangeMask is 0
 			if(!line->special_args[0]) //jff 2/27/98 all walk generalized types require tag
 				return;
 			linefunc = EV_DoGenCeiling;
@@ -1648,7 +1648,7 @@ extern "C" void P_CrossCompatibleSpecialLine(line_t* line, int side, mobj_t* thi
 		{
 			if(!thing->player && !bossaction)
 			{
-				if(!(line->special & DoorMonster))
+				if(!(line->special & GenDoorMonsterMask))
 					return;                 // monsters disallowed from this door
 				if((line->flags & LineFlag::Secret) != LineFlag{}) // they can't open secret doors either
 					return;
@@ -1661,7 +1661,7 @@ extern "C" void P_CrossCompatibleSpecialLine(line_t* line, int side, mobj_t* thi
 		{
 			if(!thing->player || bossaction) // boss actions can't handle locked doors
 				return;                      // monsters disallowed from unlocking doors
-			if(((line->special & TriggerType) == std::to_underlying(GenTriggerType::WalkOnce)) || ((line->special & TriggerType) == std::to_underlying(GenTriggerType::WalkMany)))
+			if(((line->special & GenTriggerTypeMask) == std::to_underlying(GenTriggerType::WalkOnce)) || ((line->special & GenTriggerTypeMask) == std::to_underlying(GenTriggerType::WalkMany)))
 			{
 				//jff 4/1/98 check for being a walk type before reporting door type
 				if(!P_CanUnlockGenDoor(line, thing->player))
@@ -1674,7 +1674,7 @@ extern "C" void P_CrossCompatibleSpecialLine(line_t* line, int side, mobj_t* thi
 		else if((unsigned)line->special >= GenLiftBase)
 		{
 			if(!thing->player && !bossaction)
-				if(!(line->special & LiftMonster))
+				if(!(line->special & GenLiftMonsterMask))
 					return;            // monsters disallowed
 			if(!line->special_args[0]) //jff 2/27/98 all walk generalized types require tag
 				return;
@@ -1683,7 +1683,7 @@ extern "C" void P_CrossCompatibleSpecialLine(line_t* line, int side, mobj_t* thi
 		else if((unsigned)line->special >= GenStairsBase)
 		{
 			if(!thing->player && !bossaction)
-				if(!(line->special & StairMonster))
+				if(!(line->special & GenStairMonsterMask))
 					return;            // monsters disallowed
 			if(!line->special_args[0]) //jff 2/27/98 all walk generalized types require tag
 				return;
@@ -1694,7 +1694,7 @@ extern "C" void P_CrossCompatibleSpecialLine(line_t* line, int side, mobj_t* thi
 			// haleyjd 06/09/09: This was completely forgotten in BOOM, disabling
 			// all generalized walk-over crusher types!
 			if(!thing->player && !bossaction)
-				if(!(line->special & StairMonster))
+				if(!(line->special & GenStairMonsterMask))
 					return;            // monsters disallowed
 			if(!line->special_args[0]) //jff 2/27/98 all walk generalized types require tag
 				return;
@@ -1702,7 +1702,7 @@ extern "C" void P_CrossCompatibleSpecialLine(line_t* line, int side, mobj_t* thi
 		}
 
 		if(linefunc) // if it was a valid generalized type
-			switch(static_cast<GenTriggerType>((line->special & TriggerType) >> TriggerTypeShift))
+			switch(static_cast<GenTriggerType>((line->special & GenTriggerTypeMask) >> GenTriggerTypeShift))
 			{
 				case GenTriggerType::WalkOnce:
 					if(linefunc(line))
@@ -2542,8 +2542,8 @@ extern "C" void P_ShootCompatibleSpecialLine(mobj_t* thing, line_t* line)
 		else if((unsigned)line->special >= GenFloorBase)
 		{
 			if(!thing->player)
-				if((line->special & FloorChange) || !(line->special & FloorModel))
-					return;            // FloorModel is "Allow Monsters" if FloorChange is 0
+				if((line->special & GenFloorChangeMask) || !(line->special & GenFloorModelMask))
+					return;            // GenFloorModelMask is "Allow Monsters" if GenFloorChangeMask is 0
 			if(!line->special_args[0]) //jff 2/27/98 all gun generalized types require tag
 				return;
 
@@ -2552,8 +2552,8 @@ extern "C" void P_ShootCompatibleSpecialLine(mobj_t* thing, line_t* line)
 		else if((unsigned)line->special >= GenCeilingBase)
 		{
 			if(!thing->player)
-				if((line->special & CeilingChange) || !(line->special & CeilingModel))
-					return;            // CeilingModel is "Allow Monsters" if CeilingChange is 0
+				if((line->special & GenCeilingChangeMask) || !(line->special & GenCeilingModelMask))
+					return;            // GenCeilingModelMask is "Allow Monsters" if GenCeilingChangeMask is 0
 			if(!line->special_args[0]) //jff 2/27/98 all gun generalized types require tag
 				return;
 			linefunc = EV_DoGenCeiling;
@@ -2562,7 +2562,7 @@ extern "C" void P_ShootCompatibleSpecialLine(mobj_t* thing, line_t* line)
 		{
 			if(!thing->player)
 			{
-				if(!(line->special & DoorMonster))
+				if(!(line->special & GenDoorMonsterMask))
 					return;                 // monsters disallowed from this door
 				if((line->flags & LineFlag::Secret) != LineFlag{}) // they can't open secret doors either
 					return;
@@ -2575,7 +2575,7 @@ extern "C" void P_ShootCompatibleSpecialLine(mobj_t* thing, line_t* line)
 		{
 			if(!thing->player)
 				return; // monsters disallowed from unlocking doors
-			if(((line->special & TriggerType) == std::to_underlying(GenTriggerType::GunOnce)) || ((line->special & TriggerType) == std::to_underlying(GenTriggerType::GunMany)))
+			if(((line->special & GenTriggerTypeMask) == std::to_underlying(GenTriggerType::GunOnce)) || ((line->special & GenTriggerTypeMask) == std::to_underlying(GenTriggerType::GunMany)))
 			{
 				//jff 4/1/98 check for being a gun type before reporting door type
 				if(!P_CanUnlockGenDoor(line, thing->player))
@@ -2591,14 +2591,14 @@ extern "C" void P_ShootCompatibleSpecialLine(mobj_t* thing, line_t* line)
 		else if((unsigned)line->special >= GenLiftBase)
 		{
 			if(!thing->player)
-				if(!(line->special & LiftMonster))
+				if(!(line->special & GenLiftMonsterMask))
 					return; // monsters disallowed
 			linefunc = EV_DoGenLift;
 		}
 		else if((unsigned)line->special >= GenStairsBase)
 		{
 			if(!thing->player)
-				if(!(line->special & StairMonster))
+				if(!(line->special & GenStairMonsterMask))
 					return;            // monsters disallowed
 			if(!line->special_args[0]) //jff 2/27/98 all gun generalized types require tag
 				return;
@@ -2607,7 +2607,7 @@ extern "C" void P_ShootCompatibleSpecialLine(mobj_t* thing, line_t* line)
 		else if((unsigned)line->special >= GenCrusherBase)
 		{
 			if(!thing->player)
-				if(!(line->special & StairMonster))
+				if(!(line->special & GenStairMonsterMask))
 					return;            // monsters disallowed
 			if(!line->special_args[0]) //jff 2/27/98 all gun generalized types require tag
 				return;
@@ -2615,7 +2615,7 @@ extern "C" void P_ShootCompatibleSpecialLine(mobj_t* thing, line_t* line)
 		}
 
 		if(linefunc)
-			switch(static_cast<GenTriggerType>((line->special & TriggerType) >> TriggerTypeShift))
+			switch(static_cast<GenTriggerType>((line->special & GenTriggerTypeMask) >> GenTriggerTypeShift))
 			{
 				case GenTriggerType::GunOnce:
 					if(linefunc(line))
@@ -3102,7 +3102,7 @@ void P_UpdateSpecials()
 	}
 
 	// Check buttons (retriggerable switches) and change texture on timeout
-	for(i = 0; i < MAXBUTTONS; i++)
+	for(i = 0; i < MaxButtons; i++)
 		if(buttonlist[i].btimer)
 		{
 			buttonlist[i].btimer--;
@@ -3173,17 +3173,17 @@ extern "C" void P_SpawnCompatibleSectorSpecial(sector_t* sector, int i)
 
 		case 2:
 			// strobe fast
-			P_SpawnStrobeFlash(sector, FASTDARK, 0);
+			P_SpawnStrobeFlash(sector, FastDark, 0);
 			break;
 
 		case 3:
 			// strobe slow
-			P_SpawnStrobeFlash(sector, SLOWDARK, 0);
+			P_SpawnStrobeFlash(sector, SlowDark, 0);
 			break;
 
 		case 4:
 			// strobe fast/death slime
-			P_SpawnStrobeFlash(sector, FASTDARK, 0);
+			P_SpawnStrobeFlash(sector, FastDark, 0);
 			if(heretic)
 				sector->special = 4;
 			else
@@ -3207,12 +3207,12 @@ extern "C" void P_SpawnCompatibleSectorSpecial(sector_t* sector, int i)
 
 		case 12:
 			// sync strobe slow
-			P_SpawnStrobeFlash(sector, SLOWDARK, 1);
+			P_SpawnStrobeFlash(sector, SlowDark, 1);
 			break;
 
 		case 13:
 			// sync strobe fast
-			P_SpawnStrobeFlash(sector, FASTDARK, 1);
+			P_SpawnStrobeFlash(sector, FastDark, 1);
 			break;
 
 		case 14:
@@ -3241,33 +3241,33 @@ void P_SpawnZDoomLights(sector_t* sector)
 			P_SpawnLightFlash(sector);
 			break;
 		case ZDoomSectorSpecial::DLightStrobeFast:
-			P_SpawnStrobeFlash(sector, FASTDARK, 0);
+			P_SpawnStrobeFlash(sector, FastDark, 0);
 			break;
 		case ZDoomSectorSpecial::DLightStrobeSlow:
-			P_SpawnStrobeFlash(sector, SLOWDARK, 0);
+			P_SpawnStrobeFlash(sector, SlowDark, 0);
 			break;
 		case ZDoomSectorSpecial::DLightStrobeHurt:
-			P_SpawnStrobeFlash(sector, FASTDARK, 0);
+			P_SpawnStrobeFlash(sector, FastDark, 0);
 			sector->special |= std::to_underlying(ZDoomSectorSpecial::DLightStrobeHurt);
 			break;
 		case ZDoomSectorSpecial::DLightGlow:
 			P_SpawnGlowingLight(sector);
 			break;
 		case ZDoomSectorSpecial::DLightStrobeSlowSync:
-			P_SpawnStrobeFlash(sector, SLOWDARK, 1);
+			P_SpawnStrobeFlash(sector, SlowDark, 1);
 			break;
 		case ZDoomSectorSpecial::DLightStrobeFastSync:
-			P_SpawnStrobeFlash(sector, FASTDARK, 1);
+			P_SpawnStrobeFlash(sector, FastDark, 1);
 			break;
 		case ZDoomSectorSpecial::DLightFireFlicker:
 			P_SpawnFireFlicker(sector);
 			break;
 		case ZDoomSectorSpecial::DScrollEastLavaDamage:
-			P_SpawnStrobeFlash(sector, FASTDARK, 0);
+			P_SpawnStrobeFlash(sector, FastDark, 0);
 			sector->special |= std::to_underlying(ZDoomSectorSpecial::DScrollEastLavaDamage);
 			break;
 		case ZDoomSectorSpecial::SLightStrobeHurt:
-			P_SpawnStrobeFlash(sector, FASTDARK, 0);
+			P_SpawnStrobeFlash(sector, FastDark, 0);
 			sector->special |= std::to_underlying(ZDoomSectorSpecial::SLightStrobeHurt);
 			break;
 		default:
@@ -3645,7 +3645,7 @@ static void P_InitButtons()
 {
 	int i;
 
-	for(i = 0; i < MAXBUTTONS; i++)
+	for(i = 0; i < MaxButtons; i++)
 		memset(&buttonlist[i], 0, sizeof(button_t));
 }
 
@@ -4665,7 +4665,7 @@ enum struct AmbientCmd : int32_t
 	End         // ()
 };
 
-int* LevelAmbientSfx[MAX_AMBIENT_SFX];
+int* LevelAmbientSfx[MaxAmbientSfx];
 int* AmbSfxPtr;
 int AmbSfxPtrIndex;
 int AmbSfxCount;
@@ -4836,7 +4836,7 @@ mobj_t LavaInflictor;
 
 void P_AddAmbientSfx(int sequence)
 {
-	if(AmbSfxCount == MAX_AMBIENT_SFX)
+	if(AmbSfxCount == MaxAmbientSfx)
 	{
 		Log::Fatal("Too many ambient sound sequences");
 	}
@@ -5767,7 +5767,7 @@ static CrushMode P_ArgToCrushMode(int arg, dboolean slowdown)
 
 static int P_ArgToCrush(int arg)
 {
-	return (arg > 0) ? arg : NO_CRUSH;
+	return (arg > 0) ? arg : NoCrush;
 }
 
 static byte P_ArgToChange(int arg)
@@ -5872,7 +5872,7 @@ extern "C" dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* li
 		break;
 		case std::to_underlying(ZDoomLineSpecial::PillarBuild):
 			buttonSuccess = EV_DoZDoomPillar(PillarType::Build, line, args[0], P_ArgToSpeed(args[1]),
-				args[2], 0, NO_CRUSH, false);
+				args[2], 0, NoCrush, false);
 			break;
 		case std::to_underlying(ZDoomLineSpecial::PillarBuildAndCrush):
 			buttonSuccess = EV_DoZDoomPillar(PillarType::Build, line, args[0], P_ArgToSpeed(args[1]),
@@ -5880,7 +5880,7 @@ extern "C" dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* li
 			break;
 		case std::to_underlying(ZDoomLineSpecial::PillarOpen):
 			buttonSuccess = EV_DoZDoomPillar(PillarType::Open, line, args[0], P_ArgToSpeed(args[1]),
-				args[2], args[3], NO_CRUSH, false);
+				args[2], args[3], NoCrush, false);
 			break;
 		case std::to_underlying(ZDoomLineSpecial::ElevatorMoveToFloor):
 			buttonSuccess = EV_DoZDoomElevator(line, ElevatorType::Current, P_ArgToSpeed(args[1]),
@@ -5904,23 +5904,23 @@ extern "C" dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* li
 			break;
 		case std::to_underlying(ZDoomLineSpecial::FloorLowerByValue):
 			buttonSuccess = EV_DoZDoomFloor(FloorKind::FloorLowerByValue, line, args[0], args[1], args[2],
-				NO_CRUSH, P_ArgToChange(args[3]), false, false);
+				NoCrush, P_ArgToChange(args[3]), false, false);
 			break;
 		case std::to_underlying(ZDoomLineSpecial::FloorLowerToLowest):
 			buttonSuccess = EV_DoZDoomFloor(FloorKind::FloorLowerToLowest, line, args[0], args[1], 0,
-				NO_CRUSH, P_ArgToChange(args[2]), false, false);
+				NoCrush, P_ArgToChange(args[2]), false, false);
 			break;
 		case std::to_underlying(ZDoomLineSpecial::FloorLowerToHighest):
 			buttonSuccess = EV_DoZDoomFloor(FloorKind::FloorLowerToHighest, line, args[0], args[1],
-				args[2] - 128, NO_CRUSH, 0, false, args[3] == 1);
+				args[2] - 128, NoCrush, 0, false, args[3] == 1);
 			break;
 		case std::to_underlying(ZDoomLineSpecial::FloorLowerToHighestEe):
 			buttonSuccess = EV_DoZDoomFloor(FloorKind::FloorLowerToHighest, line, args[0], args[1], 0,
-				NO_CRUSH, P_ArgToChange(args[2]), false, false);
+				NoCrush, P_ArgToChange(args[2]), false, false);
 			break;
 		case std::to_underlying(ZDoomLineSpecial::FloorLowerToNearest):
 			buttonSuccess = EV_DoZDoomFloor(FloorKind::FloorLowerToNearest, line, args[0], args[1], 0,
-				NO_CRUSH, P_ArgToChange(args[2]), false, false);
+				NoCrush, P_ArgToChange(args[2]), false, false);
 			break;
 		case std::to_underlying(ZDoomLineSpecial::FloorRaiseByValue):
 			buttonSuccess = EV_DoZDoomFloor(FloorKind::FloorRaiseByValue, line, args[0], args[1], args[2],
@@ -5952,11 +5952,11 @@ extern "C" dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* li
 			break;
 		case std::to_underlying(ZDoomLineSpecial::FloorLowerByValueTimes8):
 			buttonSuccess = EV_DoZDoomFloor(FloorKind::FloorLowerByValue, line, args[0], args[1], args[2] * 8,
-				NO_CRUSH, P_ArgToChange(args[3]), false, false);
+				NoCrush, P_ArgToChange(args[3]), false, false);
 			break;
 		case std::to_underlying(ZDoomLineSpecial::FloorLowerInstant):
 			buttonSuccess = EV_DoZDoomFloor(FloorKind::FloorLowerInstant, line, args[0], 0, args[2] * 8,
-				NO_CRUSH, P_ArgToChange(args[3]), false, false);
+				NoCrush, P_ArgToChange(args[3]), false, false);
 			break;
 		case std::to_underlying(ZDoomLineSpecial::FloorRaiseInstant):
 			buttonSuccess = EV_DoZDoomFloor(FloorKind::FloorRaiseInstant, line, args[0], 0, args[2] * 8,
@@ -5969,12 +5969,12 @@ extern "C" dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* li
 		case std::to_underlying(ZDoomLineSpecial::FloorMoveToValue):
 			buttonSuccess = EV_DoZDoomFloor(FloorKind::FloorMoveToValue, line, args[0], args[1],
 				args[2] * (args[3] ? -1 : 1),
-				NO_CRUSH, P_ArgToChange(args[4]), false, false);
+				NoCrush, P_ArgToChange(args[4]), false, false);
 			break;
 		case std::to_underlying(ZDoomLineSpecial::FloorMoveToValueTimes8):
 			buttonSuccess = EV_DoZDoomFloor(FloorKind::FloorMoveToValue, line, args[0], args[1],
 				args[2] * 8 * (args[3] ? -1 : 1),
-				NO_CRUSH, P_ArgToChange(args[4]), false, false);
+				NoCrush, P_ArgToChange(args[4]), false, false);
 			break;
 		case std::to_underlying(ZDoomLineSpecial::FloorMoveToValueAndCrush):
 			buttonSuccess = EV_DoZDoomFloor(FloorKind::FloorMoveToValue, line, args[0], args[1],
@@ -5987,7 +5987,7 @@ extern "C" dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* li
 			break;
 		case std::to_underlying(ZDoomLineSpecial::FloorLowerToLowestCeiling):
 			buttonSuccess = EV_DoZDoomFloor(FloorKind::FloorLowerToLowestCeiling, line, args[0], args[1], args[4],
-				NO_CRUSH, P_ArgToChange(args[2]), true, false);
+				NoCrush, P_ArgToChange(args[2]), true, false);
 			break;
 		case std::to_underlying(ZDoomLineSpecial::FloorRaiseByTexture):
 			buttonSuccess = EV_DoZDoomFloor(FloorKind::FloorRaiseByTexture, line, args[0], args[1], 0,
@@ -5995,7 +5995,7 @@ extern "C" dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* li
 			break;
 		case std::to_underlying(ZDoomLineSpecial::FloorLowerByTexture):
 			buttonSuccess = EV_DoZDoomFloor(FloorKind::FloorLowerByTexture, line, args[0], args[1], 0,
-				NO_CRUSH, P_ArgToChange(args[2]), true, false);
+				NoCrush, P_ArgToChange(args[2]), true, false);
 			break;
 		case std::to_underlying(ZDoomLineSpecial::FloorRaiseToCeiling):
 			buttonSuccess = EV_DoZDoomFloor(FloorKind::FloorRaiseToCeiling, line, args[0], args[1], args[4],
@@ -6003,11 +6003,11 @@ extern "C" dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* li
 			break;
 		case std::to_underlying(ZDoomLineSpecial::FloorRaiseByValueTxTy):
 			buttonSuccess = EV_DoZDoomFloor(FloorKind::FloorRaiseAndChange, line, args[0], args[1], args[2],
-				NO_CRUSH, 0, false, false);
+				NoCrush, 0, false, false);
 			break;
 		case std::to_underlying(ZDoomLineSpecial::FloorLowerToLowestTxTy):
 			buttonSuccess = EV_DoZDoomFloor(FloorKind::FloorLowerAndChange, line, args[0], args[1], args[2],
-				NO_CRUSH, 0, false, false);
+				NoCrush, 0, false, false);
 			break;
 		case std::to_underlying(ZDoomLineSpecial::GenericFloor):
 		{
@@ -6041,7 +6041,7 @@ extern "C" dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* li
 			type = floor_type[raise_or_lower][index];
 
 			buttonSuccess = EV_DoZDoomFloor(type, line, args[0], args[1], args[2],
-				(args[4] & 16) ? 20 : NO_CRUSH, args[4] & 7, false, false);
+				(args[4] & 16) ? 20 : NoCrush, args[4] & 7, false, false);
 		}
 		break;
 		case std::to_underlying(ZDoomLineSpecial::FloorCrushStop):
@@ -6068,13 +6068,13 @@ extern "C" dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* li
 		case std::to_underlying(ZDoomLineSpecial::CeilingLowerByValueTimes8):
 			buttonSuccess = EV_DoZDoomCeiling(CeilingKind::CeilLowerByValue, line, args[0],
 				P_ArgToSpeed(args[1]), 0,
-				args[2] * 8, NO_CRUSH, 0,
+				args[2] * 8, NoCrush, 0,
 				P_ArgToChange(args[3]), static_cast<CrushMode>(false));
 			break;
 		case std::to_underlying(ZDoomLineSpecial::CeilingRaiseByValueTimes8):
 			buttonSuccess = EV_DoZDoomCeiling(CeilingKind::CeilRaiseByValue, line, args[0],
 				P_ArgToSpeed(args[1]), 0,
-				args[2] * 8, NO_CRUSH, 0,
+				args[2] * 8, NoCrush, 0,
 				P_ArgToChange(args[3]), static_cast<CrushMode>(false));
 			break;
 		case std::to_underlying(ZDoomLineSpecial::CeilingCrushAndRaise):
@@ -6104,13 +6104,13 @@ extern "C" dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* li
 		case std::to_underlying(ZDoomLineSpecial::CeilingMoveToValueTimes8):
 			buttonSuccess = EV_DoZDoomCeiling(CeilingKind::CeilMoveToValue, line, args[0],
 				P_ArgToSpeed(args[1]), 0,
-				args[2] * 8 * (args[3] ? -1 : 1), NO_CRUSH, 0,
+				args[2] * 8 * (args[3] ? -1 : 1), NoCrush, 0,
 				P_ArgToChange(args[4]), static_cast<CrushMode>(false));
 			break;
 		case std::to_underlying(ZDoomLineSpecial::CeilingMoveToValue):
 			buttonSuccess = EV_DoZDoomCeiling(CeilingKind::CeilMoveToValue, line, args[0],
 				P_ArgToSpeed(args[1]), 0,
-				args[2] * (args[3] ? -1 : 1), NO_CRUSH, 0,
+				args[2] * (args[3] ? -1 : 1), NoCrush, 0,
 				P_ArgToChange(args[4]), static_cast<CrushMode>(false));
 			break;
 		case std::to_underlying(ZDoomLineSpecial::CeilingMoveToValueAndCrush):
@@ -6134,7 +6134,7 @@ extern "C" dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* li
 		case std::to_underlying(ZDoomLineSpecial::CeilingRaiseInstant):
 			buttonSuccess = EV_DoZDoomCeiling(CeilingKind::CeilRaiseInstant, line, args[0],
 				0, 0,
-				args[2] * 8, NO_CRUSH, 0,
+				args[2] * 8, NoCrush, 0,
 				P_ArgToChange(args[3]), static_cast<CrushMode>(false));
 			break;
 		case std::to_underlying(ZDoomLineSpecial::CeilingCrushRaiseAndStayA):
@@ -6176,31 +6176,31 @@ extern "C" dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* li
 		case std::to_underlying(ZDoomLineSpecial::CeilingRaiseToNearest):
 			buttonSuccess = EV_DoZDoomCeiling(CeilingKind::CeilRaiseToNearest, line, args[0],
 				P_ArgToSpeed(args[1]), 0,
-				0, NO_CRUSH, P_ArgToChange(args[2]),
+				0, NoCrush, P_ArgToChange(args[2]),
 				0, static_cast<CrushMode>(false));
 			break;
 		case std::to_underlying(ZDoomLineSpecial::CeilingRaiseToHighest):
 			buttonSuccess = EV_DoZDoomCeiling(CeilingKind::CeilRaiseToHighest, line, args[0],
 				P_ArgToSpeed(args[1]), 0,
-				0, NO_CRUSH, P_ArgToChange(args[2]),
+				0, NoCrush, P_ArgToChange(args[2]),
 				0, static_cast<CrushMode>(false));
 			break;
 		case std::to_underlying(ZDoomLineSpecial::CeilingRaiseToLowest):
 			buttonSuccess = EV_DoZDoomCeiling(CeilingKind::CeilRaiseToLowest, line, args[0],
 				P_ArgToSpeed(args[1]), 0,
-				0, NO_CRUSH, P_ArgToChange(args[2]),
+				0, NoCrush, P_ArgToChange(args[2]),
 				0, static_cast<CrushMode>(false));
 			break;
 		case std::to_underlying(ZDoomLineSpecial::CeilingRaiseToHighestFloor):
 			buttonSuccess = EV_DoZDoomCeiling(CeilingKind::CeilRaiseToHighestFloor, line, args[0],
 				P_ArgToSpeed(args[1]), 0,
-				0, NO_CRUSH, P_ArgToChange(args[2]),
+				0, NoCrush, P_ArgToChange(args[2]),
 				0, static_cast<CrushMode>(false));
 			break;
 		case std::to_underlying(ZDoomLineSpecial::CeilingRaiseByTexture):
 			buttonSuccess = EV_DoZDoomCeiling(CeilingKind::CeilRaiseByTexture, line, args[0],
 				P_ArgToSpeed(args[1]), 0,
-				0, NO_CRUSH, P_ArgToChange(args[2]),
+				0, NoCrush, P_ArgToChange(args[2]),
 				0, static_cast<CrushMode>(false));
 			break;
 		case std::to_underlying(ZDoomLineSpecial::CeilingLowerToLowest):
@@ -6272,7 +6272,7 @@ extern "C" dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* li
 
 			buttonSuccess = EV_DoZDoomCeiling(type, line, args[0],
 				P_ArgToSpeed(args[1]), P_ArgToSpeed(args[1]),
-				args[2], (args[4] & 16) ? 20 : NO_CRUSH, 0,
+				args[2], (args[4] & 16) ? 20 : NoCrush, 0,
 				args[4] & 7, static_cast<CrushMode>(false));
 		}
 		break;
@@ -6321,7 +6321,7 @@ extern "C" dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* li
 			buttonSuccess = EV_DoZDoomCeiling(CeilingKind::CeilRaiseToHighest, line, args[0],
 				P_ArgToSpeed(args[2]), 0, 0, 0, 0, 0, static_cast<CrushMode>(false));
 			buttonSuccess |= EV_DoZDoomFloor(FloorKind::FloorLowerToLowest, line, args[0],
-				args[1], 0, NO_CRUSH, 0, false, false);
+				args[1], 0, NoCrush, 0, false, false);
 			break;
 		case std::to_underlying(ZDoomLineSpecial::StairsBuildDown):
 			buttonSuccess = EV_BuildZDoomStairs(args[0], StairType::BuildDown, line,
@@ -8135,7 +8135,7 @@ static void Hexen_P_SpawnSpecials()
 	//
 	P_RemoveAllActiveCeilings();
 	P_RemoveAllActivePlats();
-	for(i = 0; i < MAXBUTTONS; i++)
+	for(i = 0; i < MaxButtons; i++)
 		memset(&buttonlist[i], 0, sizeof(button_t));
 
 	// Initialize flat and texture animations

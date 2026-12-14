@@ -99,156 +99,160 @@ inline constexpr bool SectorSpecialHas(const int32_t special, const ZDoomSectorF
 	return (static_cast<uint32_t>(special) & std::to_underlying(flag)) != 0u;
 }
 
+// p_floor
+
+inline constexpr fixed_t ElevatorSpeed = FRACUNIT * 4;
+inline constexpr fixed_t FloorSpeed = FRACUNIT;
+
+// p_ceilng
+
+inline constexpr fixed_t CeilingSpeed = FRACUNIT;
+inline constexpr int32_t CeilingWait = 150;
+
+// p_doors
+
+inline constexpr fixed_t VerticalDoorSpeed = FRACUNIT * 2;
+inline constexpr int32_t VerticalDoorWait = 150;
+
+// p_plats
+
+inline constexpr int32_t PlatWait = 3;
+inline constexpr fixed_t PlatSpeed = FRACUNIT;
+
+// p_switch
+
+// 4 players, 4 buttons each at once, max.
+inline constexpr int32_t MaxButtons = 16;
+
+// 1 second, in ticks.
+inline constexpr int32_t ButtonTime = TicRate;
+
+// p_lights
+
+// relative to TicRate
+inline constexpr int32_t GlowSpeed = 8;
+inline constexpr int32_t StrobeBright = 5;
+inline constexpr int32_t FastDark = 15;
+inline constexpr int32_t SlowDark = 35;
+
+//jff 02/04/98 Define masks, shifts, for fields in
+// generalized linedef types
+
+inline constexpr int32_t GenEnd = 0x8000;
+inline constexpr int32_t GenFloorBase = 0x6000;
+inline constexpr int32_t GenCeilingBase = 0x4000;
+inline constexpr int32_t GenDoorBase = 0x3c00;
+inline constexpr int32_t GenLockedBase = 0x3800;
+inline constexpr int32_t GenLiftBase = 0x3400;
+inline constexpr int32_t GenStairsBase = 0x3000;
+inline constexpr int32_t GenCrusherBase = 0x2F80;
+
+inline constexpr int32_t GenTriggerTypeMask = 0x0007;
+inline constexpr int32_t GenTriggerTypeShift = 0;
+
+// define masks and shifts for the floor type fields
+
+inline constexpr int32_t GenFloorCrushMask = 0x1000;
+inline constexpr int32_t GenFloorChangeMask = 0x0c00;
+inline constexpr int32_t GenFloorTargetMask = 0x0380;
+inline constexpr int32_t GenFloorDirectionMask = 0x0040;
+inline constexpr int32_t GenFloorModelMask = 0x0020;
+inline constexpr int32_t GenFloorSpeedMask = 0x0018;
+
+inline constexpr int32_t GenFloorCrushShift = 12;
+inline constexpr int32_t GenFloorChangeShift = 10;
+inline constexpr int32_t GenFloorTargetShift = 7;
+inline constexpr int32_t GenFloorDirectionShift = 6;
+inline constexpr int32_t GenFloorModelShift = 5;
+inline constexpr int32_t GenFloorSpeedShift = 3;
+
+// define masks and shifts for the ceiling type fields
+
+inline constexpr int32_t GenCeilingCrushMask = 0x1000;
+inline constexpr int32_t GenCeilingChangeMask = 0x0c00;
+inline constexpr int32_t GenCeilingTargetMask = 0x0380;
+inline constexpr int32_t GenCeilingDirectionMask = 0x0040;
+inline constexpr int32_t GenCeilingModelMask = 0x0020;
+inline constexpr int32_t GenCeilingSpeedMask = 0x0018;
+
+inline constexpr int32_t GenCeilingCrushShift = 12;
+inline constexpr int32_t GenCeilingChangeShift = 10;
+inline constexpr int32_t GenCeilingTargetShift = 7;
+inline constexpr int32_t GenCeilingDirectionShift = 6;
+inline constexpr int32_t GenCeilingModelShift = 5;
+inline constexpr int32_t GenCeilingSpeedShift = 3;
+
+// define masks and shifts for the lift type fields
+
+inline constexpr int32_t GenLiftTargetMask = 0x0300;
+inline constexpr int32_t GenLiftDelayMask = 0x00c0;
+inline constexpr int32_t GenLiftMonsterMask = 0x0020;
+inline constexpr int32_t GenLiftSpeedMask = 0x0018;
+
+inline constexpr int32_t GenLiftTargetShift = 8;
+inline constexpr int32_t GenLiftDelayShift = 6;
+inline constexpr int32_t GenLiftMonsterShift = 5;
+inline constexpr int32_t GenLiftSpeedShift = 3;
+
+// define masks and shifts for the stairs type fields
+
+inline constexpr int32_t GenStairIgnoreMask = 0x0200;
+inline constexpr int32_t GenStairDirectionMask = 0x0100;
+inline constexpr int32_t GenStairStepMask = 0x00c0;
+inline constexpr int32_t GenStairMonsterMask = 0x0020;
+inline constexpr int32_t GenStairSpeedMask = 0x0018;
+
+inline constexpr int32_t GenStairIgnoreShift = 9;
+inline constexpr int32_t GenStairDirectionShift = 8;
+inline constexpr int32_t GenStairStepShift = 6;
+inline constexpr int32_t GenStairMonsterShift = 5;
+inline constexpr int32_t GenStairSpeedShift = 3;
+
+// define masks and shifts for the crusher type fields
+
+inline constexpr int32_t GenCrusherSilentMask = 0x0040;
+inline constexpr int32_t GenCrusherMonsterMask = 0x0020;
+inline constexpr int32_t GenCrusherSpeedMask = 0x0018;
+
+inline constexpr int32_t GenCrusherSilentShift = 6;
+inline constexpr int32_t GenCrusherMonsterShift = 5;
+inline constexpr int32_t GenCrusherSpeedShift = 3;
+
+// define masks and shifts for the door type fields
+
+inline constexpr int32_t GenDoorDelayMask = 0x0300;
+inline constexpr int32_t GenDoorMonsterMask = 0x0080;
+inline constexpr int32_t GenDoorKindMask = 0x0060;
+inline constexpr int32_t GenDoorSpeedMask = 0x0018;
+
+inline constexpr int32_t GenDoorDelayShift = 8;
+inline constexpr int32_t GenDoorMonsterShift = 7;
+inline constexpr int32_t GenDoorKindShift = 5;
+inline constexpr int32_t GenDoorSpeedShift = 3;
+
+// define masks and shifts for the locked door type fields
+
+inline constexpr int32_t GenLockedNKeysMask = 0x0200;
+inline constexpr int32_t GenLockedKeyMask = 0x01c0;
+inline constexpr int32_t GenLockedKindMask = 0x0020;
+inline constexpr int32_t GenLockedSpeedMask = 0x0018;
+
+inline constexpr int32_t GenLockedNKeysShift = 9;
+inline constexpr int32_t GenLockedKeyShift = 6;
+inline constexpr int32_t GenLockedKindShift = 5;
+inline constexpr int32_t GenLockedSpeedShift = 3;
+
+// crush damage of a moving floor or ceiling; NoCrush means it does not crush
+inline constexpr int32_t NoCrush = -1;
+inline constexpr int32_t DoomCrush = 10;
+
+inline constexpr int32_t MaxAmbientSfx = 8;
+
 #ifdef __cplusplus
 extern "C"
 {
 #endif
 
-//      Define values for map objects
-#define MO_TELEPORTMAN  14
-
-// p_floor
-
-#define ELEVATORSPEED (FRACUNIT*4)
-#define FLOORSPEED     FRACUNIT
-
-// p_ceilng
-
-#define CEILSPEED   FRACUNIT
-#define CEILWAIT    150
-
-// p_doors
-
-#define VDOORSPEED  (FRACUNIT*2)
-#define VDOORWAIT   150
-
-// p_plats
-
-#define PLATWAIT    3
-#define PLATSPEED   FRACUNIT
-
-// p_switch
-
-// 4 players, 4 buttons each at once, max.
-#define MAXBUTTONS  16
-
-// 1 second, in ticks.
-#define BUTTONTIME  TicRate
-
-// p_lights
-
-// relative to TicRate
-#define GLOWSPEED       8
-#define STROBEBRIGHT    5
-#define FASTDARK        15
-#define SLOWDARK        35
-
-//jff 02/04/98 Define masks, shifts, for fields in
-// generalized linedef types
-
-#define GenEnd                0x8000
-#define GenFloorBase          0x6000
-#define GenCeilingBase        0x4000
-#define GenDoorBase           0x3c00
-#define GenLockedBase         0x3800
-#define GenLiftBase           0x3400
-#define GenStairsBase         0x3000
-#define GenCrusherBase        0x2F80
-
-#define TriggerType           0x0007
-#define TriggerTypeShift      0
-
-// define masks and shifts for the floor type fields
-
-#define FloorCrush            0x1000
-#define FloorChange           0x0c00
-#define FloorTarget           0x0380
-#define FloorDirection        0x0040
-#define FloorModel            0x0020
-#define FloorSpeed            0x0018
-
-#define FloorCrushShift           12
-#define FloorChangeShift          10
-#define FloorTargetShift           7
-#define FloorDirectionShift        6
-#define FloorModelShift            5
-#define FloorSpeedShift            3
-
-// define masks and shifts for the ceiling type fields
-
-#define CeilingCrush          0x1000
-#define CeilingChange         0x0c00
-#define CeilingTarget         0x0380
-#define CeilingDirection      0x0040
-#define CeilingModel          0x0020
-#define CeilingSpeed          0x0018
-
-#define CeilingCrushShift         12
-#define CeilingChangeShift        10
-#define CeilingTargetShift         7
-#define CeilingDirectionShift      6
-#define CeilingModelShift          5
-#define CeilingSpeedShift          3
-
-// define masks and shifts for the lift type fields
-
-#define LiftTarget            0x0300
-#define LiftDelay             0x00c0
-#define LiftMonster           0x0020
-#define LiftSpeed             0x0018
-
-#define LiftTargetShift            8
-#define LiftDelayShift             6
-#define LiftMonsterShift           5
-#define LiftSpeedShift             3
-
-// define masks and shifts for the stairs type fields
-
-#define StairIgnore           0x0200
-#define StairDirection        0x0100
-#define StairStep             0x00c0
-#define StairMonster          0x0020
-#define StairSpeed            0x0018
-
-#define StairIgnoreShift           9
-#define StairDirectionShift        8
-#define StairStepShift             6
-#define StairMonsterShift          5
-#define StairSpeedShift            3
-
-// define masks and shifts for the crusher type fields
-
-#define CrusherSilent         0x0040
-#define CrusherMonster        0x0020
-#define CrusherSpeed          0x0018
-
-#define CrusherSilentShift         6
-#define CrusherMonsterShift        5
-#define CrusherSpeedShift          3
-
-// define masks and shifts for the door type fields
-
-#define DoorDelay             0x0300
-#define DoorMonster           0x0080
-#define DoorKind              0x0060
-#define DoorSpeed             0x0018
-
-#define DoorDelayShift             8
-#define DoorMonsterShift           7
-#define DoorKindShift              5
-#define DoorSpeedShift             3
-
-// define masks and shifts for the locked door type fields
-
-#define LockedNKeys           0x0200
-#define LockedKey             0x01c0
-#define LockedKind            0x0020
-#define LockedSpeed           0x0018
-
-#define LockedNKeysShift           9
-#define LockedKeyShift             6
-#define LockedKindShift            5
-#define LockedSpeedShift           3
 
 //
 // Animating textures and planes
@@ -273,7 +277,7 @@ typedef struct
 extern TAnimItemParam* anim_flats;
 extern TAnimItemParam* anim_textures;
 
-// define names for the TriggerType field of the general linedefs
+// define names for the GenTriggerTypeMask field of the general linedefs
 
 enum struct GenTriggerType : int32_t
 {
@@ -994,7 +998,7 @@ typedef struct
 //////////////////////////////////////////////////////////////////
 
 // list of retriggerable buttons active
-extern button_t buttonlist[MAXBUTTONS];
+extern button_t buttonlist[MaxButtons];
 
 extern platlist_t* activeplats; // killough 2/14/98
 
@@ -1381,13 +1385,12 @@ void P_InitTerrainTypes();
 void P_InitLava();
 void P_SpawnLineSpecials();
 
-#define MAX_AMBIENT_SFX 8
 
 extern int AmbSfxTics;
 extern int AmbSfxVolume;
 extern int AmbSfxPtrIndex;
 extern int* AmbSfxPtr;
-extern int* LevelAmbientSfx[MAX_AMBIENT_SFX];
+extern int* LevelAmbientSfx[MaxAmbientSfx];
 extern int* TerrainTypes;
 
 void P_InitAmbientSound();
@@ -1728,8 +1731,6 @@ int EV_TeleportGroup(short group_tid, mobj_t* thing, short source_tid, short des
 int EV_TeleportInSector(int tag, short source_tid, short dest_tid,
 	dboolean fog, short group_tid);
 
-#define NO_CRUSH -1
-#define DOOM_CRUSH 10
 
 
 #ifdef __cplusplus

@@ -70,7 +70,7 @@ DoorType dsda_DoorType(int index)
 	if(GenLockedBase <= special && special < GenDoorBase)
 	{
 		special -= GenLockedBase;
-		special = (special & LockedKey) >> LockedKeyShift;
+		special = (special & GenLockedKeyMask) >> GenLockedKeyShift;
 		if(!special || special == 7)
 			return DoorType::Multiple;
 		else

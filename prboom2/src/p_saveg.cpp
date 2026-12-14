@@ -1090,7 +1090,7 @@ void P_ArchiveThinkers()
 		}
 	}
 
-	for(int i = 0; i < MAXBUTTONS; i++)
+	for(int i = 0; i < MaxButtons; i++)
 	{
 		if(buttonlist[i].btimer != 0)
 		{
