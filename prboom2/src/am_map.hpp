@@ -54,18 +54,26 @@ typedef struct
 	int pickup;
 } mapcolor_t;
 
+// Packed: a member may be unaligned. Read and write members through the struct only - never take a member's address,
+// or bind a pointer, reference or span to it (including arrays decaying to pointers); compilers do not warn about it.
+#pragma pack(push, 1)
 typedef struct map_point_s
 {
 	float x, y;
 	unsigned char r, g, b, a;
-}
-	PACKEDATTR map_point_t;
+} map_point_t;
+#pragma pack(pop)
+static_assert(sizeof(map_point_t) == 12, "packed layout of map_point_t must not change");
 
+// Packed: a member may be unaligned. Read and write members through the struct only - never take a member's address,
+// or bind a pointer, reference or span to it (including arrays decaying to pointers); compilers do not warn about it.
+#pragma pack(push, 1)
 typedef struct map_line_s
 {
 	map_point_t point[2];
-}
-	PACKEDATTR map_line_t;
+} map_line_t;
+#pragma pack(pop)
+static_assert(sizeof(map_line_t) == 24, "packed layout of map_line_t must not change");
 
 extern array_t map_lines;
 

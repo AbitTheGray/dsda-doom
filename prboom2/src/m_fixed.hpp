@@ -55,12 +55,16 @@ typedef unsigned int ufixed_t;
 /* CPhipps - made __inline__ to inline, as specified in the gcc docs
  * Also made const */
 
-inline static CONSTFUNC fixed_t FixedMul(fixed_t a, fixed_t b)
+// const: the result depends only on the arguments; nothing else is read or changed.
+[[nodiscard]]
+inline constexpr fixed_t FixedMul(fixed_t a, fixed_t b)
 {
 	return (fixed_t)((int64_t)a * b >> FRACBITS);
 }
 
-inline static CONSTFUNC int64_t FixedMul64(int64_t a, int64_t b)
+// const: the result depends only on the arguments; nothing else is read or changed.
+[[nodiscard]]
+inline constexpr int64_t FixedMul64(int64_t a, int64_t b)
 {
 	return a * b >> FRACBITS;
 }
@@ -69,7 +73,9 @@ inline static CONSTFUNC int64_t FixedMul64(int64_t a, int64_t b)
  * Fixed Point Division
  */
 
-static CONSTFUNC fixed_t FixedDiv(fixed_t a, fixed_t b)
+// const: the result depends only on the arguments; nothing else is read or changed.
+[[nodiscard]]
+inline fixed_t FixedDiv(fixed_t a, fixed_t b)
 {
 	return (D_abs(a) >> 14) >= D_abs(b) ? ((a ^ b) >> 31) ^ INT_MAX : (fixed_t)(((int64_t)a << FRACBITS) / b);
 }
@@ -79,7 +85,9 @@ static CONSTFUNC fixed_t FixedDiv(fixed_t a, fixed_t b)
  * (notice that the C standard for % does not guarantee this)
  */
 
-inline static CONSTFUNC fixed_t FixedMod(fixed_t a, fixed_t b)
+// const: the result depends only on the arguments; nothing else is read or changed.
+[[nodiscard]]
+inline constexpr fixed_t FixedMod(fixed_t a, fixed_t b)
 {
 	if(b & (b - 1))
 	{
@@ -90,7 +98,9 @@ inline static CONSTFUNC fixed_t FixedMod(fixed_t a, fixed_t b)
 		return (a & (b - 1));
 }
 
-static CONSTFUNC fixed_t Scale(fixed_t a, fixed_t b, fixed_t c)
+// const: the result depends only on the arguments; nothing else is read or changed.
+[[nodiscard]]
+inline constexpr fixed_t Scale(fixed_t a, fixed_t b, fixed_t c)
 {
 	return (fixed_t)(((int64_t)a * b) / c);
 }

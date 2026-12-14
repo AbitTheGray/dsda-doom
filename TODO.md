@@ -254,13 +254,15 @@ When the level table moves to C++ containers (see "C arrays"), size the pages to
 
 ## Replace `__attribute__` with standard attributes
 
-For later. The code must build with Clang, GCC and MSVC with as little compiler-specific code as possible (see `CLAUDE.md`).
-`doomdef.hpp` keeps `#define __attribute__(x)` for compilers that are neither GCC nor Clang; `doomtype.hpp` defines `NORETURN`, `CONSTFUNC`, `PUREFUNC`, `PACKEDATTR`, `INLINE`, and `xs_Float.hpp` `finline`.
-- **`noreturn`** (`NORETURN`, `NORETURNC11`, 1 use: `I_SafeExit`): `[[noreturn]]`.
-- **`packed`** (`PACKEDATTR`, ~30 structs: WAD map lumps, GL vertices, MIDI and ACS headers, switch and animation lumps): `#pragma pack(push, 1)` / `#pragma pack(pop)`, which all three compilers support (the MSVC branches already use it). Long term: read file data field by field instead of copying it into packed structs.
-- **`const` / `pure`** (`CONSTFUNC`, `PUREFUNC`, ~35 functions): no standard attribute. Keep the intent as a comment on the function (`// pure: ...`), and where possible make the function `constexpr` or `inline` in a header, so the compiler sees the body and infers it at every call site (the `m_fixed.hpp` math functions already are `inline`; the geometry functions in `p_maputl.cpp` and `r_main.cpp` and the small `P_*Active` / `P_*Secret` sector tests are candidates). Link-time optimisation would give the same across files without code changes.
-  The attributes do matter: building without them changes 22 object files (callers of `P_AproxDistance`, `P_*PointOnLineSide`, `P_BoxOnLineSide`, `R_TextureNumForName`, ...), so measure with a timedemo when converting.
-  Three of them are not pure (see `Compatibility.md`): they get no "pure" comment.
-- **`always_inline` / `__forceinline`** (`finline`, `INLINE`): plain `inline`.
-- **`format(printf, ...)`** (`PRINTF_ATTR` in `textscreen`, `dsda_String*F`): goes away with `std::format`, which checks format strings on all three compilers.
-Then the macros and the `__attribute__` fallback can go.
+The code must build with Clang, GCC and MSVC with as little compiler-specific code as possible (see `CLAUDE.md`).
+Done:
+- `noreturn` is `[[noreturn]]` (`I_SafeExit`).
+- Packing is `#pragma pack(push, 1)` / `#pragma pack(pop)` on every compiler, with a `static_assert` on each packed struct's size (see `Compatibility.md`).
+  Compilers do not warn about taking the address of a member packed by `#pragma pack` (they only do for `__attribute__((packed))`), so each pack region carries a warning comment instead. Later: keep these structs unpacked in memory and do the packing by hand where files are read and written (field by field, which also handles byte order) - starting with `mapthing_t`, which is packed only because savegames store `mobj_t` as it is.
+- `INLINE` and `finline` are plain `inline`.
+- `const` / `pure` (`CONSTFUNC`, `PUREFUNC`) are comments on the functions (`// const: ...`, `// pure: ...`, and `// pure (intended): ... but ...` for the three that have side effects) plus `[[nodiscard]]`. The small directly called ones (`P_AproxDistance`, `P_BoxOnLineSide`, `P_InterceptVector`, `P_InterceptVector2`, the sector tests `P_*Active`, `P_*Secret`, `P_IsDeathExit`) are `inline` in their headers, so the compiler sees the bodies at every call site; the `m_fixed.hpp` math functions are `constexpr` where the body allows it. A timedemo shows no change in speed.
+Left:
+- **`format(printf, ...)`** on `dsda_StringCatF` / `dsda_StringPrintF` (`dsda/utility.hpp`): goes away with `std::format`, which checks format strings on all three compilers. Until then, `doomdef.hpp` keeps `#define __attribute__(x)` so MSVC ignores it.
+- **Functions called through pointers** (`P_PointOnLineSide`, `P_PointOnDivlineSide`, `R_PointOnSide`, `R_PointOnSegSide`, chosen per map format) only have the comment; neither the attribute nor `inline` helps an indirect call.
+- **`FixedDiv`** is not `constexpr` because `D_abs` is the C library's `abs`.
+- **`C_DECL`** (`__cdecl` on Windows, `doomtype.hpp`) marks seven `qsort` comparators (`gl_main.cpp`, `p_setup.cpp`, `dsda/wad_stats.cpp`); it goes away when they become `std::sort` with lambdas.

@@ -2019,7 +2019,7 @@ static void AM_drawLineCharacter
 	}
 }
 
-INLINE static void AM_GetMobjPosition(mobj_t* mo, mpoint_t* p, angle_t* angle)
+inline static void AM_GetMobjPosition(mobj_t* mo, mpoint_t* p, angle_t* angle)
 {
 	if(R_ViewInterpolation())
 	{

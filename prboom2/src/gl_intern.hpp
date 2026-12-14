@@ -452,38 +452,50 @@ void gld_DrawDomeSkyBox();
 void gld_DrawSkyCaps();
 
 // VBO
+// Packed: a member may be unaligned. Read and write members through the struct only - never take a member's address,
+// or bind a pointer, reference or span to it (including arrays decaying to pointers); compilers do not warn about it.
+#pragma pack(push, 1)
 typedef struct vbo_vertex_s
 {
 	float x, y, z;
 	float u, v;
 	unsigned char r, g, b, a;
-}
-	PACKEDATTR vbo_vertex_t;
+} vbo_vertex_t;
+#pragma pack(pop)
+static_assert(sizeof(vbo_vertex_t) == 24, "packed layout of vbo_vertex_t must not change");
 
 #define NULL_VBO_VERTEX ((vbo_vertex_t*)nullptr)
 #define sky_vbo_x (gl_ext_arb_vertex_buffer_object ? &NULL_VBO_VERTEX->x : &vbo->data[0].x)
 #define sky_vbo_u (gl_ext_arb_vertex_buffer_object ? &NULL_VBO_VERTEX->u : &vbo->data[0].u)
 #define sky_vbo_r (gl_ext_arb_vertex_buffer_object ? &NULL_VBO_VERTEX->r : &vbo->data[0].r)
 
+// Packed: a member may be unaligned. Read and write members through the struct only - never take a member's address,
+// or bind a pointer, reference or span to it (including arrays decaying to pointers); compilers do not warn about it.
+#pragma pack(push, 1)
 typedef struct vbo_xyz_uv_s
 {
 	float x, y, z;
 	float u, v;
-}
-	PACKEDATTR vbo_xyz_uv_t;
+} vbo_xyz_uv_t;
+#pragma pack(pop)
+static_assert(sizeof(vbo_xyz_uv_t) == 20, "packed layout of vbo_xyz_uv_t must not change");
 
 extern vbo_xyz_uv_t* flats_vbo;
 #define NULL_VBO_XYZ_UV ((vbo_xyz_uv_t*)nullptr)
 #define flats_vbo_x (gl_ext_arb_vertex_buffer_object ? &NULL_VBO_XYZ_UV->x : &flats_vbo[0].x)
 #define flats_vbo_u (gl_ext_arb_vertex_buffer_object ? &NULL_VBO_XYZ_UV->u : &flats_vbo[0].u)
 
+// Packed: a member may be unaligned. Read and write members through the struct only - never take a member's address,
+// or bind a pointer, reference or span to it (including arrays decaying to pointers); compilers do not warn about it.
+#pragma pack(push, 1)
 typedef struct vbo_xy_uv_rgba_s
 {
 	float x, y;
 	float u, v;
 	unsigned char r, g, b, a;
-}
-	PACKEDATTR vbo_xy_uv_rgba_t;
+} vbo_xy_uv_rgba_t;
+#pragma pack(pop)
+static_assert(sizeof(vbo_xy_uv_rgba_t) == 20, "packed layout of vbo_xy_uv_rgba_t must not change");
 
 // preprocessing
 extern byte* segrendered;    // true if sector rendered (only here for malloc)

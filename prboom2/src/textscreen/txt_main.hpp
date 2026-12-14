@@ -113,15 +113,6 @@ enum struct TxtInputMode : int32_t
 	Text,
 };
 
-#if defined(__GNUC__) || defined(__clang__)
-
-#define PRINTF_ATTR(fmt, first) __attribute__((format(printf, fmt, first)))
-
-#else // __GNUC__
-
-#define PRINTF_ATTR(fmt, first)
-
-#endif // __GNUC__
 
 // Initialize the screen
 // Returns 1 if successful, 0 if failed.

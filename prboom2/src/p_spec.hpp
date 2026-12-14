@@ -7,6 +7,7 @@
 
 #include "r_defs.hpp"
 #include "d_player.hpp"
+#include "doomstat.hpp"
 
 #include "cpp/Util.hpp"
 
@@ -728,21 +729,19 @@ enum struct MoveResult : int32_t
 
 // switch animation structure type
 
-#if defined(__MWERKS__)
-#pragma options align=packed
-#endif
+// Packed: a member may be unaligned. Read and write members through the struct only - never take a member's address,
+// or bind a pointer, reference or span to it (including arrays decaying to pointers); compilers do not warn about it.
+#pragma pack(push, 1)
 
 typedef struct
 {
 	char name1[9];
 	char name2[9];
 	short episode;
-}
-	PACKEDATTR switchlist_t; //jff 3/23/98 pack to read from memory
+} switchlist_t; //jff 3/23/98 pack to read from memory
+static_assert(sizeof(switchlist_t) == 20, "packed layout of switchlist_t must not change");
 
-#if defined(__MWERKS__)
-#pragma options align=reset
-#endif
+#pragma pack(pop)
 
 typedef struct
 {
@@ -1081,27 +1080,10 @@ dboolean P_CanUnlockGenDoor
 (line_t* line,
 	player_t* player);
 
-dboolean PUREFUNC P_PlaneActive(const sector_t* sec);
-dboolean PUREFUNC P_CeilingActive(const sector_t* sec);
-dboolean PUREFUNC P_FloorActive(const sector_t* sec);
-dboolean PUREFUNC P_LightingActive(const sector_t* sec);
-
 short P_FloorLightLevel(const sector_t* sec);
 short P_CeilingLightLevel(const sector_t* sec);
 dboolean P_FloorPlanesDiffer(const sector_t* sec, const sector_t* other);
 dboolean P_CeilingPlanesDiffer(const sector_t* sec, const sector_t* other);
-
-dboolean PUREFUNC P_IsSecret
-(const sector_t* sec);
-
-dboolean PUREFUNC P_IsDeathExit
-(const sector_t* sec);
-
-dboolean PUREFUNC P_WasSecret
-(const sector_t* sec);
-
-dboolean PUREFUNC P_RevealedSecret
-(const sector_t* sec);
 
 void P_ChangeSwitchTexture
 (line_t* line,
@@ -1736,3 +1718,103 @@ int EV_TeleportInSector(int tag, short source_tid, short dest_tid,
 #ifdef __cplusplus
 }
 #endif
+
+// Defined here so the compiler sees the bodies at every call site (they are pure, see the comments).
+
+//
+// P_SectorActive()
+//
+// In old compatibility levels, floor and ceiling data couldn't coexist.
+// Lighting data is only relevant in zdoom levels.
+//
+
+// pure: only reads its arguments and memory; changes nothing.
+[[nodiscard]]
+inline dboolean P_PlaneActive(const sector_t* sec)
+{
+	return sec->ceilingdata != nullptr || sec->floordata != nullptr;
+}
+
+// pure: only reads its arguments and memory; changes nothing.
+[[nodiscard]]
+inline dboolean P_CeilingActive(const sector_t* sec)
+{
+	return sec->ceilingdata != nullptr || (demo_compatibility && sec->floordata != nullptr);
+}
+
+// pure: only reads its arguments and memory; changes nothing.
+[[nodiscard]]
+inline dboolean P_FloorActive(const sector_t* sec)
+{
+	return sec->floordata != nullptr || (demo_compatibility && sec->ceilingdata != nullptr);
+}
+
+// pure: only reads its arguments and memory; changes nothing.
+[[nodiscard]]
+inline dboolean P_LightingActive(const sector_t* sec)
+{
+	return sec->lightingdata != nullptr;
+}
+
+//
+// P_IsSecret()
+//
+// Passed a sector, returns if the sector secret type is still active, i.e.
+// secret type is set and the secret has not yet been obtained.
+//
+// jff 3/14/98 added to simplify checks for whether sector is secret
+//  in automap and other places
+//
+// pure: only reads its arguments and memory; changes nothing.
+[[nodiscard]]
+inline dboolean P_IsSecret(const sector_t* sec)
+{
+	return (sec->flags & SectorFlag::Secret) != SectorFlag{};
+}
+
+//
+// P_IsDeathExit()
+//
+// If the sector a death exit via E1M8 or MBF21 actions
+//
+// pure: only reads its arguments and memory; changes nothing.
+[[nodiscard]]
+inline dboolean P_IsDeathExit(const sector_t* sec)
+{
+	if(sec->special < 32)
+	{
+		return (sec->special == 11);
+	}
+	else if(mbf21 && SectorSpecialHas(sec->special, BoomSectorFlag::Death))
+	{
+		const int i = BoomSectorDamageLevel(sec->special);
+
+		return (i == 2 || i == 3);
+	}
+
+	return false;
+}
+
+
+//
+// P_WasSecret()
+//
+// Passed a sector, returns if the sector secret type is was active, i.e.
+// secret type was set and the secret has been obtained already.
+//
+// jff 3/14/98 added to simplify checks for whether sector is secret
+//  in automap and other places
+//
+// pure: only reads its arguments and memory; changes nothing.
+[[nodiscard]]
+inline dboolean P_WasSecret(const sector_t* sec)
+{
+	return (sec->flags & SectorFlag::WasSecret) != SectorFlag{};
+}
+
+// pure: only reads its arguments and memory; changes nothing.
+[[nodiscard]]
+inline dboolean P_RevealedSecret(const sector_t* sec)
+{
+	return P_WasSecret(sec) && !P_IsSecret(sec);
+}

@@ -48,6 +48,9 @@ enum struct GenmidiFlag : uint16_t
 };
 ENUM_FLAGS_FUNC(GenmidiFlag)
 
+// Packed: a member may be unaligned. Read and write members through the struct only - never take a member's address,
+// or bind a pointer, reference or span to it (including arrays decaying to pointers); compilers do not warn about it.
+#pragma pack(push, 1)
 typedef struct
 {
 	byte tremolo;
@@ -56,9 +59,13 @@ typedef struct
 	byte waveform;
 	byte scale;
 	byte level;
-}
-	PACKEDATTR genmidi_op_t;
+} genmidi_op_t;
+#pragma pack(pop)
+static_assert(sizeof(genmidi_op_t) == 6, "packed layout of genmidi_op_t must not change");
 
+// Packed: a member may be unaligned. Read and write members through the struct only - never take a member's address,
+// or bind a pointer, reference or span to it (including arrays decaying to pointers); compilers do not warn about it.
+#pragma pack(push, 1)
 typedef struct
 {
 	genmidi_op_t modulator;
@@ -66,9 +73,13 @@ typedef struct
 	genmidi_op_t carrier;
 	byte unused;
 	short base_note_offset;
-}
-	PACKEDATTR genmidi_voice_t;
+} genmidi_voice_t;
+#pragma pack(pop)
+static_assert(sizeof(genmidi_voice_t) == 16, "packed layout of genmidi_voice_t must not change");
 
+// Packed: a member may be unaligned. Read and write members through the struct only - never take a member's address,
+// or bind a pointer, reference or span to it (including arrays decaying to pointers); compilers do not warn about it.
+#pragma pack(push, 1)
 typedef struct
 {
 	unsigned short flags;
@@ -76,8 +87,9 @@ typedef struct
 	byte fixed_note;
 
 	genmidi_voice_t voices[2];
-}
-	PACKEDATTR genmidi_instr_t;
+} genmidi_instr_t;
+#pragma pack(pop)
+static_assert(sizeof(genmidi_instr_t) == 36, "packed layout of genmidi_instr_t must not change");
 
 typedef struct
 {

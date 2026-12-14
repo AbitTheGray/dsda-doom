@@ -36,12 +36,6 @@ extern "C"
 #define _xs_iman_				0
 #endif //BigEndian_
 
-#ifdef __GNUC__
-#define finline inline __attribute__ ((__always_inline__))
-#else
-#define finline __forceinline
-#endif
-
 typedef double real64;
 
 typedef union _xs_doubleints
@@ -55,7 +49,7 @@ typedef union _xs_doubleints
 //  Inline implementation
 // ====================================================================================================================
 // ====================================================================================================================
-finline int xs_CRoundToInt(real64 val)
+inline int xs_CRoundToInt(real64 val)
 {
 #if _xs_DEFAULT_CONVERSION==0
 	_xs_doubleints uval;
@@ -71,7 +65,7 @@ finline int xs_CRoundToInt(real64 val)
 //  Unsigned variants
 // ====================================================================================================================
 // ====================================================================================================================
-finline unsigned xs_CRoundToUInt(real64 val)
+inline unsigned xs_CRoundToUInt(real64 val)
 {
 	return (unsigned)xs_CRoundToInt(val);
 }

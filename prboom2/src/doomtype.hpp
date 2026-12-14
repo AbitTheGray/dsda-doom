@@ -96,43 +96,10 @@ typedef unsigned char byte;
 #endif
 #endif
 
-#ifdef __GNUC__
-#define CONSTFUNC __attribute__((const))
-#define PUREFUNC __attribute__((pure))
-#define NORETURN __attribute__ ((noreturn))
-#else
-#define CONSTFUNC
-#define PUREFUNC
-#define NORETURN
-#endif
-
-#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
-#define NORETURNC11 _Noreturn
-#else
-#define NORETURNC11
-#endif
-
-// Definition of PACKEDATTR from Chocolate Doom
-#ifdef __GNUC__
-#if defined(_WIN32) && !defined(__clang__)
-#define PACKEDATTR __attribute__((packed,gcc_struct))
-#else
-#define PACKEDATTR __attribute__((packed))
-#endif
-#else
-#define PACKEDATTR
-#endif
-
 #ifdef WIN32
 #define C_DECL __cdecl
 #else
 #define C_DECL
-#endif
-
-#ifdef _MSC_VER
-#define INLINE __forceinline /* use __forceinline (VC++ specific) */
-#else
-#define INLINE inline        /* use standard inline */
 #endif
 
 enum struct CompLevel : int32_t

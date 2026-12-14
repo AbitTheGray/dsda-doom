@@ -41,6 +41,9 @@
 // and possibly other attributes.
 //
 
+// Packed: a member may be unaligned. Read and write members through the struct only - never take a member's address,
+// or bind a pointer, reference or span to it (including arrays decaying to pointers); compilers do not warn about it.
+#pragma pack(push, 1)
 typedef struct
 {
 	short originx;
@@ -48,10 +51,14 @@ typedef struct
 	short patch;
 	short stepdir;  // unused in Doom but might be used in Phase 2 Boom
 	short colormap; // unused in Doom but might be used in Phase 2 Boom
-}
-	PACKEDATTR mappatch_t;
+} mappatch_t;
+#pragma pack(pop)
+static_assert(sizeof(mappatch_t) == 10, "packed layout of mappatch_t must not change");
 
 
+// Packed: a member may be unaligned. Read and write members through the struct only - never take a member's address,
+// or bind a pointer, reference or span to it (including arrays decaying to pointers); compilers do not warn about it.
+#pragma pack(push, 1)
 typedef struct
 {
 	char name[8];
@@ -61,8 +68,9 @@ typedef struct
 	char pad[4]; // unused in Doom but might be used in Boom Phase 2
 	short patchcount;
 	mappatch_t patches[1];
-}
-	PACKEDATTR maptexture_t;
+} maptexture_t;
+#pragma pack(pop)
+static_assert(sizeof(maptexture_t) == 32, "packed layout of maptexture_t must not change");
 
 // A maptexturedef_t describes a rectangular texture, which is composed
 // of one or more mappatch_t structures that arrange graphic patches.
@@ -467,7 +475,7 @@ int R_FlatNumForName(const char* name) // killough -- const added
 // killough 1/21/98, 1/31/98
 //
 
-int PUREFUNC R_CheckTextureNumForName(const char* name)
+int R_CheckTextureNumForName(const char* name)
 {
 	int i = NO_TEXTURE;
 	if(*name != '-') // "NoTexture" marker.
@@ -485,7 +493,7 @@ int PUREFUNC R_CheckTextureNumForName(const char* name)
 //  aborts with error message.
 //
 
-int PUREFUNC R_TextureNumForName(const char* name) // const added -- killough
+int R_TextureNumForName(const char* name) // const added -- killough
 {
 	int i = R_CheckTextureNumForName(name);
 	if(i == -1)
@@ -505,7 +513,7 @@ int PUREFUNC R_TextureNumForName(const char* name) // const added -- killough
 //
 // R_SafeTextureNumForName
 // Calls R_CheckTextureNumForName, and changes any error to NO_TEXTURE
-int PUREFUNC R_SafeTextureNumForName(const char* name, int snum)
+int R_SafeTextureNumForName(const char* name, int snum)
 {
 	int i = R_CheckTextureNumForName(name);
 	if(i == -1)

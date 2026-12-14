@@ -56,14 +56,9 @@
 //      source animation definition
 //
 //
-#ifdef _MSC_VER // proff: This is the same as __attribute__ ((packed)) in GNUC
-#pragma pack(push)
-#pragma pack(1)
-#endif //_MSC_VER
-
-#if defined(__MWERKS__)
-#pragma options align=packed
-#endif
+// Packed: a member may be unaligned. Read and write members through the struct only - never take a member's address,
+// or bind a pointer, reference or span to it (including arrays decaying to pointers); compilers do not warn about it.
+#pragma pack(push, 1)
 
 typedef struct
 {
@@ -71,16 +66,10 @@ typedef struct
 	char endname[9];       //  if false, it is a flat
 	char startname[9];
 	int speed;
-}
-	PACKEDATTR animdef_t; //jff 3/23/98 pack to read from memory
+} animdef_t; //jff 3/23/98 pack to read from memory
+static_assert(sizeof(animdef_t) == 23, "packed layout of animdef_t must not change");
 
-#if defined(__MWERKS__)
-#pragma options align=reset
-#endif
-
-#ifdef _MSC_VER
 #pragma pack(pop)
-#endif //_MSC_VER
 
 #define MAXANIMS 32                   // no longer a strict limit -- killough
 
@@ -1210,32 +1199,6 @@ dboolean P_CheckKeys(mobj_t* mo, ZDoomLock lock, dboolean legacy)
 }
 
 
-//
-// P_SectorActive()
-//
-// In old compatibility levels, floor and ceiling data couldn't coexist.
-// Lighting data is only relevant in zdoom levels.
-//
-
-dboolean PUREFUNC P_PlaneActive(const sector_t* sec)
-{
-	return sec->ceilingdata != nullptr || sec->floordata != nullptr;
-}
-
-dboolean PUREFUNC P_CeilingActive(const sector_t* sec)
-{
-	return sec->ceilingdata != nullptr || (demo_compatibility && sec->floordata != nullptr);
-}
-
-dboolean PUREFUNC P_FloorActive(const sector_t* sec)
-{
-	return sec->floordata != nullptr || (demo_compatibility && sec->ceilingdata != nullptr);
-}
-
-dboolean PUREFUNC P_LightingActive(const sector_t* sec)
-{
-	return sec->lightingdata != nullptr;
-}
 
 short P_FloorLightLevel(const sector_t* sec)
 {
@@ -1485,60 +1448,6 @@ static void P_CollectSecretZDoom(sector_t* sector, player_t* player)
 	P_CollectSecretCommon(sector, player);
 }
 
-//
-// P_IsSecret()
-//
-// Passed a sector, returns if the sector secret type is still active, i.e.
-// secret type is set and the secret has not yet been obtained.
-//
-// jff 3/14/98 added to simplify checks for whether sector is secret
-//  in automap and other places
-//
-dboolean PUREFUNC P_IsSecret(const sector_t* sec)
-{
-	return (sec->flags & SectorFlag::Secret) != SectorFlag{};
-}
-
-//
-// P_IsDeathExit()
-//
-// If the sector a death exit via E1M8 or MBF21 actions
-//
-dboolean PUREFUNC P_IsDeathExit(const sector_t* sec)
-{
-	if(sec->special < 32)
-	{
-		return (sec->special == 11);
-	}
-	else if(mbf21 && SectorSpecialHas(sec->special, BoomSectorFlag::Death))
-	{
-		const int i = BoomSectorDamageLevel(sec->special);
-
-		return (i == 2 || i == 3);
-	}
-
-	return false;
-}
-
-
-//
-// P_WasSecret()
-//
-// Passed a sector, returns if the sector secret type is was active, i.e.
-// secret type was set and the secret has been obtained already.
-//
-// jff 3/14/98 added to simplify checks for whether sector is secret
-//  in automap and other places
-//
-dboolean PUREFUNC P_WasSecret(const sector_t* sec)
-{
-	return (sec->flags & SectorFlag::WasSecret) != SectorFlag{};
-}
-
-dboolean PUREFUNC P_RevealedSecret(const sector_t* sec)
-{
-	return P_WasSecret(sec) && !P_IsSecret(sec);
-}
 
 extern "C" void P_CrossHexenSpecialLine(line_t* line, int side, mobj_t* thing, dboolean bossaction)
 {

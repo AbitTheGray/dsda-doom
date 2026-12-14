@@ -294,25 +294,25 @@ static void FadeInOutMono8(byte* data, int len, int rate)
 #define DMXHDRSIZE 8
 #define DMXPADSIZE 16
 
-INLINE static int GetDMXSampleRate(const byte* data)
+inline static int GetDMXSampleRate(const byte* data)
 {
 	return ((data[3] << 8) | data[2]);
 }
 
-INLINE static dboolean IsValidDMXSound(int dmx_len, int len)
+inline static dboolean IsValidDMXSound(int dmx_len, int len)
 {
 	// Don't play DMX format sound lumps that think they're longer than they
 	// really are, only contain padding, or are shorter than the padding size.
 	return (dmx_len <= len - DMXHDRSIZE && dmx_len > DMXPADSIZE * 2);
 }
 
-INLINE static int GetDMXLength(const byte* data)
+inline static int GetDMXLength(const byte* data)
 {
 	// Read the encoded number of samples. This value includes padding.
 	return ((data[7] << 24) | (data[6] << 16) | (data[5] << 8) | data[4]);
 }
 
-INLINE static dboolean IsDMXSound(const byte* data, int len)
+inline static dboolean IsDMXSound(const byte* data, int len)
 {
 	return len > DMXHDRSIZE && data[0] == 0x03 && data[1] == 0x00;
 }

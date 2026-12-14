@@ -97,6 +97,19 @@ The spec suite and the Heretic archive pass (neither reaches these two places).
 
 Code: `prboom2/src/tables.hpp` and the use sites above.
 
+## Packed structures use `#pragma pack` on every compiler
+
+Structures read from files as they are (WAD map lumps, texture and animation lumps, MIDI, GENMIDI and ACS headers, automap and GL vertex data) were packed with `__attribute__((packed))` on GCC and Clang, and some of them with `#pragma pack` under `#ifdef _MSC_VER` for MSVC.
+They now use `#pragma pack(push, 1)` / `#pragma pack(pop)`, which all three compilers support, and each has a `static_assert` on its size, so the layout is pinned on every compiler.
+Apart from `mapthing_t` below, Clang builds are unchanged (identical object files). The other changes:
+- `mapthing_t` (`doomdata.hpp`) sat inside the MSVC-only pack region without being a lump, so only MSVC packed it: 58 bytes there, 60 on GCC and Clang. It is part of `mobj_t`, which savegames store as it is, so upstream's MSVC Windows package and its MinGW, Linux and macOS packages write different savegame layouts.
+  We follow MSVC, because upstream's MSVC Windows package is the most played build: `mapthing_t` is packed on every compiler (58 bytes, pinned by a `static_assert`). Savegames from upstream's GCC and Clang builds (MinGW, Linux, macOS) no longer load in ours; savegames from its MSVC build keep this part of the layout.
+  It is also the original layout. Until upstream commit `8a6a73e13` ("Migrate to new mapthing_t", kraflab, 2023-01-26), `mapthing_t` was the Hexen map lump structure marked `PACKEDATTR`, so `spawnpoint` was packed on every compiler.
+  That commit broke it: it renamed the lump structure to `hexen_mapthing_t` and added the larger internal `mapthing_t` inside the MSVC-only pack region, but without `PACKEDATTR`. Since then only MSVC packs it (58 bytes), while GCC and Clang builds - MinGW, Linux, macOS - use 60. No report of this was found; each build reads its own savegames, so it only shows when a savegame moves between builds.
+- MSVC: the structures in `r_data.cpp`, `gl_intern.hpp`, `gl_map.cpp`, `am_map.hpp`, `p_spec.hpp` and `MUSIC/oplplayer.cpp` had no MSVC packing at all. They are packed there now too, but none of them has padding in its natural layout either, so nothing changes in practice; they are only pinned now.
+
+Code: `prboom2/src/doomdata.hpp` and the files above.
+
 # To report upstream
 
 Behaviour that looks like an upstream bug, kept as it is here for compatibility.
@@ -163,7 +176,8 @@ Code: `prboom2/src/st_stuff.cpp`.
 - `R_SafeTextureNumForName` (`r_data.cpp`) writes a debug log line for a missing texture;
 - `P_FindDoomedNum` (`p_mobj.cpp`) allocates and fills its hash table on the first call.
 The other functions marked `PUREFUNC` or `CONSTFUNC` are pure. The promise matters: building without these attributes changes the code of 22 object files.
-In practice the three are harmless - their results are always used, and the effects are an error exit, a log line and a one-time setup - so they are kept for now. When the attributes become comments (see `TODO.md`), these three do not get the "pure" note.
+In practice the three are harmless - their results are always used (they are `[[nodiscard]]` now, and nothing warns), and the effects are an error exit, a log line and a one-time setup; the attribute never merged or dropped a call to them (the number of calls in every object file is the same with and without it).
+Here the attributes are comments (see `TODO.md`); these three keep the "pure" note as their intent, with the effect named next to it.
 Upstream could remove `PUREFUNC` from them.
 
 Code: `prboom2/src/r_data.cpp`, `prboom2/src/p_mobj.cpp`.

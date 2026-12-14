@@ -1502,7 +1502,9 @@ static dboolean P_IsTypeMatch(unsigned doomednum, int type)
 		(mobjinfo[type].visibility & map_format.visibility) != ThingVisibility{};
 }
 
-static PUREFUNC MobjType P_FindDoomedNum(unsigned type)
+// pure (intended): only reads, changes nothing - but it allocates and fills its hash table on the first call.
+[[nodiscard]]
+static MobjType P_FindDoomedNum(unsigned type)
 {
 	static struct
 	{

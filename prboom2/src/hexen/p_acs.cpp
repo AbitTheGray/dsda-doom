@@ -52,22 +52,19 @@ enum struct AcsLineTexture : int32_t
 	Bottom = 2,
 };
 
-#ifdef _MSC_VER // proff: This is the same as __attribute__ ((packed)) in GNUC
-#pragma pack(push)
-#pragma pack(1)
-#endif //_MSC_VER
+// Packed: a member may be unaligned. Read and write members through the struct only - never take a member's address,
+// or bind a pointer, reference or span to it (including arrays decaying to pointers); compilers do not warn about it.
+#pragma pack(push, 1)
 
 typedef struct
 {
 	int marker;
 	int infoOffset;
 	int code;
-}
-	PACKEDATTR acsHeader_t;
+} acsHeader_t;
+static_assert(sizeof(acsHeader_t) == 12, "packed layout of acsHeader_t must not change");
 
-#ifdef _MSC_VER
 #pragma pack(pop)
-#endif //_MSC_VER
 
 static void StartOpenACS(int number, int infoIndex, int offset);
 static void ScriptFinished(int number);

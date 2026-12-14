@@ -101,12 +101,20 @@ extern const lighttable_t* fixedcolormap;
 // Utility functions.
 //
 
-PUREFUNC int R_CompatiblePointOnSide(fixed_t x, fixed_t y, const node_t* node);
-PUREFUNC int R_ZDoomPointOnSide(fixed_t x, fixed_t y, const node_t* node);
+// pure: only reads its arguments and memory; changes nothing.
+[[nodiscard]]
+int R_CompatiblePointOnSide(fixed_t x, fixed_t y, const node_t* node);
+// pure: only reads its arguments and memory; changes nothing.
+[[nodiscard]]
+int R_ZDoomPointOnSide(fixed_t x, fixed_t y, const node_t* node);
 extern int (*R_PointOnSide)(fixed_t x, fixed_t y, const node_t* node);
 
-PUREFUNC int R_CompatiblePointOnSegSide(fixed_t x, fixed_t y, const seg_t* line);
-PUREFUNC int R_ZDoomPointOnSegSide(fixed_t x, fixed_t y, const seg_t* line);
+// pure: only reads its arguments and memory; changes nothing.
+[[nodiscard]]
+int R_CompatiblePointOnSegSide(fixed_t x, fixed_t y, const seg_t* line);
+// pure: only reads its arguments and memory; changes nothing.
+[[nodiscard]]
+int R_ZDoomPointOnSegSide(fixed_t x, fixed_t y, const seg_t* line);
 extern int (*R_PointOnSegSide)(fixed_t x, fixed_t y, const seg_t* line);
 
 angle_t R_PointToAngle2(fixed_t x1, fixed_t y1, fixed_t x, fixed_t y);

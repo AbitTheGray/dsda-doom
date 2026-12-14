@@ -153,7 +153,7 @@ int extralight; // bumped light from gun blasts
 // killough 5/2/98: reformatted
 //
 
-PUREFUNC int R_CompatiblePointOnSide(fixed_t x, fixed_t y, const node_t* node)
+int R_CompatiblePointOnSide(fixed_t x, fixed_t y, const node_t* node)
 {
 	if(!node->dx)
 		return x <= node->x ? node->dy > 0 : node->dy < 0;
@@ -173,7 +173,7 @@ PUREFUNC int R_CompatiblePointOnSide(fixed_t x, fixed_t y, const node_t* node)
 	return FixedMul(y, node->dx >> FRACBITS) >= FixedMul(node->dy >> FRACBITS, x);
 }
 
-PUREFUNC int R_ZDoomPointOnSide(fixed_t x, fixed_t y, const node_t* node)
+int R_ZDoomPointOnSide(fixed_t x, fixed_t y, const node_t* node)
 {
 	if(!node->dx)
 		return x <= node->x ? node->dy > 0 : node->dy < 0;
@@ -195,7 +195,7 @@ int (*R_PointOnSide)(fixed_t x, fixed_t y, const node_t* node);
 
 // killough 5/2/98: reformatted
 
-PUREFUNC int R_CompatiblePointOnSegSide(fixed_t x, fixed_t y, const seg_t* line)
+int R_CompatiblePointOnSegSide(fixed_t x, fixed_t y, const seg_t* line)
 {
 	fixed_t lx = line->v1->x;
 	fixed_t ly = line->v1->y;
@@ -217,7 +217,7 @@ PUREFUNC int R_CompatiblePointOnSegSide(fixed_t x, fixed_t y, const seg_t* line)
 	return FixedMul(y, ldx >> FRACBITS) >= FixedMul(ldy >> FRACBITS, x);
 }
 
-PUREFUNC int R_ZDoomPointOnSegSide(fixed_t x, fixed_t y, const seg_t* line)
+int R_ZDoomPointOnSegSide(fixed_t x, fixed_t y, const seg_t* line)
 {
 	fixed_t lx = line->v1->x;
 	fixed_t ly = line->v1->y;

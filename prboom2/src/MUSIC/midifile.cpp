@@ -16,7 +16,6 @@
 #else
 using dboolean = bool;
 typedef unsigned char byte;
-#define PACKEDATTR __attribute__((packed))
 #endif
 #include "lprintf.hpp"
 #include "midifile.hpp"
@@ -52,16 +51,16 @@ typedef unsigned char byte;
 #endif // ntohl
 
 
-#ifdef _MSC_VER
+// Packed: a member may be unaligned. Read and write members through the struct only - never take a member's address,
+// or bind a pointer, reference or span to it (including arrays decaying to pointers); compilers do not warn about it.
 #pragma pack(push, 1)
-#endif
 
 typedef struct
 {
 	byte chunk_id[4];
 	unsigned int chunk_size;
-}
-	PACKEDATTR chunk_header_t;
+} chunk_header_t;
+static_assert(sizeof(chunk_header_t) == 8, "packed layout of chunk_header_t must not change");
 
 typedef struct
 {
@@ -69,12 +68,10 @@ typedef struct
 	unsigned short format_type;
 	unsigned short num_tracks;
 	unsigned short time_division;
-}
-	PACKEDATTR midi_header_t;
+} midi_header_t;
+static_assert(sizeof(midi_header_t) == 14, "packed layout of midi_header_t must not change");
 
-#ifdef _MSC_VER
 #pragma pack(pop)
-#endif
 
 typedef struct
 {

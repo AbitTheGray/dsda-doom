@@ -15,7 +15,7 @@ extern "C"
 void I_Init();
 void I_Init2();
 dboolean I_Interrupted();
-NORETURNC11 void I_SafeExit(int rc) NORETURN;
+[[noreturn]] void I_SafeExit(int rc);
 
 #ifdef __cplusplus
 }

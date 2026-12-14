@@ -414,7 +414,7 @@ static los_t los; // cph - made static
 //
 // killough 4/19/98: made static, cleaned up
 
-INLINE static int P_DivlineSide(fixed_t x, fixed_t y, const divline_t* node)
+inline static int P_DivlineSide(fixed_t x, fixed_t y, const divline_t* node)
 {
 	fixed_t left, right;
 	return
@@ -438,7 +438,7 @@ INLINE static int P_DivlineSide(fixed_t x, fixed_t y, const divline_t* node)
 		: 1;
 }
 
-INLINE static int P_DivlineCrossed(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2, divline_t* node)
+inline static int P_DivlineCrossed(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2, divline_t* node)
 {
 	return (P_DivlineSide(x1, y1, node) == P_DivlineSide(x2, y2, node));
 }

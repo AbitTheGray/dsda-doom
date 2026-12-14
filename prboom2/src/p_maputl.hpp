@@ -7,6 +7,8 @@
 #pragma once
 
 #include "r_defs.hpp"
+#include "doomstat.hpp"
+#include "m_bbox.hpp"
 
 #include "cpp/Util.hpp"
 
@@ -66,22 +68,23 @@ typedef struct
 
 typedef dboolean (*traverser_t)(intercept_t* in);
 
-fixed_t CONSTFUNC P_AproxDistance(fixed_t dx, fixed_t dy);
-
-int PUREFUNC P_CompatiblePointOnLineSide(fixed_t x, fixed_t y, const line_t* line);
-int PUREFUNC P_ZDoomPointOnLineSide(fixed_t x, fixed_t y, const line_t* line);
+// pure: only reads its arguments and memory; changes nothing.
+[[nodiscard]]
+int P_CompatiblePointOnLineSide(fixed_t x, fixed_t y, const line_t* line);
+// pure: only reads its arguments and memory; changes nothing.
+[[nodiscard]]
+int P_ZDoomPointOnLineSide(fixed_t x, fixed_t y, const line_t* line);
 extern int (*P_PointOnLineSide)(fixed_t x, fixed_t y, const line_t* line);
-
-int PUREFUNC P_BoxOnLineSide(const fixed_t* tmbox, const line_t* ld);
-fixed_t PUREFUNC P_InterceptVector(const divline_t* v2, const divline_t* v1);
-/* cph - old compatibility version below */
-fixed_t PUREFUNC P_InterceptVector2(const divline_t* v2, const divline_t* v1);
 
 extern intercept_t *intercepts, *intercept_p;
 void P_MakeDivline(const line_t* li, divline_t* dl);
 
-int PUREFUNC P_CompatiblePointOnDivlineSide(fixed_t x, fixed_t y, const divline_t* line);
-int PUREFUNC P_ZDoomPointOnDivlineSide(fixed_t x, fixed_t y, const divline_t* line);
+// pure: only reads its arguments and memory; changes nothing.
+[[nodiscard]]
+int P_CompatiblePointOnDivlineSide(fixed_t x, fixed_t y, const divline_t* line);
+// pure: only reads its arguments and memory; changes nothing.
+[[nodiscard]]
+int P_ZDoomPointOnDivlineSide(fixed_t x, fixed_t y, const divline_t* line);
 extern int (*P_PointOnDivlineSide)(fixed_t x, fixed_t y, const divline_t* line);
 
 void check_intercept();
@@ -136,3 +139,96 @@ extern unsigned int cur_amrecttrace;
 #ifdef __cplusplus
 }
 #endif
+
+// Defined here so the compiler sees the bodies at every call site (they are const or pure, see the comments).
+
+//
+// P_AproxDistance
+// Gives an estimation of distance (not exact)
+//
+
+// const: the result depends only on the arguments; nothing else is read or changed.
+[[nodiscard]]
+inline fixed_t P_AproxDistance(fixed_t dx, fixed_t dy)
+{
+	dx = D_abs(dx);
+	dy = D_abs(dy);
+	if(dx < dy)
+		return dx + dy - (dx >> 1);
+	return dx + dy - (dy >> 1);
+}
+
+//
+// P_BoxOnLineSide
+// Considers the line to be infinite
+// Returns side 0 or 1, -1 if box crosses the line.
+//
+// killough 5/3/98: reformatted, cleaned up
+
+// pure: only reads its arguments and memory; changes nothing.
+[[nodiscard]]
+inline int P_BoxOnLineSide(const fixed_t* tmbox, const line_t* ld)
+{
+	switch(ld->slopetype)
+	{
+			int p;
+		default: // shut up compiler warnings -- killough
+		case SlopeType::Horizontal:
+			return
+				(tmbox[std::to_underlying(BoxEdge::Bottom)] > ld->v1->y) == (p = tmbox[std::to_underlying(BoxEdge::Top)] > ld->v1->y) ? p ^ (ld->dx < 0) : -1;
+		case SlopeType::Vertical:
+			return
+				(tmbox[std::to_underlying(BoxEdge::Left)] < ld->v1->x) == (p = tmbox[std::to_underlying(BoxEdge::Right)] < ld->v1->x) ? p ^ (ld->dy < 0) : -1;
+		case SlopeType::Positive:
+			return
+				P_PointOnLineSide(tmbox[std::to_underlying(BoxEdge::Right)], tmbox[std::to_underlying(BoxEdge::Bottom)], ld) ==
+				(p = P_PointOnLineSide(tmbox[std::to_underlying(BoxEdge::Left)], tmbox[std::to_underlying(BoxEdge::Top)], ld))
+				? p
+				: -1;
+		case SlopeType::Negative:
+			return
+				(P_PointOnLineSide(tmbox[std::to_underlying(BoxEdge::Left)], tmbox[std::to_underlying(BoxEdge::Bottom)], ld)) ==
+				(p = P_PointOnLineSide(tmbox[std::to_underlying(BoxEdge::Right)], tmbox[std::to_underlying(BoxEdge::Top)], ld))
+				? p
+				: -1;
+	}
+}
+
+//
+// P_InterceptVector
+// Returns the fractional intercept point
+// along the first divline.
+// This is only called by the addthings
+// and addlines traversers.
+//
+
+/* cph - this is killough's 4/19/98 version of P_InterceptVector and
+ *  P_InterceptVector2 (which were interchangeable). We still use this
+ *  in compatibility mode. */
+// pure: only reads its arguments and memory; changes nothing.
+[[nodiscard]]
+inline fixed_t P_InterceptVector2(const divline_t* v2, const divline_t* v1)
+{
+	fixed_t den;
+	return (den = FixedMul(v1->dy >> 8, v2->dx) - FixedMul(v1->dx >> 8, v2->dy))
+		? FixedDiv(FixedMul((v1->x - v2->x) >> 8, v1->dy) +
+			FixedMul((v2->y - v1->y) >> 8, v1->dx), den)
+		: 0;
+}
+
+// pure: only reads its arguments and memory; changes nothing.
+[[nodiscard]]
+inline fixed_t P_InterceptVector(const divline_t* v2, const divline_t* v1)
+{
+	if(compatibility_level < CompLevel::Prboom4)
+		return P_InterceptVector2(v2, v1);
+	else
+	{
+		/* cph - This was introduced at prboom_4_compatibility - no precision/overflow problems */
+		int64_t den = (int64_t)v1->dy * v2->dx - (int64_t)v1->dx * v2->dy;
+		den >>= 16;
+		if(!den)
+			return 0;
+		return (fixed_t)(((int64_t)(v1->x - v2->x) * v1->dy - (int64_t)(v1->y - v2->y) * v1->dx) / den);
+	}
+}

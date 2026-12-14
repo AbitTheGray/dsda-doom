@@ -46,11 +46,15 @@ am_icon_t am_icons[std::to_underlying(AutomapIcon::Count) + 1] =
 	{static_cast<GLuint>(-1), nullptr},
 };
 
+// Packed: a member may be unaligned. Read and write members through the struct only - never take a member's address,
+// or bind a pointer, reference or span to it (including arrays decaying to pointers); compilers do not warn about it.
+#pragma pack(push, 1)
 typedef struct map_nice_thing_s
 {
 	vbo_xy_uv_rgba_t v[4];
-}
-	PACKEDATTR map_nice_thing_t;
+} map_nice_thing_t;
+#pragma pack(pop)
+static_assert(sizeof(map_nice_thing_t) == 80, "packed layout of map_nice_thing_t must not change");
 
 static array_t map_things[std::to_underlying(AutomapIcon::Count)];
 

@@ -24,19 +24,6 @@
 #include "dsda/map_format.hpp"
 #include <dsda/configuration.hpp>
 
-//
-// P_AproxDistance
-// Gives an estimation of distance (not exact)
-//
-
-fixed_t CONSTFUNC P_AproxDistance(fixed_t dx, fixed_t dy)
-{
-	dx = D_abs(dx);
-	dy = D_abs(dy);
-	if(dx < dy)
-		return dx + dy - (dx >> 1);
-	return dx + dy - (dy >> 1);
-}
 
 //
 // P_PointOnLineSide
@@ -44,7 +31,7 @@ fixed_t CONSTFUNC P_AproxDistance(fixed_t dx, fixed_t dy)
 //
 // killough 5/3/98: reformatted, cleaned up
 
-int PUREFUNC P_CompatiblePointOnLineSide(fixed_t x, fixed_t y, const line_t* line)
+int P_CompatiblePointOnLineSide(fixed_t x, fixed_t y, const line_t* line)
 {
 	return
 		!line->dx
@@ -59,7 +46,7 @@ int PUREFUNC P_CompatiblePointOnLineSide(fixed_t x, fixed_t y, const line_t* lin
 		FixedMul(line->dy >> FRACBITS, x - line->v1->x);
 }
 
-int PUREFUNC P_ZDoomPointOnLineSide(fixed_t x, fixed_t y, const line_t* line)
+int P_ZDoomPointOnLineSide(fixed_t x, fixed_t y, const line_t* line)
 {
 	return
 		!line->dx ? x <= line->v1->x ? line->dy > 0 : line->dy < 0 : !line->dy ? y <= line->v1->y ? line->dx < 0 : line->dx > 0 : ((long long)y - line->v1->y) * line->dx >= ((long long)x - line->v1->x) * line->dy;
@@ -67,39 +54,6 @@ int PUREFUNC P_ZDoomPointOnLineSide(fixed_t x, fixed_t y, const line_t* line)
 
 int (*P_PointOnLineSide)(fixed_t x, fixed_t y, const line_t* line);
 
-//
-// P_BoxOnLineSide
-// Considers the line to be infinite
-// Returns side 0 or 1, -1 if box crosses the line.
-//
-// killough 5/3/98: reformatted, cleaned up
-
-int PUREFUNC P_BoxOnLineSide(const fixed_t* tmbox, const line_t* ld)
-{
-	switch(ld->slopetype)
-	{
-			int p;
-		default: // shut up compiler warnings -- killough
-		case SlopeType::Horizontal:
-			return
-				(tmbox[std::to_underlying(BoxEdge::Bottom)] > ld->v1->y) == (p = tmbox[std::to_underlying(BoxEdge::Top)] > ld->v1->y) ? p ^ (ld->dx < 0) : -1;
-		case SlopeType::Vertical:
-			return
-				(tmbox[std::to_underlying(BoxEdge::Left)] < ld->v1->x) == (p = tmbox[std::to_underlying(BoxEdge::Right)] < ld->v1->x) ? p ^ (ld->dy < 0) : -1;
-		case SlopeType::Positive:
-			return
-				P_PointOnLineSide(tmbox[std::to_underlying(BoxEdge::Right)], tmbox[std::to_underlying(BoxEdge::Bottom)], ld) ==
-				(p = P_PointOnLineSide(tmbox[std::to_underlying(BoxEdge::Left)], tmbox[std::to_underlying(BoxEdge::Top)], ld))
-				? p
-				: -1;
-		case SlopeType::Negative:
-			return
-				(P_PointOnLineSide(tmbox[std::to_underlying(BoxEdge::Left)], tmbox[std::to_underlying(BoxEdge::Bottom)], ld)) ==
-				(p = P_PointOnLineSide(tmbox[std::to_underlying(BoxEdge::Right)], tmbox[std::to_underlying(BoxEdge::Top)], ld))
-				? p
-				: -1;
-	}
-}
 
 //
 // P_PointOnDivlineSide
@@ -107,7 +61,7 @@ int PUREFUNC P_BoxOnLineSide(const fixed_t* tmbox, const line_t* ld)
 //
 // killough 5/3/98: reformatted, cleaned up
 
-int PUREFUNC P_CompatiblePointOnDivlineSide(fixed_t x, fixed_t y, const divline_t *line)
+int P_CompatiblePointOnDivlineSide(fixed_t x, fixed_t y, const divline_t *line)
 {
 	if(!line->dx)
 	{
@@ -138,7 +92,7 @@ int PUREFUNC P_CompatiblePointOnDivlineSide(fixed_t x, fixed_t y, const divline_
 	}
 }
 
-int PUREFUNC P_ZDoomPointOnDivlineSide(fixed_t x, fixed_t y, const divline_t *line)
+int P_ZDoomPointOnDivlineSide(fixed_t x, fixed_t y, const divline_t *line)
 {
 	if(!line->dx)
 	{
@@ -183,40 +137,6 @@ void P_MakeDivline(const line_t* li, divline_t* dl)
 	dl->dy = li->dy;
 }
 
-//
-// P_InterceptVector
-// Returns the fractional intercept point
-// along the first divline.
-// This is only called by the addthings
-// and addlines traversers.
-//
-
-/* cph - this is killough's 4/19/98 version of P_InterceptVector and
- *  P_InterceptVector2 (which were interchangeable). We still use this
- *  in compatibility mode. */
-fixed_t PUREFUNC P_InterceptVector2(const divline_t* v2, const divline_t* v1)
-{
-	fixed_t den;
-	return (den = FixedMul(v1->dy >> 8, v2->dx) - FixedMul(v1->dx >> 8, v2->dy))
-		? FixedDiv(FixedMul((v1->x - v2->x) >> 8, v1->dy) +
-			FixedMul((v2->y - v1->y) >> 8, v1->dx), den)
-		: 0;
-}
-
-fixed_t PUREFUNC P_InterceptVector(const divline_t* v2, const divline_t* v1)
-{
-	if(compatibility_level < CompLevel::Prboom4)
-		return P_InterceptVector2(v2, v1);
-	else
-	{
-		/* cph - This was introduced at prboom_4_compatibility - no precision/overflow problems */
-		int64_t den = (int64_t)v1->dy * v2->dx - (int64_t)v1->dx * v2->dy;
-		den >>= 16;
-		if(!den)
-			return 0;
-		return (fixed_t)(((int64_t)(v1->x - v2->x) * v1->dy - (int64_t)(v1->y - v2->y) * v1->dx) / den);
-	}
-}
 
 //
 // P_LineOpening
