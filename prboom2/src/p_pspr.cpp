@@ -878,7 +878,7 @@ extern "C" void A_Saw(player_t* player, pspdef_t* psp)
 
 	if(angle - player->mo->angle > ANG180)
 	{
-		if(angle - player->mo->angle < -ANG90 / 20)
+		if(angle - player->mo->angle < -(ANG90 / 20))
 			player->mo->angle = angle + ANG90 / 21;
 		else
 			player->mo->angle -= ANG90 / 20;
@@ -2409,7 +2409,7 @@ extern "C" void A_GauntletAttack(player_t* player, pspdef_t* psp)
 		linetarget->x, linetarget->y);
 	if(angle - player->mo->angle > ANG180)
 	{
-		if(angle - player->mo->angle < -ANG90 / 20)
+		if(angle - player->mo->angle < -(ANG90 / 20))
 			player->mo->angle = angle + ANG90 / 21;
 		else
 			player->mo->angle -= ANG90 / 20;
@@ -2685,7 +2685,7 @@ static dboolean P_CheckMana(player_t* player)
 	return (false);
 }
 
-#define MAX_ANGADJUST (5*ANG1)
+#define MAX_ANGADJUST SignedAngle(5 * ANG1)
 
 void AdjustPlayerAngle(mobj_t* pmo)
 {

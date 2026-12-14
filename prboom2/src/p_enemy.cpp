@@ -6573,7 +6573,7 @@ static void DragonSeek(mobj_t* actor, angle_t thresh, angle_t turnMax)
 		mobj_t* oldTarget;
 
 		if(AngleAbs(AngleDifference(actor->angle,
-			R_PointToAngle2(actor->x, actor->y, target->x, target->y))) < ANG45 / 2)
+			R_PointToAngle2(actor->x, actor->y, target->x, target->y))) < SignedAngle(ANG45 / 2))
 		{
 			oldTarget = actor->target;
 			actor->target = target;
@@ -6691,13 +6691,13 @@ extern "C" void A_DragonFlight(mobj_t* actor)
 		}
 		angle = R_PointToAngle2(actor->x, actor->y, actor->target->x,
 			actor->target->y);
-		if(AngleAbs(AngleDifference(actor->angle, angle)) < ANG45 / 2
+		if(AngleAbs(AngleDifference(actor->angle, angle)) < SignedAngle(ANG45 / 2)
 			&& P_CheckMeleeRange(actor))
 		{
 			P_DamageMobj(actor->target, actor, actor, HITDICE(8));
 			S_StartMobjSound(actor, SfxId::HexenDragonAttack);
 		}
-		else if(AngleAbs(AngleDifference(actor->angle, angle)) <= ANG1 * 20)
+		else if(AngleAbs(AngleDifference(actor->angle, angle)) <= SignedAngle(ANG1 * 20))
 		{
 			P_SetMobjState(actor, actor->info->missilestate);
 			S_StartMobjSound(actor, SfxId::HexenDragonAttack);
@@ -8630,7 +8630,7 @@ extern "C" void A_KoraxCommand(mobj_t* actor)
 	}
 }
 
-static constexpr int32_t KoraxDeltaAngle = 85 * ANG1;
+static constexpr angle_t KoraxDeltaAngle = 85 * ANG1;
 static constexpr fixed_t KoraxArmExtensionShort = 40 * FRACUNIT;
 static constexpr fixed_t KoraxArmExtensionLong = 55 * FRACUNIT;
 

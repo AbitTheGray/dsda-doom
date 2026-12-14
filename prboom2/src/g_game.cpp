@@ -2002,9 +2002,11 @@ static dboolean G_CheckSpot(int playernum, mapthing_t* mthing)
 		/* BUG: an can end up negative, because mthing->angle is (signed) short.
 		* We have to emulate original Doom's behaviour, deferencing past the start
 		* of the array, into the previous array (finetangent) */
-		an = (ANG45 * ((signed)mthing->angle / 45)) >> ANGLETOFINESHIFT;
-		xa = finecosine[an];
-		ya = finesine[an];
+		// The product wraps for angles of 180 and more, as in vanilla, giving the negative values the switch below emulates.
+		an = SignedAngle(ANG45 * (static_cast<int32_t>(mthing->angle) / 45)) >> ANGLETOFINESHIFT;
+		// Read the tables with the angle in range; for the old complevels the switch then replaces the values with vanilla's.
+		xa = finecosine[an & FINEMASK];
+		ya = finesine[an & FINEMASK];
 
 		if(compatibility_level <= CompLevel::Finaldoom || compatibility_level == CompLevel::Prboom4)
 			switch(an)

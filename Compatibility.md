@@ -68,6 +68,35 @@ Demos are not affected.
 
 Code: `M_VerifyForcedLoadGame` in `prboom2/src/m_menu.cpp`.
 
+## The `ANG*` angle constants have one type
+
+The binary-angle constants in `tables.hpp` used to have mixed types: `ANG45`, `ANG90`, `ANG135` (and so `ANG1 = ANG45/45`) were `int`, while `ANG180`...`ANG315`, `ANG60` and `ANGLE_MAX` were `unsigned int`, because a hex literal is `unsigned` only when it does not fit in an `int`.
+They are all `unsigned int` (`angle_t`) now (`0x20000000u`...).
+
+Where the old code did signed arithmetic with an `int` constant, the use site now says so, to keep the old result:
+- `SignedAngle(...)` (`tables.hpp`) for comparisons with signed angles: `AngleToSlope` and `P_RandomHitscanSlope` (a pitch from -90 to +90 degrees), and every `AngleAbs(...)` compared with an angle (`A_PotteryCheck`, `A_DragonFlight`, `DragonSeek`, `MAX_ANGADJUST` in `AdjustPlayerAngle`) - `AngleAbs` gives `INT32_MIN` for the half circle, which must stay below the limit;
+- `-(ANG90 / 20)` instead of `-ANG90 / 20` in `A_Saw` and `A_GauntletAttack` (the same value as the old `int` division);
+- `lookdir * SignedAngle(ANG1)` in `dsda_PlayerPitch` (a negative `lookdir` must stay negative before the conversion to `double`).
+
+Two expressions overflowed `int`, which is undefined behaviour, and so behaved differently depending on the compiler:
+
+| Expression | GCC (any level), clang `-O0`, vanilla | clang `-O2` (our optimised builds) |
+| --- | --- | --- |
+| `G_CheckSpot` (Doom's respawn teleport fog, multiplayer): `(ANG45 * (angle / 45)) >> ANGLETOFINESHIFT` | wraps: spots facing 180...315 degrees give -4096...-1024 | no wrap: 4096...7168 |
+| polyobject speed (`EV_RotateZDoomPoly`, both halves of a swing door in `EV_OpenZDoomPolyDoor`): `(speed * direction * (ANG90 / 64)) >> 3` | wraps for `speed` >= 128: only the low byte counts, read as signed (200 acts as -56, 256 as 0) | no wrap (linear up to 1023), except for the mirrored half of a swing door, which wrapped |
+
+Both now wrap as in vanilla for every build, computed without undefined behaviour (`SignedAngle(product) >> shift`).
+For our optimised builds this changes:
+- `G_CheckSpot` in complevels up to Final Doom and PrBoom 4: the `switch` there emulates vanilla's reads for the wrapped values, but used to see 4096...7168 - 180 degrees took the plain `case 4096` instead of the emulated `case -4096`, and 225 degrees or more ended in `Log::Fatal("G_CheckSpot: unexpected angle")`. All eight directions now get the vanilla emulation.
+  The tables are read with `an & FINEMASK`, so newer complevels (no `switch`) keep the values our optimised builds read; GCC and Debug builds read before the start of the tables there.
+- Polyobject speeds 128...255 (the most a Hexen-format map can pass; UDMF can pass more) now behave as in vanilla, and both halves of a mirrored swing door turn alike.
+
+Verified by comparing every object file of the game, with debug info stripped, before and after: byte-identical except `G_CheckSpot`, `EV_RotateZDoomPoly` and `EV_OpenZDoomPolyDoor` (above), two jump tables in `g_game.cpp` that moved with `G_CheckSpot`'s, and `A_PotteryCheck`, where the same signed comparison is compiled the other way round.
+The two new expressions give the same results as the old ones compiled by GCC for every spot angle (all 65536 `short` values) and for speeds -2048...2048 in both directions.
+The spec suite and the Heretic archive pass (neither reaches these two places).
+
+Code: `prboom2/src/tables.hpp` and the use sites above.
+
 # To report upstream
 
 Behaviour that looks like an upstream bug, kept as it is here for compatibility.

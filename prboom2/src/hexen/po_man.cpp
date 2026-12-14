@@ -193,7 +193,7 @@ dboolean EV_RotateZDoomPoly(line_t* line, int polyNum, int speed,
 	{
 		pe->dist = ANGLE_MAX - 1;
 	}
-	pe->speed = (speed * direction * (ANG90 / 64)) >> 3;
+	pe->speed = SignedAngle(speed * direction * (ANG90 / 64)) >> 3; // wraps for speed >= 128, as in vanilla (only the low byte counts)
 	poly->specialdata = pe;
 	SN_StartSequence((mobj_t*)&poly->startSpot, std::to_underlying(SoundSequence::DoorStone) + poly->seqType);
 
@@ -235,7 +235,7 @@ dboolean EV_RotateZDoomPoly(line_t* line, int polyNum, int speed,
 			Log::Fatal("EV_RotatePoly:  Invalid polyobj num: {}\n", polyNum);
 		}
 		direction = -direction;
-		pe->speed = (speed * direction * (ANG90 / 64)) >> 3;
+		pe->speed = SignedAngle(speed * direction * (ANG90 / 64)) >> 3; // wraps for speed >= 128, as in vanilla (only the low byte counts)
 		polyNum = mirror;
 		SN_StartSequence((mobj_t*)&poly->startSpot, std::to_underlying(SoundSequence::DoorStone) + poly->seqType);
 	}
@@ -549,7 +549,7 @@ dboolean EV_OpenZDoomPolyDoor(line_t* line, int polyNum, int speed,
 	{
 		pd->waitTics = distance;
 		pd->direction = 1; // ADD:  PODOOR_SWINGL, PODOOR_SWINGR
-		pd->speed = (speed * pd->direction * (ANG90 / 64)) >> 3;
+		pd->speed = SignedAngle(speed * pd->direction * (ANG90 / 64)) >> 3; // wraps for speed >= 128, as in vanilla (only the low byte counts)
 		pd->totalDist = angle * (ANG90 / 64);
 		pd->dist = pd->totalDist;
 		SN_StartSequence((mobj_t*)&poly->startSpot, std::to_underlying(SoundSequence::DoorStone) + poly->seqType);
@@ -588,7 +588,7 @@ dboolean EV_OpenZDoomPolyDoor(line_t* line, int polyNum, int speed,
 		{
 			pd->waitTics = distance;
 			pd->direction = -1; // ADD:  same as above
-			pd->speed = (speed * pd->direction * (ANG90 / 64)) >> 3;
+			pd->speed = SignedAngle(speed * pd->direction * (ANG90 / 64)) >> 3; // wraps for speed >= 128, as in vanilla (only the low byte counts)
 			pd->totalDist = angle * (ANG90 / 64);
 			pd->dist = pd->totalDist;
 			SN_StartSequence((mobj_t*)&poly->startSpot, std::to_underlying(SoundSequence::DoorStone) + poly->seqType);

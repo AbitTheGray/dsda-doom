@@ -150,6 +150,7 @@ Hard parts: every int <-> fixed crossing needs a named conversion (`FromInt`/`To
 Path: first, while it is still an `int`, replace `* FRACUNIT` / `>> FRACBITS` with named functions (mechanical, behaviour-preserving, demo-checked); then switch the typedef to the struct and let the compiler list the remaining mixing. `ufixed_t` goes along.
 
 `angle_t` (`unsigned`, ~360 uses plus the `ANG*` macros, `tables.hpp`) is the same kind of type at a smaller scale: a binary angle that wraps on purpose, turned into a trig-table index with `>> ANGLETOFINESHIFT`, and often cast to `int` for signed comparisons. Do it after `fixed_t`.
+Done: the `ANG*` constants all have the type `angle_t` (`unsigned`) now; the use sites that relied on the old `int` ones are kept signed with `SignedAngle(...)` (see `Compatibility.md`). They are still macros with upstream's names; converting them to `constexpr angle_t` belongs to the `#define` series.
 
 ## Other plain-int types
 
@@ -181,3 +182,22 @@ Plausible order:
 6. Split the build: a gameplay library (game, WAD data, demos) and an executable (SDL, OpenGL, sound, menu, HUD).
 7. Make the spec suite the first headless client of the library.
 Demo sync and savegame compatibility constrain every step; `fixed_t`/`angle_t` as real types would make the library's interface much clearer.
+
+## G_CheckSpot respawn fog: vanilla or fixed, by flag
+
+For later.
+`G_CheckSpot` (`g_game.cpp`, Doom only, multiplayer starts and respawns) places the teleport fog 20 units in front of the spot, in the direction it faces: `an = SignedAngle(ANG45 * (angle / 45)) >> ANGLETOFINESHIFT`.
+- **Vanilla**: the product wraps, so spots facing 180 degrees or more give -4096...-1024, and vanilla reads `finecosine`/`finesine` before their start (into `finetangent`), placing the fog at a wrong offset.
+- **Now**: wraps as vanilla for every build (see `Compatibility.md`); complevels up to Final Doom and PrBoom 4 emulate vanilla's reads in a `switch`, newer complevels read the tables with `an & FINEMASK`, i.e. the correct direction.
+- **Fixed**: the correct direction for every spot.
+The choice is already tied to the complevel; a flag would make it independent of it. Constraint: the MBF compatibility vector (`CompOption`, stored in demo headers) is full - 32 of 32 slots (`MbfCompTotal`) - so a new option needs another home (a dsda option or a complevel rule), and demos must keep reproducing.
+The fog is a visual effect (it spawns the same way, only its position differs), so this does not affect demo sync; check that before relying on it.
+
+## Polyobject speeds: vanilla or fixed, by flag
+
+For later.
+Rotating polyobjects and swing doors (`EV_RotateZDoomPoly`, `EV_OpenZDoomPolyDoor` in `hexen/po_man.cpp`) compute their speed as `SignedAngle(speed * direction * (ANG90 / 64)) >> 3`.
+- **Vanilla** (and now every build, see `Compatibility.md`): wraps for `speed` >= 128 - only the low byte counts, read as signed, so 128 turns the same way in both directions, 200 acts as -56 and 256 as 0. Speeds above 127 are broken.
+- **Fixed**: linear, `speed * direction * 2^21` computed without overflow (e.g. in `int64_t`, or limited so it cannot wrap), so any speed works as a mapper expects.
+Where to switch: Hexen has no compatibility options at all and its demos need vanilla; the speed comes from Hexen-format maps (a byte, 0...255) and from ZDoom/UDMF maps (any value). The map format (`dsda/map_format.cpp`, `map_format_t`) may be a better switch than a flag: vanilla for Hexen, fixed for ZDoom/UDMF - check what ZDoom itself does first. Otherwise a dsda option, since the MBF compatibility vector is full (see above).
+Log the change in `Compatibility.md`; it changes gameplay (polyobject timing) for affected maps.

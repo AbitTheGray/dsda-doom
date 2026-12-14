@@ -33,9 +33,9 @@ extern "C"
 #define ANGLETOFINESHIFT        19
 
 // Binary Angle Measument, BAM.
-#define ANG45   0x20000000
-#define ANG90   0x40000000
-#define ANG135  0x60000000
+#define ANG45   0x20000000u
+#define ANG90   0x40000000u
+#define ANG135  0x60000000u
 #define ANG180  0x80000000
 #define ANG225  0xa0000000
 #define ANG270  0xc0000000
@@ -74,6 +74,15 @@ constexpr int32_t AngleAbs(int32_t difference)
 	return difference >= 0
 		? difference
 		: static_cast<int32_t>(0u - static_cast<uint32_t>(difference));
+}
+
+// An angle as a signed number of BAM units.
+// For the places that work with signed angles (a pitch from -90 to +90 degrees, an AngleDifference):
+// compared with, or computed from, an unsigned ANG* constant they would otherwise be treated as unsigned.
+[[nodiscard]]
+inline constexpr int32_t SignedAngle(const angle_t angle)
+{
+	return static_cast<int32_t>(angle);
 }
 
 #define ANGLE_T_TO_PITCH_F(x) ((float) ((x) >> ANGLETOFINESHIFT) * 360.0f / FINEANGLES)
@@ -122,12 +131,12 @@ inline static fixed_t AngleToFixed(angle_t a)
 // [XA] Clamped angle->slope, for convenience
 inline static fixed_t AngleToSlope(int a)
 {
-	if(a > ANG90)
+	if(a > SignedAngle(ANG90))
 		return finetangent[0];
-	else if(-a > ANG90)
+	else if(-a > SignedAngle(ANG90))
 		return finetangent[FINEANGLES / 2 - 1];
 	else
-		return finetangent[(ANG90 - a) >> ANGLETOFINESHIFT];
+		return finetangent[(ANG90 - static_cast<angle_t>(a)) >> ANGLETOFINESHIFT];
 }
 
 // [XA] Ditto, using fixed-point-degrees input

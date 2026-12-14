@@ -136,7 +136,7 @@ extern "C" void A_PotteryCheck(mobj_t* actor)
 		if(P_CheckSight(actor, pmo)
 			&& (AngleAbs(AngleDifference(
 				R_PointToAngle2(pmo->x, pmo->y, actor->x, actor->y),
-				pmo->angle)) <= ANG45))
+				pmo->angle)) <= SignedAngle(ANG45)))
 		{
 			// Previous state (pottery bit waiting state)
 			P_SetMobjState(actor, static_cast<StateId>(actor->state - states - 1));
@@ -158,7 +158,7 @@ extern "C" void A_PotteryCheck(mobj_t* actor)
 			if(P_CheckSight(actor, pmo)
 				&& (AngleAbs(AngleDifference(
 					R_PointToAngle2(pmo->x, pmo->y, actor->x, actor->y),
-					pmo->angle)) <= ANG45))
+					pmo->angle)) <= SignedAngle(ANG45)))
 			{
 				// Previous state (pottery bit waiting state)
 				P_SetMobjState(actor, static_cast<StateId>(actor->state - states - 1));
