@@ -128,6 +128,11 @@ It needs `<utility>`.
 Every header here guards its own linkage, so the wrapper is redundant - and it gives the standard library C linkage, which fails to compile.
 Put the includes above the `extern "C"` block.
 
+## `extern "C"` blocks may shrink
+The `extern "C"` blocks are left over from the C code; no external code depends on them.
+Move code out of them where it helps: C++-only code (`ENUM_FLAGS_FUNC`, `constexpr` constants, inline helpers) goes above the block, next to the type or code it belongs to.
+Keep each move small and part of the change that needs it.
+
 ## Mark functions `[[nodiscard]]` when the result is the point
 A function called for its return value gets `[[nodiscard]]`, so ignoring the result is a compile warning, not a silent bug.
 Put it on its own line above the declaration, as in `prboom2/src/cpp/Util.hpp`.

@@ -394,7 +394,7 @@ static int getSliceSize()
 	if(snd_samplecount >= 32)
 		return snd_samplecount * snd_samplerate / 11025;
 
-	limit = snd_samplerate / TICRATE;
+	limit = snd_samplerate / TicRate;
 
 	// Try all powers of two, not exceeding the limit.
 

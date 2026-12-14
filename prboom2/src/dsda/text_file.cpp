@@ -97,14 +97,14 @@ static std::string dsda_TextFileTime()
 	if(dsda_IL())
 		return std::format(
 			"{}:{:05.2f}",
-			dsda_last_leveltime / TICRATE / 60,
-			static_cast<float>(dsda_last_leveltime % (60 * TICRATE)) / TICRATE
+			dsda_last_leveltime / TicRate / 60,
+			static_cast<float>(dsda_last_leveltime % (60 * TicRate)) / TicRate
 		);
 
 	return std::format(
 		"{}:{:02}",
-		totalleveltimes / TICRATE / 60,
-		(totalleveltimes / TICRATE) % 60
+		totalleveltimes / TicRate / 60,
+		(totalleveltimes / TicRate) % 60
 	);
 }
 

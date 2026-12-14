@@ -460,7 +460,7 @@ static void StartOpenACS(int number, int infoIndex, int offset)
 	script->number = number;
 
 	// World objects are allotted 1 second for initialization
-	script->delayCount = TICRATE;
+	script->delayCount = TicRate;
 
 	script->infoIndex = infoIndex;
 	script->ip = offset;
@@ -479,7 +479,7 @@ void P_CheckACSStore()
 			P_StartACS(store->script, 0, store->args, nullptr, nullptr, 0);
 			if(NewScript)
 			{
-				NewScript->delayCount = TICRATE;
+				NewScript->delayCount = TicRate;
 			}
 			store->map = -1;
 		}

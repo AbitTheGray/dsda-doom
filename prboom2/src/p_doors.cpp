@@ -171,7 +171,7 @@ extern "C" void T_VerticalCompatibleDoor(vldoor_t* door)
 					case VerticalDoorType::Close30ThenOpen:
 					case VerticalDoorType::VldClose30ThenOpen:
 						door->direction = 0;
-						door->topcountdown = TICRATE * 30;
+						door->topcountdown = TicRate * 30;
 						break;
 
 					case VerticalDoorType::GenCdO:
@@ -358,7 +358,7 @@ extern "C" void T_VerticalHexenDoor(vldoor_t* door)
 						break;
 					case VerticalDoorType::DrevClose30thenopen:
 						door->direction = 0;
-						door->topcountdown = TICRATE * 30;
+						door->topcountdown = TicRate * 30;
 						break;
 					default:
 						break;
@@ -829,7 +829,7 @@ void P_SpawnDoorCloseIn30(sector_t* sec)
 	door->direction = 0;
 	door->type = static_cast<VerticalDoorType>(g_door_normal);
 	door->speed = VDOORSPEED;
-	door->topcountdown = 30 * TICRATE;
+	door->topcountdown = 30 * TicRate;
 	door->line = nullptr;  // jff 1/31/98 remember line that triggered us
 	door->lighttag = 0; /* killough 10/98: no lighting changes */
 }
@@ -864,7 +864,7 @@ void P_SpawnDoorRaiseIn5Mins
 	door->topheight = P_FindLowestCeilingSurrounding(sec);
 	door->topheight -= 4 * FRACUNIT;
 	door->topwait = VDOORWAIT;
-	door->topcountdown = 5 * 60 * TICRATE;
+	door->topcountdown = 5 * 60 * TicRate;
 	door->line = nullptr;  // jff 1/31/98 remember line that triggered us
 	door->lighttag = 0; /* killough 10/98: no lighting changes */
 }

@@ -496,16 +496,16 @@ int EV_DoGenLift
 		switch(Dely)
 		{
 			case 0:
-				plat->wait = 1 * TICRATE;
+				plat->wait = 1 * TicRate;
 				break;
 			case 1:
-				plat->wait = PLATWAIT * TICRATE;
+				plat->wait = PLATWAIT * TicRate;
 				break;
 			case 2:
-				plat->wait = 5 * TICRATE;
+				plat->wait = 5 * TicRate;
 				break;
 			case 3:
-				plat->wait = 10 * TICRATE;
+				plat->wait = 10 * TicRate;
 				break;
 		}
 
@@ -921,7 +921,7 @@ int EV_DoGenDoor
 		{
 			default:
 			case 0:
-				door->topwait = TICRATE;
+				door->topwait = TicRate;
 				break;
 			case 1:
 				door->topwait = VDOORWAIT;

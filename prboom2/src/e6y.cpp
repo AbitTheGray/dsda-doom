@@ -549,8 +549,8 @@ void e6y_WriteStats()
 			if(stats[level].stat[i] > max.stat[i])
 				max.stat[i] = stats[level].stat[i];
 	}
-	max.stat[std::to_underlying(TotalsDisplay::Time)] = max.stat[std::to_underlying(TotalsDisplay::Time)] / TICRATE / 60;
-	max.stat[std::to_underlying(TotalsDisplay::TotalTime)] = max.stat[std::to_underlying(TotalsDisplay::TotalTime)] / TICRATE / 60;
+	max.stat[std::to_underlying(TotalsDisplay::Time)] = max.stat[std::to_underlying(TotalsDisplay::Time)] / TicRate / 60;
+	max.stat[std::to_underlying(TotalsDisplay::TotalTime)] = max.stat[std::to_underlying(TotalsDisplay::TotalTime)] / TicRate / 60;
 
 	for(i = 0; i < std::to_underlying(TotalsDisplay::Max); i++)
 	{
@@ -568,10 +568,10 @@ void e6y_WriteStats()
 			max.stat[std::to_underlying(TotalsDisplay::AllSecret)], max.stat[std::to_underlying(TotalsDisplay::TotalSecret)], (long)allsecrets_len);
 
 		fprintf(f, str, stats[level].map,
-			stats[level].stat[std::to_underlying(TotalsDisplay::Time)] / TICRATE / 60,
-			(float)(stats[level].stat[std::to_underlying(TotalsDisplay::Time)] % (60 * TICRATE)) / TICRATE,
-			(stats[level].stat[std::to_underlying(TotalsDisplay::TotalTime)]) / TICRATE / 60,
-			(stats[level].stat[std::to_underlying(TotalsDisplay::TotalTime)] % (60 * TICRATE)) / TICRATE,
+			stats[level].stat[std::to_underlying(TotalsDisplay::Time)] / TicRate / 60,
+			(float)(stats[level].stat[std::to_underlying(TotalsDisplay::Time)] % (60 * TicRate)) / TicRate,
+			(stats[level].stat[std::to_underlying(TotalsDisplay::TotalTime)]) / TicRate / 60,
+			(stats[level].stat[std::to_underlying(TotalsDisplay::TotalTime)] % (60 * TicRate)) / TicRate,
 			stats[level].stat[std::to_underlying(TotalsDisplay::AllKill)], stats[level].stat[std::to_underlying(TotalsDisplay::TotalKill)], all[level].kill,
 			stats[level].stat[std::to_underlying(TotalsDisplay::AllItem)], stats[level].stat[std::to_underlying(TotalsDisplay::TotalItem)], all[level].item,
 			stats[level].stat[std::to_underlying(TotalsDisplay::AllSecret)], stats[level].stat[std::to_underlying(TotalsDisplay::TotalSecret)], all[level].secret

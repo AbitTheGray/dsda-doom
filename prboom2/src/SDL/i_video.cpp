@@ -1469,7 +1469,7 @@ static void CorrectMouseStutter(int* x, int* y)
 	*x += x_remainder_old;
 	*y += y_remainder_old;
 
-	correction_factor = FixedDiv(fractic, fractic + 1000000 / TICRATE);
+	correction_factor = FixedDiv(fractic, fractic + 1000000 / TicRate);
 
 	x_remainder = FixedMul(*x, correction_factor);
 	*x -= x_remainder;
@@ -1520,7 +1520,7 @@ static void I_ReadMouse()
 			D_PostEvent(&event);
 
 			if(menuactive == MenuActive::Inactive)
-				mouse_hide_timer = 2 * TICRATE;
+				mouse_hide_timer = 2 * TicRate;
 		}
 	}
 }

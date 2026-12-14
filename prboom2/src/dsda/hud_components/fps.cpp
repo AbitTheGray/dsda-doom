@@ -22,7 +22,7 @@ static void dsda_UpdateComponentText(char* str, size_t max_size)
 		str,
 		max_size,
 		"%s%4d",
-		dsda_render_stats_fps < TICRATE ? dsda_TextColor(TextColorIndex::ExhudFpsBad) : dsda_TextColor(TextColorIndex::ExhudFpsFine),
+		dsda_render_stats_fps < TicRate ? dsda_TextColor(TextColorIndex::ExhudFpsBad) : dsda_TextColor(TextColorIndex::ExhudFpsFine),
 		dsda_render_stats_fps
 	);
 }

@@ -159,16 +159,16 @@ int dsda_GetTickRealTime()
 
 	t = dsda_RealTime();
 
-	i = t * TICRATE / 1000000;
-	ms_to_next_tick = (i + 1) * 1000 / TICRATE - t / 1000;
-	if(ms_to_next_tick > 1000 / TICRATE) ms_to_next_tick = 1;
+	i = t * TicRate / 1000000;
+	ms_to_next_tick = (i + 1) * 1000 / TicRate - t / 1000;
+	if(ms_to_next_tick > 1000 / TicRate) ms_to_next_tick = 1;
 	if(ms_to_next_tick < 1) ms_to_next_tick = 0;
 	return i;
 }
 
 static int dsda_TickMS(int n)
 {
-	return n * 1000 * 100 / dsda_GameSpeed() / TICRATE;
+	return n * 1000 * 100 / dsda_GameSpeed() / TicRate;
 }
 
 static int dsda_GetTickScaledTime()
@@ -178,7 +178,7 @@ static int dsda_GetTickScaledTime()
 
 	t = dsda_RealTime();
 
-	i = t * TICRATE * dsda_GameSpeed() / 100 / 1000000;
+	i = t * TicRate * dsda_GameSpeed() / 100 / 1000000;
 	ms_to_next_tick = dsda_TickMS(i + 1) - t / 1000;
 	if(ms_to_next_tick > dsda_TickMS(1)) ms_to_next_tick = 1;
 	if(ms_to_next_tick < 1) ms_to_next_tick = 0;
@@ -195,14 +195,14 @@ static unsigned long long dsda_TickElapsedRealTime()
 {
 	int tick = dsda_GetTick();
 
-	return dsda_RealTime() - (unsigned long long)tick * 1000000 / TICRATE;
+	return dsda_RealTime() - (unsigned long long)tick * 1000000 / TicRate;
 }
 
 static unsigned long long dsda_TickElapsedScaledTime()
 {
 	int tick = dsda_GetTick();
 
-	return dsda_ScaledTime() - (unsigned long long)tick * 1000000 / TICRATE;
+	return dsda_ScaledTime() - (unsigned long long)tick * 1000000 / TicRate;
 }
 
 int (*dsda_GetTick)() = dsda_GetTickRealTime;

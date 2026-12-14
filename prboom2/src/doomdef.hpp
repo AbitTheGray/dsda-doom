@@ -193,6 +193,9 @@ inline constexpr char ToChar(const KeyCode key)
 	return static_cast<char>(std::to_underlying(key));
 }
 
+// State updates, number of tics / second.
+inline constexpr int32_t TicRate = 35;
+
 // heretic: ammo each weapon uses per shot, normally and powered up by the Tome of Power (weapon level 2).
 inline constexpr int32_t GoldWandAmmoPerShot = 1;
 inline constexpr int32_t GoldWandAmmoPerShotLevel2 = 1;
@@ -315,9 +318,6 @@ extern int SCREEN_320x200;
 #define DEN_PLAYER6 4002
 #define DEN_PLAYER7 4003
 #define DEN_PLAYER8 4004
-
-// State updates, number of tics / second.
-#define TICRATE          35
 
 // The current state of the game: whether we are playing, gazing
 // at the intermission screen, the game final animation, or a demo.
@@ -456,15 +456,15 @@ enum struct PowerType : int32_t
 // Power up durations (how many seconds till expiration).
 enum struct PowerDuration : int32_t
 {
-	Invulntics   = (30 * TICRATE),
-	Invistics    = (60 * TICRATE),
-	Infratics    = (120 * TICRATE),
-	Irontics     = (60 * TICRATE),
-	Wpnlev2tics  = (40 * TICRATE),
-	Flighttics   = (60 * TICRATE),
-	Speedtics    = (45 * TICRATE),
-	Morphtics    = (40 * TICRATE),
-	Maulatortics = (25 * TICRATE)
+	Invulntics   = (30 * TicRate),
+	Invistics    = (60 * TicRate),
+	Infratics    = (120 * TicRate),
+	Irontics     = (60 * TicRate),
+	Wpnlev2tics  = (40 * TicRate),
+	Flighttics   = (60 * TicRate),
+	Speedtics    = (45 * TicRate),
+	Morphtics    = (40 * TicRate),
+	Maulatortics = (25 * TicRate)
 };
 
 // phares 3/20/98:

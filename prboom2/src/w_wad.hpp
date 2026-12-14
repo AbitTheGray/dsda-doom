@@ -174,7 +174,6 @@ int W_PWADMapsExist();
 int W_GetAnimatedOrSwitchesLump(const char* lumpname);
 
 // CPhipps - convenience macros
-//#define W_LumpByNum(num) (W_LumpByNum)((num),1)
 #define W_LumpByName(name) W_LumpByNum (W_GetNumForName(name))
 
 char* AddDefaultExtension(char*, const char*); // killough 1/18/98

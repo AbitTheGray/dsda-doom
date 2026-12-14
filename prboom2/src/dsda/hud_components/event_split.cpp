@@ -63,8 +63,8 @@ void dsda_AddSplit(SplitClass split_class, int lifetime)
 	ticks = lifetime;
 
 	// To match the timer, we use the leveltime value at the end of the frame
-	minutes = (leveltime + 1) / TICRATE / 60;
-	seconds = (float)((leveltime + 1) % (60 * TICRATE)) / TICRATE;
+	minutes = (leveltime + 1) / TicRate / 60;
+	seconds = (float)((leveltime + 1) % (60 * TicRate)) / TicRate;
 	snprintf(
 		local->component.msg, sizeof(local->component.msg), "%s%d:%05.2f - %s",
 		dsda_TextColor(TextColorIndex::ExhudEventSplit),

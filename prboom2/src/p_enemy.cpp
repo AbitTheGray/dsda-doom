@@ -1671,7 +1671,7 @@ extern "C" void A_HeadAttack(mobj_t* actor)
 			mo->z -= 32 * FRACUNIT;
 			P_SetTarget(&mo->special1.m, target);
 			mo->special2.i = 50;       // Timer for active sound
-			mo->health = 20 * TICRATE; // Duration
+			mo->health = 20 * TicRate; // Duration
 			S_StartMobjSound(actor, SfxId::HereticHedat3);
 		}
 	}
@@ -3943,7 +3943,7 @@ dboolean P_UpdateChicken(mobj_t* actor, int tics)
 		mo->flags = oldChicken.flags;
 		mo->health = oldChicken.health;
 		P_SetTarget(&mo->target, oldChicken.target);
-		mo->special1.i = 5 * TICRATE; // Next try in 5 seconds
+		mo->special1.i = 5 * TicRate; // Next try in 5 seconds
 		mo->special2.i = std::to_underlying(moType);
 		dsda_WatchMorph(mo);
 		return (false);
@@ -4394,9 +4394,9 @@ extern "C" void A_MinotaurDecide(mobj_t* actor)
 		actor->momy = FixedMul(g_mntr_charge_speed, finesine[angle]);
 		// Charge duration
 		if(hexen)
-			actor->special_args[4] = TICRATE / 2;
+			actor->special_args[4] = TicRate / 2;
 		else
-			actor->special1.i = TICRATE / 2;
+			actor->special1.i = TicRate / 2;
 	}
 	else if(target->z == target->floorz
 		&& dist < 9 * 64 * FRACUNIT && P_Random(RandomClass::Heretic) < g_mntr_fire_rng)
@@ -4850,7 +4850,7 @@ extern "C" void A_SpawnTeleGlitter2(mobj_t* actor)
 
 extern "C" void A_AccTeleGlitter(mobj_t* actor)
 {
-	if(++actor->health > TICRATE)
+	if(++actor->health > TicRate)
 	{
 		actor->momz += actor->momz / 2;
 	}
@@ -5467,7 +5467,7 @@ dboolean P_UpdateMorphedMonster(mobj_t* actor, int tics)
 		mo->health = oldMonster.health;
 		P_SetTarget(&mo->target, oldMonster.target);
 		mo->special = oldMonster.special;
-		mo->special1.i = 5 * TICRATE; // Next try in 5 seconds
+		mo->special1.i = 5 * TicRate; // Next try in 5 seconds
 		mo->special2.i = std::to_underlying(moType);
 		mo->tid = oldMonster.tid;
 		memcpy(mo->special_args, oldMonster.special_args, SPECIAL_ARGS_SIZE);
@@ -7594,7 +7594,7 @@ static constexpr int32_t SorcBallTerminalSpeed = 25;
 static constexpr int32_t SorcBallSpeedRotations = 5;
 static constexpr int32_t SorcDefenseTime = 255;
 static constexpr int32_t SorcDefenseHeight = 45;
-static constexpr int32_t BounceTimeUnit = TICRATE / 2;
+static constexpr int32_t BounceTimeUnit = TicRate / 2;
 static constexpr int32_t SorcFx4RapidFireTime = 6 * 3; // 3 seconds
 static constexpr int32_t SorcFx4SpreadAngle = 20;
 
@@ -7967,7 +7967,7 @@ extern "C" void A_SorcOffense2(mobj_t* actor)
 	mo = P_SpawnMissileAngle(parent, MobjType::HexenSorcfx4, ang1, 0);
 	if(mo)
 	{
-		mo->special2.i = TICRATE * 5 / 2; // 5 seconds
+		mo->special2.i = TicRate * 5 / 2; // 5 seconds
 		dist = P_AproxDistance(dest->x - mo->x, dest->y - mo->y);
 		dist = dist / mo->info->speed;
 		if(dist < 1)
@@ -8383,7 +8383,7 @@ extern "C" void A_CheckFloor(mobj_t* actor)
 //      250-254         For use in respective control scripts
 //      255             For use in death script (spawn spots)
 //===========================================================================
-static constexpr int32_t KoraxSpiritLifetime = 5 * (TICRATE / 5); // 5 seconds: counted down once per 5-tic roam state
+static constexpr int32_t KoraxSpiritLifetime = 5 * (TicRate / 5); // 5 seconds: counted down once per 5-tic roam state
 static constexpr fixed_t KoraxCommandHeight = 120 * FRACUNIT;
 static constexpr fixed_t KoraxCommandOffset = 27 * FRACUNIT;
 

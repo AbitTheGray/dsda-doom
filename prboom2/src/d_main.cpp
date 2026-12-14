@@ -609,7 +609,7 @@ static void D_DoomLoop()
 			if(capturing_video && !dsda_SkipMode())
 			{
 				dboolean first = true;
-				int cap_step = TICRATE * FRACUNIT / cap_fps;
+				int cap_step = TicRate * FRACUNIT / cap_fps;
 				cap_frac += cap_step;
 				while(cap_frac <= FRACUNIT)
 				{
@@ -762,7 +762,7 @@ void D_SetPage(const char* name, int tics, MusicId music)
 
 static void D_DrawTitle1(const char* name)
 {
-	D_SetPage(name, TICRATE * 170 / 35, MusicId::Intro);
+	D_SetPage(name, TicRate * 170 / 35, MusicId::Intro);
 }
 
 static void D_DrawTitle2(const char* name)
@@ -856,7 +856,7 @@ void D_DoAdvanceDemo()
 	dsda_ResetPauseMode();
 	gameaction = GameAction::Nothing;
 
-	pagetic = TICRATE * 11; /* killough 11/98: default behavior */
+	pagetic = TicRate * 11; /* killough 11/98: default behavior */
 	gamestate = GameState::Demoscreen;
 
 	if(netgame && !demoplayback)

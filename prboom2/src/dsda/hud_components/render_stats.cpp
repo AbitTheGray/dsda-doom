@@ -25,7 +25,7 @@ static void dsda_UpdateCurrentComponentText(char* str, size_t max_size)
 		str, max_size,
 		"%sFPS %s%4d %sSEGS %s%4d %sPLANES %s%4d %sSPRITES %s%4d",
 		dsda_TextColor(TextColorIndex::ExhudRenderLabel),
-		dsda_render_stats_fps < TICRATE ? dsda_TextColor(TextColorIndex::ExhudRenderBad) : dsda_TextColor(TextColorIndex::ExhudRenderGood),
+		dsda_render_stats_fps < TicRate ? dsda_TextColor(TextColorIndex::ExhudRenderBad) : dsda_TextColor(TextColorIndex::ExhudRenderGood),
 		dsda_render_stats_fps,
 		dsda_TextColor(TextColorIndex::ExhudRenderLabel),
 		dsda_render_stats.drawsegs > 256 ? dsda_TextColor(TextColorIndex::ExhudRenderBad) : dsda_TextColor(TextColorIndex::ExhudRenderGood),

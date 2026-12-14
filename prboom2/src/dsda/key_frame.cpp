@@ -213,7 +213,7 @@ void dsda_InitAutoKeyFrames()
 void dsda_InitPlaybackKeyFrames()
 {
 	// Max of 60 keyframes are saved, and they need to have 1 minute in between each
-	playback_kf_size = demo_tics_count * demo_playerscount / TICRATE / 60;
+	playback_kf_size = demo_tics_count * demo_playerscount / TicRate / 60;
 	if(playback_kf_size > 60)
 		playback_kf_size = 60;
 
@@ -308,7 +308,7 @@ void dsda_RestoreKeyFrame(dsda_key_frame_t* key_frame, dboolean skip_wipe)
 
 	dsda_RestoreCommandHistory();
 
-	restore_key_frame_index = (totalleveltimes + leveltime) / (TICRATE * autoKeyFrameInterval());
+	restore_key_frame_index = (totalleveltimes + leveltime) / (TicRate * autoKeyFrameInterval());
 
 	G_AfterLoad();
 
@@ -407,7 +407,7 @@ void dsda_UpdateAutoKeyFrames()
 		return;
 
 	current_time = totalleveltimes + leveltime;
-	interval_tics = TICRATE * autoKeyFrameInterval();
+	interval_tics = TicRate * autoKeyFrameInterval();
 
 	// Automatically save a key frame each interval
 	if(current_time % interval_tics == 0)

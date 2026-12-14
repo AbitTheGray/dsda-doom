@@ -1843,7 +1843,7 @@ void P_DamageMobj(mobj_t* target, mobj_t* inflictor, mobj_t* source, int damage)
 
 #include "p_user.hpp"
 
-#define CHICKENTICS (40*TICRATE)
+#define CHICKENTICS (40*TicRate)
 
 extern "C" void A_RestoreArtifact(mobj_t* arti)
 {
@@ -2440,7 +2440,7 @@ dboolean P_ChickenMorphPlayer(player_t* player)
 
 	if(player->chickenTics)
 	{
-		if((player->chickenTics < CHICKENTICS - TICRATE)
+		if((player->chickenTics < CHICKENTICS - TicRate)
 			&& !player->powers[std::to_underlying(PowerType::WeaponLevel2)])
 		{
 			// Make a super chicken

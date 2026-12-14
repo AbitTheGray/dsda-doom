@@ -48,16 +48,6 @@ extern dboolean deh_pars;
 #define NUMMAPS     9
 
 
-// Not used
-// in tics
-//U #define PAUSELEN    (TICRATE*2)
-//U #define SCORESTEP    100
-//U #define ANIMPERIOD    32
-// pixel distance from "(YOU)" to "PLAYER N"
-//U #define STARDIST  10
-//U #define WK 1
-
-
 // GLOBAL LOCATIONS
 static constexpr int32_t TitleY = 2;
 static constexpr int32_t SpacingY = 33;
@@ -69,7 +59,6 @@ static constexpr int32_t SingleStatsY = 50;
 static constexpr int32_t SingleTimeX = 8;
 // proff/nicolas 09/20/98 -- changed for hi-res
 static constexpr int32_t SingleTimeY = 160;
-//#define SP_TIMEY      (SCREENHEIGHT-32)
 
 
 // NET GAME STUFF
@@ -207,39 +196,39 @@ static point_t lnodes[NUMEPISODES][NUMMAPS] =
 //
 static wi_anim_t epsd0animinfo[] =
 {
-	{AnimType::Always, TICRATE / 3, 3, {224, 104}},
-	{AnimType::Always, TICRATE / 3, 3, {184, 160}},
-	{AnimType::Always, TICRATE / 3, 3, {112, 136}},
-	{AnimType::Always, TICRATE / 3, 3, {72, 112}},
-	{AnimType::Always, TICRATE / 3, 3, {88, 96}},
-	{AnimType::Always, TICRATE / 3, 3, {64, 48}},
-	{AnimType::Always, TICRATE / 3, 3, {192, 40}},
-	{AnimType::Always, TICRATE / 3, 3, {136, 16}},
-	{AnimType::Always, TICRATE / 3, 3, {80, 16}},
-	{AnimType::Always, TICRATE / 3, 3, {64, 24}}
+	{AnimType::Always, TicRate / 3, 3, {224, 104}},
+	{AnimType::Always, TicRate / 3, 3, {184, 160}},
+	{AnimType::Always, TicRate / 3, 3, {112, 136}},
+	{AnimType::Always, TicRate / 3, 3, {72, 112}},
+	{AnimType::Always, TicRate / 3, 3, {88, 96}},
+	{AnimType::Always, TicRate / 3, 3, {64, 48}},
+	{AnimType::Always, TicRate / 3, 3, {192, 40}},
+	{AnimType::Always, TicRate / 3, 3, {136, 16}},
+	{AnimType::Always, TicRate / 3, 3, {80, 16}},
+	{AnimType::Always, TicRate / 3, 3, {64, 24}}
 };
 
 static wi_anim_t epsd1animinfo[] =
 {
-	{AnimType::Level, TICRATE / 3, 1, {128, 136}, 1},
-	{AnimType::Level, TICRATE / 3, 1, {128, 136}, 2},
-	{AnimType::Level, TICRATE / 3, 1, {128, 136}, 3},
-	{AnimType::Level, TICRATE / 3, 1, {128, 136}, 4},
-	{AnimType::Level, TICRATE / 3, 1, {128, 136}, 5},
-	{AnimType::Level, TICRATE / 3, 1, {128, 136}, 6},
-	{AnimType::Level, TICRATE / 3, 1, {128, 136}, 7},
-	{AnimType::Level, TICRATE / 3, 3, {192, 144}, 8},
-	{AnimType::Level, TICRATE / 3, 1, {128, 136}, 8}
+	{AnimType::Level, TicRate / 3, 1, {128, 136}, 1},
+	{AnimType::Level, TicRate / 3, 1, {128, 136}, 2},
+	{AnimType::Level, TicRate / 3, 1, {128, 136}, 3},
+	{AnimType::Level, TicRate / 3, 1, {128, 136}, 4},
+	{AnimType::Level, TicRate / 3, 1, {128, 136}, 5},
+	{AnimType::Level, TicRate / 3, 1, {128, 136}, 6},
+	{AnimType::Level, TicRate / 3, 1, {128, 136}, 7},
+	{AnimType::Level, TicRate / 3, 3, {192, 144}, 8},
+	{AnimType::Level, TicRate / 3, 1, {128, 136}, 8}
 };
 
 static wi_anim_t epsd2animinfo[] =
 {
-	{AnimType::Always, TICRATE / 3, 3, {104, 168}},
-	{AnimType::Always, TICRATE / 3, 3, {40, 136}},
-	{AnimType::Always, TICRATE / 3, 3, {160, 96}},
-	{AnimType::Always, TICRATE / 3, 3, {104, 80}},
-	{AnimType::Always, TICRATE / 3, 3, {120, 32}},
-	{AnimType::Always, TICRATE / 4, 3, {40, 0}}
+	{AnimType::Always, TicRate / 3, 3, {104, 168}},
+	{AnimType::Always, TicRate / 3, 3, {40, 136}},
+	{AnimType::Always, TicRate / 3, 3, {160, 96}},
+	{AnimType::Always, TicRate / 3, 3, {104, 80}},
+	{AnimType::Always, TicRate / 3, 3, {120, 32}},
+	{AnimType::Always, TicRate / 4, 3, {40, 0}}
 };
 
 static int NUMANIMS[NUMEPISODES] =
@@ -330,7 +319,6 @@ static constexpr T NextStatsState(const T state)
 
 // in seconds
 #define SHOWNEXTLOCDELAY  4
-//#define SHOWLASTLOCDELAY  SHOWNEXTLOCDELAY
 
 
 // used to accelerate or skip a stage
@@ -1009,7 +997,7 @@ void WI_End()
 void WI_wait()
 {
 	if(WI_LONGER_NOW_ENTERING && !F_ShowCast())
-		cnt = TICRATE + 10;
+		cnt = TicRate + 10;
 	else
 		cnt = 10;
 }
@@ -1059,7 +1047,7 @@ static void WI_drawTimeStats(int cnt_time, int cnt_total_time, int cnt_par)
 			int display_count;
 
 			display_count =
-				wbs->fake_partime && cnt_par >= 0 ? wbs->fake_partime / TICRATE : cnt_par;
+				wbs->fake_partime && cnt_par >= 0 ? wbs->fake_partime / TicRate : cnt_par;
 
 			V_DrawNamePatch(320/2 + SingleTimeX, SingleTimeY, FB, par, ColorRange::Default, PatchTranslation::Stretch);
 			WI_drawTime(320 - SingleTimeX, SingleTimeY, display_count);
@@ -1135,7 +1123,7 @@ void WI_initShowNextLoc()
 	if(compatibility_level == CompLevel::Tasdoom)
 		cnt = 60;
 	else
-		cnt = SHOWNEXTLOCDELAY * TICRATE;
+		cnt = SHOWNEXTLOCDELAY * TicRate;
 
 	WI_initAnimatedBack(true);
 }
@@ -1281,7 +1269,7 @@ void WI_initDeathmatchStats()
 	acceleratestage = 0;
 	dm_state = DeathmatchStatsState::StartPause; // count how many times we've done a complete stat
 
-	cnt_pause = TICRATE;
+	cnt_pause = TicRate;
 
 	for(i = 0; i < g_maxplayers; i++)
 	{
@@ -1414,7 +1402,7 @@ void WI_updateDeathmatchStats()
 		if(!--cnt_pause)
 		{
 			dm_state = NextStatsState(dm_state);
-			cnt_pause = TICRATE;
+			cnt_pause = TicRate;
 		}
 	}
 }
@@ -1553,7 +1541,7 @@ void WI_initNetgameStats()
 	acceleratestage = 0;
 	ng_state = NetgameStatsState::StartPause;
 
-	cnt_pause = TICRATE;
+	cnt_pause = TicRate;
 
 	// CPhipps - allocate these dynamically, blank with calloc
 	cnt_kills = static_cast<int*>(Z_Calloc(g_maxplayers, sizeof(*cnt_kills)));
@@ -1726,7 +1714,7 @@ void WI_updateNetgameStats()
 		if(!--cnt_pause)
 		{
 			ng_state = NextStatsState(ng_state);
-			cnt_pause = TICRATE;
+			cnt_pause = TicRate;
 		}
 	}
 }
@@ -1805,7 +1793,7 @@ void WI_drawNetgameStats()
 
 	if(y <= SingleTimeY)
 		// cph - show times in coop on the entering screen
-		WI_drawTimeStats(plrs[me].stime / TICRATE, wbs->totaltimes / TICRATE, wbs->partime / TICRATE);
+		WI_drawTimeStats(plrs[me].stime / TicRate, wbs->totaltimes / TicRate, wbs->partime / TicRate);
 }
 
 static SingleStatsState sp_state;
@@ -1829,7 +1817,7 @@ void WI_initStats()
 		*(cnt_items = static_cast<int*>(Z_Malloc(sizeof(*cnt_items)))) =
 		*(cnt_secret = static_cast<int*>(Z_Malloc(sizeof(*cnt_secret)))) = -1;
 	cnt_time = cnt_par = cnt_total_time = -1;
-	cnt_pause = TICRATE;
+	cnt_pause = TicRate;
 
 	WI_initAnimatedBack(false);
 }
@@ -1854,9 +1842,9 @@ void WI_updateStats()
 		cnt_items[0] = WI_itemPercent(me);
 		cnt_secret[0] = WI_secretPercent(me);
 
-		cnt_total_time = wbs->totaltimes / TICRATE;
-		cnt_time = plrs[me].stime / TICRATE;
-		cnt_par = wbs->partime / TICRATE;
+		cnt_total_time = wbs->totaltimes / TicRate;
+		cnt_time = plrs[me].stime / TicRate;
+		cnt_par = wbs->partime / TicRate;
 		S_StartOptionalSound(g_sfx_inttot, SfxId::Barexp, false);
 		sp_state = SingleStatsState::Done;
 	}
@@ -1910,13 +1898,13 @@ void WI_updateStats()
 
 		cnt_time += 3;
 
-		if(cnt_time >= plrs[me].stime / TICRATE)
-			cnt_time = plrs[me].stime / TICRATE;
+		if(cnt_time >= plrs[me].stime / TicRate)
+			cnt_time = plrs[me].stime / TicRate;
 
 		cnt_total_time += 3;
 
-		if(cnt_total_time >= wbs->totaltimes / TICRATE)
-			cnt_total_time = wbs->totaltimes / TICRATE;
+		if(cnt_total_time >= wbs->totaltimes / TicRate)
+			cnt_total_time = wbs->totaltimes / TicRate;
 
 		cnt_par += 3;
 
@@ -1926,26 +1914,26 @@ void WI_updateStats()
 		// the counter will reach level time instead of par time
 		if(modifiedgame && play_early_explosion)
 		{
-			if((cnt_time >= plrs[me].stime / TICRATE) && (compatibility_level < CompLevel::Lxdoom1 || cnt_total_time >= wbs->totaltimes / TICRATE))
+			if((cnt_time >= plrs[me].stime / TicRate) && (compatibility_level < CompLevel::Lxdoom1 || cnt_total_time >= wbs->totaltimes / TicRate))
 			{
 				// for ExM8 levels if the player won't have pressed <Use>
 				if(compatibility_level < CompLevel::Lxdoom1)
-					cnt_total_time = wbs->totaltimes / TICRATE;
+					cnt_total_time = wbs->totaltimes / TicRate;
 
 				S_StartOptionalSound(g_sfx_inttot, SfxId::Barexp, false);
 				play_early_explosion = false; // do not play it twice or more
 			}
 		}
 
-		if(cnt_par >= wbs->partime / TICRATE)
+		if(cnt_par >= wbs->partime / TicRate)
 		{
-			cnt_par = wbs->partime / TICRATE;
+			cnt_par = wbs->partime / TicRate;
 
-			if((cnt_time >= plrs[me].stime / TICRATE) && (compatibility_level < CompLevel::Lxdoom1 || cnt_total_time >= wbs->totaltimes / TICRATE))
+			if((cnt_time >= plrs[me].stime / TicRate) && (compatibility_level < CompLevel::Lxdoom1 || cnt_total_time >= wbs->totaltimes / TicRate))
 			{
 				//e6y: for ExM8 levels
 				if(compatibility_level < CompLevel::Lxdoom1)
-					cnt_total_time = wbs->totaltimes / TICRATE;
+					cnt_total_time = wbs->totaltimes / TicRate;
 
 				if(!modifiedgame) //e6y: do not play explosion sound if it was already played
 					S_StartOptionalSound(g_sfx_inttot, SfxId::Barexp, false);
@@ -1971,7 +1959,7 @@ void WI_updateStats()
 		if(!--cnt_pause)
 		{
 			sp_state = NextStatsState(sp_state);
-			cnt_pause = TICRATE;
+			cnt_pause = TicRate;
 		}
 	}
 }

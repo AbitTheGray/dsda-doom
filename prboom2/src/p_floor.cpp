@@ -2388,8 +2388,8 @@ static void P_SpawnPlaneWaggle(sector_t* sector, int height, int speed,
 	waggle->accDelta = speed << 10;
 	waggle->scale = 0;
 	waggle->targetScale = height << 10;
-	waggle->scaleDelta = waggle->targetScale / (TICRATE + ((3 * TICRATE) * height) / 255);
-	waggle->ticker = timer ? timer * TICRATE : -1;
+	waggle->scaleDelta = waggle->targetScale / (TicRate + ((3 * TicRate) * height) / 255);
+	waggle->ticker = timer ? timer * TicRate : -1;
 	waggle->state = WaggleState::Expand;
 	P_AddThinker(&waggle->thinker);
 }

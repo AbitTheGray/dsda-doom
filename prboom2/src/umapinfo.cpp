@@ -266,7 +266,7 @@ static int ParseStandardProperty(Scanner& scanner, MapEntry* mape)
 	else if(!stricmp(pname, "partime"))
 	{
 		scanner.MustGetInteger();
-		mape->partime = TICRATE * scanner.number;
+		mape->partime = TicRate * scanner.number;
 	}
 	else if(!stricmp(pname, "intertext"))
 	{

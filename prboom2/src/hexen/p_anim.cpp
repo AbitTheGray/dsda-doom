@@ -278,11 +278,11 @@ static void P_LightningFlash()
 		{
 			if(P_Random(RandomClass::Hexen) < 128 && !(leveltime & 32))
 			{
-				NextLightningFlash = ((P_Random(RandomClass::Hexen) & 7) + 2) * TICRATE;
+				NextLightningFlash = ((P_Random(RandomClass::Hexen) & 7) + 2) * TicRate;
 			}
 			else
 			{
-				NextLightningFlash = ((P_Random(RandomClass::Hexen) & 15) + 5) * TICRATE;
+				NextLightningFlash = ((P_Random(RandomClass::Hexen) & 15) + 5) * TicRate;
 			}
 		}
 	}
@@ -325,7 +325,7 @@ void P_InitLightning()
 		return;
 	}
 	LightningLightLevels = (int*)Z_MallocLevel(secCount * sizeof(int));
-	NextLightningFlash = ((P_Random(RandomClass::Hexen) & 15) + 5) * TICRATE; // don't flash at level start
+	NextLightningFlash = ((P_Random(RandomClass::Hexen) & 15) + 5) * TicRate; // don't flash at level start
 }
 
 void P_InitFTAnims()

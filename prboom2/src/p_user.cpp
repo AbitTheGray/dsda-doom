@@ -1035,7 +1035,7 @@ void P_PlayerThink(player_t* player)
 	if(player->hazardcount)
 	{
 		player->hazardcount--;
-		if(!(leveltime % player->hazardinterval) && player->hazardcount > 16 * TICRATE)
+		if(!(leveltime % player->hazardinterval) && player->hazardcount > 16 * TicRate)
 			P_DamageMobj(player->mo, nullptr, nullptr, 5);
 	}
 
@@ -1175,7 +1175,7 @@ dboolean P_UndoPlayerChicken(player_t* player)
 		// The truncated copy: the original bits 32-63 are gone, replaced by copies of bit 31
 		mo->flags2 = static_cast<MobjFlag2>(static_cast<uint64_t>(oldFlags2));
 		player->mo = mo;
-		player->chickenTics = 2 * TICRATE;
+		player->chickenTics = 2 * TicRate;
 		return (false);
 	}
 	playerNum = P_GetPlayerNum(player);
@@ -1890,7 +1890,7 @@ dboolean P_UndoPlayerMorph(player_t* player)
 		// The truncated copy: the original bits 32-63 are gone, replaced by copies of bit 31
 		mo->flags2 = static_cast<MobjFlag2>(static_cast<uint64_t>(oldFlags2));
 		player->mo = mo;
-		player->morphTics = 2 * TICRATE;
+		player->morphTics = 2 * TicRate;
 		return (false);
 	}
 	if(player->pclass == PClass::Fighter)

@@ -103,7 +103,7 @@ fixed_t I_GetTimeFrac()
 		static fixed_t last_frac;
 		static int last_gametic;
 		unsigned long long tic_time;
-		const double tics_per_usec = TICRATE / 1000000.0f;
+		const double tics_per_usec = TicRate / 1000000.0f;
 
 		tic_time = dsda_TickElapsedTime();
 

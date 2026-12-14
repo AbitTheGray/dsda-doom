@@ -15,7 +15,6 @@ extern "C"
 
 /* background and foreground screen numbers
  * different from other modules. */
-//e6y #define BG      1
 #define FG      0
 
 #define HU_MAXLINELENGTH  80

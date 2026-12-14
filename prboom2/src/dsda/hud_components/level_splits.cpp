@@ -47,7 +47,7 @@ static void dsda_UpdateIntermissionTime(dsda_split_t* split)
 			snprintf(
 				delta, sizeof(delta),
 				" (%s%d:%05.2f)",
-				sign, diff / TICRATE / 60, (float)(diff % (60 * TICRATE)) / TICRATE
+				sign, diff / TicRate / 60, (float)(diff % (60 * TicRate)) / TicRate
 			);
 		}
 		else
@@ -55,7 +55,7 @@ static void dsda_UpdateIntermissionTime(dsda_split_t* split)
 			snprintf(
 				delta, sizeof(delta),
 				" (%s%04.2f)",
-				sign, (float)(diff % (60 * TICRATE)) / TICRATE
+				sign, (float)(diff % (60 * TicRate)) / TicRate
 			);
 		}
 	}
@@ -64,8 +64,8 @@ static void dsda_UpdateIntermissionTime(dsda_split_t* split)
 		local->time_component.msg,
 		sizeof(local->time_component.msg),
 		"%s%d:%05.2f",
-		color, leveltime / TICRATE / 60,
-		(float)(leveltime % (60 * TICRATE)) / TICRATE
+		color, leveltime / TicRate / 60,
+		(float)(leveltime % (60 * TicRate)) / TicRate
 	);
 
 	strcat(local->time_component.msg, delta);
@@ -86,7 +86,7 @@ static void dsda_UpdateIntermissionTotal(dsda_split_t* split)
 		const char* sign;
 		int diff;
 
-		diff = dsda_SplitComparisonDelta(&split->totalleveltimes) / TICRATE;
+		diff = dsda_SplitComparisonDelta(&split->totalleveltimes) / TicRate;
 		sign = diff >= 0 ? "+" : "-";
 		color = diff >= 0 ? dsda_TextColor(TextColorIndex::InterSplitNormal) : dsda_TextColor(TextColorIndex::InterSplitGood);
 		diff = abs(diff);
@@ -113,8 +113,8 @@ static void dsda_UpdateIntermissionTotal(dsda_split_t* split)
 		local->total_component.msg,
 		sizeof(local->total_component.msg),
 		"%s%d:%02d",
-		color, totalleveltimes / TICRATE / 60,
-		(totalleveltimes / TICRATE) % 60
+		color, totalleveltimes / TicRate / 60,
+		(totalleveltimes / TicRate) % 60
 	);
 
 	strcat(local->total_component.msg, delta);

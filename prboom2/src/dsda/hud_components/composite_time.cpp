@@ -31,11 +31,11 @@ static void dsda_UpdateComponentText(char* str, size_t max_size)
 			"%s%s%d:%02d %s%d:%05.2f ",
 			local->label,
 			dsda_TextColor(TextColorIndex::ExhudTotalTime),
-			total_time / TICRATE / 60,
-			(total_time % (60 * TICRATE)) / TICRATE,
+			total_time / TicRate / 60,
+			(total_time % (60 * TicRate)) / TicRate,
 			dsda_TextColor(TextColorIndex::ExhudLevelTime),
-			leveltime / TICRATE / 60,
-			(float)(leveltime % (60 * TICRATE)) / TICRATE
+			leveltime / TicRate / 60,
+			(float)(leveltime % (60 * TicRate)) / TicRate
 		);
 	else
 		length = snprintf(
@@ -44,8 +44,8 @@ static void dsda_UpdateComponentText(char* str, size_t max_size)
 			"%s%s%d:%05.2f ",
 			local->label,
 			dsda_TextColor(TextColorIndex::ExhudLevelTime),
-			leveltime / TICRATE / 60,
-			(float)(leveltime % (60 * TICRATE)) / TICRATE
+			leveltime / TicRate / 60,
+			(float)(leveltime % (60 * TicRate)) / TicRate
 		);
 
 	if(dsda_run_stats.reborn && (demorecording || demoplayback))
@@ -57,8 +57,8 @@ static void dsda_UpdateComponentText(char* str, size_t max_size)
 			max_size - length,
 			"%s%d:%02d ",
 			dsda_TextColor(TextColorIndex::ExhudDemoLength),
-			demo_tic / TICRATE / 60,
-			(demo_tic % (60 * TICRATE)) / TICRATE
+			demo_tic / TicRate / 60,
+			(demo_tic % (60 * TicRate)) / TicRate
 		);
 	}
 }

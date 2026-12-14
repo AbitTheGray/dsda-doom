@@ -533,7 +533,7 @@ int EV_DoPlat
 					plat->low = sec->floorheight;
 
 				plat->high = sec->floorheight;
-				plat->wait = TICRATE * PLATWAIT;
+				plat->wait = TicRate * PLATWAIT;
 				plat->status = PlatState::Down;
 				S_StartSectorSound(sec, g_sfx_pstart);
 				break;
@@ -546,7 +546,7 @@ int EV_DoPlat
 					plat->low = sec->floorheight;
 
 				plat->high = sec->floorheight;
-				plat->wait = TICRATE * PLATWAIT;
+				plat->wait = TicRate * PLATWAIT;
 				plat->status = PlatState::Down;
 				S_StartSectorSound(sec, SfxId::Pstart);
 				break;
@@ -563,7 +563,7 @@ int EV_DoPlat
 				if(plat->high < sec->floorheight)
 					plat->high = sec->floorheight;
 
-				plat->wait = TICRATE * PLATWAIT;
+				plat->wait = TicRate * PLATWAIT;
 				plat->status = static_cast<PlatState>(P_Random(RandomClass::Plats) & 1);
 
 				S_StartSectorSound(sec, g_sfx_pstart);
@@ -571,7 +571,7 @@ int EV_DoPlat
 
 			case PlatType::ToggleUpDn:                //jff 3/14/98 add new type to support instant toggle
 				plat->speed = PLATSPEED;    //not used
-				plat->wait = TICRATE * PLATWAIT; //not used
+				plat->wait = TicRate * PLATWAIT; //not used
 				plat->crush = DOOM_CRUSH;   //jff 3/14/98 crush anything in the way
 
 				// set up toggling between ceiling, floor inclusive

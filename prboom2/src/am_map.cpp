@@ -163,7 +163,6 @@ static MapThingsAppearance map_things_appearance;
 // translates between frame-buffer and map distances
 #define FTOM(x) FixedMul(((x)<<16),scale_ftom)
 // e6y: int64 version to avoid overflows
-//#define MTOF(x) (FixedMul((x),scale_mtof)>>16)
 #define MTOF(x) (fixed_t)((((int64_t)(x) * scale_mtof) >> FRACBITS)>>FRACBITS)
 // translates between frame-buffer and map coordinates
 #define CXMTOF(x)  (f_x + MTOF((x)-m_x))

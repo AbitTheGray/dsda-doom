@@ -2171,7 +2171,7 @@ void G_DoCompleted()
 	if(hexen)
 		totalleveltimes = players[consoleplayer].worldTimer;
 	else
-		totalleveltimes += leveltime - leveltime % TICRATE;
+		totalleveltimes += leveltime - leveltime % TicRate;
 	++levels_completed;
 
 	gameaction = GameAction::Nothing;
@@ -2608,8 +2608,8 @@ static void G_DoSaveGame(dboolean via_cmd)
 
 	/* Print some information about the save game */
 	const std::string_view maplump = dsda_MapLumpName(gameepisode, gamemap);
-	const int time = leveltime / TICRATE;
-	const int ttime = (totalleveltimes + leveltime) / TICRATE;
+	const int time = leveltime / TicRate;
+	const int ttime = (totalleveltimes + leveltime) / TicRate;
 
 	Log::Info("G_DoSaveGame: [{}] {} ({}), Skill {}, Level Time {:02}:{:02}:{:02}, Total Time {:02}:{:02}:{:02}\n",
 		savegameslot + 1, maplump, W_GetLumpInfoByNum(W_GetNumForName(maplump))->wadfile->name,
@@ -3977,8 +3977,8 @@ const byte* G_ReadDemoHeaderEx(const byte* demo_p, size_t size, unsigned int par
 			demo_tics_count = dsda_DemoTicsCount(p, demobuffer, demolength);
 
 			snprintf(demo_len_st, sizeof(demo_len_st), "\x1b\x35/%d:%02d",
-				demo_tics_count / TICRATE / 60,
-				(demo_tics_count % (60 * TICRATE)) / TICRATE);
+				demo_tics_count / TicRate / 60,
+				(demo_tics_count % (60 * TicRate)) / TicRate);
 		}
 	}
 
@@ -4091,7 +4091,7 @@ dboolean G_CheckDemoStatus()
 
 		Log::Info("Timed {} gametics in {} realtics = {:.1f} frames per second\n",
 			static_cast<uint32_t>(gametic), realtics,
-			static_cast<uint32_t>(gametic) * static_cast<double>(TICRATE) / realtics);
+			static_cast<uint32_t>(gametic) * static_cast<double>(TicRate) / realtics);
 
 		if(dsda_IntConfig(ConfigId::DemoEndQuit))
 			I_SafeExit(0);
@@ -4304,7 +4304,7 @@ static dboolean InventoryMoveLeft()
 		return true;
 	}
 
-	inventoryTics = 5 * TICRATE;
+	inventoryTics = 5 * TicRate;
 	if(!inventory)
 	{
 		inventory = true;
@@ -4345,7 +4345,7 @@ static dboolean InventoryMoveRight()
 		return true;
 	}
 
-	inventoryTics = 5 * TICRATE;
+	inventoryTics = 5 * TicRate;
 	if(!inventory)
 	{
 		inventory = true;

@@ -1552,7 +1552,7 @@ void P_MovePsprites(player_t* player)
 #include "p_maputl.hpp"
 
 #define MAGIC_JUNK 1234
-#define FLAME_THROWER_TICS (10*TICRATE)
+#define FLAME_THROWER_TICS (10*TicRate)
 
 #define MAX_MACE_SPOTS 8
 

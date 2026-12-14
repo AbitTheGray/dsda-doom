@@ -602,7 +602,7 @@ extern "C" void dsda_LegacyParTime(int* partime, dboolean* modified)
 	{
 		if(gamemap >= 1 && gamemap <= 34)
 		{
-			*partime = TICRATE * cpars[gamemap - 1];
+			*partime = TicRate * cpars[gamemap - 1];
 			*modified = deh_pars;
 		}
 	}
@@ -612,14 +612,14 @@ extern "C" void dsda_LegacyParTime(int* partime, dboolean* modified)
 			(gameepisode <= 3 || (allow_incompatibility && gameepisode <= 4)) &&
 			gamemap >= 1 && gamemap <= 9)
 		{
-			*partime = TICRATE * pars[gameepisode][gamemap];
+			*partime = TicRate * pars[gameepisode][gamemap];
 			*modified = deh_pars;
 		}
 		// Doom episode 4 doesn't have a par time, so this
 		// overflows into the cpars array.
 		else if(gameepisode == 4 && gamemap >= 1 && gamemap <= 9)
 		{
-			*partime = TICRATE * cpars[gamemap - 1];
+			*partime = TicRate * cpars[gamemap - 1];
 			*modified = deh_pars;
 		}
 	}

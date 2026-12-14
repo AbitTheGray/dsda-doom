@@ -15,7 +15,7 @@ extern "C"
 {
 #endif
 
-#define HU_MSGTIMEOUT   (4*TICRATE)
+#define HU_MSGTIMEOUT   (4*TicRate)
 
 #define HU_CROSSHAIRS	8
 

@@ -1452,7 +1452,7 @@ void P_MobjThinker(mobj_t* mobj)
 
 		mobj->movecount++;
 
-		if(mobj->movecount < skill_info.respawn_time * TICRATE)
+		if(mobj->movecount < skill_info.respawn_time * TicRate)
 			return;
 
 		if(leveltime & 31)
@@ -2009,7 +2009,7 @@ void P_RespawnSpecials()
 
 	// wait at least 30 seconds
 
-	if(leveltime - itemrespawntime[iquetail] < 30 * TICRATE)
+	if(leveltime - itemrespawntime[iquetail] < 30 * TicRate)
 		return;
 
 	mthing = &itemrespawnque[iquetail];

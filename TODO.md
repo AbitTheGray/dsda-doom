@@ -75,8 +75,8 @@ Done so far: `MTF_*` (now `MapThingFlag`), `UDMF_TF_*` (`UdmfThingFlag`), and `S
 Convert a few groups per batch, then build and run the spec suite.
 
 Candidates found by scanning for 3+ adjacent numeric `#define`s with a shared prefix; check each one, some may turn out to be plain constants:
-- **Flags:** `RDC_` (`r_draw.cpp`: only used in `#if` inside `r_drawcolumn.inl`/`r_drawflush.inl`, which `r_draw.cpp` includes once per pipeline - it needs those files turned into templates with `if constexpr`, not just an enum).
-- **Plain enumerations:** `PRB_MB_` (`e6y.hpp`; really a packed Windows `MessageBox` type - a button set plus `DEFBUTTON` bits - and only `PRB_MB_OK` is used). The `PRB_ID*` return codes next to it are never read by a caller, and `I_MessageBox` only does something on Windows, so a change there cannot be checked by a Linux build.
+- **Flags (blocked):** `RDC_` (`r_draw.cpp`: only used in `#if` inside `r_drawcolumn.inl`/`r_drawflush.inl`, which `r_draw.cpp` includes once per pipeline - it needs those files turned into templates with `if constexpr`, not just an enum, and the demo tests do not check the renderer).
+- **Plain enumerations (blocked):** `PRB_MB_` (`e6y.hpp`; really a packed Windows `MessageBox` type - a button set plus `DEFBUTTON` bits - and only `PRB_MB_OK` is used). The `PRB_ID*` return codes next to it are never read by a caller, and `I_MessageBox` only does something on Windows, so a change there cannot be checked by a Linux build.
 
 The scan misses two-entry groups like the old `SKILL4`/`SKILL5`, so expect a few more.
 
@@ -90,6 +90,8 @@ A `#define` that only names a value (a size, a speed, a coordinate, like the `TA
 A function-like `#define` becomes an `inline` (or `constexpr`) function.
 Sentinel values that share an `int` with real indices stay integers, e.g. `MOBJ_NULL`/`MOBJ_XX_PLAYER` (`hexen/sv_save.cpp`, written into the savegame's mobj references) and `LUMP_NOT_FOUND` (`w_wad.hpp`).
 Only what really has to be a macro (e.g. build configuration tested in `#if`, or text pasting) stays one.
+
+Inventory (2026-12-13, approximate, before constexpr batch 1): 1,619 `#define`s - 547 plain literals, 369 expressions (some read runtime values, some are aliases), 442 strings (mostly game text, see `d_englsh.hpp`), 191 function-like, 70 that must stay macros (build switches or tested in `#if`).
 
 Method: add the new constant beside the old macro with a temporary `static_assert(std::is_same_v<decltype(OLD), std::remove_cv_t<decltype(New)>> && OLD == New)`, build, then switch the uses and delete both; the layout constants have no test coverage, so this is the proof that nothing changed.
 The assert cannot see precedence: a body without outer parentheses (e.g. `KORAX_BOLT_HEIGHT 48*FRACUNIT`) can bind differently as a variable, so read every use of such a macro.
@@ -201,3 +203,9 @@ Rotating polyobjects and swing doors (`EV_RotateZDoomPoly`, `EV_OpenZDoomPolyDoo
 - **Fixed**: linear, `speed * direction * 2^21` computed without overflow (e.g. in `int64_t`, or limited so it cannot wrap), so any speed works as a mapper expects.
 Where to switch: Hexen has no compatibility options at all and its demos need vanilla; the speed comes from Hexen-format maps (a byte, 0...255) and from ZDoom/UDMF maps (any value). The map format (`dsda/map_format.cpp`, `map_format_t`) may be a better switch than a flag: vanilla for Hexen, fixed for ZDoom/UDMF - check what ZDoom itself does first. Otherwise a dsda option, since the MBF compatibility vector is full (see above).
 Log the change in `Compatibility.md`; it changes gameplay (polyobject timing) for affected maps.
+
+## Remove the `extern "C"` blocks
+
+For later; see the rule in `CLAUDE.md`.
+The blocks are left over from the C code and nothing external depends on them: 235 headers still have one, and 76 `.cpp` files define functions as `extern "C"` (mostly the action functions the state tables point at).
+They shrink as code moves out (types, enums and helpers go above the block). Once a header needs no C linkage, drop the block and its `#ifdef __cplusplus` guards; the `.cpp` side must change together with its declaration, so every declaration and definition of a function keeps the same linkage.

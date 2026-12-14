@@ -133,11 +133,11 @@ extern "C"
 #define MAXBUTTONS  16
 
 // 1 second, in ticks.
-#define BUTTONTIME  TICRATE
+#define BUTTONTIME  TicRate
 
 // p_lights
 
-// relative to TICRATE
+// relative to TicRate
 #define GLOWSPEED       8
 #define STROBEBRIGHT    5
 #define FASTDARK        15

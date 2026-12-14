@@ -1451,7 +1451,7 @@ void P_PlayerCollectSecret(player_t* player)
 		if(I_GetSfxLumpNum(&S_sfx[std::to_underlying(g_sfx_secret)]) != -1)
 			sfx_id = g_sfx_secret;
 
-		SetCustomMessage(player - players, s_HUSTR_SECRETFOUND, 2 * TICRATE, sfx_id);
+		SetCustomMessage(player - players, s_HUSTR_SECRETFOUND, 2 * TicRate, sfx_id);
 	}
 }
 
@@ -3617,7 +3617,7 @@ static void P_EvaluateDeathmatchParams()
 	if(arg->found && deathmatch)
 	{
 		levelTimer = true;
-		levelTimeCount = arg->value.v_int * 60 * TICRATE;
+		levelTimeCount = arg->value.v_int * 60 * TicRate;
 	}
 
 	levelFragLimit = false;
@@ -4730,11 +4730,11 @@ int AmbSndSeq4[] = {
 int AmbSndSeq5[] = {
 	// Heartbeat
 	std::to_underlying(AmbientCmd::Play), std::to_underlying(SfxId::HereticAmb5),
-	std::to_underlying(AmbientCmd::Delay), TICRATE,
+	std::to_underlying(AmbientCmd::Delay), TicRate,
 	std::to_underlying(AmbientCmd::Play), std::to_underlying(SfxId::HereticAmb5),
-	std::to_underlying(AmbientCmd::Delay), TICRATE,
+	std::to_underlying(AmbientCmd::Delay), TicRate,
 	std::to_underlying(AmbientCmd::Play), std::to_underlying(SfxId::HereticAmb5),
-	std::to_underlying(AmbientCmd::Delay), TICRATE,
+	std::to_underlying(AmbientCmd::Delay), TicRate,
 	std::to_underlying(AmbientCmd::Play), std::to_underlying(SfxId::HereticAmb5),
 	std::to_underlying(AmbientCmd::End)
 };
@@ -4847,7 +4847,7 @@ void P_InitAmbientSound()
 {
 	AmbSfxCount = 0;
 	AmbSfxVolume = 0;
-	AmbSfxTics = 10 * TICRATE;
+	AmbSfxTics = 10 * TicRate;
 	AmbSfxPtrIndex = -1;
 	AmbSfxPtr = AmbSndSeqInit;
 }
@@ -4904,7 +4904,7 @@ void P_AmbientSound()
 				done = true;
 				break;
 			case AmbientCmd::End:
-				AmbSfxTics = 6 * TICRATE + P_Random(RandomClass::Heretic);
+				AmbSfxTics = 6 * TicRate + P_Random(RandomClass::Heretic);
 				AmbSfxPtrIndex = P_Random(RandomClass::Heretic) % AmbSfxCount;
 				AmbSfxPtr = LevelAmbientSfx[AmbSfxPtrIndex];
 				done = true;
@@ -5817,7 +5817,7 @@ extern "C" dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* li
 			break;
 		case std::to_underlying(ZDoomLineSpecial::DoorCloseWaitOpen):
 			buttonSuccess = EV_DoZDoomDoor(VerticalDoorType::GenCdO, line, mo, args[0],
-				args[1], args[2] * TICRATE / 8, static_cast<ZDoomLock>(0), args[3], false, 0);
+				args[1], args[2] * TicRate / 8, static_cast<ZDoomLock>(0), args[3], false, 0);
 			break;
 		case std::to_underlying(ZDoomLineSpecial::DoorWaitRaise):
 			buttonSuccess = EV_DoZDoomDoor(VerticalDoorType::WaitRaiseDoor, line, mo, args[0],
@@ -5867,7 +5867,7 @@ extern "C" dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* li
 			}
 
 			buttonSuccess = EV_DoZDoomDoor(type, line, mo, tag, args[1],
-				args[3] * TICRATE / 8, static_cast<ZDoomLock>(args[4]), lightTag, boomgen, 0);
+				args[3] * TicRate / 8, static_cast<ZDoomLock>(args[4]), lightTag, boomgen, 0);
 		}
 		break;
 		case std::to_underlying(ZDoomLineSpecial::PillarBuild):
@@ -6491,7 +6491,7 @@ extern "C" dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* li
 			}
 
 			buttonSuccess = EV_DoZDoomPlat(args[0], line, type, args[4] * 8,
-				P_ArgToSpeed(args[1]), args[2] * TICRATE / 8, 0, 0);
+				P_ArgToSpeed(args[1]), args[2] * TicRate / 8, 0, 0);
 		}
 		break;
 		case std::to_underlying(ZDoomLineSpecial::LineSetBlocking):

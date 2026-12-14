@@ -15,7 +15,7 @@ static int frame_count;
 
 dsda_render_stats_t dsda_render_stats;
 dsda_render_stats_t dsda_render_stats_max;
-int dsda_render_stats_fps = TICRATE;
+int dsda_render_stats_fps = TicRate;
 
 static void dsda_UpdateMaxValues(dsda_render_stats_t* x, dsda_render_stats_t* y)
 {

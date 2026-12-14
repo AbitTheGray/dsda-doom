@@ -215,9 +215,9 @@ void dsda_HandleSkip()
 		float min, sec;
 
 		if(sscanf(arg->value.v_string, "%f:%f", &min, &sec) == 2)
-			demo_skiptics = (int)((60 * min + sec) * TICRATE);
+			demo_skiptics = (int)((60 * min + sec) * TicRate);
 		else if(sscanf(arg->value.v_string, "%f", &sec) == 1)
-			demo_skiptics = (int)(sec * TICRATE);
+			demo_skiptics = (int)(sec * TicRate);
 	}
 
 	arg = dsda_Arg(ArgId::Skiptic);
