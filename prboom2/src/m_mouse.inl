@@ -63,16 +63,16 @@ static void M_MouseBeginSetupNavigation()
 {
 	setup_menu_layout_t layout;
 
-	if(!setup_active || !current_setup_menu || menu_mouse_setup_scroll != KEYBOARD_NAV)
+	if(!setup_active || !current_setup_menu || menu_mouse_setup_scroll != KeyboardNavigation)
 		return;
 
-	M_GetSetupMenuLayout(current_setup_menu, DEFAULT_LIST_Y, &layout);
+	M_GetSetupMenuLayout(current_setup_menu, DefaultListY, &layout);
 	menu_mouse_setup_scroll = layout.scroll_i;
 }
 
 static int M_MouseMenuRowHeight()
 {
-	return raven ? 20 : LINEHEIGHT;
+	return raven ? 20 : LineHeight;
 }
 
 static void M_MouseClearMainHover()
@@ -179,7 +179,7 @@ static dboolean M_MouseMainItemRect(const menuitem_t* item, int index,
 	menu_mouse_rect_t* rect)
 {
 	int x = currentMenu->x;
-	int y = currentMenu->y + index * LINEHEIGHT;
+	int y = currentMenu->y + index * LineHeight;
 
 	if(raven)
 	{
@@ -316,7 +316,7 @@ static dboolean M_MouseSaveItemRect(int index, menu_mouse_rect_t* rect)
 	else
 	{
 		rect->left = currentMenu->x - 8;
-		rect->top = currentMenu->y + index * LINEHEIGHT;
+		rect->top = currentMenu->y + index * LineHeight;
 		rect->right = currentMenu->x + (24 + 1) * 8; // [AR] Get full width of slot
 		rect->bottom = rect->top + M_StringHeight(savegamestrings[index]);
 	}
@@ -542,7 +542,7 @@ static dboolean M_MouseSetupDescriptionAtPointer(const setup_menu_t* item,
 
 static dboolean M_MouseSetupSettingAtPointer(const setup_menu_t* item, int y)
 {
-	char text[MENU_BUFFER_SIZE];
+	char text[MenuBufferSize];
 	menu_mouse_rect_t rect;
 	int width;
 
@@ -631,15 +631,15 @@ static dboolean M_MouseColorChipAtPointer()
 		!colorbox_active)
 		return false;
 
-	x = menu_mouse_x - COLORPALXORIG;
-	y = menu_mouse_y - COLORPALYORIG;
+	x = menu_mouse_x - ColorPaletteXOrigin;
+	y = menu_mouse_y - ColorPaletteYOrigin;
 
-	if(x < 0 || x >= 16 * CHIP_SIZE ||
-		y < 0 || y >= 16 * CHIP_SIZE)
+	if(x < 0 || x >= 16 * ChipSize ||
+		y < 0 || y >= 16 * ChipSize)
 		return false;
 
-	x /= CHIP_SIZE;
-	y /= CHIP_SIZE;
+	x /= ChipSize;
+	y /= ChipSize;
 
 	if(x != color_palette_x || y != color_palette_y)
 	{
@@ -662,7 +662,7 @@ static dboolean M_MouseSetupItemAtPointer(int* index)
 	if(!menu_mouse_in_viewport || !current_setup_menu)
 		return false;
 
-	M_GetSetupMenuLayout(current_setup_menu, DEFAULT_LIST_Y, &layout);
+	M_GetSetupMenuLayout(current_setup_menu, DefaultListY, &layout);
 
 	i = 0;
 	for(src = current_setup_menu; (src->m_flags & SetupFlag::End) == SetupFlag{}; src++)
@@ -670,7 +670,7 @@ static dboolean M_MouseSetupItemAtPointer(int* index)
 		int desc_y;
 		int item_y;
 
-		if(!M_GetSetupItemPosition(src, DEFAULT_LIST_Y, &layout, &i, &carry_y, &desc_y, &item_y))
+		if(!M_GetSetupItemPosition(src, DefaultListY, &layout, &i, &carry_y, &desc_y, &item_y))
 			continue;
 
 		if(!M_MouseSetupItemSelectable(src))
@@ -711,7 +711,7 @@ static const char** M_MouseCurrentTabs(int* visible_tabs, int* y,
 	if(!setup_active)
 		return nullptr;
 
-	*y = TABS_Y;
+	*y = TabsY;
 	*visible_tabs = setup_page_context.visible_tabs;
 	*setup_pages = setup_page_context.pages;
 
@@ -729,7 +729,7 @@ static dboolean M_MouseTabAtPointer(const char** pages, int visible_tabs,
 
 	if(!menu_mouse_in_viewport || !layout.page_count ||
 		menu_mouse_y < y - MENU_MOUSE_TAB_Y_PAD ||
-		menu_mouse_y >= y + DEFAULT_LIST_Y - TABS_Y - 1)
+		menu_mouse_y >= y + DefaultListY - TabsY - 1)
 		return false;
 
 	x = layout.x;
@@ -739,8 +739,8 @@ static dboolean M_MouseTabAtPointer(const char** pages, int visible_tabs,
 		int arrow_w = M_GetPixelWidth("<-");
 		int arrow_x = x - arrow_w - 2;
 
-		if(menu_mouse_x >= arrow_x - MENU_TAB_GAP / 2 &&
-			menu_mouse_x < arrow_x + arrow_w + MENU_TAB_GAP / 2)
+		if(menu_mouse_x >= arrow_x - MenuTabGap / 2 &&
+			menu_mouse_x < arrow_x + arrow_w + MenuTabGap / 2)
 		{
 			*target_page = current_page - 1;
 			return true;
@@ -752,8 +752,8 @@ static dboolean M_MouseTabAtPointer(const char** pages, int visible_tabs,
 		int arrow_w = M_GetPixelWidth("->");
 		int arrow_x = BASE_WIDTH - x + 2;
 
-		if(menu_mouse_x >= arrow_x - MENU_TAB_GAP / 2 &&
-			menu_mouse_x < arrow_x + arrow_w + MENU_TAB_GAP / 2)
+		if(menu_mouse_x >= arrow_x - MenuTabGap / 2 &&
+			menu_mouse_x < arrow_x + arrow_w + MenuTabGap / 2)
 		{
 			*target_page = current_page + 1;
 			return true;
@@ -766,8 +766,8 @@ static dboolean M_MouseTabAtPointer(const char** pages, int visible_tabs,
 		int left;
 		int right;
 
-		left = x - MENU_TAB_GAP / 2;
-		right = x + w + MENU_TAB_GAP / 2;
+		left = x - MenuTabGap / 2;
+		right = x + w + MenuTabGap / 2;
 
 		if(i == layout.start_i && layout.start_i == 0)
 			left -= MENU_MOUSE_TAB_X_PAD;
@@ -780,7 +780,7 @@ static dboolean M_MouseTabAtPointer(const char** pages, int visible_tabs,
 			return true;
 		}
 
-		x += w + MENU_TAB_GAP;
+		x += w + MenuTabGap;
 	}
 
 	return false;
@@ -907,7 +907,7 @@ static dboolean M_MouseScrollSetup(const std::optional<MenuAction> action)
 		return false;
 
 	M_MouseBeginSetupNavigation();
-	M_GetSetupMenuLayout(current_setup_menu, DEFAULT_LIST_Y, &layout);
+	M_GetSetupMenuLayout(current_setup_menu, DefaultListY, &layout);
 
 	if(!layout.excess_i)
 		return false;
