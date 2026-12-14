@@ -46,7 +46,7 @@ static void DrNumberBold(int val, int x, int y, int wrapThresh);
 static void DrawHubText();
 
 static dboolean intermission;
-char ClusterMessage[MAX_INTRMSN_MESSAGE_SIZE];
+char ClusterMessage[MaxIntermissionMessageSize];
 
 static dboolean skipintermission;
 static int interstate = 0;
@@ -56,7 +56,7 @@ static int cnt;
 static int slaughterboy; // in DM, the player with the most kills
 static int FontABaseLump;
 
-static signed int totalFrags[MAX_MAXPLAYERS];
+static signed int totalFrags[MaxMaxPlayers];
 
 static int HubCount;
 static char* HubText;
@@ -124,7 +124,7 @@ static void InitStats()
 				msgLumpName = ClusMsgLumpNames[oldCluster - 1];
 				msgLump = W_GetNumForName(msgLumpName);
 				msgSize = W_LumpLength(msgLump);
-				if(msgSize >= MAX_INTRMSN_MESSAGE_SIZE)
+				if(msgSize >= MaxIntermissionMessageSize)
 				{
 					Log::Fatal("Cluster message too long ({})", msgLumpName);
 				}

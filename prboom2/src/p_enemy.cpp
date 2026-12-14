@@ -361,8 +361,8 @@ static dboolean P_Move(mobj_t* actor, dboolean dropoff) /* killough 9/12/98 */
 {
 	fixed_t tryx, tryy, deltax, deltay, origx, origy;
 	dboolean try_ok;
-	int movefactor = ORIG_FRICTION_FACTOR; // killough 10/98
-	int friction = ORIG_FRICTION;
+	int movefactor = OriginalFrictionFactor; // killough 10/98
+	int friction = OriginalFriction;
 	int speed;
 
 	if((actor->flags2 & MobjFlag2::Blasted) != MobjFlag2{})
@@ -382,9 +382,9 @@ static dboolean P_Move(mobj_t* actor, dboolean dropoff) /* killough 9/12/98 */
 
 	speed = actor->info->speed;
 
-	if(friction < ORIG_FRICTION && // sludge
-		!(speed = ((ORIG_FRICTION_FACTOR - (ORIG_FRICTION_FACTOR - movefactor) / 2)
-			* speed) / ORIG_FRICTION_FACTOR))
+	if(friction < OriginalFriction && // sludge
+		!(speed = ((OriginalFrictionFactor - (OriginalFrictionFactor - movefactor) / 2)
+			* speed) / OriginalFrictionFactor))
 		speed = 1; // always give the monster a little bit of speed
 
 	tryx = (origx = actor->x) + (deltax = speed * xspeed[actor->movedir]);
@@ -395,11 +395,11 @@ static dboolean P_Move(mobj_t* actor, dboolean dropoff) /* killough 9/12/98 */
 	// killough 10/98:
 	// Let normal momentum carry them, instead of steptoeing them across ice.
 
-	if(try_ok && friction > ORIG_FRICTION)
+	if(try_ok && friction > OriginalFriction)
 	{
 		actor->x = origx;
 		actor->y = origy;
-		movefactor *= FRACUNIT / ORIG_FRICTION_FACTOR / 4;
+		movefactor *= FRACUNIT / OriginalFrictionFactor / 4;
 		actor->momx += FixedMul(deltax, movefactor);
 		actor->momy += FixedMul(deltay, movefactor);
 	}
@@ -872,7 +872,7 @@ static dboolean P_LookForPlayers(mobj_t* actor, dboolean allaround)
 {
 	player_t* player;
 	int stop, stopc, c;
-	dboolean unseen[MAX_MAXPLAYERS] = {0};
+	dboolean unseen[MaxMaxPlayers] = {0};
 
 	if(raven) return Raven_P_LookForPlayers(actor, allaround);
 
@@ -3950,7 +3950,7 @@ dboolean P_UpdateChicken(mobj_t* actor, int tics)
 	}
 	mo->angle = oldChicken.angle;
 	P_SetTarget(&mo->target, oldChicken.target);
-	fog = P_SpawnMobj(x, y, z + TELEFOGHEIGHT, MobjType::HereticTfog);
+	fog = P_SpawnMobj(x, y, z + TeleFogHeight, MobjType::HereticTfog);
 	S_StartMobjSound(fog, SfxId::HereticTelept);
 	return (true);
 }
@@ -4066,7 +4066,7 @@ extern "C" void A_MummyAttack2(mobj_t* actor)
 
 extern "C" void A_MummyFX1Seek(mobj_t* actor)
 {
-	P_SeekerMissile(actor, &actor->special1.m, ANG1_X * 10, ANG1_X * 20, false);
+	P_SeekerMissile(actor, &actor->special1.m, Ang1X * 10, Ang1X * 20, false);
 }
 
 extern "C" void A_MummySoul(mobj_t* mummy)
@@ -4123,8 +4123,8 @@ extern "C" void A_Srcr1Attack(mobj_t* actor)
 		{
 			momz = mo->momz;
 			angle = mo->angle;
-			P_SpawnMissileAngle(actor, MobjType::HereticSrcrfx1, angle - ANG1_X * 3, momz);
-			P_SpawnMissileAngle(actor, MobjType::HereticSrcrfx1, angle + ANG1_X * 3, momz);
+			P_SpawnMissileAngle(actor, MobjType::HereticSrcrfx1, angle - Ang1X * 3, momz);
+			P_SpawnMissileAngle(actor, MobjType::HereticSrcrfx1, angle + Ang1X * 3, momz);
 		}
 		if(actor->health < P_MobjSpawnHealth(actor) / 3)
 		{
@@ -4552,7 +4552,7 @@ extern "C" void A_WhirlwindSeek(mobj_t* actor)
 	{
 		return;
 	}
-	P_SeekerMissile(actor, &actor->special1.m, ANG1_X * 10, ANG1_X * 30, false);
+	P_SeekerMissile(actor, &actor->special1.m, Ang1X * 10, Ang1X * 30, false);
 }
 
 extern "C" void A_HeadIceImpact(mobj_t* ice)
@@ -5481,7 +5481,7 @@ dboolean P_UpdateMorphedMonster(mobj_t* actor, int tics)
 	mo->special = oldMonster.special;
 	memcpy(mo->special_args, oldMonster.special_args, SPECIAL_ARGS_SIZE);
 	map_format.add_mobj_thing_id(mo, oldMonster.tid);
-	fog = P_SpawnMobj(x, y, z + TELEFOGHEIGHT, MobjType::HexenTfog);
+	fog = P_SpawnMobj(x, y, z + TeleFogHeight, MobjType::HexenTfog);
 	S_StartMobjSound(fog, SfxId::HexenTeleport);
 	return (true);
 }

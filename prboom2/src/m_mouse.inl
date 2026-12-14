@@ -30,7 +30,7 @@ typedef struct
 } menu_mouse_rect_t;
 
 static MenuMouseButton menu_mouse_buttons;
-static int menu_mouse_x = BASE_WIDTH / 2;
+static int menu_mouse_x = BaseWidth / 2;
 static int menu_mouse_y = MENU_MOUSE_HEIGHT / 2;
 static dboolean menu_mouse_in_viewport;
 static int menu_mouse_drag_setup = -1;
@@ -94,9 +94,9 @@ static void M_MouseResetButtons()
 
 static void M_MouseSetLogicalPosition(int x, int y)
 {
-	int viewport_w = viewport_rect.w > 0 ? viewport_rect.w : (SCREENWIDTH > 0 ? SCREENWIDTH : BASE_WIDTH);
+	int viewport_w = viewport_rect.w > 0 ? viewport_rect.w : (SCREENWIDTH > 0 ? SCREENWIDTH : BaseWidth);
 	int viewport_h = viewport_rect.h > 0 ? viewport_rect.h : (SCREENHEIGHT > 0 ? SCREENHEIGHT : MENU_MOUSE_HEIGHT);
-	int screen_w = SCREENWIDTH > 0 ? SCREENWIDTH : BASE_WIDTH;
+	int screen_w = SCREENWIDTH > 0 ? SCREENWIDTH : BaseWidth;
 	int screen_h = SCREENHEIGHT > 0 ? SCREENHEIGHT : MENU_MOUSE_HEIGHT;
 	stretch_param_t* stretch = dsda_StretchParams(PatchTranslation::Stretch);
 
@@ -111,16 +111,16 @@ static void M_MouseSetLogicalPosition(int x, int y)
 	if(stretch && stretch->video &&
 		stretch->video->width > 0 && stretch->video->height > 0)
 	{
-		x = (x - stretch->deltax1) * BASE_WIDTH / stretch->video->width;
+		x = (x - stretch->deltax1) * BaseWidth / stretch->video->width;
 		y = (y - stretch->deltay1) * MENU_MOUSE_HEIGHT / stretch->video->height;
 	}
 	else
 	{
-		x = x * BASE_WIDTH / screen_w;
+		x = x * BaseWidth / screen_w;
 		y = y * MENU_MOUSE_HEIGHT / screen_h;
 	}
 
-	menu_mouse_x = M_MouseClamp(x, 0, BASE_WIDTH - 1);
+	menu_mouse_x = M_MouseClamp(x, 0, BaseWidth - 1);
 	menu_mouse_y = M_MouseClamp(y, 0, MENU_MOUSE_HEIGHT - 1);
 }
 
@@ -524,7 +524,7 @@ static dboolean M_MouseSetupDescriptionAtPointer(const setup_menu_t* item,
 		width = M_MousePixelWidthN(line, len);
 
 		if((flags & SetupFlag::Center) != SetupFlag{})
-			left = (BASE_WIDTH - width) / 2;
+			left = (BaseWidth - width) / 2;
 		else if((flags & SetupFlag::LeftJustify) == SetupFlag{})
 			left -= width + 4;
 
@@ -750,7 +750,7 @@ static dboolean M_MouseTabAtPointer(const char** pages, int visible_tabs,
 	if(layout.end_i + 1 < layout.page_count)
 	{
 		int arrow_w = M_GetPixelWidth("->");
-		int arrow_x = BASE_WIDTH - x + 2;
+		int arrow_x = BaseWidth - x + 2;
 
 		if(menu_mouse_x >= arrow_x - MenuTabGap / 2 &&
 			menu_mouse_x < arrow_x + arrow_w + MenuTabGap / 2)

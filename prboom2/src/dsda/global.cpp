@@ -333,7 +333,7 @@ static void dsda_InitHeretic()
 	g_wp_chainsaw = std::to_underlying(WeaponType::Gauntlets);
 	g_wp_pistol = std::to_underlying(WeaponType::GoldWand);
 
-	g_telefog_height = TELEFOGHEIGHT;
+	g_telefog_height = TeleFogHeight;
 	g_thrust_factor = 150;
 	g_fuzzy_aim_shift = 21;
 	g_jump = 8;
@@ -509,7 +509,7 @@ static void dsda_InitHexen()
 	// g_wp_chainsaw = wp_gauntlets;
 	// g_wp_pistol = wp_goldwand;
 
-	g_telefog_height = TELEFOGHEIGHT;
+	g_telefog_height = TeleFogHeight;
 	g_thrust_factor = 150;
 	g_fuzzy_aim_shift = 21;
 	g_jump = 9;

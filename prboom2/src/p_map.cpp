@@ -156,14 +156,14 @@ dboolean PIT_StompThing(mobj_t* thing)
 
 int P_GetFriction(const mobj_t* mo, int* frictionfactor)
 {
-	int friction = ORIG_FRICTION;
-	int movefactor = ORIG_FRICTION_FACTOR;
+	int friction = OriginalFriction;
+	int movefactor = OriginalFrictionFactor;
 	const msecnode_t* m;
 	const sector_t* sec;
 
 	/* Assign the friction value to objects on the floor, non-floating,
 	* and clipped. Normally the object's friction value is kept at
-	* ORIG_FRICTION and this thinker changes it for icy or muddy floors.
+	* OriginalFriction and this thinker changes it for icy or muddy floors.
 	*
 	* When the object is straddling sectors with the same
 	* floorheight that have different frictions, use the lowest
@@ -172,7 +172,7 @@ int P_GetFriction(const mobj_t* mo, int* frictionfactor)
 
 	if((mo->flags & MobjFlag::Fly) != MobjFlag{})
 	{
-		friction = FRICTION_FLY;
+		friction = FrictionFly;
 	}
 	else
 	{
@@ -184,7 +184,7 @@ int P_GetFriction(const mobj_t* mo, int* frictionfactor)
 			for(m = mo->touching_sectorlist; m; m = m->m_tnext)
 				if(
 					((sec = m->m_sector)->flags & SectorFlag::Friction) != SectorFlag{} &&
-					(sec->friction < friction || friction == ORIG_FRICTION) &&
+					(sec->friction < friction || friction == OriginalFriction) &&
 					(
 						mo->z <= sec->floorheight ||
 						(
@@ -222,18 +222,18 @@ int P_GetMoveFactor(mobj_t* mo, int* frictionp)
 	{
 		int momentum;
 
-		movefactor = ORIG_FRICTION_FACTOR;
+		movefactor = OriginalFrictionFactor;
 
 		if(!compatibility && variable_friction &&
 			(mo->flags & (MobjFlag::NoGravity | MobjFlag::NoClip)) == MobjFlag{})
 		{
 			friction = mo->friction;
-			if(friction == ORIG_FRICTION) // normal floor
+			if(friction == OriginalFriction) // normal floor
 				;
-			else if(friction > ORIG_FRICTION) // ice
+			else if(friction > OriginalFriction) // ice
 			{
 				movefactor = mo->movefactor;
-				((mobj_t*)mo)->movefactor = ORIG_FRICTION_FACTOR; // reset
+				((mobj_t*)mo)->movefactor = OriginalFrictionFactor; // reset
 			}
 			else // sludge
 			{
@@ -242,16 +242,16 @@ int P_GetMoveFactor(mobj_t* mo, int* frictionp)
 
 				momentum = (P_AproxDistance(mo->momx, mo->momy));
 				movefactor = mo->movefactor;
-				if(momentum > MORE_FRICTION_MOMENTUM << 2)
+				if(momentum > MoreFrictionMomentum << 2)
 					movefactor <<= 3;
 
-				else if(momentum > MORE_FRICTION_MOMENTUM << 1)
+				else if(momentum > MoreFrictionMomentum << 1)
 					movefactor <<= 2;
 
-				else if(momentum > MORE_FRICTION_MOMENTUM)
+				else if(momentum > MoreFrictionMomentum)
 					movefactor <<= 1;
 
-				((mobj_t*)mo)->movefactor = ORIG_FRICTION_FACTOR; // reset
+				((mobj_t*)mo)->movefactor = OriginalFrictionFactor; // reset
 			}
 		} //     ^
 
@@ -262,18 +262,18 @@ int P_GetMoveFactor(mobj_t* mo, int* frictionp)
 	// the different friction factors are applied to 'trying to move'. In
 	// p_mobj.c, the friction factors are applied as you coast and slow down.
 
-	if((friction = P_GetFriction(mo, &movefactor)) < ORIG_FRICTION)
+	if((friction = P_GetFriction(mo, &movefactor)) < OriginalFriction)
 	{
 		// phares 3/11/98: you start off slowly, then increase as
 		// you get better footing
 
 		int momentum = P_AproxDistance(mo->momx, mo->momy);
 
-		if(momentum > MORE_FRICTION_MOMENTUM << 2)
+		if(momentum > MoreFrictionMomentum << 2)
 			movefactor <<= 3;
-		else if(momentum > MORE_FRICTION_MOMENTUM << 1)
+		else if(momentum > MoreFrictionMomentum << 1)
 			movefactor <<= 2;
-		else if(momentum > MORE_FRICTION_MOMENTUM)
+		else if(momentum > MoreFrictionMomentum)
 			movefactor <<= 1;
 	}
 
@@ -1918,7 +1918,7 @@ void P_HitSlideLine(line_t* ld)
 			P_AproxDistance(tmxmove, tmymove) > 4 * FRACUNIT &&
 			variable_friction && // killough 8/28/98: calc friction on demand
 			slidemo->z <= slidemo->floorz &&
-			P_GetFriction(slidemo, nullptr) > ORIG_FRICTION;
+			P_GetFriction(slidemo, nullptr) > OriginalFriction;
 	}
 	else
 	{
@@ -1927,7 +1927,7 @@ void P_HitSlideLine(line_t* ld)
 			variable_friction &&
 			slidemo->player &&
 			onground &&
-			slidemo->friction > ORIG_FRICTION;
+			slidemo->friction > OriginalFriction;
 	}
 
 	if(ld->slopetype == SlopeType::Horizontal)
@@ -2582,7 +2582,7 @@ void P_LineAttack(mobj_t* t1, angle_t angle, fixed_t distance, fixed_t slope,
 	}
 	else if((t1->flags2 & MobjFlag2::FeetAreClipped) != MobjFlag2{})
 	{
-		shootz -= FOOTCLIPSIZE;
+		shootz -= FootClipSize;
 	}
 	attackrange = distance;
 	aimslope = slope;

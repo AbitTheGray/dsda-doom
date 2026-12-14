@@ -1126,7 +1126,7 @@ static void DrawAnimatedIcons()
 	// Flight icons
 	if(CPlayer->powers[std::to_underlying(PowerType::Flight)])
 	{
-		if(CPlayer->powers[std::to_underlying(PowerType::Flight)] > BLINKTHRESHOLD
+		if(CPlayer->powers[std::to_underlying(PowerType::Flight)] > BlinkThreshold
 			|| !(CPlayer->powers[std::to_underlying(PowerType::Flight)] & 16))
 		{
 			frame = (leveltime / 3) & 15;
@@ -1160,7 +1160,7 @@ static void DrawAnimatedIcons()
 
 	if(CPlayer->powers[std::to_underlying(PowerType::WeaponLevel2)] && !CPlayer->chickenTics)
 	{
-		if(CPlayer->powers[std::to_underlying(PowerType::WeaponLevel2)] > BLINKTHRESHOLD
+		if(CPlayer->powers[std::to_underlying(PowerType::WeaponLevel2)] > BlinkThreshold
 			|| !(CPlayer->powers[std::to_underlying(PowerType::WeaponLevel2)] & 16))
 		{
 			frame = (leveltime / 3) & 15;
@@ -1171,7 +1171,7 @@ static void DrawAnimatedIcons()
 	// Speed Boots
 	if(CPlayer->powers[std::to_underlying(PowerType::Speed)])
 	{
-		if(CPlayer->powers[std::to_underlying(PowerType::Speed)] > BLINKTHRESHOLD
+		if(CPlayer->powers[std::to_underlying(PowerType::Speed)] > BlinkThreshold
 			|| !(CPlayer->powers[std::to_underlying(PowerType::Speed)] & 16))
 		{
 			frame = (leveltime / 3) & 15;
@@ -1182,7 +1182,7 @@ static void DrawAnimatedIcons()
 	// Defensive power
 	if(hexen && CPlayer->powers[std::to_underlying(PowerType::Invulnerability)])
 	{
-		if(CPlayer->powers[std::to_underlying(PowerType::Invulnerability)] > BLINKTHRESHOLD
+		if(CPlayer->powers[std::to_underlying(PowerType::Invulnerability)] > BlinkThreshold
 			|| !(CPlayer->powers[std::to_underlying(PowerType::Invulnerability)] & 16))
 		{
 			frame = (leveltime / 3) & 15;
@@ -1193,7 +1193,7 @@ static void DrawAnimatedIcons()
 	// Minotaur Active
 	if(CPlayer->powers[std::to_underlying(PowerType::Minotaur)])
 	{
-		if(CPlayer->powers[std::to_underlying(PowerType::Minotaur)] > BLINKTHRESHOLD
+		if(CPlayer->powers[std::to_underlying(PowerType::Minotaur)] > BlinkThreshold
 			|| !(CPlayer->powers[std::to_underlying(PowerType::Minotaur)] & 16))
 		{
 			frame = (leveltime / 3) & 15;
@@ -1262,21 +1262,21 @@ static constinit EnumArray<std::array<int, 3>, PClass> PieceX = {
 
 static void DrawWeaponPieces()
 {
-	if(CPlayer->pieces == 7)
+	if(CPlayer->pieces == WeaponPiece::All)
 	{
 		V_DrawNumPatch(190, 162, 0, LumpWEAPONFULL, ColorRange::Default, PatchTranslation::Stretch);
 		return;
 	}
 	V_DrawNumPatch(190, 162, 0, LumpWEAPONSLOT, ColorRange::Default, PatchTranslation::Stretch);
-	if(CPlayer->pieces & WPIECE1)
+	if((CPlayer->pieces & WeaponPiece::Piece1) != WeaponPiece{})
 	{
 		V_DrawNumPatch(PieceX[PlayerClass[consoleplayer]][0], 162, 0, LumpPIECE1, ColorRange::Default, PatchTranslation::Stretch);
 	}
-	if(CPlayer->pieces & WPIECE2)
+	if((CPlayer->pieces & WeaponPiece::Piece2) != WeaponPiece{})
 	{
 		V_DrawNumPatch(PieceX[PlayerClass[consoleplayer]][1], 162, 0, LumpPIECE2, ColorRange::Default, PatchTranslation::Stretch);
 	}
-	if(CPlayer->pieces & WPIECE3)
+	if((CPlayer->pieces & WeaponPiece::Piece3) != WeaponPiece{})
 	{
 		V_DrawNumPatch(PieceX[PlayerClass[consoleplayer]][2], 162, 0, LumpPIECE3, ColorRange::Default, PatchTranslation::Stretch);
 	}
@@ -1443,10 +1443,10 @@ static void Hexen_DrawMainBar()
 		V_DrawNumPatch(110, 164, 0, manaLump2, ColorRange::Default, PatchTranslation::Stretch);
 
 		V_DrawNumPatch(94, 164, 0, manaVialLump1, ColorRange::Default, PatchTranslation::Stretch);
-		V_FillRectVPT(0, 95, 165, 3, 22 - (22 * CPlayer->ammo[0]) / MAX_MANA, 0, PatchTranslation::Stretch);
+		V_FillRectVPT(0, 95, 165, 3, 22 - (22 * CPlayer->ammo[0]) / MaxMana, 0, PatchTranslation::Stretch);
 
 		V_DrawNumPatch(102, 164, 0, manaVialLump2, ColorRange::Default, PatchTranslation::Stretch);
-		V_FillRectVPT(0, 103, 165, 3, 22 - (22 * CPlayer->ammo[1]) / MAX_MANA, 0, PatchTranslation::Stretch);
+		V_FillRectVPT(0, 103, 165, 3, 22 - (22 * CPlayer->ammo[1]) / MaxMana, 0, PatchTranslation::Stretch);
 
 		oldweapon = std::to_underlying(CPlayer->readyweapon);
 	}
@@ -1463,9 +1463,9 @@ static void Hexen_DrawMainBar()
 		DrINumber(FixedDiv(temp, 5 * FRACUNIT) >> FRACBITS, 250, 176);
 	}
 	// Weapon Pieces
-	if(oldpieces != CPlayer->pieces)
+	if(oldpieces != static_cast<int32_t>(std::to_underlying(CPlayer->pieces)))
 	{
 		DrawWeaponPieces();
-		oldpieces = CPlayer->pieces;
+		oldpieces = static_cast<int32_t>(std::to_underlying(CPlayer->pieces));
 	}
 }

@@ -226,7 +226,7 @@ dboolean EV_ThingSpawn(byte* args, dboolean fog)
 			if(fog == true)
 			{
 				fogMobj = P_SpawnMobj(mobj->x, mobj->y,
-					mobj->z + TELEFOGHEIGHT, MobjType::HexenTfog);
+					mobj->z + TeleFogHeight, MobjType::HexenTfog);
 				S_StartMobjSound(fogMobj, SfxId::HexenTeleport);
 			}
 			newMobj->flags |= MobjFlag::Dropped; // Don't respawn

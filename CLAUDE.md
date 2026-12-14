@@ -34,7 +34,8 @@ Unless explicitly asked, do not switch to worktrees. If you really have to, paus
 
 ## Platform Independence
 Do not use platform-specific code.
-Our compiler-of-choice is CLang, for both Windows and Linux.
+Our compiler-of-choice is CLang, for both Windows and Linux, but the code must also build with GCC and MSVC.
+Keep compiler-specific code to a minimum: prefer standard C++ (standard attributes such as `[[noreturn]]`, `#pragma pack` for packing) over compiler extensions.
 
 ## Be explicit about integer size and signess.
 Use `int32_t` instead of `int`.

@@ -155,9 +155,9 @@ typedef struct timetable_s
 {
 	char map[16];
 
-	int kill[MAX_MAXPLAYERS];
-	int item[MAX_MAXPLAYERS];
-	int secret[MAX_MAXPLAYERS];
+	int kill[MaxMaxPlayers];
+	int item[MaxMaxPlayers];
+	int secret[MaxMaxPlayers];
 
 	int stat[std::to_underlying(TotalsDisplay::Max)];
 } timetable_t;

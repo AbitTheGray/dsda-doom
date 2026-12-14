@@ -1967,7 +1967,7 @@ static void M_DrawItem(const setup_menu_t* s, int y)
 		int offset = 0;
 
 		if((flags & SetupFlag::Center) != SetupFlag{})
-			offset = x - (BASE_WIDTH - w) / 2;
+			offset = x - (BaseWidth - w) / 2;
 		else if((flags & SetupFlag::LeftJustify) == SetupFlag{})
 			offset = w + 4;
 
@@ -2141,7 +2141,7 @@ static void M_DrawSetupStringCursor(int x, int y, char* text)
 	// Now draw the cursor
 	// proff 12/6/98: Drawing of cursor changed for hi-res
 	// e6y: wide-res
-	if(x + cursor_start + char_width < BASE_WIDTH)
+	if(x + cursor_start + char_width < BaseWidth)
 	{
 		int xx = x + cursor_start - 1, yy = y, ww = char_width, hh = 9;
 
@@ -2431,7 +2431,7 @@ static void M_GetTabLayout(const char** pages, int visible_tabs,
 	for(i = layout->start_i; i <= layout->end_i; i++)
 		layout->x += M_GetPixelWidth(pages[i]) + MenuTabGap;
 
-	layout->x = (BASE_WIDTH - layout->x + MenuTabGap) / 2;
+	layout->x = (BaseWidth - layout->x + MenuTabGap) / 2;
 }
 
 // Draws the name of each page. If there are more than m, uses a carousel
@@ -2451,7 +2451,7 @@ void M_DrawTabs(const char** pages, int m, int y)
 	if(layout.start_i > 0)
 		M_DrawString(x - M_GetPixelWidth("<-") - 2, y, cr_tab, "<-");
 	if(layout.end_i + 1 < layout.page_count)
-		M_DrawString(BASE_WIDTH - x + 2, y, cr_tab, "->");
+		M_DrawString(BaseWidth - x + 2, y, cr_tab, "->");
 
 	// Draw the page names
 	for(i = layout.start_i; i <= layout.end_i; i++)
@@ -6905,7 +6905,7 @@ static void M_WriteText(int x, int y, const char* string, ColorRange cm)
 		}
 
 		w = menu_font->font[c].width;
-		if(cx + w > BASE_WIDTH)
+		if(cx + w > BaseWidth)
 			break;
 		// proff/nicolas 09/20/98 -- changed for hi-res
 		// CPhipps - patch drawing updated

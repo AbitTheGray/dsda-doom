@@ -2011,7 +2011,7 @@ void P_ArchiveMisc()
 
 	if(map_format.hexen)
 	{
-		size = sizeof(*localQuakeHappening) * MAX_MAXPLAYERS;
+		size = sizeof(*localQuakeHappening) * MaxMaxPlayers;
 		P_SAVE_SIZE(localQuakeHappening, size);
 	}
 
@@ -2035,7 +2035,7 @@ void P_UnArchiveMisc()
 
 	if(map_format.hexen)
 	{
-		size = sizeof(*localQuakeHappening) * MAX_MAXPLAYERS;
+		size = sizeof(*localQuakeHappening) * MaxMaxPlayers;
 		P_LOAD_SIZE(localQuakeHappening, size);
 	}
 

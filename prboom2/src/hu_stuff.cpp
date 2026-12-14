@@ -48,7 +48,7 @@ typedef struct custom_message_s
 	const char* msg;
 } custom_message_t;
 
-static custom_message_t custom_message[MAX_MAXPLAYERS];
+static custom_message_t custom_message[MaxMaxPlayers];
 static custom_message_t* custom_message_p;
 
 //jff 2/16/98 status color change levels

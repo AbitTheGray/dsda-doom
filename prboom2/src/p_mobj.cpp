@@ -317,7 +317,7 @@ static void P_XYMovement(mobj_t* mo)
 						blockline &&
 						variable_friction &&
 						mo->z <= mo->floorz &&
-						P_GetFriction(mo, nullptr) > ORIG_FRICTION
+						P_GetFriction(mo, nullptr) > OriginalFriction
 					)
 				)
 			)
@@ -614,7 +614,7 @@ static void P_XYMovement(mobj_t* mo)
 		*
 		* Friction will have been adjusted by friction thinkers for
 		* icy or muddy floors. Otherwise it was never touched and
-		* remained set at ORIG_FRICTION
+		* remained set at OriginalFriction
 		*
 		* killough 8/28/98: removed inefficient thinker algorithm,
 		* instead using touching_sectorlist in P_GetFriction() to
@@ -633,27 +633,27 @@ static void P_XYMovement(mobj_t* mo)
 			if((mo->flags2 & MobjFlag2::Fly) != MobjFlag2{} && !(mo->z <= mo->floorz)
 				&& (mo->flags2 & MobjFlag2::OnMobj) == MobjFlag2{})
 			{
-				mo->momx = FixedMul(mo->momx, FRICTION_FLY);
-				mo->momy = FixedMul(mo->momy, FRICTION_FLY);
+				mo->momx = FixedMul(mo->momx, FrictionFly);
+				mo->momy = FixedMul(mo->momy, FrictionFly);
 			}
 			else if(
 				hexen ? P_GetThingFloorType(mo) == FloorType::Ice : heretic ? special == 15 : false
 			)
 			{
-				mo->momx = FixedMul(mo->momx, FRICTION_LOW);
-				mo->momy = FixedMul(mo->momy, FRICTION_LOW);
+				mo->momx = FixedMul(mo->momx, FrictionLow);
+				mo->momy = FixedMul(mo->momy, FrictionLow);
 			}
 			else
 			{
 				// phares 3/17/98
 				// Friction will have been adjusted by friction thinkers for icy
 				// or muddy floors. Otherwise it was never touched and
-				// remained set at ORIG_FRICTION
+				// remained set at OriginalFriction
 				mo->momx = FixedMul(mo->momx, mo->friction);
 				mo->momy = FixedMul(mo->momy, mo->friction);
 			}
 
-			mo->friction = ORIG_FRICTION; // reset to normal for next tic
+			mo->friction = OriginalFriction; // reset to normal for next tic
 		}
 		else if(compatibility_level <= CompLevel::Lxdoom1 && !prboom_comp[std::to_underlying(PrboomComp::PrboomFriction)].state)
 		{
@@ -664,8 +664,8 @@ static void P_XYMovement(mobj_t* mo)
 				// No. Use original friction. This allows you to not bob so much
 				// if you're on ice, but keeps enough momentum around to break free
 				// when you're mildly stuck in a wall.
-				mo->momx = FixedMul(mo->momx,ORIG_FRICTION);
-				mo->momy = FixedMul(mo->momy,ORIG_FRICTION);
+				mo->momx = FixedMul(mo->momx,OriginalFriction);
+				mo->momy = FixedMul(mo->momy,OriginalFriction);
 			}
 			else
 			{
@@ -673,7 +673,7 @@ static void P_XYMovement(mobj_t* mo)
 				mo->momx = FixedMul(mo->momx, mo->friction);
 				mo->momy = FixedMul(mo->momy, mo->friction);
 			}
-			mo->friction = ORIG_FRICTION; // reset to normal for next tic
+			mo->friction = OriginalFriction; // reset to normal for next tic
 		}
 		else
 		{
@@ -682,15 +682,15 @@ static void P_XYMovement(mobj_t* mo)
 			mo->momx = FixedMul(mo->momx, friction);
 			mo->momy = FixedMul(mo->momy, friction);
 
-			/* killough 10/98: Always decrease player bobbing by ORIG_FRICTION.
+			/* killough 10/98: Always decrease player bobbing by OriginalFriction.
 			* This prevents problems with bobbing on ice, where it was not being
 			* reduced fast enough, leading to all sorts of kludges being developed.
 			*/
 
 			if(player && player->mo == mo) /* Not voodoo dolls */
 			{
-				player->momx = FixedMul(player->momx, ORIG_FRICTION);
-				player->momy = FixedMul(player->momy, ORIG_FRICTION);
+				player->momx = FixedMul(player->momx, OriginalFriction);
+				player->momy = FixedMul(player->momy, OriginalFriction);
 			}
 		}
 	}
@@ -837,7 +837,7 @@ floater:
 	if(mo->player && (mo->flags & MobjFlag::Fly) != MobjFlag{} && (mo->z > mo->floorz))
 	{
 		mo->z += finesine[(FINEANGLES / 80 * gametic) & FINEMASK] / 8;
-		mo->momz = FixedMul(mo->momz, FRICTION_FLY);
+		mo->momz = FixedMul(mo->momz, FrictionFly);
 	}
 
 	if(mo->player && (mo->flags2 & MobjFlag2::Fly) != MobjFlag2{} && !(mo->z <= mo->floorz)
@@ -1674,7 +1674,7 @@ dboolean P_SpawnThing(short thing_id, mobj_t* source, int spawn_num,
 			{
 				mobj_t* fog_mobj;
 				fog_mobj = P_SpawnMobj(spawn_location->x, spawn_location->y,
-					spawn_location->z + TELEFOGHEIGHT, static_cast<MobjType>(g_mt_tfog));
+					spawn_location->z + TeleFogHeight, static_cast<MobjType>(g_mt_tfog));
 				S_StartMobjSound(fog_mobj, g_sfx_telept);
 			}
 			if(new_thing_id)
@@ -1842,7 +1842,7 @@ mobj_t* P_SpawnMobj(fixed_t x, fixed_t y, fixed_t z, MobjType type)
 	mobj->thinker.function = reinterpret_cast<think_t>(P_MobjThinker);
 
 	//e6y
-	mobj->friction = ORIG_FRICTION; // phares 3/17/98
+	mobj->friction = OriginalFriction; // phares 3/17/98
 	mobj->gravity = map_gravity;
 	mobj->alpha = 1.f;
 	mobj->index = -1;
@@ -2051,7 +2051,7 @@ void P_RespawnSpecials()
 //  between levels.
 //
 
-extern byte playernumtotrans[MAX_MAXPLAYERS];
+extern byte playernumtotrans[MaxMaxPlayers];
 
 void P_SpawnPlayer(int n, const mapthing_t* mthing)
 {
@@ -2383,10 +2383,10 @@ mobj_t* P_SpawnMapThing(const mapthing_t* mthing, int index)
 		switch(thingtype)
 		{
 			case 0:
-			case DEN_PLAYER5:
-			case DEN_PLAYER6:
-			case DEN_PLAYER7:
-			case DEN_PLAYER8:
+			case DoomEdNumPlayer5:
+			case DoomEdNumPlayer6:
+			case DoomEdNumPlayer7:
+			case DoomEdNumPlayer8:
 				return nullptr;
 		}
 	}
@@ -2888,7 +2888,7 @@ mobj_t* P_SpawnMissile(mobj_t* source, mobj_t* dest, MobjType type)
 		if(hexen)
 			z -= source->floorclip;
 		else if((source->flags2 & MobjFlag2::FeetAreClipped) != MobjFlag2{})
-			z -= FOOTCLIPSIZE;
+			z -= FootClipSize;
 	}
 
 	th = P_SpawnMobj(source->x, source->y, z, static_cast<MobjType>(type));
@@ -2973,7 +2973,7 @@ mobj_t* P_SpawnPlayerMissile(mobj_t* source, MobjType type)
 			}
 			else if((source->flags2 & MobjFlag2::FeetAreClipped) != MobjFlag2{})
 			{
-				z -= FOOTCLIPSIZE;
+				z -= FootClipSize;
 			}
 		}
 	}
@@ -3199,7 +3199,7 @@ mobj_t* P_SpawnMissileAngle(mobj_t* source, MobjType type, angle_t angle, fixed_
 	}
 	else if((source->flags2 & MobjFlag2::FeetAreClipped) != MobjFlag2{})
 	{
-		z -= FOOTCLIPSIZE;
+		z -= FootClipSize;
 	}
 
 	mo = P_SpawnMobj(source->x, source->y, z, static_cast<MobjType>(type));
@@ -3321,7 +3321,7 @@ mobj_t* P_SPMAngle(mobj_t* source, MobjType type, angle_t angle)
 	}
 	else if((source->flags2 & MobjFlag2::FeetAreClipped) != MobjFlag2{})
 	{
-		z -= FOOTCLIPSIZE;
+		z -= FootClipSize;
 	}
 	th = P_SpawnMobj(x, y, z, static_cast<MobjType>(type));
 	if(!hexen && th->info->seesound != SfxId::None)

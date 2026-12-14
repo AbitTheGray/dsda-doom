@@ -99,9 +99,9 @@ static int parSeconds;
 
 static int slaughterboy; // in DM, the player with the most kills
 
-static int killPercent[MAX_MAXPLAYERS];
-static int bonusPercent[MAX_MAXPLAYERS];
-static int secretPercent[MAX_MAXPLAYERS];
+static int killPercent[MaxMaxPlayers];
+static int bonusPercent[MaxMaxPlayers];
+static int secretPercent[MaxMaxPlayers];
 
 static int FontBNumbers[10];
 
@@ -109,9 +109,9 @@ static int FontBLump;
 static int patchFaceOkayBase;
 static int patchFaceDeadBase;
 
-static signed int totalFrags[MAX_MAXPLAYERS];
-static fixed_t dSlideX[MAX_MAXPLAYERS];
-static fixed_t dSlideY[MAX_MAXPLAYERS];
+static signed int totalFrags[MaxMaxPlayers];
+static fixed_t dSlideX[MaxMaxPlayers];
+static fixed_t dSlideY[MaxMaxPlayers];
 
 static const char* KillersText[] = {"K", "I", "L", "L", "E", "R", "S"};
 
@@ -365,9 +365,9 @@ void IN_InitStats()
 	else if(netgame && !deathmatch)
 	{
 		gametype = GameType::Cooperative;
-		memset(killPercent, 0, MAX_MAXPLAYERS * sizeof(int));
-		memset(bonusPercent, 0, MAX_MAXPLAYERS * sizeof(int));
-		memset(secretPercent, 0, MAX_MAXPLAYERS * sizeof(int));
+		memset(killPercent, 0, MaxMaxPlayers * sizeof(int));
+		memset(bonusPercent, 0, MaxMaxPlayers * sizeof(int));
+		memset(secretPercent, 0, MaxMaxPlayers * sizeof(int));
 		for(i = 0; i < g_maxplayers; i++)
 		{
 			if(playeringame[i])

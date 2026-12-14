@@ -15,6 +15,7 @@
 #include <limits.h>
 #include "m_swap.hpp"
 #include "doomtype.hpp"
+#include "m_fixed.hpp"
 
 // DOOM keyboard definition.
 // This is the stuff configured by Setup.Exe.
@@ -193,6 +194,66 @@ inline constexpr char ToChar(const KeyCode key)
 	return static_cast<char>(std::to_underlying(key));
 }
 
+// For resize of screen, at start of game.
+inline constexpr int32_t BaseWidth = 320;
+
+// It is educational but futile to change this
+//  scaling e.g. to 2. Drawing of status bar,
+//  menues etc. is tied to the scale implied
+//  by the graphics.
+inline constexpr double InverseAspectRatio = 0.625; /* 0.75, ideally */
+
+// The maximum number of players, multiplayer/networking.
+inline constexpr int32_t MaxMaxPlayers = 8;
+
+// killough 2/28/98: A ridiculously large number
+// of players, the most you'll ever need in a demo
+// or savegame. This is used to prevent problems, in
+// case more players in a game are supported later.
+inline constexpr int32_t FutureMaxPlayers = 32;
+
+// phares 5/14/98:
+// DOOM Editor Numbers (aka doomednum in mobj_t)
+inline constexpr int32_t DoomEdNumPlayer5 = 4001;
+inline constexpr int32_t DoomEdNumPlayer6 = 4002;
+inline constexpr int32_t DoomEdNumPlayer7 = 4003;
+inline constexpr int32_t DoomEdNumPlayer8 = 4004;
+
+// phares 3/20/98:
+//
+// Player friction is variable, based on controlling
+// linedefs. More friction can create mud, sludge,
+// magnetized floors, etc. Less friction can create ice.
+inline constexpr int32_t MoreFrictionMomentum = 15000; // mud factor based on momentum
+inline constexpr int32_t OriginalFriction = 0xE800;    // original value
+inline constexpr int32_t OriginalFrictionFactor = 2048; // original value
+inline constexpr int32_t FrictionFly = 0xeb00;
+
+// heretic
+inline constexpr int32_t FrictionLow = 0xf900;
+inline constexpr fixed_t TeleFogHeight = 32 * FRACUNIT;
+inline constexpr int32_t Ang1X = 0x01000000;
+inline constexpr fixed_t FootClipSize = 10 * FRACUNIT;
+
+inline constexpr int32_t ToCenter = -8;
+
+// TODO_HEXEN: BlinkThreshold is (4*35)
+inline constexpr int32_t BlinkThreshold = 4 * 32;
+
+inline constexpr int32_t MaxMana = 200;
+
+// hexen: the three pieces of each class's fourth weapon, collected in player_t::pieces.
+enum struct WeaponPiece : uint32_t
+{
+	Piece1 = Bit<uint32_t>(0u),
+	Piece2 = Bit<uint32_t>(1u),
+	Piece3 = Bit<uint32_t>(2u),
+	All = Piece1 | Piece2 | Piece3, // the weapon is assembled
+};
+ENUM_FLAGS_FUNC(WeaponPiece)
+
+inline constexpr int32_t MaxIntermissionMessageSize = 1024;
+
 // State updates, number of tics / second.
 inline constexpr int32_t TicRate = 35;
 
@@ -267,19 +328,6 @@ enum struct Language : int32_t
 	Unknown
 };
 
-//
-// For resize of screen, at start of game.
-//
-
-#define BASE_WIDTH 320
-
-// It is educational but futile to change this
-//  scaling e.g. to 2. Drawing of status bar,
-//  menues etc. is tied to the scale implied
-//  by the graphics.
-
-#define INV_ASPECT_RATIO   0.625 /* 0.75, ideally */
-
 // killough 2/8/98: MAX versions for maximum screen sizes
 // allows us to avoid the overhead of dynamic allocation
 // when multiple screen sizes are supported
@@ -301,23 +349,6 @@ extern int SCREENPITCH;
 extern int WIDE_SCREENWIDTH;
 extern int WIDE_SCREENHEIGHT;
 extern int SCREEN_320x200;
-
-// The maximum number of players, multiplayer/networking.
-#define MAX_MAXPLAYERS   8
-
-// killough 2/28/98: A ridiculously large number
-// of players, the most you'll ever need in a demo
-// or savegame. This is used to prevent problems, in
-// case more players in a game are supported later.
-#define FUTURE_MAXPLAYERS 32
-
-// phares 5/14/98:
-// DOOM Editor Numbers (aka doomednum in mobj_t)
-
-#define DEN_PLAYER5 4001
-#define DEN_PLAYER6 4002
-#define DEN_PLAYER7 4003
-#define DEN_PLAYER8 4004
 
 // The current state of the game: whether we are playing, gazing
 // at the intermission screen, the game final animation, or a demo.
@@ -467,28 +498,11 @@ enum struct PowerDuration : int32_t
 	Maulatortics = (25 * TicRate)
 };
 
-// phares 3/20/98:
-//
-// Player friction is variable, based on controlling
-// linedefs. More friction can create mud, sludge,
-// magnetized floors, etc. Less friction can create ice.
-
-#define MORE_FRICTION_MOMENTUM 15000       // mud factor based on momentum
-#define ORIG_FRICTION          0xE800      // original value
-#define ORIG_FRICTION_FACTOR   2048        // original value
-#define FRICTION_FLY           0xeb00
-
 extern dboolean started_demo;
 
 extern dboolean raven;
 
 // heretic
-
-#define FRICTION_LOW 0xf900
-#define TELEFOGHEIGHT (32*FRACUNIT)
-#define ANG1_X          0x01000000
-
-#define FOOTCLIPSIZE 10*FRACUNIT
 
 // Any floor type >= FLOOR_LIQUID will floorclip sprites (hexen)
 enum struct FloorType : int32_t
@@ -500,12 +514,6 @@ enum struct FloorType : int32_t
 	Lava,
 	Sludge
 };
-
-#define TOCENTER -8
-
-#define BLINKTHRESHOLD (4*32)
-
-// TODO_HEXEN: BLINKTHRESHOLD is (4*35)
 
 extern dboolean heretic;
 
@@ -531,12 +539,6 @@ enum struct PClass : int32_t
 };
 
 typedef AmmoType manatype_t;
-
-#define MAX_MANA 200
-
-#define WPIECE1 1
-#define WPIECE2 2
-#define WPIECE3 4
 
 enum struct SoundSequence : int32_t
 {
@@ -578,8 +580,6 @@ enum struct SeqType : int32_t
 	Metal2,
 	Numseq
 };
-
-#define MAX_INTRMSN_MESSAGE_SIZE 1024
 
 // Puzzle artifacts
 

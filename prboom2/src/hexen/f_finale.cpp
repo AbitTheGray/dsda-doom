@@ -268,7 +268,7 @@ void Hexen_F_Drawer()
 	}
 }
 
-extern char ClusterMessage[MAX_INTRMSN_MESSAGE_SIZE];
+extern char ClusterMessage[MaxIntermissionMessageSize];
 
 static char* GetFinaleText(int sequence)
 {
@@ -284,7 +284,7 @@ static char* GetFinaleText(int sequence)
 	msgLumpName = winMsgLumpNames[sequence];
 	msgLump = W_GetNumForName(msgLumpName);
 	msgSize = W_LumpLength(msgLump);
-	if(msgSize >= MAX_INTRMSN_MESSAGE_SIZE)
+	if(msgSize >= MaxIntermissionMessageSize)
 	{
 		Log::Fatal("Finale message too long ({})", msgLumpName);
 	}

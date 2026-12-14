@@ -259,13 +259,13 @@ extern int gametic;
 extern dboolean realframe;
 
 // Bookkeeping on players - state.
-extern player_t players[MAX_MAXPLAYERS];
+extern player_t players[MaxMaxPlayers];
 extern int upmove;
 
 // Alive? Disconnected?
-extern dboolean playeringame[MAX_MAXPLAYERS];
+extern dboolean playeringame[MaxMaxPlayers];
 
-extern PClass PlayerClass[MAX_MAXPLAYERS];
+extern PClass PlayerClass[MaxMaxPlayers];
 
 extern mapthing_t* deathmatchstarts; // killough
 extern size_t num_deathmatchstarts;  // killough
@@ -274,7 +274,7 @@ extern mapthing_t* deathmatch_p;
 
 // Player spawn spots.
 #define MAX_PLAYER_STARTS 8
-extern mapthing_t playerstarts[MAX_PLAYER_STARTS][MAX_MAXPLAYERS];
+extern mapthing_t playerstarts[MAX_PLAYER_STARTS][MaxMaxPlayers];
 
 // Intermission stats.
 // Parameters for world map / intermission.

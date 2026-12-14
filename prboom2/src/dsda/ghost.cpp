@@ -284,7 +284,7 @@ void dsda_SpawnGhost()
 		mobj->PrevY = mobj->y;
 		mobj->PrevZ = mobj->z;
 
-		mobj->friction = ORIG_FRICTION;
+		mobj->friction = OriginalFriction;
 		mobj->index = -1;
 
 		dsda_ghost_import.ghosts[ghost_i].mobj = mobj;

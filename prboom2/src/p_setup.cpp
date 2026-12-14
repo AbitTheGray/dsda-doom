@@ -181,7 +181,7 @@ mapthing_t* deathmatchstarts; // killough
 size_t num_deathmatchstarts;  // killough
 
 mapthing_t* deathmatch_p;
-mapthing_t playerstarts[MAX_PLAYER_STARTS][MAX_MAXPLAYERS];
+mapthing_t playerstarts[MAX_PLAYER_STARTS][MaxMaxPlayers];
 
 static int current_episode = -1;
 static int current_map = -1;
@@ -771,8 +771,8 @@ static void P_InitializeSectorDefaults(sector_t* ss)
 	ss->seqType = SeqType::Stone; // default seqType
 
 	// killough 8/28/98: initialize all sectors to normal friction
-	ss->friction = ORIG_FRICTION;
-	ss->movefactor = ORIG_FRICTION_FACTOR;
+	ss->friction = OriginalFriction;
+	ss->movefactor = OriginalFrictionFactor;
 
 	// zdoom
 	ss->gravity = FRACUNIT;

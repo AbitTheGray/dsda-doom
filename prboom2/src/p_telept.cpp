@@ -648,7 +648,7 @@ dboolean P_Teleport(mobj_t* thing, fixed_t x, fixed_t y, angle_t angle, dboolean
 	// Spawn teleport fog at source and destination
 	if(useFog)
 	{
-		fogDelta = (thing->flags & MobjFlag::Missile) != MobjFlag{} ? 0 : TELEFOGHEIGHT;
+		fogDelta = (thing->flags & MobjFlag::Missile) != MobjFlag{} ? 0 : TeleFogHeight;
 		fog = P_SpawnMobj(oldx, oldy, oldz + fogDelta, static_cast<MobjType>(g_mt_tfog));
 		S_StartMobjSound(fog, g_sfx_telept);
 		an = angle >> ANGLETOFINESHIFT;

@@ -598,7 +598,7 @@ extern "C" dboolean A_LocalQuake(byte* args, mobj_t* actor)
 	return (success);
 }
 
-int localQuakeHappening[MAX_MAXPLAYERS];
+int localQuakeHappening[MaxMaxPlayers];
 
 extern "C" void A_Quake(mobj_t* actor)
 {

@@ -36,7 +36,7 @@
 #include "dsda/settings.hpp"
 #include "dsda/time.hpp"
 
-ticcmd_t local_cmds[MAX_MAXPLAYERS][BACKUPTICS];
+ticcmd_t local_cmds[MaxMaxPlayers][BACKUPTICS];
 int maketic;
 int solo_net = 0;
 

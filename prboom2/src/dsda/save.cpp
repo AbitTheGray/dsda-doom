@@ -69,7 +69,7 @@ static void dsda_ArchiveContext()
 	for(i = 0; i < g_maxplayers; ++i)
 		P_SAVE_BYTE(playeringame[i]);
 
-	for(; i < FUTURE_MAXPLAYERS; ++i)
+	for(; i < FutureMaxPlayers; ++i)
 		P_SAVE_BYTE(0);
 
 	P_SAVE_BYTE(idmusnum);
@@ -110,7 +110,7 @@ static void dsda_UnArchiveContext()
 
 	for(i = 0; i < g_maxplayers; ++i)
 		P_LOAD_BYTE(playeringame[i]);
-	save_p += FUTURE_MAXPLAYERS - g_maxplayers;
+	save_p += FutureMaxPlayers - g_maxplayers;
 
 	P_LOAD_BYTE(idmusnum);
 	if(idmusnum == 255)

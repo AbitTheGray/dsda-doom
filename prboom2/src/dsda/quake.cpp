@@ -13,7 +13,7 @@
 #include "dsda/global.hpp"
 
 // TODO: move here
-extern int localQuakeHappening[MAX_MAXPLAYERS];
+extern int localQuakeHappening[MaxMaxPlayers];
 
 // The unit of quake distance is 64 (2^6)
 #define DISTBITS 6

@@ -394,7 +394,7 @@ dboolean P_GivePower(player_t* player, PowerType power)
 		raven &&
 		tics[std::to_underlying(power)] > 1 &&
 		power != PowerType::IronFeet && power != PowerType::Minotaur &&
-		player->powers[std::to_underlying(power)] > BLINKTHRESHOLD
+		player->powers[std::to_underlying(power)] > BlinkThreshold
 	)
 		return false;
 
@@ -2460,7 +2460,7 @@ dboolean P_ChickenMorphPlayer(player_t* player)
 	angle = pmo->angle;
 	oldFlags2 = pmo->flags2;
 	P_SetMobjState(pmo, StateId::HereticFreetargmobj);
-	fog = P_SpawnMobj(x, y, z + TELEFOGHEIGHT, MobjType::HereticTfog);
+	fog = P_SpawnMobj(x, y, z + TeleFogHeight, MobjType::HereticTfog);
 	S_StartMobjSound(fog, SfxId::HereticTelept);
 	chicken = P_SpawnMobj(x, y, z, MobjType::HereticChicplayer);
 	chicken->special1.i = std::to_underlying(player->readyweapon);
@@ -2516,7 +2516,7 @@ dboolean P_ChickenMorph(mobj_t* actor)
 	ghost = actor->flags & MobjFlag::Shadow;
 	target = actor->target;
 	P_SetMobjState(actor, StateId::HereticFreetargmobj);
-	fog = P_SpawnMobj(x, y, z + TELEFOGHEIGHT, MobjType::HereticTfog);
+	fog = P_SpawnMobj(x, y, z + TeleFogHeight, MobjType::HereticTfog);
 	S_StartMobjSound(fog, SfxId::HereticTelept);
 	chicken = P_SpawnMobj(x, y, z, MobjType::HereticChicken);
 	chicken->special2.i = std::to_underlying(moType);
@@ -2787,7 +2787,7 @@ dboolean P_GiveMana(player_t* player, manatype_t mana, int count)
 	{
 		Log::Fatal("P_GiveMana: bad type {}", std::to_underlying(mana));
 	}
-	if(player->ammo[std::to_underlying(mana)] == MAX_MANA)
+	if(player->ammo[std::to_underlying(mana)] == MaxMana)
 	{
 		return (false);
 	}
@@ -2798,9 +2798,9 @@ dboolean P_GiveMana(player_t* player, manatype_t mana, int count)
 	prevMana = player->ammo[std::to_underlying(mana)];
 
 	player->ammo[std::to_underlying(mana)] += count;
-	if(player->ammo[std::to_underlying(mana)] > MAX_MANA)
+	if(player->ammo[std::to_underlying(mana)] > MaxMana)
 	{
-		player->ammo[std::to_underlying(mana)] = MAX_MANA;
+		player->ammo[std::to_underlying(mana)] = MaxMana;
 	}
 	if(player->pclass == PClass::Fighter && player->readyweapon == WeaponType::Second
 		&& mana == AmmoType::Mana1 && prevMana <= 0)
@@ -2964,7 +2964,7 @@ void TryPickupWeapon(player_t* player, PClass weaponClass,
 }
 
 static void TryPickupWeaponPiece(player_t* player, PClass matchClass,
-	int pieceValue, mobj_t* pieceMobj)
+	WeaponPiece pieceValue, mobj_t* pieceMobj)
 {
 	dboolean remove;
 	dboolean checkAssembled;
@@ -2982,12 +2982,13 @@ static void TryPickupWeaponPiece(player_t* player, PClass matchClass,
 		TXT_WRAITHVERGE_PIECE,
 		TXT_BLOODSCOURGE_PIECE
 	};
-	static int pieceValueTrans[] = {
-		0,                           // 0: never
-		WPIECE1 | WPIECE2 | WPIECE3, // WPIECE1 (1)
-		WPIECE2 | WPIECE3,           // WPIECE2 (2)
-		0,                           // 3: never
-		WPIECE3                      // WPIECE3 (4)
+	// coop: picking up a piece gives it and the pieces after it; indexed by the piece's value
+	static WeaponPiece pieceValueTrans[] = {
+		WeaponPiece{},                                 // 0: never
+		WeaponPiece::All,                              // Piece1 (1)
+		WeaponPiece::Piece2 | WeaponPiece::Piece3,     // Piece2 (2)
+		WeaponPiece{},                                 // 3: never
+		WeaponPiece::Piece3                            // Piece3 (4)
 	};
 
 	remove = true;
@@ -3013,12 +3014,12 @@ static void TryPickupWeaponPiece(player_t* player, PClass matchClass,
 	else if(netgame && !deathmatch)
 	{
 		// Cooperative net-game
-		if(player->pieces & pieceValue)
+		if((player->pieces & pieceValue) != WeaponPiece{})
 		{
 			// Already has the piece
 			return;
 		}
-		pieceValue = pieceValueTrans[pieceValue];
+		pieceValue = pieceValueTrans[std::to_underlying(pieceValue)];
 		P_GiveMana(player, AmmoType::Mana1, 20);
 		P_GiveMana(player, AmmoType::Mana2, 20);
 		remove = false;
@@ -3028,7 +3029,7 @@ static void TryPickupWeaponPiece(player_t* player, PClass matchClass,
 		// Deathmatch or single player game
 		gaveMana = P_GiveMana(player, AmmoType::Mana1, 20) +
 			P_GiveMana(player, AmmoType::Mana2, 20);
-		if(player->pieces & pieceValue)
+		if((player->pieces & pieceValue) != WeaponPiece{})
 		{
 			// Already has the piece, check if mana needed
 			if(!gaveMana)
@@ -3067,7 +3068,7 @@ static void TryPickupWeaponPiece(player_t* player, PClass matchClass,
 	if(checkAssembled)
 	{
 		player->pieces |= pieceValue;
-		if(player->pieces == (WPIECE1 | WPIECE2 | WPIECE3))
+		if(player->pieces == WeaponPiece::All)
 		{
 			gaveWeapon = true;
 			player->weaponowned[std::to_underlying(WeaponType::Fourth)] = true;
@@ -3466,31 +3467,31 @@ static void Hexen_P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 
 		// Fourth Weapon Pieces
 		case SpriteId::HexenWfr1:
-			TryPickupWeaponPiece(player, PClass::Fighter, WPIECE1, special);
+			TryPickupWeaponPiece(player, PClass::Fighter, WeaponPiece::Piece1, special);
 			return;
 		case SpriteId::HexenWfr2:
-			TryPickupWeaponPiece(player, PClass::Fighter, WPIECE2, special);
+			TryPickupWeaponPiece(player, PClass::Fighter, WeaponPiece::Piece2, special);
 			return;
 		case SpriteId::HexenWfr3:
-			TryPickupWeaponPiece(player, PClass::Fighter, WPIECE3, special);
+			TryPickupWeaponPiece(player, PClass::Fighter, WeaponPiece::Piece3, special);
 			return;
 		case SpriteId::HexenWch1:
-			TryPickupWeaponPiece(player, PClass::Cleric, WPIECE1, special);
+			TryPickupWeaponPiece(player, PClass::Cleric, WeaponPiece::Piece1, special);
 			return;
 		case SpriteId::HexenWch2:
-			TryPickupWeaponPiece(player, PClass::Cleric, WPIECE2, special);
+			TryPickupWeaponPiece(player, PClass::Cleric, WeaponPiece::Piece2, special);
 			return;
 		case SpriteId::HexenWch3:
-			TryPickupWeaponPiece(player, PClass::Cleric, WPIECE3, special);
+			TryPickupWeaponPiece(player, PClass::Cleric, WeaponPiece::Piece3, special);
 			return;
 		case SpriteId::HexenWms1:
-			TryPickupWeaponPiece(player, PClass::Mage, WPIECE1, special);
+			TryPickupWeaponPiece(player, PClass::Mage, WeaponPiece::Piece1, special);
 			return;
 		case SpriteId::HexenWms2:
-			TryPickupWeaponPiece(player, PClass::Mage, WPIECE2, special);
+			TryPickupWeaponPiece(player, PClass::Mage, WeaponPiece::Piece2, special);
 			return;
 		case SpriteId::HexenWms3:
-			TryPickupWeaponPiece(player, PClass::Mage, WPIECE3, special);
+			TryPickupWeaponPiece(player, PClass::Mage, WeaponPiece::Piece3, special);
 			return;
 
 		default:
@@ -3580,7 +3581,7 @@ dboolean P_MorphPlayer(player_t* player)
 	angle = pmo->angle;
 	oldFlags2 = pmo->flags2;
 	P_SetMobjState(pmo, StateId::HexenFreetargmobj);
-	fog = P_SpawnMobj(x, y, z + TELEFOGHEIGHT, MobjType::HexenTfog);
+	fog = P_SpawnMobj(x, y, z + TeleFogHeight, MobjType::HexenTfog);
 	S_StartMobjSound(fog, SfxId::HexenTeleport);
 	beastMo = P_SpawnMobj(x, y, z, MobjType::HexenPigplayer);
 	beastMo->special1.i = std::to_underlying(player->readyweapon);
@@ -3633,7 +3634,7 @@ static dboolean P_MorphMonster(mobj_t* actor)
 	z = oldMonster.z;
 	map_format.remove_mobj_thing_id(actor);
 	P_SetMobjState(actor, StateId::HexenFreetargmobj);
-	fog = P_SpawnMobj(x, y, z + TELEFOGHEIGHT, MobjType::HexenTfog);
+	fog = P_SpawnMobj(x, y, z + TeleFogHeight, MobjType::HexenTfog);
 	S_StartMobjSound(fog, SfxId::HexenTeleport);
 	monster = P_SpawnMobj(x, y, z, MobjType::HexenPig);
 	monster->special2.i = std::to_underlying(moType);

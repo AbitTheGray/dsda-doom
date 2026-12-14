@@ -1668,7 +1668,7 @@ static void HandleClass()
 		player_class = std::to_underlying(PClass::Fighter);
 
 	PlayerClass[0] = static_cast<PClass>(player_class);
-	for(p = 1; p < MAX_MAXPLAYERS; p++)
+	for(p = 1; p < MaxMaxPlayers; p++)
 		PlayerClass[p] = PClass::Fighter;
 
 	randomclass = dsda_Flag(ArgId::Randclass);

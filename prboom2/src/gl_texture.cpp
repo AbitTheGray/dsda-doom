@@ -190,7 +190,7 @@ static GLTexture* gld_AddNewGLTexItem(int num, int count, GLTexture*** items)
 
 		{
 			GLTexture* texture = (*items)[num];
-			int dims[3] = {(std::to_underlying(ColorRange::Limit) + MAX_MAXPLAYERS), (PLAYERCOLORMAP_COUNT), numcolormaps};
+			int dims[3] = {(std::to_underlying(ColorRange::Limit) + MaxMaxPlayers), (PLAYERCOLORMAP_COUNT), numcolormaps};
 			texture->glTexExID = static_cast<decltype(texture->glTexExID)>(NewIntDynArray(3, dims));
 		}
 	}
@@ -1363,7 +1363,7 @@ static void gld_CleanTexItems(int count, GLTexture*** items)
 		if((*items)[i])
 		{
 			int cm, n;
-			for(j = 0; j < (std::to_underlying(ColorRange::Limit) + MAX_MAXPLAYERS); j++)
+			for(j = 0; j < (std::to_underlying(ColorRange::Limit) + MaxMaxPlayers); j++)
 			{
 				for(n = 0; n < PLAYERCOLORMAP_COUNT; n++)
 				{

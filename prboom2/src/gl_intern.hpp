@@ -107,7 +107,7 @@ typedef struct
 
 	//e6y: support for Boom colormaps
 	GLuint*** glTexExID;
-	unsigned int texflags[std::to_underlying(ColorRange::Limit) + MAX_MAXPLAYERS][PLAYERCOLORMAP_COUNT];
+	unsigned int texflags[std::to_underlying(ColorRange::Limit) + MaxMaxPlayers][PLAYERCOLORMAP_COUNT];
 	GLuint* texid_p;
 	unsigned int* texflags_p;
 

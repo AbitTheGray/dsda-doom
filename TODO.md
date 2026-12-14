@@ -39,6 +39,7 @@ Prove each batch with the stripped-object comparison; an inlined `std::array` in
 
 These still use clang's C99 designator extension (`[x] = ...`), because `EnumArray` / `DesignatedArray` do not fit them yet.
 Once they are gone, `-Wno-c99-designator` can be dropped from `cmake/DsdaTargetFeatures.cmake`.
+They also block GCC and MSVC: array designators are a Clang extension in C++ (MSVC rejects them, GCC only supports simple cases).
 
 - **`fake_contrast_list` in `m_menu.cpp`.** The menu takes it as a `nullptr`-terminated `const char**`, and the terminator sits past the enum's range.
 - **`doom_S_sfx` in `sounds.cpp`.** It would be an `EnumArray<sfxinfo_t, SfxId, SfxId::DoomCount>` (its `[500]`...`[699]` are `SfxId::Fre000`...`Fre199`), but `sfxinfo_t::link` is a raw pointer into the table itself (`dschgun` links to the pistol, and every `doom_disambiguated_sfx` entry links into it), which a constant initializer cannot form.
@@ -114,6 +115,7 @@ Batch 3 finished `p_enemy.cpp`, `hexen/in_lude.cpp` and `wi_stuff.cpp` (`WI_LONG
 Batch 4 converted `p_spec.hpp`: the generalized linedef masks and shifts are now `Gen<Category><Field>Mask`/`...Shift` (e.g. `GenFloorSpeedMask`), freeing the plain names for the motion constants (`FloorSpeed`, `CeilingSpeed`, ...); `MO_TELEPORTMAN` (unused, the teleport destination's doomednum) was dropped.
 Batch 5 converted `st_stuff.cpp`, `st_stuff.hpp` (`ST_*` -> `Status...`, e.g. `StatusAmmoX`, `StatusBarY`) and the `PLAYPAL` palette layout in `heretic/sb_bar.hpp` (`StartRedPalettes`, ...), which `st_stuff.cpp` had duplicated. Its 12 unused layout constants are kept for now, marked `[[maybe_unused]]`; `ST_TALLNUMWIDTH` (`tallnum[0]->width`, which never compiled since `tallnum` became a `patchnum_t` array) was dropped.
 Batch 6 converted the value constants of `m_menu.cpp` (layout, buffer sizes, the setup pages' columns such as `KB_X` -> `KeyBindingsX`); `KeyboardNavigation` (-1) is a sentinel in `menu_mouse_setup_scroll`, which otherwise holds a scroll position - a candidate for `std::optional<int32_t>` later. Its table-building macros followed: the setup entries are `constexpr` (`SetupTitle(...)`, `SetupNextPage(...)`, `SetupFinalEntry`, ...; no more C designator in `NEXT_PAGE`/`PREV_PAGE`), and the level-table macros are lambdas inside `M_BuildLevelTable` (`forEachMapRow(...)`, `insertColumn(...)`, ...). The `*_template` copies next to them could now use the `constexpr` entries directly.
+Batch 8 converted the values of `doomdef.hpp` (`MaxMaxPlayers`, `OriginalFriction`, `TeleFogHeight`, ...; it now includes `m_fixed.hpp`), and Hexen's weapon pieces became the flags enum `WeaponPiece` (`player_t::pieces` is typed with it, still 4 bytes). The `TXT_ARTIPUZZ*` puzzle item names stay for the strings design.
 Batch 2 also compared the disassembly (`objdump -dr`) of the changed object files before and after: identical, which proves the untested layout constants too.
 `objdump -d` covers only code: a constant used in a static table initializer (as batch 1's `heretic/info.cpp` and `d_items.cpp`) lands in a data section, so for those also compare the data (e.g. `objdump -s -j .data -j .rodata`).
 
@@ -249,3 +251,16 @@ For later (found while testing the level-table rewrite in a scratch harness).
 `M_ResetLevelTable` (`m_menu.cpp`) allocates each level-table page once, sized from `wad_stats.map_count` at that time, and on every later call clears it with `memset` using the size computed from the current `map_count`.
 That is safe today only because `map_count` is set once, when the WAD statistics are loaded at startup (`dsda_InitWadStats`); if it ever grew during a session, the `memset` would write past the end of the pages.
 When the level table moves to C++ containers (see "C arrays"), size the pages together with what is cleared - e.g. a `std::vector<setup_menu_t>` per page, resized on reset.
+
+## Replace `__attribute__` with standard attributes
+
+For later. The code must build with Clang, GCC and MSVC with as little compiler-specific code as possible (see `CLAUDE.md`).
+`doomdef.hpp` keeps `#define __attribute__(x)` for compilers that are neither GCC nor Clang; `doomtype.hpp` defines `NORETURN`, `CONSTFUNC`, `PUREFUNC`, `PACKEDATTR`, `INLINE`, and `xs_Float.hpp` `finline`.
+- **`noreturn`** (`NORETURN`, `NORETURNC11`, 1 use: `I_SafeExit`): `[[noreturn]]`.
+- **`packed`** (`PACKEDATTR`, ~30 structs: WAD map lumps, GL vertices, MIDI and ACS headers, switch and animation lumps): `#pragma pack(push, 1)` / `#pragma pack(pop)`, which all three compilers support (the MSVC branches already use it). Long term: read file data field by field instead of copying it into packed structs.
+- **`const` / `pure`** (`CONSTFUNC`, `PUREFUNC`, ~35 functions): no standard attribute. Keep the intent as a comment on the function (`// pure: ...`), and where possible make the function `constexpr` or `inline` in a header, so the compiler sees the body and infers it at every call site (the `m_fixed.hpp` math functions already are `inline`; the geometry functions in `p_maputl.cpp` and `r_main.cpp` and the small `P_*Active` / `P_*Secret` sector tests are candidates). Link-time optimisation would give the same across files without code changes.
+  The attributes do matter: building without them changes 22 object files (callers of `P_AproxDistance`, `P_*PointOnLineSide`, `P_BoxOnLineSide`, `R_TextureNumForName`, ...), so measure with a timedemo when converting.
+  Three of them are not pure (see `Compatibility.md`): they get no "pure" comment.
+- **`always_inline` / `__forceinline`** (`finline`, `INLINE`): plain `inline`.
+- **`format(printf, ...)`** (`PRINTF_ATTR` in `textscreen`, `dsda_String*F`): goes away with `std::format`, which checks format strings on all three compilers.
+Then the macros and the `__attribute__` fallback can go.

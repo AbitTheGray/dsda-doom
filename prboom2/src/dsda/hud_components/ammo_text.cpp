@@ -67,7 +67,7 @@ static void dsda_UpdateComponentText(char* str, size_t max_size, int i)
 	name = component_config->ammo_name[i];
 	i = component_config->ammo_type[i];
 	current_ammo = player->ammo[i];
-	max_ammo = hexen ? MAX_MANA : player->maxammo[i];
+	max_ammo = hexen ? MaxMana : player->maxammo[i];
 
 	if(local->show_names)
 		snprintf(

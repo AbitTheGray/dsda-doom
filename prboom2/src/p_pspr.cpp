@@ -1795,7 +1795,7 @@ extern "C" void A_FireMacePL1B(player_t* player, pspdef_t* psp)
 	//   (pmo->flags2 & 1)
 	// Bit 0 is MobjFlag2::LoGrav.
 	ball = P_SpawnMobj(pmo->x, pmo->y, pmo->z + 28 * FRACUNIT
-		- FOOTCLIPSIZE * std::to_underlying(pmo->flags2 & MobjFlag2::LoGrav), MobjType::HereticMacefx2);
+		- FootClipSize * std::to_underlying(pmo->flags2 & MobjFlag2::LoGrav), MobjType::HereticMacefx2);
 
 	ball->momz = 2 * FRACUNIT + (dsda_PlayerLookDir(player) << (FRACBITS - 5));
 	angle = pmo->angle;
@@ -2122,7 +2122,7 @@ extern "C" void A_FireSkullRodPL2(player_t* player, pspdef_t* psp)
 
 extern "C" void A_SkullRodPL2Seek(mobj_t* actor)
 {
-	P_SeekerMissile(actor, &actor->special1.m, ANG1_X * 10, ANG1_X * 30, false);
+	P_SeekerMissile(actor, &actor->special1.m, Ang1X * 10, Ang1X * 30, false);
 }
 
 extern "C" void A_AddPlayerRain(mobj_t* actor)
@@ -2260,7 +2260,7 @@ extern "C" void A_PhoenixPuff(mobj_t* actor)
 	mobj_t* puff;
 	angle_t angle;
 
-	P_SeekerMissile(actor, &actor->special1.m, ANG1_X * 5, ANG1_X * 10, false);
+	P_SeekerMissile(actor, &actor->special1.m, Ang1X * 5, Ang1X * 10, false);
 	puff = P_SpawnMobj(actor->x, actor->y, actor->z, MobjType::HereticPhoenixpuff);
 	angle = actor->angle + ANG90;
 	angle >>= ANGLETOFINESHIFT;
@@ -2313,7 +2313,7 @@ extern "C" void A_FirePhoenixPL2(player_t* player, pspdef_t* psp)
 	z = pmo->z + 26 * FRACUNIT + dsda_PlayerSlope(player);
 	if((pmo->flags2 & MobjFlag2::FeetAreClipped) != MobjFlag2{})
 	{
-		z -= FOOTCLIPSIZE;
+		z -= FootClipSize;
 	}
 	slope = dsda_PlayerSlope(player) + (FRACUNIT / 10);
 	mo = P_SpawnMobj(x, y, z, MobjType::HereticPhoenixfx2);

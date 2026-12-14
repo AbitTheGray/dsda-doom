@@ -9,7 +9,7 @@ extern "C"
 {
 #endif
 
-extern int localQuakeHappening[MAX_MAXPLAYERS];
+extern int localQuakeHappening[MaxMaxPlayers];
 
 dboolean A_LocalQuake(byte* args, mobj_t* victim);
 void P_SpawnDirt(mobj_t* actor, fixed_t radius);

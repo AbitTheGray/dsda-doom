@@ -330,8 +330,8 @@ static dboolean console_PlayerGiveAmmo(const char* command, const char* args)
 		if(hexen)
 		{
 			target_player.ammo[ammo] += amount;
-			if(target_player.ammo[ammo] > MAX_MANA)
-				target_player.ammo[ammo] = MAX_MANA;
+			if(target_player.ammo[ammo] > MaxMana)
+				target_player.ammo[ammo] = MaxMana;
 		}
 		else
 		{
@@ -348,7 +348,7 @@ static dboolean console_PlayerGiveAmmo(const char* command, const char* args)
 			return false;
 
 		if(hexen)
-			target_player.ammo[ammo] = MAX_MANA;
+			target_player.ammo[ammo] = MaxMana;
 		else
 			target_player.ammo[ammo] = target_player.maxammo[ammo];
 
@@ -371,8 +371,8 @@ static dboolean console_PlayerSetAmmo(const char* command, const char* args)
 		if(hexen)
 		{
 			target_player.ammo[ammo] = amount;
-			if(target_player.ammo[ammo] > MAX_MANA)
-				target_player.ammo[ammo] = MAX_MANA;
+			if(target_player.ammo[ammo] > MaxMana)
+				target_player.ammo[ammo] = MaxMana;
 		}
 		else
 		{

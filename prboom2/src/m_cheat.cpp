@@ -382,7 +382,7 @@ static void cheat_fa()
 		}
 		for(i = 0; i < std::to_underlying(AmmoType::ManaCount); i++)
 		{
-			plyr->ammo[i] = MAX_MANA;
+			plyr->ammo[i] = MaxMana;
 		}
 	}
 	else

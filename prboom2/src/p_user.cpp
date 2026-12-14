@@ -213,7 +213,7 @@ void P_CalcHeight(player_t* player)
 	if(!prboom_comp[std::to_underlying(PrboomComp::PrboomFriction)].state &&
 		compatibility_level >= CompLevel::Boom202 &&
 		compatibility_level <= CompLevel::Lxdoom1 &&
-		player->mo->friction > ORIG_FRICTION) // ice?
+		player->mo->friction > OriginalFriction) // ice?
 	{
 		if(player->bob > (MAXBOB >> 2))
 			player->bob = MAXBOB >> 2;
@@ -291,7 +291,7 @@ void P_CalcHeight(player_t* player)
 		if(player->mo->floorclip)
 			player->viewz -= player->mo->floorclip;
 		else if((player->mo->flags2 & MobjFlag2::FeetAreClipped) != MobjFlag2{})
-			player->viewz -= FOOTCLIPSIZE;
+			player->viewz -= FootClipSize;
 	}
 
 	if(player->viewz > player->mo->ceilingz - 4 * FRACUNIT)
@@ -372,7 +372,7 @@ void P_MovePlayer(player_t* player)
 			// On ice, make it depend on effort.
 
 			int bobfactor =
-				friction < ORIG_FRICTION ? movefactor : ORIG_FRICTION_FACTOR;
+				friction < OriginalFriction ? movefactor : OriginalFrictionFactor;
 
 			if(map_format.zdoom && !movefactor)
 				bobfactor = movefactor;
@@ -1061,7 +1061,7 @@ void P_PlayerThink(player_t* player)
 	{
 		if(!hexen && player->powers[std::to_underlying(PowerType::Invulnerability)])
 		{
-			if(player->powers[std::to_underlying(PowerType::Invulnerability)] > BLINKTHRESHOLD
+			if(player->powers[std::to_underlying(PowerType::Invulnerability)] > BlinkThreshold
 				|| (player->powers[std::to_underlying(PowerType::Invulnerability)] & 8))
 			{
 				player->fixedcolormap = INVERSECOLORMAP;
@@ -1073,7 +1073,7 @@ void P_PlayerThink(player_t* player)
 		}
 		else if(player->powers[std::to_underlying(PowerType::Infrared)])
 		{
-			if(player->powers[std::to_underlying(PowerType::Infrared)] <= BLINKTHRESHOLD)
+			if(player->powers[std::to_underlying(PowerType::Infrared)] <= BlinkThreshold)
 			{
 				if(player->powers[std::to_underlying(PowerType::Infrared)] & 8)
 				{
@@ -1198,7 +1198,7 @@ dboolean P_UndoPlayerChicken(player_t* player)
 	player->mo = mo;
 	angle >>= ANGLETOFINESHIFT;
 	fog = P_SpawnMobj(x + 20 * finecosine[angle],
-		y + 20 * finesine[angle], z + TELEFOGHEIGHT, MobjType::HereticTfog);
+		y + 20 * finesine[angle], z + TeleFogHeight, MobjType::HereticTfog);
 	S_StartMobjSound(fog, SfxId::HereticTelept);
 	P_PostChickenWeapon(player, weapon);
 	return (true);
@@ -1531,7 +1531,7 @@ void Raven_P_MovePlayer(player_t* player)
 	}
 	if(look)
 	{
-		if(look == TOCENTER)
+		if(look == ToCenter)
 		{
 			player->centering = true;
 		}
@@ -1567,7 +1567,7 @@ void Raven_P_MovePlayer(player_t* player)
 	}
 	if(fly && player->powers[std::to_underlying(PowerType::Flight)])
 	{
-		if(fly != TOCENTER)
+		if(fly != ToCenter)
 		{
 			player->flyheight = fly * 2;
 			if((player->mo->flags2 & MobjFlag2::Fly) == MobjFlag2{})
@@ -1925,7 +1925,7 @@ dboolean P_UndoPlayerMorph(player_t* player)
 	player->pclass = PlayerClass[playerNum];
 	angle >>= ANGLETOFINESHIFT;
 	fog = P_SpawnMobj(x + 20 * finecosine[angle],
-		y + 20 * finesine[angle], z + TELEFOGHEIGHT, MobjType::HexenTfog);
+		y + 20 * finesine[angle], z + TeleFogHeight, MobjType::HexenTfog);
 	S_StartMobjSound(fog, SfxId::HexenTeleport);
 	P_PostMorphWeapon(player, weapon);
 	return (true);
@@ -2201,16 +2201,16 @@ static dboolean Hexen_P_UseArtifact(player_t* player, ArtiType arti)
 			}
 			break;
 		case ArtiType::HexenBoostmana:
-			if(!P_GiveMana(player, AmmoType::Mana1, MAX_MANA))
+			if(!P_GiveMana(player, AmmoType::Mana1, MaxMana))
 			{
-				if(!P_GiveMana(player, AmmoType::Mana2, MAX_MANA))
+				if(!P_GiveMana(player, AmmoType::Mana2, MaxMana))
 				{
 					return false;
 				}
 			}
 			else
 			{
-				P_GiveMana(player, AmmoType::Mana2, MAX_MANA);
+				P_GiveMana(player, AmmoType::Mana2, MaxMana);
 			}
 			break;
 		case ArtiType::HexenBoostarmor:

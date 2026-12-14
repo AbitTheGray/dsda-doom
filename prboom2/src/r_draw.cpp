@@ -342,7 +342,7 @@ void R_SetDefaultDrawColumnVars(draw_column_vars_t* dcvars)
 // Could be read from a lump instead.
 //
 
-byte playernumtotrans[MAX_MAXPLAYERS];
+byte playernumtotrans[MaxMaxPlayers];
 
 // HERETIC_TODO: player colors
 const byte player_colors[] = {0x70, 0x60, 0x40, 0x20};

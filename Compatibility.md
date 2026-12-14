@@ -155,3 +155,15 @@ Here it is the function `StatusTallNumWidth()` reading `tallnum[0].width`, still
 Upstream could fix or drop the macro.
 
 Code: `prboom2/src/st_stuff.cpp`.
+
+## Three functions marked "pure" have side effects
+
+`PUREFUNC` (`__attribute__((pure))`, `doomtype.hpp`) promises the compiler that a function only reads memory and has no other effect, so it may merge repeated calls or drop a call whose result is unused. Three of the functions marked so do have effects:
+- `R_TextureNumForName` (`r_data.cpp`) stops the game with `Log::Fatal` when the texture does not exist;
+- `R_SafeTextureNumForName` (`r_data.cpp`) writes a debug log line for a missing texture;
+- `P_FindDoomedNum` (`p_mobj.cpp`) allocates and fills its hash table on the first call.
+The other functions marked `PUREFUNC` or `CONSTFUNC` are pure. The promise matters: building without these attributes changes the code of 22 object files.
+In practice the three are harmless - their results are always used, and the effects are an error exit, a log line and a one-time setup - so they are kept for now. When the attributes become comments (see `TODO.md`), these three do not get the "pure" note.
+Upstream could remove `PUREFUNC` from them.
+
+Code: `prboom2/src/r_data.cpp`, `prboom2/src/p_mobj.cpp`.

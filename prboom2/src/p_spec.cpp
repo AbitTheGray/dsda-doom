@@ -3384,7 +3384,7 @@ extern "C" void P_SpawnZDoomSectorSpecial(sector_t* sector, int i)
 			sector->special = 0;
 			break;
 		case ZDoomSectorSpecial::DFrictionLow:
-			sector->friction = FRICTION_LOW;
+			sector->friction = FrictionLow;
 			sector->movefactor = 0x269;
 			sector->flags |= SectorFlag::Friction;
 			break;
@@ -4062,7 +4062,7 @@ void T_Friction(friction_t* f)
 
 	// Assign the friction value to players on the floor, non-floating,
 	// and clipped. Normally the object's friction value is kept at
-	// ORIG_FRICTION and this thinker changes it for icy or muddy floors.
+	// OriginalFriction and this thinker changes it for icy or muddy floors.
 
 	// In Phase II, you can apply friction to Things other than players.
 
@@ -4078,7 +4078,7 @@ void T_Friction(friction_t* f)
 			(thing->flags & (MobjFlag::NoGravity | MobjFlag::NoClip)) == MobjFlag{} &&
 			thing->z <= sec->floorheight)
 		{
-			if((thing->friction == ORIG_FRICTION) || // normal friction?
+			if((thing->friction == OriginalFriction) || // normal friction?
 				(f->friction < thing->friction))
 			{
 				thing->friction = f->friction;
@@ -4150,7 +4150,7 @@ void P_ResolveFrictionFactor(fixed_t friction_factor, sector_t* sec)
 	else if(sec->friction < 0)
 		sec->friction = 0;
 
-	if(sec->friction > ORIG_FRICTION) // ice
+	if(sec->friction > OriginalFriction) // ice
 		sec->movefactor = ((0x10092 - sec->friction) * (0x70)) / 0x158;
 	else
 		sec->movefactor = ((sec->friction - 0xDB34) * (0xA)) / 0x80;
@@ -4172,7 +4172,7 @@ static void P_ApplySectorFriction(int tag, int value, int use_thinker)
 	// the move distance is multiplied by 'friction/0x10000', so a
 	// higher friction value actually means 'less friction'.
 
-	if(friction > ORIG_FRICTION) // ice
+	if(friction > OriginalFriction) // ice
 		movefactor = ((0x10092 - friction) * (0x70)) / 0x158;
 	else
 		movefactor = ((friction - 0xDB34) * (0xA)) / 0x80;

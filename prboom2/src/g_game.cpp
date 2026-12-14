@@ -148,9 +148,9 @@ dboolean nodrawers;  // for comparative timing purposes
 int starttime;       // for comparative timing purposes
 dboolean deathmatch; // only if started as net death
 dboolean netgame;    // only true if packets are broadcast
-dboolean playeringame[MAX_MAXPLAYERS];
-player_t players[MAX_MAXPLAYERS];
-PClass PlayerClass[MAX_MAXPLAYERS];
+dboolean playeringame[MaxMaxPlayers];
+player_t players[MaxMaxPlayers];
+PClass PlayerClass[MaxMaxPlayers];
 int upmove;
 int consoleplayer; // player taking events and displaying
 int displayplayer; // view being displayed
@@ -604,7 +604,7 @@ void G_BuildTiccmd(ticcmd_t* cmd)
 
 		if(dsda_InputActive(InputId::Lookcenter))
 		{
-			look = TOCENTER;
+			look = ToCenter;
 		}
 
 		// Fly up/down/drop keys
@@ -618,8 +618,8 @@ void G_BuildTiccmd(ticcmd_t* cmd)
 		}
 		if(dsda_InputActive(InputId::Flycenter))
 		{
-			flyheight = TOCENTER;
-			look = TOCENTER;
+			flyheight = ToCenter;
+			look = ToCenter;
 		}
 
 		// Use artifact key
@@ -1872,7 +1872,7 @@ void G_ChangedPlayerColour(int pn, int cl)
 void G_PlayerReborn(int player)
 {
 	player_t* p;
-	int frags[MAX_MAXPLAYERS];
+	int frags[MaxMaxPlayers];
 	int killcount;
 	int itemcount;
 	int secretcount;
@@ -1965,7 +1965,7 @@ static dboolean G_CheckSpot(int playernum, mapthing_t* mthing)
 		an = ((unsigned)ANG45 * (mthing->angle / 45)) >> ANGLETOFINESHIFT;
 
 		mo = P_SpawnMobj(x + 20 * finecosine[an], y + 20 * finesine[an],
-			sec->floorheight + TELEFOGHEIGHT, static_cast<MobjType>(g_mt_tfog));
+			sec->floorheight + TeleFogHeight, static_cast<MobjType>(g_mt_tfog));
 
 		if(players[consoleplayer].viewz != 1)
 			S_StartMobjSound(mo, g_sfx_telept); // don't start sound on first frame
@@ -2828,7 +2828,7 @@ void G_ReloadDefaults()
 	dsda_ClearPlaybackStream();
 
 	// killough 2/21/98:
-	memset(playeringame + 1, 0, sizeof(*playeringame) * (MAX_MAXPLAYERS - 1));
+	memset(playeringame + 1, 0, sizeof(*playeringame) * (MaxMaxPlayers - 1));
 
 	consoleplayer = 0;
 
@@ -3459,10 +3459,10 @@ void G_BeginRecording()
 			*demo_p++ = playeringame[i];
 
 		// killough 2/28/98:
-		// We always store at least FUTURE_MAXPLAYERS bytes in demo, to
+		// We always store at least FutureMaxPlayers bytes in demo, to
 		// support enhancements later w/o losing demo compatibility
 
-		for(; i < FUTURE_MAXPLAYERS; i++)
+		for(; i < FutureMaxPlayers; i++)
 			*demo_p++ = 0;
 
 		// FIXME } else if (compatibility_level >= boom_compatibility_compatibility) { //e6y
@@ -3506,10 +3506,10 @@ void G_BeginRecording()
 			*demo_p++ = playeringame[i];
 
 		// killough 2/28/98:
-		// We always store at least FUTURE_MAXPLAYERS bytes in demo, to
+		// We always store at least FutureMaxPlayers bytes in demo, to
 		// support enhancements later w/o losing demo compatibility
 
-		for(; i < FUTURE_MAXPLAYERS; i++)
+		for(; i < FutureMaxPlayers; i++)
 			*demo_p++ = 0;
 	}
 	else if(!raven)
@@ -3921,7 +3921,7 @@ const byte* G_ReadDemoHeaderEx(const byte* demo_p, size_t size, unsigned int par
 
 		for(i = 0; i < g_maxplayers; i++)
 			playeringame[i] = *demo_p++;
-		demo_p += FUTURE_MAXPLAYERS - g_maxplayers;
+		demo_p += FutureMaxPlayers - g_maxplayers;
 	}
 
 	{
@@ -4220,16 +4220,16 @@ void P_WalkTicker()
 		side = -MAXPLMOVE;
 
 	// moving forward
-	walkcamera.x += FixedMul((ORIG_FRICTION / 4) * forward,
+	walkcamera.x += FixedMul((OriginalFriction / 4) * forward,
 		finecosine[walkcamera.angle >> ANGLETOFINESHIFT]);
-	walkcamera.y += FixedMul((ORIG_FRICTION / 4) * forward,
+	walkcamera.y += FixedMul((OriginalFriction / 4) * forward,
 		finesine[walkcamera.angle >> ANGLETOFINESHIFT]);
 
 	// strafing
-	walkcamera.x += FixedMul((ORIG_FRICTION / 6) * side,
+	walkcamera.x += FixedMul((OriginalFriction / 6) * side,
 		finecosine[(walkcamera.angle -
 			ANG90) >> ANGLETOFINESHIFT]);
-	walkcamera.y += FixedMul((ORIG_FRICTION / 6) * side,
+	walkcamera.y += FixedMul((OriginalFriction / 6) * side,
 		finesine[(walkcamera.angle - ANG90) >> ANGLETOFINESHIFT]);
 
 	{
@@ -4399,7 +4399,7 @@ void Hexen_G_DoReborn(int playernum)
 	int i;
 	dboolean oldWeaponowned[std::to_underlying(WeaponType::HexenCount)];
 	dboolean oldKeys[std::to_underlying(Card::Count)];
-	int oldPieces;
+	WeaponPiece oldPieces;
 	dboolean foundSpot;
 	int bestWeapon;
 

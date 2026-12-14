@@ -428,7 +428,7 @@ static void StreamIn_mobj_t(mobj_t* str)
 		str->special_args[i] = SV_ReadLong();
 	}
 
-	str->friction = ORIG_FRICTION;
+	str->friction = OriginalFriction;
 	str->gravity = FRACUNIT;
 	str->alpha = 1.f;
 }
@@ -1936,7 +1936,7 @@ void SV_MapTeleport(int map, int position)
 	int i;
 	int j;
 	int key_i;
-	player_t playerBackup[MAX_MAXPLAYERS];
+	player_t playerBackup[MaxMaxPlayers];
 	mobj_t* targetPlayerMobj;
 	mobj_t* mobj;
 	int inventoryPtr;
@@ -1945,7 +1945,7 @@ void SV_MapTeleport(int map, int position)
 	dboolean playerWasReborn;
 	dboolean oldWeaponowned[std::to_underlying(WeaponType::HexenCount)];
 	int oldKeys[std::to_underlying(Card::Count)];
-	int oldPieces = 0;
+	WeaponPiece oldPieces{};
 	int bestWeapon;
 
 	memset(oldKeys, 0, sizeof(oldKeys));

@@ -196,7 +196,7 @@ typedef struct player_s
 	dboolean backpack;
 
 	// Frags, kills of other players.
-	int frags[MAX_MAXPLAYERS];
+	int frags[MaxMaxPlayers];
 	WeaponType readyweapon;
 
 	// Is wp_nochange if not changing.
@@ -280,7 +280,7 @@ typedef struct player_s
 	// hexen
 	PClass pclass; // player class type
 	int morphTics;   // player is a pig if > 0
-	int pieces;      // Fourth Weapon pieces
+	WeaponPiece pieces; // Fourth Weapon pieces
 	int ravenkeys;   // Track statusbar keys
 	short yellowMessage;
 	int poisoncount;         // screen flash for poison damage
@@ -335,7 +335,7 @@ typedef struct
 	// index of this player in game
 	int pnum;
 
-	wbplayerstruct_t plyr[MAX_MAXPLAYERS];
+	wbplayerstruct_t plyr[MaxMaxPlayers];
 
 	// CPhipps - total game time for completed levels so far
 	int totaltimes;
