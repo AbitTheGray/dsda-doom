@@ -112,6 +112,7 @@ The assert cannot see precedence: a body without outer parentheses (e.g. `KORAX_
 Done so far: `USE_*_AMMO_*` (`doomdef.hpp`, now `<Weapon>AmmoPerShot`/`<Weapon>AmmoPerShotLevel2`), `AMMO_*_WIMPY`/`_HEFTY` (`p_mobj.hpp`, `<Weapon>AmmoWimpy`/`<Weapon>AmmoHefty`), `SORCBALL_`/`SORC_DEFENSE_` (`p_enemy.cpp`), `STAIR_` (`p_floor.cpp`) and `CARRYFACTOR` (`p_spec.cpp`); the Sorcerer and Korax blocks (`p_enemy.cpp`), `TALLY_` (`hexen/in_lude.cpp`) and the stats-screen coordinates (`wi_stuff.cpp`, `NG_STATSX` is now the function `NetgameStatsX()`).
 Batch 3 finished `p_enemy.cpp`, `hexen/in_lude.cpp` and `wi_stuff.cpp` (`WI_LONGER_NOW_ENTERING` is now the function `LongerNowEntering()`, the alias `WI_endStats` a direct call).
 Batch 4 converted `p_spec.hpp`: the generalized linedef masks and shifts are now `Gen<Category><Field>Mask`/`...Shift` (e.g. `GenFloorSpeedMask`), freeing the plain names for the motion constants (`FloorSpeed`, `CeilingSpeed`, ...); `MO_TELEPORTMAN` (unused, the teleport destination's doomednum) was dropped.
+Batch 5 converted `st_stuff.cpp`, `st_stuff.hpp` (`ST_*` -> `Status...`, e.g. `StatusAmmoX`, `StatusBarY`) and the `PLAYPAL` palette layout in `heretic/sb_bar.hpp` (`StartRedPalettes`, ...), which `st_stuff.cpp` had duplicated. Its 12 unused layout constants are kept for now, marked `[[maybe_unused]]`; `ST_TALLNUMWIDTH` (`tallnum[0]->width`, which never compiled since `tallnum` became a `patchnum_t` array) was dropped.
 Batch 2 also compared the disassembly (`objdump -dr`) of the changed object files before and after: identical, which proves the untested layout constants too.
 `objdump -d` covers only code: a constant used in a static table initializer (as batch 1's `heretic/info.cpp` and `d_items.cpp`) lands in a data section, so for those also compare the data (e.g. `objdump -s -j .data -j .rodata`).
 
@@ -234,3 +235,9 @@ Boom's generalized line specials pack their options into `line->special`: the ra
 - **Extractor functions** (the `CLAUDE.md` rule for packed fields, as `HexenLineSpacIndex`): one per field returning its enum (`GenTrigger(special)`, `GenFloorSpeed(special)`, ...), or one decoder per category returning a small struct. The masks and shifts then become internal. About 100 use sites in `p_genlin.cpp`, `p_spec.cpp`, `p_switch.cpp` and `dsda/map_format.cpp`; `p_genlin.cpp` subtracts the base first, the others mask the raw special (the same result, because the fields sit below the base bits).
 - **Quirk:** the crusher branches in `p_spec.cpp` test `GenStairMonsterMask` where `p_switch.cpp` tests `GenCrusherMonsterMask`; both are 0x0020, so it works, but the decoder should use the crusher one.
 - `MaxButtons` (the `buttonlist` size) and `MaxAmbientSfx` are array sizes; see "C arrays".
+
+## Status bar face index
+
+For later (found while converting `st_stuff.cpp`).
+The status bar face is an index into the face patches, built from constants: `painLevel * StatusFaceStride + offset`, where the offset is a kind of face (straight 0...2, `StatusTurnOffset`, `StatusOuchOffset`, `StatusEvilGrinOffset`, `StatusRampageOffset`), plus `StatusGodFace` and `StatusDeadFace` after all pain levels.
+A typed helper - an `enum struct` for the face kind and `FaceIndex(painLevel, kind)` - would replace the arithmetic at the use sites in `ST_updateFaceWidget` and friends; the index itself stays an `int` (`st_faceindex`, also used for the face patch array).

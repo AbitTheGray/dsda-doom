@@ -78,7 +78,7 @@ static const byte* tempfuzzmap;
 //
 
 #define FUZZTABLE 50
-// proff 08/17/98: Changed for high-res
+// proff 08/17/98: Changed for high-res (was SCREENWIDTH)
 #define FUZZOFF 1
 
 static const int fuzzoffset_org[FUZZTABLE] = {

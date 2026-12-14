@@ -263,7 +263,7 @@ void STlib_updateMultIcon
 			h = mi->p[mi->oldinum].height;
 
 #ifdef RANGECHECK
-			if(y - ST_Y < 0)
+			if(y - StatusBarY < 0)
 				Log::Fatal("STlib_updateMultIcon: y - ST_Y < 0");
 #endif
 

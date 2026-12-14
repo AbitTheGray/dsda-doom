@@ -147,3 +147,11 @@ We keep this, as changing it would change behaviour under patches.
 Upstream could make the fire functions subtract `ammopershot`, as Doom's weapons do through `P_SubtractAmmo` for MBF21.
 
 Code: `Heretic_P_CheckAmmo` and the Heretic `A_Fire...` functions in `prboom2/src/p_pspr.cpp`; the patch is applied in `deh_procWeapon` (`prboom2/src/d_deh.cpp`).
+
+## `ST_TALLNUMWIDTH` could not compile
+
+`st_stuff.cpp` defined `#define ST_TALLNUMWIDTH (tallnum[0]->width)`, but `tallnum` is an array of `patchnum_t` structs (`static patchnum_t tallnum[10]`), so `->` is invalid; nothing used the macro, so no compiler ever saw it.
+Here it is the function `StatusTallNumWidth()` reading `tallnum[0].width`, still unused and marked `[[maybe_unused]]`. Behaviour is unchanged.
+Upstream could fix or drop the macro.
+
+Code: `prboom2/src/st_stuff.cpp`.

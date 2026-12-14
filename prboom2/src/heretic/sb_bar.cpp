@@ -633,34 +633,34 @@ void SB_PaletteFlash(dboolean forceChange)
 	{
 		palette = 0;
 		palette = (CPlayer->poisoncount + 7) >> 3;
-		if(palette >= NUMPOISONPALS)
+		if(palette >= NumPoisonPalettes)
 		{
-			palette = NUMPOISONPALS - 1;
+			palette = NumPoisonPalettes - 1;
 		}
-		palette += STARTPOISONPALS;
+		palette += StartPoisonPalettes;
 	}
 	else if(CPlayer->damagecount)
 	{
 		palette = (CPlayer->damagecount + 7) >> 3;
-		if(palette >= NUMREDPALS)
+		if(palette >= NumRedPalettes)
 		{
-			palette = NUMREDPALS - 1;
+			palette = NumRedPalettes - 1;
 		}
-		palette += STARTREDPALS;
+		palette += StartRedPalettes;
 	}
 	else if(CPlayer->bonuscount)
 	{
 		palette = (CPlayer->bonuscount + 7) >> 3;
-		if(palette >= NUMBONUSPALS)
+		if(palette >= NumBonusPalettes)
 		{
-			palette = NUMBONUSPALS - 1;
+			palette = NumBonusPalettes - 1;
 		}
-		palette += STARTBONUSPALS;
+		palette += StartBonusPalettes;
 	}
 	else if((CPlayer->mo->flags2 & MobjFlag2::IceDamage) != MobjFlag2{})
 	{
 		// Frozen player
-		palette = STARTICEPAL;
+		palette = StartIcePalette;
 	}
 	else
 	{

@@ -17,6 +17,12 @@ enum struct ColorRange : int32_t;
 #include "d_event.hpp"
 #include "r_defs.hpp"
 
+// Size and position of the status bar on the 320x200 screen.
+// proff 08/18/98: Changed for high-res
+inline constexpr int32_t StatusBarHeight = 32;
+inline constexpr int32_t StatusBarWidth = 320;
+inline constexpr int32_t StatusBarY = 200 - StatusBarHeight;
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -24,11 +30,6 @@ extern "C"
 
 // Size of statusbar.
 // Now sensitive for scaling.
-
-// proff 08/18/98: Changed for high-res
-#define ST_HEIGHT 32
-#define ST_WIDTH  320
-#define ST_Y      (200 - ST_HEIGHT)
 
 // e6y: wide-res
 extern int ST_SCALED_HEIGHT;

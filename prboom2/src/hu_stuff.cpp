@@ -267,7 +267,7 @@ void HU_DrawCrosshair()
 		}
 		else
 		{
-			st_height = (R_PartialView() ? ST_HEIGHT : 0);
+			st_height = (R_PartialView() ? StatusBarHeight : 0);
 			x = (320 - crosshair.w) / 2;
 			y = (200 - st_height - crosshair.h) / 2;
 		}

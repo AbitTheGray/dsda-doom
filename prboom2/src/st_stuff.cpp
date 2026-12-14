@@ -42,58 +42,47 @@ int ST_SCALED_WIDTH;
 int ST_SCALED_OFFSETX;
 
 // Palette indices.
-// For damage/bonus red-/gold-shifts
-#define STARTREDPALS            1
-#define STARTBONUSPALS          9
-#define NUMREDPALS              8
-#define NUMBONUSPALS            4
 // Radiation suit, green shift.
-#define RADIATIONPAL            13
+static constexpr int32_t RadiationPalette = 13;
 
 // Location of status bar
-#define ST_X                    0
-#define ST_X2                   104
+// proff 08/18/98: Changed for high-res - the positions below are relative to StatusBarX and StatusBarY;
+// before, they were absolute screen coordinates (e.g. 143 and 169 for the face background).
+static constexpr int32_t StatusBarX = 0;
+[[maybe_unused]] static constexpr int32_t StatusBarX2 = 104;
 
-// proff 08/18/98: Changed for high-res
-#define ST_FX                   (ST_X+143)
-#define ST_FY                   (ST_Y+1)
-
-// Should be set to patch width
-//  for tall numbers later on
-#define ST_TALLNUMWIDTH         (tallnum[0]->width)
+static constexpr int32_t StatusFaceBackgroundX = StatusBarX + 143;
+[[maybe_unused]] static constexpr int32_t StatusFaceBackgroundY = StatusBarY + 1;
 
 // Number of status faces.
-#define ST_NUMPAINFACES         5
-#define ST_NUMSTRAIGHTFACES     3
-#define ST_NUMTURNFACES         2
-#define ST_NUMSPECIALFACES      3
+static constexpr int32_t StatusNumPainFaces = 5;
+static constexpr int32_t StatusNumStraightFaces = 3;
+static constexpr int32_t StatusNumTurnFaces = 2;
+static constexpr int32_t StatusNumSpecialFaces = 3;
 
-#define ST_FACESTRIDE \
-          (ST_NUMSTRAIGHTFACES+ST_NUMTURNFACES+ST_NUMSPECIALFACES)
+static constexpr int32_t StatusFaceStride = StatusNumStraightFaces + StatusNumTurnFaces + StatusNumSpecialFaces;
 
-#define ST_NUMEXTRAFACES        2
+static constexpr int32_t StatusNumExtraFaces = 2;
 
-#define ST_NUMFACES \
-          (ST_FACESTRIDE*ST_NUMPAINFACES+ST_NUMEXTRAFACES)
+static constexpr int32_t StatusNumFaces = StatusFaceStride * StatusNumPainFaces + StatusNumExtraFaces;
 
-#define ST_TURNOFFSET           (ST_NUMSTRAIGHTFACES)
-#define ST_OUCHOFFSET           (ST_TURNOFFSET + ST_NUMTURNFACES)
-#define ST_EVILGRINOFFSET       (ST_OUCHOFFSET + 1)
-#define ST_RAMPAGEOFFSET        (ST_EVILGRINOFFSET + 1)
-#define ST_GODFACE              (ST_NUMPAINFACES*ST_FACESTRIDE)
-#define ST_DEADFACE             (ST_GODFACE+1)
+static constexpr int32_t StatusTurnOffset = StatusNumStraightFaces;
+static constexpr int32_t StatusOuchOffset = StatusTurnOffset + StatusNumTurnFaces;
+static constexpr int32_t StatusEvilGrinOffset = StatusOuchOffset + 1;
+static constexpr int32_t StatusRampageOffset = StatusEvilGrinOffset + 1;
+static constexpr int32_t StatusGodFace = StatusNumPainFaces * StatusFaceStride;
+static constexpr int32_t StatusDeadFace = StatusGodFace + 1;
 
-// proff 08/18/98: Changed for high-res
-#define ST_FACESX               (ST_X+143)
-#define ST_FACESY               (ST_Y)
+static constexpr int32_t StatusFacesX = StatusBarX + 143;
+static constexpr int32_t StatusFacesY = StatusBarY;
 
-#define ST_EVILGRINCOUNT        (2*TicRate)
-#define ST_STRAIGHTFACECOUNT    (TicRate/2)
-#define ST_TURNCOUNT            (1*TicRate)
-#define ST_OUCHCOUNT            (1*TicRate)
-#define ST_RAMPAGEDELAY         (2*TicRate)
+static constexpr int32_t StatusEvilGrinCount = 2 * TicRate;
+static constexpr int32_t StatusStraightFaceCount = TicRate / 2;
+static constexpr int32_t StatusTurnCount = 1 * TicRate;
+[[maybe_unused]] static constexpr int32_t StatusOuchCount = 1 * TicRate;
+static constexpr int32_t StatusRampageDelay = 2 * TicRate;
 
-#define ST_MUCHPAIN             20
+static constexpr int32_t StatusMuchPain = 20;
 
 // Location and size of statistics,
 //  justified according to widget type.
@@ -105,91 +94,75 @@ int ST_SCALED_OFFSETX;
 // I dunno, why don't you go and find out!!!  killough
 
 // AMMO number pos.
-#define ST_AMMOWIDTH            3
-// proff 08/18/98: Changed for high-res
-#define ST_AMMOX                (ST_X+44)
-#define ST_AMMOY                (ST_Y+3)
+static constexpr int32_t StatusAmmoWidth = 3;
+static constexpr int32_t StatusAmmoX = StatusBarX + 44;
+static constexpr int32_t StatusAmmoY = StatusBarY + 3;
 
 // HEALTH number pos.
-#define ST_HEALTHWIDTH          3
-// proff 08/18/98: Changed for high-res
-#define ST_HEALTHX              (ST_X+90)
-#define ST_HEALTHY              (ST_Y+3)
+[[maybe_unused]] static constexpr int32_t StatusHealthWidth = 3;
+static constexpr int32_t StatusHealthX = StatusBarX + 90;
+static constexpr int32_t StatusHealthY = StatusBarY + 3;
 
 // Weapon pos.
-// proff 08/18/98: Changed for high-res
-#define ST_ARMSX                (ST_X+111)
-#define ST_ARMSY                (ST_Y+4)
-#define ST_ARMSBGX              (ST_X+104)
-#define ST_ARMSBGY              (ST_Y)
-#define ST_ARMSXSPACE           12
-#define ST_ARMSYSPACE           10
+static constexpr int32_t StatusArmsX = StatusBarX + 111;
+static constexpr int32_t StatusArmsY = StatusBarY + 4;
+static constexpr int32_t StatusArmsBackgroundX = StatusBarX + 104;
+[[maybe_unused]] static constexpr int32_t StatusArmsBackgroundY = StatusBarY;
+static constexpr int32_t StatusArmsXSpace = 12;
+static constexpr int32_t StatusArmsYSpace = 10;
 
 // Frags pos.
-// proff 08/18/98: Changed for high-res
-#define ST_FRAGSX               (ST_X+138)
-#define ST_FRAGSY               (ST_Y+3)
-#define ST_FRAGSWIDTH           2
+static constexpr int32_t StatusFragsX = StatusBarX + 138;
+static constexpr int32_t StatusFragsY = StatusBarY + 3;
+static constexpr int32_t StatusFragsWidth = 2;
 
 // ARMOR number pos.
-#define ST_ARMORWIDTH           3
-// proff 08/18/98: Changed for high-res
-#define ST_ARMORX               (ST_X+221)
-#define ST_ARMORY               (ST_Y+3)
+[[maybe_unused]] static constexpr int32_t StatusArmorWidth = 3;
+static constexpr int32_t StatusArmorX = StatusBarX + 221;
+static constexpr int32_t StatusArmorY = StatusBarY + 3;
 
 // Key icon positions.
-#define ST_KEY0WIDTH            8
-#define ST_KEY0HEIGHT           5
-// proff 08/18/98: Changed for high-res
-#define ST_KEY0X                (ST_X+239)
-#define ST_KEY0Y                (ST_Y+3)
-#define ST_KEY1WIDTH            ST_KEY0WIDTH
-// proff 08/18/98: Changed for high-res
-#define ST_KEY1X                (ST_X+239)
-#define ST_KEY1Y                (ST_Y+13)
-#define ST_KEY2WIDTH            ST_KEY0WIDTH
-// proff 08/18/98: Changed for high-res
-#define ST_KEY2X                (ST_X+239)
-#define ST_KEY2Y                (ST_Y+23)
+[[maybe_unused]] static constexpr int32_t StatusKey0Width = 8;
+[[maybe_unused]] static constexpr int32_t StatusKey0Height = 5;
+static constexpr int32_t StatusKey0X = StatusBarX + 239;
+static constexpr int32_t StatusKey0Y = StatusBarY + 3;
+[[maybe_unused]] static constexpr int32_t StatusKey1Width = StatusKey0Width;
+static constexpr int32_t StatusKey1X = StatusBarX + 239;
+static constexpr int32_t StatusKey1Y = StatusBarY + 13;
+[[maybe_unused]] static constexpr int32_t StatusKey2Width = StatusKey0Width;
+static constexpr int32_t StatusKey2X = StatusBarX + 239;
+static constexpr int32_t StatusKey2Y = StatusBarY + 23;
 
 // Ammunition counter.
-#define ST_AMMO0WIDTH           3
-#define ST_AMMO0HEIGHT          6
-// proff 08/18/98: Changed for high-res
-#define ST_AMMO0X               (ST_X+288)
-#define ST_AMMO0Y               (ST_Y+5)
-#define ST_AMMO1WIDTH           ST_AMMO0WIDTH
-// proff 08/18/98: Changed for high-res
-#define ST_AMMO1X               (ST_X+288)
-#define ST_AMMO1Y               (ST_Y+11)
-#define ST_AMMO2WIDTH           ST_AMMO0WIDTH
-// proff 08/18/98: Changed for high-res
-#define ST_AMMO2X               (ST_X+288)
-#define ST_AMMO2Y               (ST_Y+23)
-#define ST_AMMO3WIDTH           ST_AMMO0WIDTH
-// proff 08/18/98: Changed for high-res
-#define ST_AMMO3X               (ST_X+288)
-#define ST_AMMO3Y               (ST_Y+17)
+static constexpr int32_t StatusAmmo0Width = 3;
+[[maybe_unused]] static constexpr int32_t StatusAmmo0Height = 6;
+static constexpr int32_t StatusAmmo0X = StatusBarX + 288;
+static constexpr int32_t StatusAmmo0Y = StatusBarY + 5;
+static constexpr int32_t StatusAmmo1Width = StatusAmmo0Width;
+static constexpr int32_t StatusAmmo1X = StatusBarX + 288;
+static constexpr int32_t StatusAmmo1Y = StatusBarY + 11;
+static constexpr int32_t StatusAmmo2Width = StatusAmmo0Width;
+static constexpr int32_t StatusAmmo2X = StatusBarX + 288;
+static constexpr int32_t StatusAmmo2Y = StatusBarY + 23;
+static constexpr int32_t StatusAmmo3Width = StatusAmmo0Width;
+static constexpr int32_t StatusAmmo3X = StatusBarX + 288;
+static constexpr int32_t StatusAmmo3Y = StatusBarY + 17;
 
 // Indicate maximum ammunition.
 // Only needed because backpack exists.
-#define ST_MAXAMMO0WIDTH        3
-#define ST_MAXAMMO0HEIGHT       5
-// proff 08/18/98: Changed for high-res
-#define ST_MAXAMMO0X            (ST_X+314)
-#define ST_MAXAMMO0Y            (ST_Y+5)
-#define ST_MAXAMMO1WIDTH        ST_MAXAMMO0WIDTH
-// proff 08/18/98: Changed for high-res
-#define ST_MAXAMMO1X            (ST_X+314)
-#define ST_MAXAMMO1Y            (ST_Y+11)
-#define ST_MAXAMMO2WIDTH        ST_MAXAMMO0WIDTH
-// proff 08/18/98: Changed for high-res
-#define ST_MAXAMMO2X            (ST_X+314)
-#define ST_MAXAMMO2Y            (ST_Y+23)
-#define ST_MAXAMMO3WIDTH        ST_MAXAMMO0WIDTH
-// proff 08/18/98: Changed for high-res
-#define ST_MAXAMMO3X            (ST_X+314)
-#define ST_MAXAMMO3Y            (ST_Y+17)
+static constexpr int32_t StatusMaxAmmo0Width = 3;
+[[maybe_unused]] static constexpr int32_t StatusMaxAmmo0Height = 5;
+static constexpr int32_t StatusMaxAmmo0X = StatusBarX + 314;
+static constexpr int32_t StatusMaxAmmo0Y = StatusBarY + 5;
+static constexpr int32_t StatusMaxAmmo1Width = StatusMaxAmmo0Width;
+static constexpr int32_t StatusMaxAmmo1X = StatusBarX + 314;
+static constexpr int32_t StatusMaxAmmo1Y = StatusBarY + 11;
+static constexpr int32_t StatusMaxAmmo2Width = StatusMaxAmmo0Width;
+static constexpr int32_t StatusMaxAmmo2X = StatusBarX + 314;
+static constexpr int32_t StatusMaxAmmo2Y = StatusBarY + 23;
+static constexpr int32_t StatusMaxAmmo3Width = StatusMaxAmmo0Width;
+static constexpr int32_t StatusMaxAmmo3X = StatusBarX + 314;
+static constexpr int32_t StatusMaxAmmo3Y = StatusBarY + 17;
 
 // killough 2/8/98: weapon info position macros UNUSED, removed here
 
@@ -222,6 +195,14 @@ static dboolean st_fragson;
 // 0-9, tall numbers
 static patchnum_t tallnum[10];
 
+// Should be set to patch width
+//  for tall numbers later on
+[[nodiscard]]
+[[maybe_unused]] static int32_t StatusTallNumWidth()
+{
+	return tallnum[0].width;
+}
+
 // tall % sign
 static patchnum_t tallpercent;
 
@@ -233,7 +214,7 @@ static patchnum_t shortnum[10];
 static patchnum_t keys[std::to_underlying(Card::DoomCount) + 3];
 
 // face status patches
-static patchnum_t faces[ST_NUMFACES];
+static patchnum_t faces[StatusNumFaces];
 
 // face background
 static patchnum_t faceback; // CPhipps - single background, translated for different players
@@ -339,7 +320,7 @@ void ST_SetScaledWidth()
 	int width = stbarbg.width;
 
 	if(width == 0)
-		width = ST_WIDTH;
+		width = StatusBarWidth;
 
 	switch(stretch_hud(static_cast<PatchStretch>(render_stretch_hud)))
 	{
@@ -364,27 +345,27 @@ void ST_SetScaledWidth()
 
 static void ST_refreshBackground()
 {
-	int y = ST_Y;
+	int y = StatusBarY;
 	PatchTranslation flags = PatchTranslation::AlignLeftTop;
 
 	if(st_statusbaron)
 	{
 		flags = PatchTranslation::AlignBottom;
 
-		V_DrawNumPatchFS(ST_X, y, BG, stbarbg.lumpnum, ColorRange::Default, flags);
+		V_DrawNumPatchFS(StatusBarX, y, BG, stbarbg.lumpnum, ColorRange::Default, flags);
 		if(!deathmatch)
 		{
-			V_DrawNumPatch(ST_ARMSBGX, y, BG, armsbg.lumpnum, ColorRange::Default, static_cast<PatchTranslation>(flags));
+			V_DrawNumPatch(StatusArmsBackgroundX, y, BG, armsbg.lumpnum, ColorRange::Default, static_cast<PatchTranslation>(flags));
 		}
 
 		// killough 3/7/98: make face background change with displayplayer
 		if(netgame)
 		{
-			V_DrawNumPatch(ST_FX, y, BG, faceback.lumpnum,
+			V_DrawNumPatch(StatusFaceBackgroundX, y, BG, faceback.lumpnum,
 				displayplayer ? static_cast<ColorRange>(std::to_underlying(ColorRange::Limit) + displayplayer) : ColorRange::Default,
 				static_cast<PatchTranslation>(displayplayer ? (PatchTranslation::Trans | PatchTranslation::AlignBottom) : flags));
 		}
-		V_CopyRect(BG, FG, ST_X + ST_SCALED_OFFSETX, SCREENHEIGHT - ST_SCALED_HEIGHT, ST_SCALED_WIDTH, ST_SCALED_HEIGHT, PatchTranslation::None);
+		V_CopyRect(BG, FG, StatusBarX + ST_SCALED_OFFSETX, SCREENHEIGHT - ST_SCALED_HEIGHT, ST_SCALED_WIDTH, ST_SCALED_HEIGHT, PatchTranslation::None);
 	}
 }
 
@@ -404,7 +385,7 @@ static int ST_calcPainOffset()
 
 	if(health != oldhealth)
 	{
-		lastcalc = ST_FACESTRIDE * (((100 - health) * ST_NUMPAINFACES) / 101);
+		lastcalc = StatusFaceStride * (((100 - health) * StatusNumPainFaces) / 101);
 		oldhealth = health;
 	}
 	return lastcalc;
@@ -441,7 +422,7 @@ static void ST_updateFaceWidget()
 		{
 			priority = 9;
 			painoffset = 0;
-			faceindex = ST_DEADFACE;
+			faceindex = StatusDeadFace;
 			st_facecount = 1;
 		}
 	}
@@ -465,8 +446,8 @@ static void ST_updateFaceWidget()
 			{
 				// evil grin if just picked up weapon
 				priority = 8;
-				st_facecount = ST_EVILGRINCOUNT;
-				faceindex = ST_EVILGRINOFFSET;
+				st_facecount = StatusEvilGrinCount;
+				faceindex = StatusEvilGrinOffset;
 			}
 		}
 	}
@@ -480,9 +461,9 @@ static void ST_updateFaceWidget()
 
 			// haleyjd 10/12/03: classic DOOM problem of missing OUCH face
 			// was due to inversion of this test:
-			// if(plyr->health - st_oldhealth > ST_MUCHPAIN)
+			// if(plyr->health - st_oldhealth > StatusMuchPain)
 			// e6y: compatibility optioned
-			if((comp[std::to_underlying(CompOption::OuchFace)] ? (plyr->health - st_oldhealth) : (st_oldhealth - plyr->health)) > ST_MUCHPAIN)
+			if((comp[std::to_underlying(CompOption::OuchFace)] ? (plyr->health - st_oldhealth) : (st_oldhealth - plyr->health)) > StatusMuchPain)
 			{
 				// e6y
 				// There are TWO bugs in the ouch face code.
@@ -491,8 +472,8 @@ static void ST_updateFaceWidget()
 				if(!comp[std::to_underlying(CompOption::OuchFace)])
 					priority = 8;
 
-				st_facecount = ST_TURNCOUNT;
-				faceindex = ST_OUCHOFFSET;
+				st_facecount = StatusTurnCount;
+				faceindex = StatusOuchOffset;
 			}
 			else
 			{
@@ -515,22 +496,22 @@ static void ST_updateFaceWidget()
 				} // confusing, aint it?
 
 
-				st_facecount = ST_TURNCOUNT;
+				st_facecount = StatusTurnCount;
 
 				if(diffang < ANG45)
 				{
 					// head-on
-					faceindex = ST_RAMPAGEOFFSET;
+					faceindex = StatusRampageOffset;
 				}
 				else if(i)
 				{
 					// turn face right
-					faceindex = ST_TURNOFFSET;
+					faceindex = StatusTurnOffset;
 				}
 				else
 				{
 					// turn face left
-					faceindex = ST_TURNOFFSET + 1;
+					faceindex = StatusTurnOffset + 1;
 				}
 			}
 		}
@@ -543,19 +524,19 @@ static void ST_updateFaceWidget()
 		{
 			// haleyjd 10/12/03: classic DOOM problem of missing OUCH face
 			// was due to inversion of this test:
-			// if(plyr->health - st_oldhealth > ST_MUCHPAIN)
+			// if(plyr->health - st_oldhealth > StatusMuchPain)
 			// e6y: compatibility optioned
-			if((comp[std::to_underlying(CompOption::OuchFace)] ? (plyr->health - st_oldhealth) : (st_oldhealth - plyr->health)) > ST_MUCHPAIN)
+			if((comp[std::to_underlying(CompOption::OuchFace)] ? (plyr->health - st_oldhealth) : (st_oldhealth - plyr->health)) > StatusMuchPain)
 			{
 				priority = 7;
-				st_facecount = ST_TURNCOUNT;
-				faceindex = ST_OUCHOFFSET;
+				st_facecount = StatusTurnCount;
+				faceindex = StatusOuchOffset;
 			}
 			else
 			{
 				priority = 6;
-				st_facecount = ST_TURNCOUNT;
-				faceindex = ST_RAMPAGEOFFSET;
+				st_facecount = StatusTurnCount;
+				faceindex = StatusRampageOffset;
 			}
 		}
 	}
@@ -566,11 +547,11 @@ static void ST_updateFaceWidget()
 		if(plyr->attackdown)
 		{
 			if(lastattackdown == -1)
-				lastattackdown = ST_RAMPAGEDELAY;
+				lastattackdown = StatusRampageDelay;
 			else if(!--lastattackdown)
 			{
 				priority = 5;
-				faceindex = ST_RAMPAGEOFFSET;
+				faceindex = StatusRampageOffset;
 				st_facecount = 1;
 				lastattackdown = 1;
 			}
@@ -588,7 +569,7 @@ static void ST_updateFaceWidget()
 			priority = 4;
 
 			painoffset = 0;
-			faceindex = ST_GODFACE;
+			faceindex = StatusGodFace;
 			st_facecount = 1;
 		}
 	}
@@ -597,7 +578,7 @@ static void ST_updateFaceWidget()
 	if(!st_facecount)
 	{
 		faceindex = st_randomnumber % 3;
-		st_facecount = ST_STRAIGHTFACECOUNT;
+		st_facecount = StatusStraightFaceCount;
 		priority = 0;
 	}
 
@@ -704,30 +685,30 @@ static void ST_doPaletteStuff()
 		// attacking flemoid.
 		if(gamemission == GameMission::TcChex)
 		{
-			palette = RADIATIONPAL;
+			palette = RadiationPalette;
 		}
 		else
 		{
 			palette = (cnt + 7) >> 3;
-			if(palette >= NUMREDPALS)
-				palette = NUMREDPALS - 1;
+			if(palette >= NumRedPalettes)
+				palette = NumRedPalettes - 1;
 
 			/* cph 2006/08/06 - if in the menu, reduce the red tint - navigating to
 			* load a game can be tricky if the screen is all red */
 			if(menuactive != MenuActive::Inactive) palette >>= 1;
 
-			palette += STARTREDPALS;
+			palette += StartRedPalettes;
 		}
 	}
 	else if(dsda_BonusPalette() && plyr->bonuscount)
 	{
 		palette = (plyr->bonuscount + 7) >> 3;
-		if(palette >= NUMBONUSPALS)
-			palette = NUMBONUSPALS - 1;
-		palette += STARTBONUSPALS;
+		if(palette >= NumBonusPalettes)
+			palette = NumBonusPalettes - 1;
+		palette += StartBonusPalettes;
 	}
 	else if(dsda_PowerPalette() && (plyr->powers[std::to_underlying(PowerType::IronFeet)] > 4 * 32 || plyr->powers[std::to_underlying(PowerType::IronFeet)] & 8))
-		palette = RADIATIONPAL;
+		palette = RadiationPalette;
 	else
 		palette = 0;
 
@@ -927,10 +908,10 @@ static void ST_loadGraphics()
 
 	// face states
 	facenum = 0;
-	for(i = 0; i < ST_NUMPAINFACES; i++)
+	for(i = 0; i < StatusNumPainFaces; i++)
 	{
 		int j;
-		for(j = 0; j < ST_NUMSTRAIGHTFACES; j++)
+		for(j = 0; j < StatusNumStraightFaces; j++)
 		{
 			snprintf(namebuf, sizeof(namebuf), "STFST%d%d", i, j);
 			R_SetPatchNum(&faces[facenum++], namebuf);
@@ -987,20 +968,20 @@ static void ST_createWidgets()
 
 	// ready weapon ammo
 	STlib_initNum(&w_ready,
-		ST_AMMOX,
-		ST_AMMOY,
+		StatusAmmoX,
+		StatusAmmoY,
 		tallnum,
 		&plyr->ammo[std::to_underlying(weaponinfo[std::to_underlying(plyr->readyweapon)].ammo)],
 		&st_statusbaron,
-		ST_AMMOWIDTH);
+		StatusAmmoWidth);
 
 	// the last weapon type
 	w_ready.data = std::to_underlying(plyr->readyweapon);
 
 	// health percentage
 	STlib_initPercent(&w_health,
-		ST_HEALTHX,
-		ST_HEALTHY,
+		StatusHealthX,
+		StatusHealthY,
 		tallnum,
 		&plyr->health,
 		&st_statusbaron,
@@ -1010,124 +991,124 @@ static void ST_createWidgets()
 	for(i = 0; i < 6; i++)
 	{
 		STlib_initMultIcon(&w_arms[i],
-			ST_ARMSX + (i % 3) * ST_ARMSXSPACE,
-			ST_ARMSY + (i / 3) * ST_ARMSYSPACE,
+			StatusArmsX + (i % 3) * StatusArmsXSpace,
+			StatusArmsY + (i / 3) * StatusArmsYSpace,
 			arms[i], (int*)&plyr->weaponowned[i + 1],
 			&st_armson);
 	}
 
 	// frags sum
 	STlib_initNum(&w_frags,
-		ST_FRAGSX,
-		ST_FRAGSY,
+		StatusFragsX,
+		StatusFragsY,
 		tallnum,
 		&st_fragscount,
 		&st_fragson,
-		ST_FRAGSWIDTH);
+		StatusFragsWidth);
 
 	// faces
 	STlib_initMultIcon(&w_faces,
-		ST_FACESX,
-		ST_FACESY,
+		StatusFacesX,
+		StatusFacesY,
 		faces,
 		&st_faceindex,
 		&st_statusbaron);
 
 	// armor percentage - should be colored later
 	STlib_initPercent(&w_armor,
-		ST_ARMORX,
-		ST_ARMORY,
+		StatusArmorX,
+		StatusArmorY,
 		tallnum,
 		&plyr->armorpoints[std::to_underlying(ArmorType::Armor)],
 		&st_statusbaron, &tallpercent);
 
 	// keyboxes 0-2
 	STlib_initMultIcon(&w_keyboxes[0],
-		ST_KEY0X,
-		ST_KEY0Y,
+		StatusKey0X,
+		StatusKey0Y,
 		keys,
 		&keyboxes[0],
 		&st_statusbaron);
 
 	STlib_initMultIcon(&w_keyboxes[1],
-		ST_KEY1X,
-		ST_KEY1Y,
+		StatusKey1X,
+		StatusKey1Y,
 		keys,
 		&keyboxes[1],
 		&st_statusbaron);
 
 	STlib_initMultIcon(&w_keyboxes[2],
-		ST_KEY2X,
-		ST_KEY2Y,
+		StatusKey2X,
+		StatusKey2Y,
 		keys,
 		&keyboxes[2],
 		&st_statusbaron);
 
 	// ammo count (all four kinds)
 	STlib_initNum(&w_ammo[0],
-		ST_AMMO0X,
-		ST_AMMO0Y,
+		StatusAmmo0X,
+		StatusAmmo0Y,
 		shortnum,
 		&plyr->ammo[0],
 		&st_statusbaron,
-		ST_AMMO0WIDTH);
+		StatusAmmo0Width);
 
 	STlib_initNum(&w_ammo[1],
-		ST_AMMO1X,
-		ST_AMMO1Y,
+		StatusAmmo1X,
+		StatusAmmo1Y,
 		shortnum,
 		&plyr->ammo[1],
 		&st_statusbaron,
-		ST_AMMO1WIDTH);
+		StatusAmmo1Width);
 
 	STlib_initNum(&w_ammo[2],
-		ST_AMMO2X,
-		ST_AMMO2Y,
+		StatusAmmo2X,
+		StatusAmmo2Y,
 		shortnum,
 		&plyr->ammo[2],
 		&st_statusbaron,
-		ST_AMMO2WIDTH);
+		StatusAmmo2Width);
 
 	STlib_initNum(&w_ammo[3],
-		ST_AMMO3X,
-		ST_AMMO3Y,
+		StatusAmmo3X,
+		StatusAmmo3Y,
 		shortnum,
 		&plyr->ammo[3],
 		&st_statusbaron,
-		ST_AMMO3WIDTH);
+		StatusAmmo3Width);
 
 	// max ammo count (all four kinds)
 	STlib_initNum(&w_maxammo[0],
-		ST_MAXAMMO0X,
-		ST_MAXAMMO0Y,
+		StatusMaxAmmo0X,
+		StatusMaxAmmo0Y,
 		shortnum,
 		&plyr->maxammo[0],
 		&st_statusbaron,
-		ST_MAXAMMO0WIDTH);
+		StatusMaxAmmo0Width);
 
 	STlib_initNum(&w_maxammo[1],
-		ST_MAXAMMO1X,
-		ST_MAXAMMO1Y,
+		StatusMaxAmmo1X,
+		StatusMaxAmmo1Y,
 		shortnum,
 		&plyr->maxammo[1],
 		&st_statusbaron,
-		ST_MAXAMMO1WIDTH);
+		StatusMaxAmmo1Width);
 
 	STlib_initNum(&w_maxammo[2],
-		ST_MAXAMMO2X,
-		ST_MAXAMMO2Y,
+		StatusMaxAmmo2X,
+		StatusMaxAmmo2Y,
 		shortnum,
 		&plyr->maxammo[2],
 		&st_statusbaron,
-		ST_MAXAMMO2WIDTH);
+		StatusMaxAmmo2Width);
 
 	STlib_initNum(&w_maxammo[3],
-		ST_MAXAMMO3X,
-		ST_MAXAMMO3Y,
+		StatusMaxAmmo3X,
+		StatusMaxAmmo3Y,
 		shortnum,
 		&plyr->maxammo[3],
 		&st_statusbaron,
-		ST_MAXAMMO3WIDTH);
+		StatusMaxAmmo3Width);
 }
 
 static dboolean st_stopped = true;

@@ -3089,7 +3089,7 @@ extern "C" void A_MStaffAttack(player_t* player, pspdef_t* psp)
 	{
 		player->damagecount = 0;
 		player->bonuscount = 0;
-		V_SetPalette(STARTSCOURGEPAL);
+		V_SetPalette(StartScourgePalette);
 		SB_Start();
 	}
 }
@@ -3100,8 +3100,8 @@ extern "C" void A_MStaffPalette(player_t* player, pspdef_t* psp)
 
 	if(player == &players[consoleplayer])
 	{
-		pal = STARTSCOURGEPAL + psp->state - (&states[std::to_underlying(StateId::HexenMstaffatk2)]);
-		if(pal == STARTSCOURGEPAL + 3)
+		pal = StartScourgePalette + psp->state - (&states[std::to_underlying(StateId::HexenMstaffatk2)]);
+		if(pal == StartScourgePalette + 3)
 		{
 			// reset back to original playpal
 			pal = 0;
@@ -3624,7 +3624,7 @@ extern "C" void A_CHolyAttack(player_t* player, pspdef_t* psp)
 	{
 		player->damagecount = 0;
 		player->bonuscount = 0;
-		V_SetPalette(STARTHOLYPAL);
+		V_SetPalette(StartHolyPalette);
 		SB_Start();
 	}
 	S_StartMobjSound(player->mo, SfxId::HexenCholyFire);
@@ -3636,8 +3636,8 @@ extern "C" void A_CHolyPalette(player_t* player, pspdef_t* psp)
 
 	if(player == &players[consoleplayer])
 	{
-		pal = STARTHOLYPAL + psp->state - (&states[std::to_underlying(StateId::HexenCholyatk6)]);
-		if(pal == STARTHOLYPAL + 3)
+		pal = StartHolyPalette + psp->state - (&states[std::to_underlying(StateId::HexenCholyatk6)]);
+		if(pal == StartHolyPalette + 3)
 		{
 			// reset back to original playpal
 			pal = 0;
