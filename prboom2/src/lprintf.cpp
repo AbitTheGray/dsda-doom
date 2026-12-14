@@ -7,10 +7,11 @@
  */
 
 #ifdef HAVE_CONFIG_H
-#include <utility>
-
 #include "config.h"
 #endif
+
+#include <utility>
+
 #ifdef _MSC_VER
 #include <io.h>
 #endif

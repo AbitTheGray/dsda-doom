@@ -18,10 +18,10 @@
  */
 
 #ifdef HAVE_CONFIG_H
-#include <utility>
-
 #include "config.h"
 #endif
+
+#include <utility>
 
 #include "z_zone.hpp"  /* memory allocation wrappers -- killough */
 

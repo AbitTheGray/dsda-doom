@@ -8,10 +8,10 @@
 // 4/25/98, 5/2/98 killough: reformatted, beautified
 
 #ifdef HAVE_CONFIG_H
-#include <utility>
-
 #include "config.h"
 #endif
+
+#include <utility>
 
 #include <math.h>
 

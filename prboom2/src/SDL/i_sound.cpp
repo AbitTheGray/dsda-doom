@@ -5,10 +5,11 @@
  */
 
 #ifdef HAVE_CONFIG_H
-#include <utility>
-
 #include "config.h"
 #endif
+
+#include <utility>
+
 #include <math.h>
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>

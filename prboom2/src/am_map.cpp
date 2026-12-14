@@ -5,10 +5,11 @@
  */
 
 #ifdef HAVE_CONFIG_H
-#include <utility>
-
 #include "config.h"
 #endif
+
+#include <iterator>
+#include <utility>
 
 #include <math.h>
 #include <float.h>
@@ -142,127 +143,129 @@ int map_use_multisampling;
 static MapThingsAppearance map_things_appearance;
 
 // drawing stuff
-#define FB    0
+static constexpr int32_t FrameBuffer = 0;
 
 // scale on entry
-#define INITSCALEMTOF (.2*FRACUNIT)
+static constexpr fixed_t InitialScaleMapToFrame = static_cast<fixed_t>(.2 * FRACUNIT);
+static_assert(InitialScaleMapToFrame == 13107);
+
+// whether the automap moves at the faster speed (the speed key, or always run)
+[[nodiscard]]
+static bool AutomapFast()
+{
+	return dsda_InputActive(InputId::Speed) ? !dsda_AutoRun() : dsda_AutoRun();
+}
+
 // how much the automap moves window per tic in frame-buffer coordinates
 // moves 140 pixels in 1 second
-#define F_SPEED  (dsda_InputActive(InputId::Speed) ? !dsda_AutoRun() : dsda_AutoRun())
-#define F_PANINC  (F_SPEED ? map_pan_speed * 2 : map_pan_speed)
-#define F_ZOOMINC  (F_SPEED ? map_scroll_speed * 2 : map_scroll_speed)
+[[nodiscard]]
+static int32_t PanIncrement()
+{
+	return AutomapFast() ? map_pan_speed * 2 : map_pan_speed;
+}
+
+[[nodiscard]]
+static int32_t ZoomIncrement()
+{
+	return AutomapFast() ? map_scroll_speed * 2 : map_scroll_speed;
+}
+
 // how much zoom-in per tic
 // goes to 2x in 1 second
-#define M_ZOOMIN        ((int) ((float)FRACUNIT * (1.00f + F_ZOOMINC / 200.0f)))
+[[nodiscard]]
+static int32_t ZoomInMultiplier()
+{
+	return static_cast<int32_t>(static_cast<float>(FRACUNIT) * (1.00f + ZoomIncrement() / 200.0f));
+}
+
 // how much zoom-out per tic
 // pulls out to 0.5x in 1 second
-#define M_ZOOMOUT       ((int) ((float)FRACUNIT / (1.00f + F_ZOOMINC / 200.0f)))
+[[nodiscard]]
+static int32_t ZoomOutMultiplier()
+{
+	return static_cast<int32_t>(static_cast<float>(FRACUNIT) / (1.00f + ZoomIncrement() / 200.0f));
+}
 
-#define PLAYERRADIUS    (16*(1<<MAPBITS)) // e6y
+static constexpr int32_t PlayerRadius = 16 * (1 << MAPBITS); // e6y
 
-// translates between frame-buffer and map distances
-#define FTOM(x) FixedMul(((x)<<16),scale_ftom)
-// e6y: int64 version to avoid overflows
-#define MTOF(x) (fixed_t)((((int64_t)(x) * scale_mtof) >> FRACBITS)>>FRACBITS)
-// translates between frame-buffer and map coordinates
-#define CXMTOF(x)  (f_x + MTOF((x)-m_x))
-#define CYMTOF(y)  (f_y + (f_h - MTOF((y)-m_y)))
-// precise versions
-#define MTOF_F(x) (((float)(x)*scale_mtof)/(float)FRACUNIT/(float)FRACUNIT)
-#define CXMTOF_F(x)  ((float)f_x + MTOF_F((x)-m_x))
-#define CYMTOF_F(y)  ((float)f_y + (f_h - MTOF_F((y)-m_y)))
+// The vector graphics below are drawn in units of a radius:
+// PlayerArrowRadius for the player arrows, SymbolRadius for the key and thing symbols.
+static constexpr int32_t PlayerArrowRadius = (8 * PlayerRadius) / 7;
+static constexpr int32_t SymbolRadius = FRACUNIT;
 
-#define R ((8*PLAYERRADIUS)/7)
 mline_t hexen_player_arrow[] = {
-	{{-R + R / 4, 0}, {0, 0}},     // center line.
-	{{-R + R / 4, R / 8}, {R, 0}}, // blade
-	{{-R + R / 4, -R / 8}, {R, 0}},
-	{{-R + R / 4, -R / 4}, {-R + R / 4, R / 4}}, // crosspiece
-	{{-R + R / 8, -R / 4}, {-R + R / 8, R / 4}},
-	{{-R + R / 8, -R / 4}, {-R + R / 4, -R / 4}}, //crosspiece connectors
-	{{-R + R / 8, R / 4}, {-R + R / 4, R / 4}},
-	{{-R - R / 4, R / 8}, {-R - R / 4, -R / 8}}, //pommel
-	{{-R - R / 4, R / 8}, {-R + R / 8, R / 8}},
-	{{-R - R / 4, -R / 8}, {-R + R / 8, -R / 8}}
+	{{-PlayerArrowRadius + PlayerArrowRadius / 4, 0}, {0, 0}},     // center line.
+	{{-PlayerArrowRadius + PlayerArrowRadius / 4, PlayerArrowRadius / 8}, {PlayerArrowRadius, 0}}, // blade
+	{{-PlayerArrowRadius + PlayerArrowRadius / 4, -PlayerArrowRadius / 8}, {PlayerArrowRadius, 0}},
+	{{-PlayerArrowRadius + PlayerArrowRadius / 4, -PlayerArrowRadius / 4}, {-PlayerArrowRadius + PlayerArrowRadius / 4, PlayerArrowRadius / 4}}, // crosspiece
+	{{-PlayerArrowRadius + PlayerArrowRadius / 8, -PlayerArrowRadius / 4}, {-PlayerArrowRadius + PlayerArrowRadius / 8, PlayerArrowRadius / 4}},
+	{{-PlayerArrowRadius + PlayerArrowRadius / 8, -PlayerArrowRadius / 4}, {-PlayerArrowRadius + PlayerArrowRadius / 4, -PlayerArrowRadius / 4}}, //crosspiece connectors
+	{{-PlayerArrowRadius + PlayerArrowRadius / 8, PlayerArrowRadius / 4}, {-PlayerArrowRadius + PlayerArrowRadius / 4, PlayerArrowRadius / 4}},
+	{{-PlayerArrowRadius - PlayerArrowRadius / 4, PlayerArrowRadius / 8}, {-PlayerArrowRadius - PlayerArrowRadius / 4, -PlayerArrowRadius / 8}}, //pommel
+	{{-PlayerArrowRadius - PlayerArrowRadius / 4, PlayerArrowRadius / 8}, {-PlayerArrowRadius + PlayerArrowRadius / 8, PlayerArrowRadius / 8}},
+	{{-PlayerArrowRadius - PlayerArrowRadius / 4, -PlayerArrowRadius / 8}, {-PlayerArrowRadius + PlayerArrowRadius / 8, -PlayerArrowRadius / 8}}
 };
-#undef R
-#define HEXEN_NUMPLYRLINES (sizeof(hexen_player_arrow)/sizeof(mline_t))
 
 //
 // The vector graphics for the automap.
 //  A line drawing of the player pointing right,
 //   starting from the middle.
 //
-#define R ((8*PLAYERRADIUS)/7)
 mline_t doom_player_arrow[] =
 {
-	{{-R + R / 8, 0}, {R, 0}},    // -----
-	{{R, 0}, {R - R / 2, R / 4}}, // ----->
-	{{R, 0}, {R - R / 2, -R / 4}},
-	{{-R + R / 8, 0}, {-R - R / 8, R / 4}}, // >---->
-	{{-R + R / 8, 0}, {-R - R / 8, -R / 4}},
-	{{-R + 3 * R / 8, 0}, {-R + R / 8, R / 4}}, // >>--->
-	{{-R + 3 * R / 8, 0}, {-R + R / 8, -R / 4}}
+	{{-PlayerArrowRadius + PlayerArrowRadius / 8, 0}, {PlayerArrowRadius, 0}},    // -----
+	{{PlayerArrowRadius, 0}, {PlayerArrowRadius - PlayerArrowRadius / 2, PlayerArrowRadius / 4}}, // ----->
+	{{PlayerArrowRadius, 0}, {PlayerArrowRadius - PlayerArrowRadius / 2, -PlayerArrowRadius / 4}},
+	{{-PlayerArrowRadius + PlayerArrowRadius / 8, 0}, {-PlayerArrowRadius - PlayerArrowRadius / 8, PlayerArrowRadius / 4}}, // >---->
+	{{-PlayerArrowRadius + PlayerArrowRadius / 8, 0}, {-PlayerArrowRadius - PlayerArrowRadius / 8, -PlayerArrowRadius / 4}},
+	{{-PlayerArrowRadius + 3 * PlayerArrowRadius / 8, 0}, {-PlayerArrowRadius + PlayerArrowRadius / 8, PlayerArrowRadius / 4}}, // >>--->
+	{{-PlayerArrowRadius + 3 * PlayerArrowRadius / 8, 0}, {-PlayerArrowRadius + PlayerArrowRadius / 8, -PlayerArrowRadius / 4}}
 };
-#undef R
-#define NUMPLYRLINES (sizeof(doom_player_arrow)/sizeof(mline_t))
 
 static int numplyrlines;
 static mline_t* player_arrow;
 
-#define R ((8*PLAYERRADIUS)/7)
 mline_t cheat_player_arrow[] =
 {
 	// killough 3/22/98: He's alive, Jim :)
-	{{-R + R / 8, 0}, {R, 0}},    // -----
-	{{R, 0}, {R - R / 2, R / 4}}, // ----->
-	{{R, 0}, {R - R / 2, -R / 4}},
-	{{-R + R / 8, 0}, {-R - R / 8, R / 4}}, // >---->
-	{{-R + R / 8, 0}, {-R - R / 8, -R / 4}},
-	{{-R + 3 * R / 8, 0}, {-R + R / 8, R / 4}}, // >>--->
-	{{-R + 3 * R / 8, 0}, {-R + R / 8, -R / 4}},
-	{{-R / 10 - R / 6, R / 4}, {-R / 10 - R / 6, -R / 4}}, // J
-	{{-R / 10 - R / 6, -R / 4}, {-R / 10 - R / 6 - R / 8, -R / 4}},
-	{{-R / 10 - R / 6 - R / 8, -R / 4}, {-R / 10 - R / 6 - R / 8, -R / 8}},
-	{{-R / 10, R / 4}, {-R / 10, -R / 4}}, // F
-	{{-R / 10, R / 4}, {-R / 10 + R / 8, R / 4}},
-	{{-R / 10 + R / 4, R / 4}, {-R / 10 + R / 4, -R / 4}}, // F
-	{{-R / 10 + R / 4, R / 4}, {-R / 10 + R / 4 + R / 8, R / 4}},
+	{{-PlayerArrowRadius + PlayerArrowRadius / 8, 0}, {PlayerArrowRadius, 0}},    // -----
+	{{PlayerArrowRadius, 0}, {PlayerArrowRadius - PlayerArrowRadius / 2, PlayerArrowRadius / 4}}, // ----->
+	{{PlayerArrowRadius, 0}, {PlayerArrowRadius - PlayerArrowRadius / 2, -PlayerArrowRadius / 4}},
+	{{-PlayerArrowRadius + PlayerArrowRadius / 8, 0}, {-PlayerArrowRadius - PlayerArrowRadius / 8, PlayerArrowRadius / 4}}, // >---->
+	{{-PlayerArrowRadius + PlayerArrowRadius / 8, 0}, {-PlayerArrowRadius - PlayerArrowRadius / 8, -PlayerArrowRadius / 4}},
+	{{-PlayerArrowRadius + 3 * PlayerArrowRadius / 8, 0}, {-PlayerArrowRadius + PlayerArrowRadius / 8, PlayerArrowRadius / 4}}, // >>--->
+	{{-PlayerArrowRadius + 3 * PlayerArrowRadius / 8, 0}, {-PlayerArrowRadius + PlayerArrowRadius / 8, -PlayerArrowRadius / 4}},
+	{{-PlayerArrowRadius / 10 - PlayerArrowRadius / 6, PlayerArrowRadius / 4}, {-PlayerArrowRadius / 10 - PlayerArrowRadius / 6, -PlayerArrowRadius / 4}}, // J
+	{{-PlayerArrowRadius / 10 - PlayerArrowRadius / 6, -PlayerArrowRadius / 4}, {-PlayerArrowRadius / 10 - PlayerArrowRadius / 6 - PlayerArrowRadius / 8, -PlayerArrowRadius / 4}},
+	{{-PlayerArrowRadius / 10 - PlayerArrowRadius / 6 - PlayerArrowRadius / 8, -PlayerArrowRadius / 4}, {-PlayerArrowRadius / 10 - PlayerArrowRadius / 6 - PlayerArrowRadius / 8, -PlayerArrowRadius / 8}},
+	{{-PlayerArrowRadius / 10, PlayerArrowRadius / 4}, {-PlayerArrowRadius / 10, -PlayerArrowRadius / 4}}, // F
+	{{-PlayerArrowRadius / 10, PlayerArrowRadius / 4}, {-PlayerArrowRadius / 10 + PlayerArrowRadius / 8, PlayerArrowRadius / 4}},
+	{{-PlayerArrowRadius / 10 + PlayerArrowRadius / 4, PlayerArrowRadius / 4}, {-PlayerArrowRadius / 10 + PlayerArrowRadius / 4, -PlayerArrowRadius / 4}}, // F
+	{{-PlayerArrowRadius / 10 + PlayerArrowRadius / 4, PlayerArrowRadius / 4}, {-PlayerArrowRadius / 10 + PlayerArrowRadius / 4 + PlayerArrowRadius / 8, PlayerArrowRadius / 4}},
 };
-#undef R
-#define NUMCHEATPLYRLINES (sizeof(cheat_player_arrow)/sizeof(mline_t))
 
 //jff 1/5/98 new symbol for keys on automap
-#define R (FRACUNIT)
 mline_t cross_mark[] =
 {
-	{{-R, 0}, {R, 0}},
-	{{0, -R}, {0, R}},
+	{{-SymbolRadius, 0}, {SymbolRadius, 0}},
+	{{0, -SymbolRadius}, {0, SymbolRadius}},
 };
-#undef R
-#define NUMCROSSMARKLINES (sizeof(cross_mark)/sizeof(mline_t))
 //jff 1/5/98 end of new symbol
 
-#define R (FRACUNIT)
 mline_t thintriangle_guy[] =
 {
-	{{(fixed_t)(-.5 * R), (fixed_t)(-.7 * R)}, {(fixed_t)(R), (fixed_t)(0)}},
-	{{(fixed_t)(R), (fixed_t)(0)}, {(fixed_t)(-.5 * R), (fixed_t)(.7 * R)}},
-	{{(fixed_t)(-.5 * R), (fixed_t)(.7 * R)}, {(fixed_t)(-.5 * R), (fixed_t)(-.7 * R)}}
+	{{(fixed_t)(-.5 * SymbolRadius), (fixed_t)(-.7 * SymbolRadius)}, {(fixed_t)(SymbolRadius), (fixed_t)(0)}},
+	{{(fixed_t)(SymbolRadius), (fixed_t)(0)}, {(fixed_t)(-.5 * SymbolRadius), (fixed_t)(.7 * SymbolRadius)}},
+	{{(fixed_t)(-.5 * SymbolRadius), (fixed_t)(.7 * SymbolRadius)}, {(fixed_t)(-.5 * SymbolRadius), (fixed_t)(-.7 * SymbolRadius)}}
 };
-#undef R
-#define NUMTHINTRIANGLEGUYLINES (sizeof(thintriangle_guy)/sizeof(mline_t))
 
-#define R (FRACUNIT)
 mline_t thingbox_guy[] =
 {
-	{{(fixed_t)(-R), (fixed_t)(-R)}, {(fixed_t)(R), (fixed_t)(-R)}},
-	{{(fixed_t)(R), (fixed_t)(-R)}, {(fixed_t)(R), (fixed_t)(R)}},
-	{{(fixed_t)(R), (fixed_t)(R)}, {(fixed_t)(-R), (fixed_t)(R)}},
-	{{(fixed_t)(-R), (fixed_t)(R)}, {(fixed_t)(-R), (fixed_t)(-R)}}
+	{{(fixed_t)(-SymbolRadius), (fixed_t)(-SymbolRadius)}, {(fixed_t)(SymbolRadius), (fixed_t)(-SymbolRadius)}},
+	{{(fixed_t)(SymbolRadius), (fixed_t)(-SymbolRadius)}, {(fixed_t)(SymbolRadius), (fixed_t)(SymbolRadius)}},
+	{{(fixed_t)(SymbolRadius), (fixed_t)(SymbolRadius)}, {(fixed_t)(-SymbolRadius), (fixed_t)(SymbolRadius)}},
+	{{(fixed_t)(-SymbolRadius), (fixed_t)(SymbolRadius)}, {(fixed_t)(-SymbolRadius), (fixed_t)(-SymbolRadius)}}
 };
-#undef R
-#define NUMTHINGBOXGUYLINES (sizeof(thingbox_guy)/sizeof(mline_t))
 
 int automap_full;
 int automap_overlay;
@@ -310,11 +313,60 @@ static fixed_t max_scale_mtof; // used to tell when to stop zooming in
 static fixed_t old_m_w, old_m_h;
 static fixed_t old_m_x, old_m_y;
 
-// used by MTOF to scale from map-to-frame-buffer coords
-static fixed_t scale_mtof = (fixed_t)INITSCALEMTOF;
-// used by FTOM to scale from frame-buffer-to-map coords (=1/scale_mtof)
+// used by MapToFrame to scale from map-to-frame-buffer coords
+static fixed_t scale_mtof = InitialScaleMapToFrame;
+// used by FrameToMap to scale from frame-buffer-to-map coords (=1/scale_mtof)
 static fixed_t scale_ftom;
-static fixed_t prev_scale_mtof = (fixed_t)INITSCALEMTOF;
+static fixed_t prev_scale_mtof = InitialScaleMapToFrame;
+
+// translates between frame-buffer and map distances
+[[nodiscard]]
+static fixed_t FrameToMap(const int32_t x)
+{
+	return FixedMul(x << 16, scale_ftom);
+}
+
+// e6y: int64 version to avoid overflows
+[[nodiscard]]
+static fixed_t MapToFrame(const fixed_t x)
+{
+	return static_cast<fixed_t>(((static_cast<int64_t>(x) * scale_mtof) >> FRACBITS) >> FRACBITS);
+}
+
+// translates between frame-buffer and map coordinates
+[[nodiscard]]
+static int32_t MapToFrameX(const fixed_t x)
+{
+	return f_x + MapToFrame(x - m_x);
+}
+
+[[nodiscard]]
+static int32_t MapToFrameY(const fixed_t y)
+{
+	return f_y + (f_h - MapToFrame(y - m_y));
+}
+
+// precise versions; they keep the argument's own type (fixed_t or float), so `x - m_x` is computed as before
+template<typename T>
+[[nodiscard]]
+static float PreciseMapToFrame(const T x)
+{
+	return (static_cast<float>(x) * scale_mtof) / static_cast<float>(FRACUNIT) / static_cast<float>(FRACUNIT);
+}
+
+template<typename T>
+[[nodiscard]]
+static float PreciseMapToFrameX(const T x)
+{
+	return static_cast<float>(f_x) + PreciseMapToFrame(x - m_x);
+}
+
+template<typename T>
+[[nodiscard]]
+static float PreciseMapToFrameY(const T y)
+{
+	return static_cast<float>(f_y) + (f_h - PreciseMapToFrame(y - m_y));
+}
 
 static player_t* plr; // the player represented by an arrow
 
@@ -331,8 +383,8 @@ typedef struct
 	fixed_t y;
 } trailpoint_t;
 
-#define TRAIL_SIZE 350 // ten seconds
-static trailpoint_t player_trail[TRAIL_SIZE];
+static constexpr int32_t TrailSize = 350; // ten seconds
+static trailpoint_t player_trail[TrailSize];
 static int trail_index;
 static int trail_size;
 static MapTrailMode trail_collisions;
@@ -382,8 +434,8 @@ static void AM_activateNewScale()
 {
 	m_x += m_w / 2;
 	m_y += m_h / 2;
-	m_w = FTOM(f_w);
-	m_h = FTOM(f_h);
+	m_w = FrameToMap(f_w);
+	m_h = FrameToMap(f_h);
 	m_x -= m_w / 2;
 	m_y -= m_h / 2;
 	m_x2 = m_x + m_w;
@@ -593,7 +645,7 @@ static void AM_SetScale(AutomapScale scale)
 	a = FixedDiv(scale_w, max_w);
 	b = FixedDiv(scale_h, max_h);
 	min_scale_mtof = a < b ? a : b;
-	max_scale_mtof = FixedDiv(scale_h, 2 * PLAYERRADIUS);
+	max_scale_mtof = FixedDiv(scale_h, 2 * PlayerRadius);
 
 	if(scale == AutomapScale::Keep)
 	{
@@ -661,12 +713,12 @@ static void AM_initVariables()
 
 	if(hexen)
 	{
-		numplyrlines = HEXEN_NUMPLYRLINES;
+		numplyrlines = std::size(hexen_player_arrow);
 		player_arrow = hexen_player_arrow;
 	}
 	else
 	{
-		numplyrlines = NUMPLYRLINES;
+		numplyrlines = std::size(doom_player_arrow);
 		player_arrow = doom_player_arrow;
 	}
 
@@ -674,8 +726,8 @@ static void AM_initVariables()
 	ftom_zoommul = FRACUNIT;
 	mtof_zoommul = FRACUNIT;
 
-	m_w = FTOM(f_w);
-	m_h = FTOM(f_h);
+	m_w = FrameToMap(f_w);
+	m_h = FrameToMap(f_h);
 
 	// find player to center on initially
 	if(!playeringame[pnum = consoleplayer])
@@ -1076,7 +1128,7 @@ dboolean AM_Responder
 	{
 		if(!automap_follow)
 		{
-			m_paninc.x = FTOM(F_PANINC);
+			m_paninc.x = FrameToMap(PanIncrement());
 			return true;
 		}
 	}
@@ -1084,7 +1136,7 @@ dboolean AM_Responder
 	{
 		if(!automap_follow)
 		{
-			m_paninc.x = -FTOM(F_PANINC);
+			m_paninc.x = -FrameToMap(PanIncrement());
 			return true;
 		}
 	}
@@ -1102,7 +1154,7 @@ dboolean AM_Responder
 	{
 		if(!automap_follow)
 		{
-			m_paninc.y = FTOM(F_PANINC);
+			m_paninc.y = FrameToMap(PanIncrement());
 			return true;
 		}
 	}
@@ -1110,7 +1162,7 @@ dboolean AM_Responder
 	{
 		if(!automap_follow)
 		{
-			m_paninc.y = -FTOM(F_PANINC);
+			m_paninc.y = -FrameToMap(PanIncrement());
 			return true;
 		}
 	}
@@ -1129,8 +1181,8 @@ dboolean AM_Responder
 		(map_wheel_zoom && ev->type == EventType::KeyDown && key == KeyCode::MouseWheelDown)
 	)
 	{
-		mtof_zoommul = M_ZOOMOUT;
-		ftom_zoommul = M_ZOOMIN;
+		mtof_zoommul = ZoomOutMultiplier();
+		ftom_zoommul = ZoomInMultiplier();
 		curr_mtof_zoommul = mtof_zoommul;
 		zoom_leveltime = leveltime;
 
@@ -1141,8 +1193,8 @@ dboolean AM_Responder
 		(map_wheel_zoom && ev->type == EventType::KeyDown && key == KeyCode::MouseWheelUp)
 	)
 	{
-		mtof_zoommul = M_ZOOMIN;
-		ftom_zoommul = M_ZOOMOUT;
+		mtof_zoommul = ZoomInMultiplier();
+		ftom_zoommul = ZoomOutMultiplier();
 		curr_mtof_zoommul = mtof_zoommul;
 		zoom_leveltime = leveltime;
 
@@ -1297,18 +1349,18 @@ static void AM_changeWindowScale()
 {
 	if(movement_smooth)
 	{
-		float f_zoominc = (float)F_ZOOMINC / (float)FRACUNIT * (float)tic_vars.frac;
+		float f_zoominc = (float)ZoomIncrement() / (float)FRACUNIT * (float)tic_vars.frac;
 
 		if(f_zoominc < 0.01f)
 			f_zoominc = 0.01f;
 
 		scale_mtof = prev_scale_mtof;
-		if(curr_mtof_zoommul == M_ZOOMIN)
+		if(curr_mtof_zoommul == ZoomInMultiplier())
 		{
 			mtof_zoommul = ((int)((float)FRACUNIT * (1.00f + f_zoominc / 200.0f)));
 			ftom_zoommul = ((int)((float)FRACUNIT / (1.00f + f_zoominc / 200.0f)));
 		}
-		if(curr_mtof_zoommul == M_ZOOMOUT)
+		if(curr_mtof_zoommul == ZoomOutMultiplier())
 		{
 			mtof_zoommul = ((int)((float)FRACUNIT / (1.00f + f_zoominc / 200.0f)));
 			ftom_zoommul = ((int)((float)FRACUNIT * (1.00f + f_zoominc / 200.0f)));
@@ -1365,6 +1417,22 @@ enum struct ClipOutcode : uint32_t
 };
 ENUM_FLAGS_FUNC(ClipOutcode)
 
+// Which edges of the frame buffer a point lies beyond.
+[[nodiscard]]
+static ClipOutcode FrameOutcode(const int32_t x, const int32_t y)
+{
+	ClipOutcode outcode{};
+	if(y < f_y)
+		outcode |= ClipOutcode::Top;
+	else if(y >= f_y + f_h)
+		outcode |= ClipOutcode::Bottom;
+	if(x < f_x)
+		outcode |= ClipOutcode::Left;
+	else if(x >= f_x + f_w)
+		outcode |= ClipOutcode::Right;
+	return outcode;
+}
+
 //
 // AM_clipMline()
 //
@@ -1390,14 +1458,6 @@ static dboolean AM_clipMline
 	int dx;
 	int dy;
 	float dx_f, dy_f;
-
-
-#define DOOUTCODE(oc, mx, my) \
-  (oc) = static_cast<ClipOutcode>(0); \
-  if ((my) < f_y) (oc) |= ClipOutcode::Top; \
-  else if ((my) >= f_y + f_h) (oc) |= ClipOutcode::Bottom; \
-  if ((mx) < f_x) (oc) |= ClipOutcode::Left; \
-  else if ((mx) >= f_x + f_w) (oc) |= ClipOutcode::Right;
 
 
 	// do trivial rejects and outcodes
@@ -1428,23 +1488,23 @@ static dboolean AM_clipMline
 		return false; // trivially outside
 
 	// transform to frame-buffer coordinates.
-	fl->a.x = CXMTOF(ml->a.x);
-	fl->a.y = CYMTOF(ml->a.y);
-	fl->b.x = CXMTOF(ml->b.x);
-	fl->b.y = CYMTOF(ml->b.y);
+	fl->a.x = MapToFrameX(ml->a.x);
+	fl->a.y = MapToFrameY(ml->a.y);
+	fl->b.x = MapToFrameX(ml->b.x);
+	fl->b.y = MapToFrameY(ml->b.y);
 
-	DOOUTCODE(outcode1, fl->a.x, fl->a.y);
-	DOOUTCODE(outcode2, fl->b.x, fl->b.y);
+	outcode1 = FrameOutcode(fl->a.x, fl->a.y);
+	outcode2 = FrameOutcode(fl->b.x, fl->b.y);
 
 	if((outcode1 & outcode2) != ClipOutcode{})
 		return false;
 
 	if(am_frame.precise)
 	{
-		fl->a.fx = CXMTOF_F(ml->a.fx);
-		fl->a.fy = CYMTOF_F(ml->a.fy);
-		fl->b.fx = CXMTOF_F(ml->b.fx);
-		fl->b.fy = CYMTOF_F(ml->b.fy);
+		fl->a.fx = PreciseMapToFrameX(ml->a.fx);
+		fl->a.fy = PreciseMapToFrameY(ml->a.fy);
+		fl->b.fx = PreciseMapToFrameX(ml->b.fx);
+		fl->b.fy = PreciseMapToFrameY(ml->b.fy);
 	}
 
 	while(outcode1 != static_cast<ClipOutcode>(0) || outcode2 != static_cast<ClipOutcode>(0))
@@ -1518,12 +1578,12 @@ static dboolean AM_clipMline
 		if(outside == outcode1)
 		{
 			fl->a = tmp;
-			DOOUTCODE(outcode1, fl->a.x, fl->a.y);
+			outcode1 = FrameOutcode(fl->a.x, fl->a.y);
 		}
 		else
 		{
 			fl->b = tmp;
-			DOOUTCODE(outcode2, fl->b.x, fl->b.y);
+			outcode2 = FrameOutcode(fl->b.x, fl->b.y);
 		}
 
 		if((outcode1 & outcode2) != ClipOutcode{})
@@ -1532,7 +1592,6 @@ static dboolean AM_clipMline
 
 	return true;
 }
-#undef DOOUTCODE
 
 //
 // AM_drawMline()
@@ -2079,7 +2138,7 @@ static void AM_drawPlayers()
 			AM_SetMPointFloatValue(&pt);
 
 		if(dsda_RevealAutomap())
-			AM_drawLineCharacter(cheat_player_arrow, NUMCHEATPLYRLINES, scale, viewangle, mapcolor_p->sngl, pt.x, pt.y);
+			AM_drawLineCharacter(cheat_player_arrow, std::size(cheat_player_arrow), scale, viewangle, mapcolor_p->sngl, pt.x, pt.y);
 		else
 			AM_drawLineCharacter(player_arrow, numplyrlines, scale, viewangle, mapcolor_p->sngl, pt.x, pt.y);
 		return;
@@ -2252,14 +2311,14 @@ static void AM_ProcessNiceThing(mobj_t* mobj, angle_t angle, fixed_t x, fixed_t 
 		}
 	}
 
-	fradius = MTOF_F(radius >> FRACTOMAPBITS);
+	fradius = PreciseMapToFrame(radius >> FRACTOMAPBITS);
 	if(fradius < 1.0f)
 		return;
 	if(fradius < 4.0f)
 		need_shadow = false;
 
-	fx = CXMTOF_F(x);
-	fy = CYMTOF_F(y);
+	fx = PreciseMapToFrameX(x);
+	fy = PreciseMapToFrameY(y);
 
 	shadow_radius = fradius * shadow_scale_factor;
 	if(fx + shadow_radius < 0 ||
@@ -2351,7 +2410,7 @@ static void AM_DrawNiceThings()
 		anim_flash_level = 127 + anim_flash_level * 8;
 
 		// do not want to have too small marks
-		radius = MTOF_F(16 << MAPBITS);
+		radius = PreciseMapToFrame(16 << MAPBITS);
 		radius = BETWEEN(8.0f, 128.0f, radius);
 
 		for(i = 0; i < markpointnum; i++) // killough 2/22/98: remove automap mark limit
@@ -2368,8 +2427,8 @@ static void AM_DrawNiceThings()
 				else
 					AM_SetMPointFloatValue(&p);
 
-				p.fx = CXMTOF_F(p.fx);
-				p.fy = CYMTOF_F(p.fy);
+				p.fx = PreciseMapToFrameX(p.fx);
+				p.fy = PreciseMapToFrameY(p.fy);
 
 				gld_AddNiceThing(AutomapIcon::Mark, p.fx, p.fy, radius, 0, 255, 255, 0, (unsigned char)anim_flash_level);
 			}
@@ -2390,7 +2449,7 @@ static void AM_drawThings()
 	int i;
 	mobj_t* t;
 	mline_t* lineguy = thintriangle_guy;
-	int lineguylines = NUMTHINTRIANGLEGUYLINES;
+	int lineguylines = std::size(thintriangle_guy);
 
 #if defined(HAVE_LIBSDL2_IMAGE)
 	if(V_IsOpenGLMode())
@@ -2501,7 +2560,7 @@ static void AM_drawThings()
 
 					if(color != -1)
 					{
-						AM_drawLineCharacter(cross_mark, NUMCROSSMARKLINES,
+						AM_drawLineCharacter(cross_mark, std::size(cross_mark),
 							scale, t->angle, color, p.x, p.y);
 						t = t->snext;
 						continue;
@@ -2511,7 +2570,7 @@ static void AM_drawThings()
 				if(map_things_appearance == MapThingsAppearance::Box)
 				{
 					lineguy = thingbox_guy;
-					lineguylines = NUMTHINGBOXGUYLINES;
+					lineguylines = std::size(thingbox_guy);
 					angle = 0x40000000;
 				}
 
@@ -2572,12 +2631,12 @@ static void AM_drawPlayerTrail()
 		else
 			AM_SetMPointFloatValue(&p);
 
-		p.x = CXMTOF(p.x);
-		p.y = CYMTOF(p.y);
+		p.x = MapToFrameX(p.x);
+		p.y = MapToFrameY(p.y);
 		if(am_frame.precise)
 		{
-			p.fx = CXMTOF_F(p.fx);
-			p.fy = CYMTOF_F(p.fy);
+			p.fx = PreciseMapToFrameX(p.fx);
+			p.fy = PreciseMapToFrameY(p.fy);
 		}
 
 		if(p.x >= f_x && p.y >= f_y && p.x < f_x + f_w && p.y < f_y + f_h)
@@ -2698,12 +2757,12 @@ static void AM_drawMarks()
 			else
 				AM_SetMPointFloatValue(&p);
 
-			p.x = CXMTOF(p.x) - markpoints[i].w * SCREENWIDTH / 320 / 2;
-			p.y = CYMTOF(p.y) - markpoints[i].h * SCREENHEIGHT / 200 / 2;
+			p.x = MapToFrameX(p.x) - markpoints[i].w * SCREENWIDTH / 320 / 2;
+			p.y = MapToFrameY(p.y) - markpoints[i].h * SCREENHEIGHT / 200 / 2;
 			if(am_frame.precise)
 			{
-				p.fx = CXMTOF_F(p.fx) - (float)markpoints[i].w * SCREENWIDTH / 320.0f / 2.0f;
-				p.fy = CYMTOF_F(p.fy) - (float)markpoints[i].h * SCREENHEIGHT / 200.0f / 2.0f;
+				p.fx = PreciseMapToFrameX(p.fx) - (float)markpoints[i].w * SCREENWIDTH / 320.0f / 2.0f;
+				p.fy = PreciseMapToFrameY(p.fy) - (float)markpoints[i].h * SCREENHEIGHT / 200.0f / 2.0f;
 			}
 
 			if(V_IsOpenGLMode() ? p.y < f_y + f_h && p.y + markpoints[i].h * SCREENHEIGHT / 200 >= f_y : p.y < f_y + f_h && p.y >= f_y)
@@ -2754,11 +2813,11 @@ static void AM_drawMarks()
 
 						if(am_frame.precise)
 						{
-							V_DrawNamePatchPrecise(fx, fy, FB, namebuf, ColorRange::Default, flags);
+							V_DrawNamePatchPrecise(fx, fy, FrameBuffer, namebuf, ColorRange::Default, flags);
 						}
 						else
 						{
-							V_DrawNamePatch(x, y, FB, namebuf, ColorRange::Default, flags);
+							V_DrawNamePatch(x, y, FrameBuffer, namebuf, ColorRange::Default, flags);
 						}
 					}
 
@@ -2947,9 +3006,9 @@ void AM_Drawer(dboolean minimap)
 	}
 
 	if(!automap_overlay)                                            // cph - If not overlay mode, clear background for the automap
-		V_FillRect(FB, f_x, f_y, f_w, f_h, (byte)mapcolor_p->back); //jff 1/5/98 background default color
+		V_FillRect(FrameBuffer, f_x, f_y, f_w, f_h, (byte)mapcolor_p->back); //jff 1/5/98 background default color
 	if(automap_overlay == 2 && !M_MenuIsShaded())
-		V_DrawShaded(FB, f_x, f_y, f_w, f_h, FULLSHADE);
+		V_DrawShaded(FrameBuffer, f_x, f_y, f_w, f_h, FULLSHADE);
 
 	if(map_textured)
 	{

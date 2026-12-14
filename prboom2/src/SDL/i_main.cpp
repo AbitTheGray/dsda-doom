@@ -7,11 +7,11 @@
  */
 
 #ifdef HAVE_CONFIG_H
-#include <array>
-#include <utility>
-
 #include "config.h"
 #endif
+
+#include <array>
+#include <utility>
 
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>

@@ -4,10 +4,10 @@
  */
 
 #ifdef HAVE_CONFIG_H
-#include <utility>
-
 #include "config.h"
 #endif
+
+#include <utility>
 
 #include "doomtype.hpp"
 #include "gl_intern.hpp"

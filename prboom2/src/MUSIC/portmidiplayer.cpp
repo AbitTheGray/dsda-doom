@@ -4,10 +4,10 @@
 // split off or something
 
 #ifdef HAVE_CONFIG_H
-#include <utility>
-
 #include "config.h"
 #endif
+
+#include <utility>
 
 #include "musicplayer.hpp"
 
