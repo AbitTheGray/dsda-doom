@@ -113,7 +113,7 @@ Done so far: `USE_*_AMMO_*` (`doomdef.hpp`, now `<Weapon>AmmoPerShot`/`<Weapon>A
 Batch 3 finished `p_enemy.cpp`, `hexen/in_lude.cpp` and `wi_stuff.cpp` (`WI_LONGER_NOW_ENTERING` is now the function `LongerNowEntering()`, the alias `WI_endStats` a direct call).
 Batch 4 converted `p_spec.hpp`: the generalized linedef masks and shifts are now `Gen<Category><Field>Mask`/`...Shift` (e.g. `GenFloorSpeedMask`), freeing the plain names for the motion constants (`FloorSpeed`, `CeilingSpeed`, ...); `MO_TELEPORTMAN` (unused, the teleport destination's doomednum) was dropped.
 Batch 5 converted `st_stuff.cpp`, `st_stuff.hpp` (`ST_*` -> `Status...`, e.g. `StatusAmmoX`, `StatusBarY`) and the `PLAYPAL` palette layout in `heretic/sb_bar.hpp` (`StartRedPalettes`, ...), which `st_stuff.cpp` had duplicated. Its 12 unused layout constants are kept for now, marked `[[maybe_unused]]`; `ST_TALLNUMWIDTH` (`tallnum[0]->width`, which never compiled since `tallnum` became a `patchnum_t` array) was dropped.
-Batch 6 converted the value constants of `m_menu.cpp` (layout, buffer sizes, the setup pages' columns such as `KB_X` -> `KeyBindingsX`); `KeyboardNavigation` (-1) is a sentinel in `menu_mouse_setup_scroll`, which otherwise holds a scroll position - a candidate for `std::optional<int32_t>` later. Its table-building macros (`TITLE`, `NEXT_PAGE`, ..., `START_LEVEL_TABLE_PAGE`) are left for the next batch.
+Batch 6 converted the value constants of `m_menu.cpp` (layout, buffer sizes, the setup pages' columns such as `KB_X` -> `KeyBindingsX`); `KeyboardNavigation` (-1) is a sentinel in `menu_mouse_setup_scroll`, which otherwise holds a scroll position - a candidate for `std::optional<int32_t>` later. Its table-building macros followed: the setup entries are `constexpr` (`SetupTitle(...)`, `SetupNextPage(...)`, `SetupFinalEntry`, ...; no more C designator in `NEXT_PAGE`/`PREV_PAGE`), and the level-table macros are lambdas inside `M_BuildLevelTable` (`forEachMapRow(...)`, `insertColumn(...)`, ...). The `*_template` copies next to them could now use the `constexpr` entries directly.
 Batch 2 also compared the disassembly (`objdump -dr`) of the changed object files before and after: identical, which proves the untested layout constants too.
 `objdump -d` covers only code: a constant used in a static table initializer (as batch 1's `heretic/info.cpp` and `d_items.cpp`) lands in a data section, so for those also compare the data (e.g. `objdump -s -j .data -j .rodata`).
 
@@ -242,3 +242,10 @@ Boom's generalized line specials pack their options into `line->special`: the ra
 For later (found while converting `st_stuff.cpp`).
 The status bar face is an index into the face patches, built from constants: `painLevel * StatusFaceStride + offset`, where the offset is a kind of face (straight 0...2, `StatusTurnOffset`, `StatusOuchOffset`, `StatusEvilGrinOffset`, `StatusRampageOffset`), plus `StatusGodFace` and `StatusDeadFace` after all pain levels.
 A typed helper - an `enum struct` for the face kind and `FaceIndex(painLevel, kind)` - would replace the arithmetic at the use sites in `ST_updateFaceWidget` and friends; the index itself stays an `int` (`st_faceindex`, also used for the face patch array).
+
+## Level table page sizes
+
+For later (found while testing the level-table rewrite in a scratch harness).
+`M_ResetLevelTable` (`m_menu.cpp`) allocates each level-table page once, sized from `wad_stats.map_count` at that time, and on every later call clears it with `memset` using the size computed from the current `map_count`.
+That is safe today only because `map_count` is set once, when the WAD statistics are loaded at startup (`dsda_InitWadStats`); if it ever grew during a session, the `memset` would write past the end of the pages.
+When the level table moves to C++ containers (see "C arrays"), size the pages together with what is cleared - e.g. a `std::vector<setup_menu_t>` per page, resized on reset.

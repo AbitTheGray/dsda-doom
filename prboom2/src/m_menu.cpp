@@ -2561,12 +2561,38 @@ static void M_DrawInstructions()
 	}
 }
 
-#define TITLE(page_name, offset_x) { page_name, SetupFlag::Skip | SetupFlag::Title, SetupGroup::Null, offset_x}
-#define NEXT_PAGE(page) { "", SetupFlag::Skip | SetupFlag::Next, SetupGroup::Null, 318, .menu = page }
-#define PREV_PAGE(page) { "", SetupFlag::Skip | SetupFlag::Prev | SetupFlag::LeftJustify, SetupGroup::Null, 2, .menu = page }
-#define FINAL_ENTRY { 0, SetupFlag::Skip | SetupFlag::End, SetupGroup::Null }
-#define EMPTY_LINE { 0, SetupFlag::Skip, SetupGroup::Null }
-#define NEW_COLUMN { 0, SetupFlag::Skip | SetupFlag::ResetY, SetupGroup::Null }
+// Building blocks of the setup screens' tables.
+
+// The title of a setup page.
+[[nodiscard]]
+static constexpr setup_menu_t SetupTitle(const char* const pageName, const int16_t offsetX)
+{
+	return {pageName, SetupFlag::Skip | SetupFlag::Title, SetupGroup::Null, offsetX};
+}
+
+// A link to the next page, at the right edge.
+[[nodiscard]]
+static constexpr setup_menu_t SetupNextPage(setup_menu_t* const page)
+{
+	setup_menu_t entry{"", SetupFlag::Skip | SetupFlag::Next, SetupGroup::Null, 318};
+	entry.menu = page;
+	return entry;
+}
+
+// A link to the previous page, at the left edge.
+[[nodiscard]]
+static constexpr setup_menu_t SetupPrevPage(setup_menu_t* const page)
+{
+	setup_menu_t entry{"", SetupFlag::Skip | SetupFlag::Prev | SetupFlag::LeftJustify, SetupGroup::Null, 2};
+	entry.menu = page;
+	return entry;
+}
+
+// The end of a page's table.
+static constexpr setup_menu_t SetupFinalEntry{nullptr, SetupFlag::Skip | SetupFlag::End, SetupGroup::Null};
+static constexpr setup_menu_t SetupEmptyLine{nullptr, SetupFlag::Skip, SetupGroup::Null};
+// The following entries start a new column.
+static constexpr setup_menu_t SetupNewColumn{nullptr, SetupFlag::Skip | SetupFlag::ResetY, SetupGroup::Null};
 
 static void M_ClearSetupMenuState()
 {
@@ -2672,7 +2698,7 @@ setup_menu_t* keys_settings[] =
 setup_menu_t keys_movement_settings[] = // Key Binding screen strings
 {
 	{"INPUT PROFILE", SetupFlag::Number, SetupGroup::Conf, KeyBindingsX, ConfigId::InputProfile},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"FORWARD",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Forward},
 	{"BACKWARD",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Backward},
 	{"TURN LEFT",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Turnleft},
@@ -2682,21 +2708,21 @@ setup_menu_t keys_movement_settings[] = // Key Binding screen strings
 	{"STRAFE RIGHT",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Straferight},
 	{"STRAFE",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Strafe},
 	{"180 TURN",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Reverse},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"TOGGLES",SetupFlag::Skip | SetupFlag::Title, SetupGroup::Null,KeyBindingsX},
 	{"AUTORUN",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Autorun},
 	{"FREE LOOK",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Mlook},
 	{"VERTMOUSE",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Novert},
 
-	NEXT_PAGE(keys_weapons_settings),
-	FINAL_ENTRY
+	SetupNextPage(keys_weapons_settings),
+	SetupFinalEntry
 };
 
 setup_menu_t keys_weapons_settings[] = // Key Binding screen strings
 {
 	{"FIRE",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Fire},
 	{"USE",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Use},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"FIST",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Weapon1},
 	{"PISTOL",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Weapon2},
 	{"SHOTGUN",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Weapon3},
@@ -2706,20 +2732,20 @@ setup_menu_t keys_weapons_settings[] = // Key Binding screen strings
 	{"BFG", SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Weapon7},
 	{"CHAINSAW",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Weapon8},
 	{"SSG",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Weapon9},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"NEXT",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Nextweapon},
 	{"PREVIOUS",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Prevweapon},
 	{"BEST",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Toggleweapon},
 
-	PREV_PAGE(keys_movement_settings),
-	NEXT_PAGE(keys_automap_settings),
-	FINAL_ENTRY
+	SetupPrevPage(keys_movement_settings),
+	SetupNextPage(keys_automap_settings),
+	SetupFinalEntry
 };
 
 setup_menu_t keys_automap_settings[] = // Key Binding screen strings
 {
 	{"TOGGLE AUTOMAP",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Map},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"FOLLOW",SetupFlag::Input, SetupGroup::Map,KeyBindingsX, {}, InputId::MapFollow},
 	{"ZOOM IN",SetupFlag::Input, SetupGroup::Map,KeyBindingsX, {}, InputId::MapZoomin},
 	{"ZOOM OUT",SetupFlag::Input, SetupGroup::Map,KeyBindingsX, {}, InputId::MapZoomout},
@@ -2736,9 +2762,9 @@ setup_menu_t keys_automap_settings[] = // Key Binding screen strings
 	{"TEXTURED",SetupFlag::Input, SetupGroup::Map,KeyBindingsX, {}, InputId::MapTextured},
 	{"HIGHLIGHT BY TAG", SetupFlag::Input, SetupGroup::Map, KeyBindingsX, {}, InputId::MapHighlightByTag},
 
-	PREV_PAGE(keys_weapons_settings),
-	NEXT_PAGE(keys_game_settings),
-	FINAL_ENTRY
+	SetupPrevPage(keys_weapons_settings),
+	SetupNextPage(keys_game_settings),
+	SetupFinalEntry
 };
 
 setup_menu_t keys_game_settings[] = // Key Binding screen strings
@@ -2751,7 +2777,7 @@ setup_menu_t keys_game_settings[] = // Key Binding screen strings
 	{"CONSOLE",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Console},
 	{"END GAME",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Endgame},
 	{"QUIT",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Quit},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"SCREEN",SetupFlag::Skip | SetupFlag::Title, SetupGroup::Null,KeyBindingsX},
 
 	// phares 4/13/98:
@@ -2770,9 +2796,9 @@ setup_menu_t keys_game_settings[] = // Key Binding screen strings
 	{"SCREENSHOT",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Screenshot},
 	{"REPEAT MESSAGE",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::RepeatMessage},
 
-	PREV_PAGE(keys_automap_settings),
-	NEXT_PAGE(keys_misc_settings),
-	FINAL_ENTRY
+	SetupPrevPage(keys_automap_settings),
+	SetupNextPage(keys_misc_settings),
+	SetupFinalEntry
 };
 
 static constexpr int32_t KeysMiscX = 200;
@@ -2786,21 +2812,21 @@ setup_menu_t keys_misc_settings[] =
 	{"Store Quick Key Frame", SetupFlag::Input, SetupGroup::Screen, KeysMiscX, {}, InputId::StoreQuickKeyFrame},
 	{"Restore Quick Key Frame", SetupFlag::Input, SetupGroup::Screen, KeysMiscX, {}, InputId::RestoreQuickKeyFrame},
 	{"Fake Archvile Jump", SetupFlag::Input, SetupGroup::Screen, KeysMiscX, {}, InputId::Avj},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"GAME SPEED",SetupFlag::Skip | SetupFlag::Title, SetupGroup::Null,KeysMiscX},
 	{"SPEED UP",SetupFlag::Input, SetupGroup::Screen,KeysMiscX, {}, InputId::SpeedUp},
 	{"SPEED DOWN",SetupFlag::Input, SetupGroup::Screen,KeysMiscX, {}, InputId::SpeedDown},
 	{"RESET TO DEFAULT",SetupFlag::Input, SetupGroup::Screen,KeysMiscX, {}, InputId::SpeedDefault},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Demos",SetupFlag::Skip | SetupFlag::Title, SetupGroup::Null,KeysMiscX},
 	{"START/STOP SKIPPING",SetupFlag::Input, SetupGroup::Screen,KeysMiscX, {}, InputId::DemoSkip},
 	{"END LEVEL",SetupFlag::Input, SetupGroup::Screen,KeysMiscX, {}, InputId::DemoEndlevel},
 	{"JOIN",SetupFlag::Input, SetupGroup::Screen,KeysMiscX, {}, InputId::JoinDemo},
 	{"CAMERA MODE",SetupFlag::Input, SetupGroup::Screen,KeysMiscX, {}, InputId::Walkcamera},
 
-	PREV_PAGE(keys_game_settings),
-	NEXT_PAGE(keys_toggles_settings),
-	FINAL_ENTRY
+	SetupPrevPage(keys_game_settings),
+	SetupNextPage(keys_toggles_settings),
+	SetupFinalEntry
 };
 
 setup_menu_t keys_toggles_settings[] = {
@@ -2815,14 +2841,14 @@ setup_menu_t keys_toggles_settings[] = {
 	{"Render Stats", SetupFlag::Input, SetupGroup::Screen, KeyBindingsX, {}, InputId::Idrate},
 	{"FPS", SetupFlag::Input, SetupGroup::Screen, KeyBindingsX, {}, InputId::Fps},
 	{"Show Alive Monsters",SetupFlag::Input, SetupGroup::Screen,KeyBindingsX, {}, InputId::Showalive},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Cycle", SetupFlag::Skip | SetupFlag::Title, SetupGroup::Null, KeyBindingsX},
 	{"Cycle Input Profile", SetupFlag::Input, SetupGroup::Screen, KeyBindingsX, {}, InputId::CycleProfile},
 	{"Cycle Palette", SetupFlag::Input, SetupGroup::Screen, KeyBindingsX, {}, InputId::CyclePalette},
 
-	PREV_PAGE(keys_misc_settings),
-	NEXT_PAGE(keys_menus_settings),
-	FINAL_ENTRY
+	SetupPrevPage(keys_misc_settings),
+	SetupNextPage(keys_menus_settings),
+	SetupFinalEntry
 };
 
 setup_menu_t keys_menus_settings[] =
@@ -2836,9 +2862,9 @@ setup_menu_t keys_menus_settings[] =
 	{"EXIT",SetupFlag::Input, SetupGroup::Menu,KeyBindingsX, {}, InputId::MenuEscape},
 	{"CLEAR",SetupFlag::Input, SetupGroup::Menu,KeyBindingsX, {}, InputId::MenuClear},
 
-	PREV_PAGE(keys_toggles_settings),
-	NEXT_PAGE(keys_raven_settings),
-	FINAL_ENTRY
+	SetupPrevPage(keys_toggles_settings),
+	SetupNextPage(keys_raven_settings),
+	SetupFinalEntry
 };
 
 setup_menu_t keys_raven_settings[] = {
@@ -2849,11 +2875,11 @@ setup_menu_t keys_raven_settings[] = {
 	{"FLY DOWN", SetupFlag::Input, SetupGroup::Screen, KeysMiscX, {}, InputId::Flydown},
 	{"FLY CENTER", SetupFlag::Input, SetupGroup::Screen, KeysMiscX, {}, InputId::Flycenter},
 	{"JUMP", SetupFlag::Input, SetupGroup::Screen, KeysMiscX, {}, InputId::Jump},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"INVENTORY LEFT", SetupFlag::Input, SetupGroup::Screen, KeysMiscX, {}, InputId::Invleft},
 	{"INVENTORY RIGHT", SetupFlag::Input, SetupGroup::Screen, KeysMiscX, {}, InputId::Invright},
 	{"USE ARTIFACT", SetupFlag::Input, SetupGroup::Screen, KeysMiscX, {}, InputId::UseArtifact},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"HERETIC INVENTORY", SetupFlag::Skip | SetupFlag::Title, SetupGroup::Null, KeysMiscX},
 	{"USE TOME OF POWER", SetupFlag::Input, SetupGroup::Screen, KeysMiscX, {}, InputId::ArtiTome},
 	{"USE QUARTZ FLASK", SetupFlag::Input, SetupGroup::Screen, KeysMiscX, {}, InputId::ArtiQuartz},
@@ -2865,7 +2891,7 @@ setup_menu_t keys_raven_settings[] = {
 	{"USE WINGS OF WRATH", SetupFlag::Input, SetupGroup::Screen, KeysMiscX, {}, InputId::ArtiWings},
 	{"USE TORCH", SetupFlag::Input, SetupGroup::Screen, KeysMiscX, {}, InputId::ArtiTorch},
 	{"USE MORPH OVUM", SetupFlag::Input, SetupGroup::Screen, KeysMiscX, {}, InputId::ArtiMorph},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"HEXEN INVENTORY", SetupFlag::Skip | SetupFlag::Title, SetupGroup::Null, KeysMiscX},
 	{"USE ICON OF THE DEFENDER", SetupFlag::Input, SetupGroup::Screen, KeysMiscX, {}, InputId::ArtiRing},
 	{"USE QUARTZ FLASK", SetupFlag::Input, SetupGroup::Screen, KeysMiscX, {}, InputId::ArtiQuartz},
@@ -2883,9 +2909,9 @@ setup_menu_t keys_raven_settings[] = {
 	{"USE DRAGONSKIN BRACERS", SetupFlag::Input, SetupGroup::Screen, KeysMiscX, {}, InputId::HexenArtiBracers},
 	{"USE CHAOS DEVICE", SetupFlag::Input, SetupGroup::Screen, KeysMiscX, {}, InputId::ArtiChaosdevice},
 
-	PREV_PAGE(keys_menus_settings),
-	NEXT_PAGE(keys_cheats_settings),
-	FINAL_ENTRY
+	SetupPrevPage(keys_menus_settings),
+	SetupNextPage(keys_cheats_settings),
+	SetupFinalEntry
 };
 
 setup_menu_t keys_cheats_settings[] =
@@ -2910,9 +2936,9 @@ setup_menu_t keys_cheats_settings[] =
 	{"No Target", SetupFlag::Input, SetupGroup::Screen, KeyBindingsX, {}, InputId::Notarget},
 	{"Freeze", SetupFlag::Input, SetupGroup::Screen, KeyBindingsX, {}, InputId::Freeze},
 
-	PREV_PAGE(keys_raven_settings),
-	NEXT_PAGE(keys_scripts_settings),
-	FINAL_ENTRY
+	SetupPrevPage(keys_raven_settings),
+	SetupNextPage(keys_scripts_settings),
+	SetupFinalEntry
 };
 
 setup_menu_t keys_scripts_settings[] = {
@@ -2927,19 +2953,19 @@ setup_menu_t keys_scripts_settings[] = {
 	{"Script 8", SetupFlag::Input, SetupGroup::Screen, KeyBindingsX, {}, InputId::Script8},
 	{"Script 9", SetupFlag::Input, SetupGroup::Screen, KeyBindingsX, {}, InputId::Script9},
 
-	PREV_PAGE(keys_cheats_settings),
-	NEXT_PAGE(keys_build_settings),
-	FINAL_ENTRY
+	SetupPrevPage(keys_cheats_settings),
+	SetupNextPage(keys_build_settings),
+	SetupFinalEntry
 };
 
 setup_menu_t keys_build_settings[] = {
 	{"Toggle Build Mode", SetupFlag::Input, SetupGroup::Screen, KeyBindingsX, {}, InputId::Build},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Advance Frame", SetupFlag::Input, SetupGroup::Build, KeyBindingsX, {}, InputId::BuildAdvanceFrame},
 	{"Reverse Frame", SetupFlag::Input, SetupGroup::Build, KeyBindingsX, {}, InputId::BuildReverseFrame},
 	{"Reset Command", SetupFlag::Input, SetupGroup::Build, KeyBindingsX, {}, InputId::BuildResetCommand},
 	{"Toggle Source", SetupFlag::Input, SetupGroup::Build, KeyBindingsX, {}, InputId::BuildSource},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Controls", SetupFlag::Skip | SetupFlag::Title, SetupGroup::Null, KeyBindingsX},
 	{"Forward", SetupFlag::Input, SetupGroup::Build, KeyBindingsX, {}, InputId::BuildForward},
 	{"Backward", SetupFlag::Input, SetupGroup::Build, KeyBindingsX, {}, InputId::BuildBackward},
@@ -2951,7 +2977,7 @@ setup_menu_t keys_build_settings[] = {
 	{"Strafe Right", SetupFlag::Input, SetupGroup::Build, KeyBindingsX, {}, InputId::BuildStrafeRight},
 	{"Fine Strafe Left", SetupFlag::Input, SetupGroup::Build, KeyBindingsX, {}, InputId::BuildFineStrafeLeft},
 	{"Fine Strafe Right", SetupFlag::Input, SetupGroup::Build, KeyBindingsX, {}, InputId::BuildFineStrafeRight},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Use", SetupFlag::Input, SetupGroup::Build, KeyBindingsX, {}, InputId::BuildUse},
 	{"Fire", SetupFlag::Input, SetupGroup::Build, KeyBindingsX, {}, InputId::BuildFire},
 	{"Fist", SetupFlag::Input, SetupGroup::Build, KeyBindingsX, {}, InputId::BuildWeapon1},
@@ -2964,8 +2990,8 @@ setup_menu_t keys_build_settings[] = {
 	{"Chainsaw", SetupFlag::Input, SetupGroup::Build, KeyBindingsX, {}, InputId::BuildWeapon8},
 	{"SSG", SetupFlag::Input, SetupGroup::Build, KeyBindingsX, {}, InputId::BuildWeapon9},
 
-	PREV_PAGE(keys_scripts_settings),
-	FINAL_ENTRY
+	SetupPrevPage(keys_scripts_settings),
+	SetupFinalEntry
 };
 
 // Setting up for the Key Binding screen. Turn on flags, set pointers,
@@ -3039,7 +3065,7 @@ setup_menu_t weap_priority_settings[] = // Weapons Settings screen
 	{"8th CHOICE WEAPON", SetupFlag::Weapon, SetupGroup::Conf, WeaponPriorityX, ConfigId::WeaponChoice8},
 	{"9th CHOICE WEAPON", SetupFlag::Weapon, SetupGroup::Conf, WeaponPriorityX, ConfigId::WeaponChoice9},
 
-	FINAL_ENTRY
+	SetupFinalEntry
 };
 
 // Setting up for the Weapons screen. Turn on flags, set pointers,
@@ -3101,7 +3127,7 @@ setup_menu_t demos_options_settings[] = // Demos Settings screen
 	{"Precise Intermission Time", SetupFlag::YesNo, SetupGroup::Conf, DemosX, ConfigId::ShowLevelSplits},
 	{"Quickstart Cache Tics", SetupFlag::Number, SetupGroup::Conf, DemosX, ConfigId::QuickstartCacheTics},
 	{"Text File Author", SetupFlag::Name, SetupGroup::Conf, DemosX, ConfigId::PlayerName},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Playback Progress Bar", SetupFlag::YesNo, SetupGroup::Conf, DemosX, ConfigId::HudaddDemoprogressbar},
 	{"Playback Mouse Controls", SetupFlag::YesNo, SetupGroup::Conf, DemosX, ConfigId::PlaybackMouseControls},
 	{"Smooth Playback", SetupFlag::YesNo, SetupGroup::Conf, DemosX, ConfigId::DemoSmoothturns},
@@ -3109,25 +3135,25 @@ setup_menu_t demos_options_settings[] = // Demos Settings screen
 	{"Cycle Ghost Colors", SetupFlag::YesNo, SetupGroup::Conf, DemosX, ConfigId::CycleGhostColors},
 	{"Organize Failed Demos", SetupFlag::YesNo, SetupGroup::Conf, DemosX, ConfigId::OrganizeFailedDemos},
 
-	NEXT_PAGE(demos_tas_settings),
-	FINAL_ENTRY
+	SetupNextPage(demos_tas_settings),
+	SetupFinalEntry
 };
 
 setup_menu_t demos_tas_settings[] =
 {
 	{"Strict Mode", SetupFlag::YesNo, SetupGroup::Conf, DemosX, ConfigId::StrictMode},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Wipe At Full Speed", SetupFlag::YesNo, SetupGroup::Conf, DemosX, ConfigId::WipeAtFullSpeed},
 	{"Show Command Display", SetupFlag::YesNo, SetupGroup::Conf, DemosX, ConfigId::CommandDisplay},
 	{"Command History", SetupFlag::Number, SetupGroup::Conf, DemosX, ConfigId::CommandHistorySize},
 	{"Hide Empty Commands", SetupFlag::YesNo, SetupGroup::Conf, DemosX, ConfigId::HideEmptyCommands},
 	{"Show Coordinate Display", SetupFlag::YesNo, SetupGroup::Conf, DemosX, ConfigId::CoordinateDisplay},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Permanent Strafe50", SetupFlag::YesNo, SetupGroup::Conf, DemosX, ConfigId::MovementStrafe50},
 	{"Strafe50 On Turns", SetupFlag::YesNo, SetupGroup::Conf, DemosX, ConfigId::MovementStrafe50onturns},
 
-	PREV_PAGE(demos_options_settings),
-	FINAL_ENTRY
+	SetupPrevPage(demos_options_settings),
+	SetupFinalEntry
 };
 
 // Setting up for the Demos screen. Turn on flags, set pointers,
@@ -3204,15 +3230,15 @@ setup_menu_t auto_options_settings[] =
 	{"Zoom speed (1..32)", SetupFlag::Number, SetupGroup::Conf, AutomapX, ConfigId::MapScrollSpeed},
 	{"Use mouse wheel for zooming", SetupFlag::YesNo, SetupGroup::Conf, AutomapX, ConfigId::MapWheelZoom},
 	{"Show Minimap", SetupFlag::YesNo, SetupGroup::Conf, AutomapX, ConfigId::ShowMinimap},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Components", SetupFlag::Skip | SetupFlag::Title, SetupGroup::Null, AutomapX},
 	{"Stat Totals", SetupFlag::YesNo, SetupGroup::Conf, AutomapX, ConfigId::MapTotals},
 	{"Player Coordinates", SetupFlag::YesNo, SetupGroup::Conf, AutomapX, ConfigId::MapCoordinates},
 	{"Level / Total Time", SetupFlag::YesNo, SetupGroup::Conf, AutomapX, ConfigId::MapTime},
 	{"Level Title", SetupFlag::YesNo, SetupGroup::Conf, AutomapX, ConfigId::MapTitle},
 
-	NEXT_PAGE(auto_appearance_settings),
-	FINAL_ENTRY
+	SetupNextPage(auto_appearance_settings),
+	SetupFinalEntry
 };
 
 [[maybe_unused]] static constexpr int32_t TX = 180;
@@ -3222,20 +3248,20 @@ setup_menu_t auto_appearance_settings[] =
 	{"Enable textured display", SetupFlag::YesNo, SetupGroup::Conf, AutomapAppearanceX, ConfigId::MapTextured},
 	{"Things appearance", SetupFlag::Choice, SetupGroup::Conf, AutomapAppearanceX, ConfigId::MapThingsAppearance, InputId::Null, map_things_appearance_list},
 	{"Show Line Traces", SetupFlag::YesNo, SetupGroup::Conf, AutomapAppearanceX, ConfigId::MapTraces},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Translucency percentage", SetupFlag::Skip | SetupFlag::Title, SetupGroup::Null, AutomapAppearanceX},
 	{"Textured automap", SetupFlag::Number, SetupGroup::Conf, AutomapAppearanceX, ConfigId::MapTexturedTrans},
 	{"Textured automap on overlay", SetupFlag::Number, SetupGroup::Conf, AutomapAppearanceX, ConfigId::MapTexturedOverlayTrans},
 	{"Lines on overlay", SetupFlag::Number, SetupGroup::Conf, AutomapAppearanceX, ConfigId::MapLinesOverlayTrans},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Trail", SetupFlag::Skip | SetupFlag::Title, SetupGroup::Null, AutomapAppearanceX},
 	{"Player Trail", SetupFlag::YesNo, SetupGroup::Conf, AutomapAppearanceX, ConfigId::MapTrail},
 	{"Include Collisions", SetupFlag::YesNo, SetupGroup::Conf, AutomapAppearanceX, ConfigId::MapTrailCollisions},
 	{"Player Trail Size", SetupFlag::Number, SetupGroup::Conf, AutomapAppearanceX, ConfigId::MapTrailSize},
 
-	PREV_PAGE(auto_options_settings),
-	NEXT_PAGE(auto_colors_settings),
-	FINAL_ENTRY
+	SetupPrevPage(auto_options_settings),
+	SetupNextPage(auto_colors_settings),
+	SetupFinalEntry
 };
 
 setup_menu_t auto_colors_settings[] = // 2st AutoMap Settings screen
@@ -3252,7 +3278,7 @@ setup_menu_t auto_colors_settings[] = // 2st AutoMap Settings screen
 	{"red door",SetupFlag::Color, SetupGroup::Conf,AutomapX, ConfigId::MapcolorRdor},
 	{"blue door",SetupFlag::Color, SetupGroup::Conf,AutomapX, ConfigId::MapcolorBdor},
 	{"yellow door",SetupFlag::Color, SetupGroup::Conf,AutomapX, ConfigId::MapcolorYdor},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"teleporter line",SetupFlag::Color, SetupGroup::Conf,AutomapX, ConfigId::MapcolorTele},
 	{"secret sector boundary",SetupFlag::Color, SetupGroup::Conf,AutomapX, ConfigId::MapcolorSecr},
 	{"revealed secret sector boundary",SetupFlag::Color, SetupGroup::Conf,AutomapX, ConfigId::MapcolorRevsecr},
@@ -3269,14 +3295,14 @@ setup_menu_t auto_colors_settings[] = // 2st AutoMap Settings screen
 	{"crosshair",SetupFlag::Color, SetupGroup::Conf,AutomapX, ConfigId::MapcolorHair},
 	{"single player arrow",SetupFlag::Color, SetupGroup::Conf,AutomapX, ConfigId::MapcolorSngl},
 	{"your colour in multiplayer",SetupFlag::Color, SetupGroup::Conf,AutomapX, ConfigId::MapcolorMe},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"friends",SetupFlag::Color, SetupGroup::Conf,AutomapX, ConfigId::MapcolorFrnd}, // killough 8/8/98
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"player trail 1",SetupFlag::Color, SetupGroup::Conf,AutomapX, ConfigId::MapcolorTrail1},
 	{"player trail 2",SetupFlag::Color, SetupGroup::Conf,AutomapX, ConfigId::MapcolorTrail2},
 
-	PREV_PAGE(auto_appearance_settings),
-	FINAL_ENTRY
+	SetupPrevPage(auto_appearance_settings),
+	SetupFinalEntry
 };
 
 // Setting up for the Automap screen. Turn on flags, set pointers,
@@ -3435,85 +3461,85 @@ setup_menu_t gen_video_settings[] = {
 	{"Aspect Ratio", SetupFlag::Choice, SetupGroup::Conf, GeneralX, ConfigId::RenderAspect, InputId::Null, render_aspects_list},
 	{"Fullscreen Video mode", SetupFlag::YesNo, SetupGroup::Conf, GeneralX, ConfigId::UseFullscreen},
 	{"Exclusive Fullscreen", SetupFlag::YesNo, SetupGroup::Conf, GeneralX, ConfigId::ExclusiveFullscreen},
-	EMPTY_LINE,
-	TITLE("FPS", GeneralX),
+	SetupEmptyLine,
+	SetupTitle("FPS", GeneralX),
 	{"Vertical Sync", SetupFlag::YesNo, SetupGroup::Conf, GeneralX, ConfigId::RenderVsync},
 	{"Uncapped FPS", SetupFlag::YesNo, SetupGroup::Conf, GeneralX, ConfigId::UncappedFramerate},
 	{"FPS Limit", SetupFlag::Number, SetupGroup::Conf, GeneralX, ConfigId::FpsLimit},
 	{"Background FPS Limit", SetupFlag::Number, SetupGroup::Conf, GeneralX, ConfigId::BackgroundFpsLimit},
 	{"Show FPS", SetupFlag::YesNo, SetupGroup::Conf, GeneralX, ConfigId::ShowFps},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Fake Contrast", SetupFlag::Choice, SetupGroup::Conf, GeneralX, ConfigId::FakeContrastMode, InputId::Null, fake_contrast_list},
 	{"OpenGL Light Fade", SetupFlag::Choice, SetupGroup::Conf, GeneralX, ConfigId::GlFadeMode, InputId::Null, gl_fade_mode_list},
 
-	NEXT_PAGE(gen_audio_settings),
-	FINAL_ENTRY
+	SetupNextPage(gen_audio_settings),
+	SetupFinalEntry
 };
 
 setup_menu_t gen_audio_settings[] = {
 	{"SFX Volume", SetupFlag::Thermo, SetupGroup::Conf, GeneralX, ConfigId::SfxVolume},
 	{"Music Volume", SetupFlag::Thermo, SetupGroup::Conf, GeneralX, ConfigId::MusicVolume},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Enable v1.1 Pitch Effects", SetupFlag::YesNo, SetupGroup::Conf, GeneralX, ConfigId::PitchedSounds},
 	{"Disable Sound Cutoffs", SetupFlag::YesNo, SetupGroup::Conf, GeneralX, ConfigId::FullSounds},
 	{"SFX For Movement Toggles", SetupFlag::YesNo, SetupGroup::Conf, GeneralX, ConfigId::MovementToggleSfx},
 	{"Mute When Out of Focus", SetupFlag::YesNo, SetupGroup::Conf, GeneralX, ConfigId::MuteUnfocusedWindow},
-	EMPTY_LINE,
-	TITLE("Limits", GeneralX),
+	SetupEmptyLine,
+	SetupTitle("Limits", GeneralX),
 	{"Number of Sound Channels", SetupFlag::Number, SetupGroup::Conf, GeneralX, ConfigId::SndChannels},
 	{"Parallel Same-Sound Limit", SetupFlag::Number, SetupGroup::Conf, GeneralX, ConfigId::ParallelSfxLimit},
 	{"Parallel Same-Sound Window", SetupFlag::Number, SetupGroup::Conf, GeneralX, ConfigId::ParallelSfxWindow},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Preferred MIDI player", SetupFlag::Choice | SetupFlag::StringChoice, SetupGroup::Conf, GeneralX, ConfigId::SndMidiplayer, InputId::Null, midiplayers},
 
-	PREV_PAGE(gen_video_settings),
-	NEXT_PAGE(gen_mouse_settings),
-	FINAL_ENTRY
+	SetupPrevPage(gen_video_settings),
+	SetupNextPage(gen_mouse_settings),
+	SetupFinalEntry
 };
 
 setup_menu_t gen_mouse_settings[] = {
 	{"Enable Mouse", SetupFlag::YesNo, SetupGroup::Conf, General2X, ConfigId::UseMouse},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Horizontal Sensitivity", SetupFlag::Number, SetupGroup::Conf, General2X, ConfigId::MouseSensitivityHoriz},
 	{"Vertical Sensitivity", SetupFlag::Number, SetupGroup::Conf, General2X, ConfigId::MouseSensitivityVert},
 	{"Free Look Sensitivity", SetupFlag::Number, SetupGroup::Conf, General2X, ConfigId::MouseSensitivityMlook},
 	{"Acceleration", SetupFlag::Number, SetupGroup::Conf, General2X, ConfigId::MouseAcceleration},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Enable Free Look", SetupFlag::YesNo, SetupGroup::Conf, General2X, ConfigId::Freelook},
 	{"Invert Free Look", SetupFlag::YesNo, SetupGroup::Conf, General2X, ConfigId::MovementMouseinvert},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Mouse Strafe Divisor", SetupFlag::Number, SetupGroup::Conf, General2X, ConfigId::MovementMousestrafedivisor},
 	{"Dbl-Click As Use", SetupFlag::YesNo, SetupGroup::Conf, General2X, ConfigId::MouseDoubleclickAsUse},
 	{"Vertical Mouse Movement", SetupFlag::YesNo, SetupGroup::Conf, General2X, ConfigId::Vertmouse},
 	{"Carry Fractional Tics", SetupFlag::YesNo, SetupGroup::Conf, General2X, ConfigId::MouseCarrytics},
 	{"Mouse Stutter Correction", SetupFlag::YesNo, SetupGroup::Conf, General2X, ConfigId::MouseStutterCorrection},
 
-	PREV_PAGE(gen_audio_settings),
-	NEXT_PAGE(gen_controller_settings),
-	FINAL_ENTRY
+	SetupPrevPage(gen_audio_settings),
+	SetupNextPage(gen_controller_settings),
+	SetupFinalEntry
 };
 
 setup_menu_t gen_controller_settings[] = {
 	{"Enable Controller", SetupFlag::YesNo, SetupGroup::Conf, General2X, ConfigId::UseGameController},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Left Horizontal Sensitivity", SetupFlag::Number, SetupGroup::Conf, General2X, ConfigId::LeftAnalogSensitivityX},
 	{"Left Vertical Sensitivity", SetupFlag::Number, SetupGroup::Conf, General2X, ConfigId::LeftAnalogSensitivityY},
 	{"Right Horizontal Sensitivity", SetupFlag::Number, SetupGroup::Conf, General2X, ConfigId::RightAnalogSensitivityX},
 	{"Right Vertical Sensitivity", SetupFlag::Number, SetupGroup::Conf, General2X, ConfigId::RightAnalogSensitivityY},
 	{"Acceleration", SetupFlag::Number, SetupGroup::Conf, General2X, ConfigId::AnalogLookAcceleration},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Enable Free Look", SetupFlag::YesNo, SetupGroup::Conf, General2X, ConfigId::Freelook},
 	{"Invert Free Look", SetupFlag::YesNo, SetupGroup::Conf, General2X, ConfigId::InvertAnalogLook},
 	{"Swap Analogs", SetupFlag::YesNo, SetupGroup::Conf, General2X, ConfigId::SwapAnalogs},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Left Analog Deadzone", SetupFlag::Number, SetupGroup::Conf, General2X, ConfigId::LeftAnalogDeadzone},
 	{"Right Analog Deadzone", SetupFlag::Number, SetupGroup::Conf, General2X, ConfigId::RightAnalogDeadzone},
 	{"Left Trigger Deadzone", SetupFlag::Number, SetupGroup::Conf, General2X, ConfigId::LeftTriggerDeadzone},
 	{"Right Trigger Deadzone", SetupFlag::Number, SetupGroup::Conf, General2X, ConfigId::RightTriggerDeadzone},
 
-	PREV_PAGE(gen_mouse_settings),
-	NEXT_PAGE(gen_misc_settings),
-	FINAL_ENTRY
+	SetupPrevPage(gen_mouse_settings),
+	SetupNextPage(gen_misc_settings),
+	SetupFinalEntry
 };
 
 static const char* endoom_list[] = {"Off", "On", "Smart", nullptr};
@@ -3524,19 +3550,19 @@ setup_menu_t gen_misc_settings[] = {
 	{"Auto Switch Weapon on Pickup", SetupFlag::YesNo, SetupGroup::Conf, General2X, ConfigId::SwitchWeaponOnPickup},
 	{"Enable Cheat Code Entry", SetupFlag::YesNo, SetupGroup::Conf, General2X, ConfigId::CheatCodes},
 	{"Skip Quit Prompt", SetupFlag::YesNo, SetupGroup::Conf, General2X, ConfigId::SkipQuitPrompt},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Endoom Screen", SetupFlag::Choice, SetupGroup::Conf, General2X, ConfigId::ShowEndoom, InputId::Null, endoom_list},
-	EMPTY_LINE,
-	TITLE("Rewind", General2X),
+	SetupEmptyLine,
+	SetupTitle("Rewind", General2X),
 	{"Rewind Interval (s)", SetupFlag::Number, SetupGroup::Conf, General2X, ConfigId::AutoKeyFrameInterval},
 	{"Rewind Depth", SetupFlag::Number, SetupGroup::Conf, General2X, ConfigId::AutoKeyFrameDepth},
 	{"Rewind Timeout (ms)", SetupFlag::Number, SetupGroup::Conf, General2X, ConfigId::AutoKeyFrameTimeout},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Autosave On Level Start", SetupFlag::YesNo, SetupGroup::Conf, General2X, ConfigId::AutoSave},
 	{"Organize My Save Files", SetupFlag::YesNo, SetupGroup::Conf, General2X, ConfigId::OrganizedSaves},
 
-	PREV_PAGE(gen_controller_settings),
-	FINAL_ENTRY
+	SetupPrevPage(gen_controller_settings),
+	SetupFinalEntry
 };
 
 // To (un)set fullscreen video after menu changes
@@ -3631,15 +3657,15 @@ setup_menu_t display_options_settings[] = {
 	{"OpenGL Show Health Bars", SetupFlag::YesNo, SetupGroup::Conf, GeneralX, ConfigId::GlHealthBar},
 	{"Translucent Sprites", SetupFlag::Choice, SetupGroup::Conf, GeneralX, ConfigId::TranslucentSprites, InputId::Null, translucent_list},
 	{"Translucent Ghosts", SetupFlag::YesNo, SetupGroup::Conf, GeneralX, ConfigId::TranslucentGhosts},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Change Palette On Pain", SetupFlag::YesNo, SetupGroup::Conf, GeneralX, ConfigId::PaletteOndamage},
 	{"Change Palette On Bonus", SetupFlag::YesNo, SetupGroup::Conf, GeneralX, ConfigId::PaletteOnbonus},
 	{"Change Palette On Powers", SetupFlag::YesNo, SetupGroup::Conf, GeneralX, ConfigId::PaletteOnpowers},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Menu Background", SetupFlag::Choice, SetupGroup::Conf, GeneralX, ConfigId::MenuBackground, InputId::Null, menu_background_list},
 
-	NEXT_PAGE(display_statbar_settings),
-	FINAL_ENTRY
+	SetupNextPage(display_statbar_settings),
+	SetupFinalEntry
 };
 
 setup_menu_t display_statbar_settings[] = // Demos Settings screen
@@ -3647,8 +3673,8 @@ setup_menu_t display_statbar_settings[] = // Demos Settings screen
 	{"Hide Status Bar Horns", SetupFlag::YesNo, SetupGroup::Conf, DemosX, ConfigId::HideHorns},
 	{"Single Key Display", SetupFlag::YesNo, SetupGroup::Conf, DemosX, ConfigId::StsTraditionalKeys},
 	{"Solid Color Background", SetupFlag::YesNo, SetupGroup::Conf, DemosX, ConfigId::StsSolidBgColor},
-	EMPTY_LINE,
-	TITLE("Coloring", DemosX),
+	SetupEmptyLine,
+	SetupTitle("Coloring", DemosX),
 	{"Gray %",SetupFlag::YesNo, SetupGroup::Conf, DemosX, ConfigId::StsPctAlwaysGray},
 	{"Colored Numbers", SetupFlag::YesNo, SetupGroup::Conf, DemosX, ConfigId::StsColoredNumbers},
 	{"Health Low/Ok", SetupFlag::Number, SetupGroup::Conf, DemosX, ConfigId::HudHealthRed},
@@ -3656,12 +3682,12 @@ setup_menu_t display_statbar_settings[] = // Demos Settings screen
 	{"Health Good/Extra", SetupFlag::Number, SetupGroup::Conf, DemosX, ConfigId::HudHealthGreen},
 	{"Ammo Low/Ok", SetupFlag::Number, SetupGroup::Conf, DemosX, ConfigId::HudAmmoRed},
 	{"Ammo Ok/Good", SetupFlag::Number, SetupGroup::Conf, DemosX, ConfigId::HudAmmoYellow},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Appearance", SetupFlag::Choice, SetupGroup::Conf, DemosX, ConfigId::RenderStretchHud, InputId::Null, render_stretch_list},
 
-	PREV_PAGE(display_options_settings),
-	NEXT_PAGE(display_hud_settings),
-	FINAL_ENTRY
+	SetupPrevPage(display_options_settings),
+	SetupNextPage(display_hud_settings),
+	SetupFinalEntry
 };
 
 setup_menu_t display_hud_settings[] = // Demos Settings screen
@@ -3669,15 +3695,15 @@ setup_menu_t display_hud_settings[] = // Demos Settings screen
 	{"Use Extended Hud", SetupFlag::YesNo, SetupGroup::Conf, DisplayX, ConfigId::Exhud},
 	{"Ex Hud Scale %", SetupFlag::Number, SetupGroup::Conf, DisplayX, ConfigId::ExTextScaleX},
 	{"Ex Hud Ratio %", SetupFlag::Number, SetupGroup::Conf, DisplayX, ConfigId::ExTextRatioY},
-	EMPTY_LINE,
-	TITLE("Messages", DisplayX),
+	SetupEmptyLine,
+	SetupTitle("Messages", DisplayX),
 	{"Show Messages", SetupFlag::YesNo, SetupGroup::Conf, DisplayX, ConfigId::ShowMessages},
 	{"Report Revealed Secrets", SetupFlag::YesNo, SetupGroup::Conf, DisplayX, ConfigId::HudaddSecretarea},
 	{"Announce Map On Entry", SetupFlag::YesNo, SetupGroup::Conf, DisplayX, ConfigId::AnnounceMap},
 
-	PREV_PAGE(display_statbar_settings),
-	NEXT_PAGE(display_crosshair_settings),
-	FINAL_ENTRY
+	SetupPrevPage(display_statbar_settings),
+	SetupNextPage(display_crosshair_settings),
+	SetupFinalEntry
 };
 
 static const char* crosshair_str[] =
@@ -3688,7 +3714,7 @@ static constexpr int32_t HudX = 245;
 setup_menu_t display_crosshair_settings[] =
 {
 	{"Enable Crosshair", SetupFlag::Choice, SetupGroup::Conf, HudX, ConfigId::HudaddCrosshair, InputId::Null, crosshair_str},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Scale Crosshair", SetupFlag::YesNo, SetupGroup::Conf, HudX, ConfigId::HudaddCrosshairScale},
 	{"Change Color By Player Health", SetupFlag::YesNo, SetupGroup::Conf, HudX, ConfigId::HudaddCrosshairHealth},
 	{"Change Color On Target", SetupFlag::YesNo, SetupGroup::Conf, HudX, ConfigId::HudaddCrosshairTarget},
@@ -3696,8 +3722,8 @@ setup_menu_t display_crosshair_settings[] =
 	{"Target Color", SetupFlag::TextColor, SetupGroup::Conf, HudX, ConfigId::HudaddCrosshairTargetColor},
 	{"Lock Crosshair On Target", SetupFlag::YesNo, SetupGroup::Conf, HudX, ConfigId::HudaddCrosshairLockTarget},
 
-	PREV_PAGE(display_hud_settings),
-	FINAL_ENTRY
+	SetupPrevPage(display_hud_settings),
+	SetupFinalEntry
 };
 
 static void M_Display(int choice)
@@ -3737,19 +3763,19 @@ setup_menu_t* comp_settings[] =
 setup_menu_t comp_options_settings[] = {
 	{"Default skill level", SetupFlag::Choice, SetupGroup::Conf, General2X, ConfigId::DefaultSkill, InputId::Null, gen_skillstrings},
 	{"Default compatibility level", SetupFlag::Choice, SetupGroup::Conf, General2X, ConfigId::DefaultComplevel, InputId::Null, &gen_compstrings[1]},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Casual Play", SetupFlag::Skip | SetupFlag::Title, SetupGroup::Conf, General2X},
 	{"Pistol Start", SetupFlag::YesNo, SetupGroup::Conf, General2X, ConfigId::PistolStart},
 	{"Respawn Monsters", SetupFlag::YesNo, SetupGroup::Conf, General2X, ConfigId::RespawnMonsters},
 	{"Fast Monsters", SetupFlag::YesNo, SetupGroup::Conf, General2X, ConfigId::FastMonsters},
 	{"No Monsters", SetupFlag::YesNo, SetupGroup::Conf, General2X, ConfigId::NoMonsters},
 	{"Coop Spawns", SetupFlag::YesNo, SetupGroup::Conf, General2X, ConfigId::CoopSpawns},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Always Pistol Start", SetupFlag::YesNo, SetupGroup::Conf, General2X, ConfigId::AlwaysPistolStart},
 	{"Allow Jumping", SetupFlag::YesNo, SetupGroup::Conf, General2X, ConfigId::AllowJumping},
 
-	NEXT_PAGE(comp_emulation_settings),
-	FINAL_ENTRY
+	SetupNextPage(comp_emulation_settings),
+	SetupFinalEntry
 };
 
 setup_menu_t comp_emulation_settings[] = {
@@ -3761,14 +3787,14 @@ setup_menu_t comp_emulation_settings[] = {
 	{"TRY TO EMULATE IT", SetupFlag::YesNo, SetupGroup::Conf, AutomapX, ConfigId::OverrunInterceptEmulate},
 	{"WARN ON PLAYERINGAME OVERFLOW", SetupFlag::YesNo, SetupGroup::Conf, AutomapX, ConfigId::OverrunPlayeringameWarn},
 	{"TRY TO EMULATE IT", SetupFlag::YesNo, SetupGroup::Conf, AutomapX, ConfigId::OverrunPlayeringameEmulate},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"MAPPING ERROR FIXES", SetupFlag::Skip | SetupFlag::Title, SetupGroup::Conf, AutomapX},
 	{"USE PASSES THRU ALL SPECIAL LINES", SetupFlag::YesNo, SetupGroup::Conf, AutomapX, ConfigId::ComperrPassuse},
 	{"WALK UNDER SOLID HANGING BODIES", SetupFlag::YesNo, SetupGroup::Conf, AutomapX, ConfigId::ComperrHangsolid},
 	{"FIX CLIPPING IN LARGE LEVELS", SetupFlag::YesNo, SetupGroup::Conf, AutomapX, ConfigId::ComperrBlockmap},
 
-	PREV_PAGE(comp_options_settings),
-	FINAL_ENTRY
+	SetupPrevPage(comp_options_settings),
+	SetupFinalEntry
 };
 
 static void M_Compatibility(int choice)
@@ -3805,60 +3831,11 @@ static const char* level_table_pages[] =
 static constexpr int32_t LevelTablePages = 3;
 
 static setup_menu_t* level_table_page[LevelTablePages];
-static setup_menu_t next_page_template = NEXT_PAGE(nullptr);
-static setup_menu_t prev_page_template = PREV_PAGE(nullptr);
-static setup_menu_t final_entry_template = FINAL_ENTRY;
-static setup_menu_t new_column_template = NEW_COLUMN;
-static setup_menu_t empty_line_template = EMPTY_LINE;
-
-#define LOOP_LEVEL_TABLE_COLUMN { \
-  for (i = 0; i < wad_stats.map_count; ++i) { \
-    map = &wad_stats.maps[i]; \
-    if (map->episode == -1) \
-      continue; \
-    entry = &level_table_page[page][base_i + i];
-#define END_LOOP_LEVEL_TABLE_COLUMN } \
-  base_i += i; \
-}
-
-#define INSERT_LEVEL_TABLE_COLUMN(heading, x) { \
-  level_table_page[page][base_i] = new_column_template; \
-  ++base_i; \
-  level_table_page[page][base_i] = empty_line_template; \
-  level_table_page[page][base_i].m_flags |= SetupFlag::Title; \
-  level_table_page[page][base_i].m_text = Z_Strdup(heading); \
-  level_table_page[page][base_i].m_x = x; \
-  ++base_i; \
-}
-
-#define INSERT_FINAL_LEVEL_TABLE_ENTRY { \
-  level_table_page[page][base_i] = final_entry_template; \
-  level_table_page[page][base_i].m_x = level_table_cursor_position[page]; \
-}
-
-#define INSERT_LEVEL_TABLE_EMPTY_LINE { \
-  level_table_page[page][base_i] = empty_line_template; \
-  ++base_i; \
-}
-
-#define INSERT_LEVEL_TABLE_NEXT_PAGE { \
-  level_table_page[page][base_i] = next_page_template; \
-  level_table_page[page][base_i].menu = level_table_page[page + 1]; \
-  ++base_i; \
-}
-
-#define INSERT_LEVEL_TABLE_PREV_PAGE { \
-  level_table_page[page][base_i] = prev_page_template; \
-  level_table_page[page][base_i].menu = level_table_page[page - 1]; \
-  ++base_i; \
-}
-
-#define START_LEVEL_TABLE_PAGE(page_number) { \
-  page = page_number; \
-  base_i = 0; \
-  column_x = 16; \
-  INSERT_LEVEL_TABLE_EMPTY_LINE \
-}
+static setup_menu_t next_page_template = SetupNextPage(nullptr);
+static setup_menu_t prev_page_template = SetupPrevPage(nullptr);
+static setup_menu_t final_entry_template = SetupFinalEntry;
+static setup_menu_t new_column_template = SetupNewColumn;
+static setup_menu_t empty_line_template = SetupEmptyLine;
 
 static void M_FreeMText(const char* m_text)
 {
@@ -3980,29 +3957,89 @@ static int wad_stats_summary_page;
 
 static void M_BuildLevelTable()
 {
-	int i;
-	int page;
-	int base_i;
-	int column_x;
-	setup_menu_t* entry;
-	map_stats_t* map;
+	int32_t page = 0;
+	int32_t base_i = 0;
+	int32_t column_x = 0;
 	dsda_string_t m_text;
 
 	M_ResetLevelTable();
 
-	START_LEVEL_TABLE_PAGE(0)
+	// Fills one column with a row per map: fillRow(map, entry) for every map of a known episode.
+	// The rows of maps without an episode are left as they are, but still take their place.
+	auto forEachMapRow = [&](auto&& fillRow)
+	{
+		int32_t i;
+		for(i = 0; i < wad_stats.map_count; ++i)
+		{
+			map_stats_t* const map = &wad_stats.maps[i];
+			if(map->episode == -1)
+				continue;
+			fillRow(map, &level_table_page[page][base_i + i]);
+		}
+		base_i += i;
+	};
 
-	LOOP_LEVEL_TABLE_COLUMN
+	auto insertEmptyLine = [&]()
+	{
+		level_table_page[page][base_i] = empty_line_template;
+		++base_i;
+	};
+
+	// Starts a new column with a heading at x.
+	auto insertColumn = [&](const char* const heading, const int32_t x)
+	{
+		level_table_page[page][base_i] = new_column_template;
+		++base_i;
+		level_table_page[page][base_i] = empty_line_template;
+		level_table_page[page][base_i].m_flags |= SetupFlag::Title;
+		level_table_page[page][base_i].m_text = Z_Strdup(heading);
+		level_table_page[page][base_i].m_x = x;
+		++base_i;
+	};
+
+	auto insertFinalEntry = [&]()
+	{
+		level_table_page[page][base_i] = final_entry_template;
+		level_table_page[page][base_i].m_x = level_table_cursor_position[page];
+	};
+
+	auto insertNextPage = [&]()
+	{
+		level_table_page[page][base_i] = next_page_template;
+		level_table_page[page][base_i].menu = level_table_page[page + 1];
+		++base_i;
+	};
+
+	auto insertPrevPage = [&]()
+	{
+		level_table_page[page][base_i] = prev_page_template;
+		level_table_page[page][base_i].menu = level_table_page[page - 1];
+		++base_i;
+	};
+
+	auto startPage = [&](const int32_t pageNumber)
+	{
+		page = pageNumber;
+		base_i = 0;
+		column_x = 16;
+		insertEmptyLine();
+	};
+
+	startPage(0);
+
+	forEachMapRow([&](map_stats_t* const map, setup_menu_t* const entry)
+	{
 		dsda_StringPrintF(&m_text, "%s", map->lump);
 		entry->m_text = m_text.string;
 		entry->m_flags = SetupFlag::Title | SetupFlag::LeftJustify;
 		entry->m_x = column_x;
-	END_LOOP_LEVEL_TABLE_COLUMN
+	});
 
 	column_x += 112;
-	INSERT_LEVEL_TABLE_COLUMN("SKILL", column_x)
+	insertColumn("SKILL", column_x);
 
-	LOOP_LEVEL_TABLE_COLUMN
+	forEachMapRow([&](map_stats_t* const map, setup_menu_t* const entry)
+	{
 		entry->m_flags = SetupFlag::Label | SetupFlag::Skip;
 		entry->m_x = column_x;
 
@@ -4017,12 +4054,13 @@ static void M_BuildLevelTable()
 		{
 			entry->m_text = Z_Strdup("-");
 		}
-	END_LOOP_LEVEL_TABLE_COLUMN
+	});
 
 	column_x += 64;
-	INSERT_LEVEL_TABLE_COLUMN("K", column_x);
+	insertColumn("K", column_x);
 
-	LOOP_LEVEL_TABLE_COLUMN
+	forEachMapRow([&](map_stats_t* const map, setup_menu_t* const entry)
+	{
 		entry->m_flags = SetupFlag::Label | SetupFlag::Skip;
 		entry->m_x = column_x;
 
@@ -4037,12 +4075,13 @@ static void M_BuildLevelTable()
 		{
 			entry->m_text = Z_Strdup("-");
 		}
-	END_LOOP_LEVEL_TABLE_COLUMN
+	});
 
 	column_x += 48;
-	INSERT_LEVEL_TABLE_COLUMN("I", column_x);
+	insertColumn("I", column_x);
 
-	LOOP_LEVEL_TABLE_COLUMN
+	forEachMapRow([&](map_stats_t* const map, setup_menu_t* const entry)
+	{
 		entry->m_flags = SetupFlag::Label | SetupFlag::Skip;
 		entry->m_x = column_x;
 
@@ -4057,12 +4096,13 @@ static void M_BuildLevelTable()
 		{
 			entry->m_text = Z_Strdup("-");
 		}
-	END_LOOP_LEVEL_TABLE_COLUMN
+	});
 
 	column_x += 48;
-	INSERT_LEVEL_TABLE_COLUMN("S", column_x);
+	insertColumn("S", column_x);
 
-	LOOP_LEVEL_TABLE_COLUMN
+	forEachMapRow([&](map_stats_t* const map, setup_menu_t* const entry)
+	{
 		entry->m_flags = SetupFlag::Label | SetupFlag::Skip;
 		entry->m_x = column_x;
 
@@ -4077,26 +4117,28 @@ static void M_BuildLevelTable()
 		{
 			entry->m_text = Z_Strdup("-");
 		}
-	END_LOOP_LEVEL_TABLE_COLUMN
+	});
 
-	INSERT_LEVEL_TABLE_NEXT_PAGE
-	INSERT_FINAL_LEVEL_TABLE_ENTRY
+	insertNextPage();
+	insertFinalEntry();
 
 	// -------- //
 
-	START_LEVEL_TABLE_PAGE(1)
+	startPage(1);
 
-	LOOP_LEVEL_TABLE_COLUMN
+	forEachMapRow([&](map_stats_t* const map, setup_menu_t* const entry)
+	{
 		dsda_StringPrintF(&m_text, "%s", map->lump);
 		entry->m_text = m_text.string;
 		entry->m_flags = SetupFlag::Title | SetupFlag::LeftJustify;
 		entry->m_x = column_x;
-	END_LOOP_LEVEL_TABLE_COLUMN
+	});
 
 	column_x += 120;
-	INSERT_LEVEL_TABLE_COLUMN("TIME", column_x)
+	insertColumn("TIME", column_x);
 
-	LOOP_LEVEL_TABLE_COLUMN
+	forEachMapRow([&](map_stats_t* const map, setup_menu_t* const entry)
+	{
 		entry->m_flags = SetupFlag::Label | SetupFlag::Skip;
 		entry->m_x = column_x;
 
@@ -4110,12 +4152,13 @@ static void M_BuildLevelTable()
 		{
 			entry->m_text = Z_Strdup("- : --");
 		}
-	END_LOOP_LEVEL_TABLE_COLUMN
+	});
 
 	column_x += 80;
-	INSERT_LEVEL_TABLE_COLUMN("MAX TIME", column_x)
+	insertColumn("MAX TIME", column_x);
 
-	LOOP_LEVEL_TABLE_COLUMN
+	forEachMapRow([&](map_stats_t* const map, setup_menu_t* const entry)
+	{
 		entry->m_flags = SetupFlag::Label | SetupFlag::Skip;
 		entry->m_x = column_x;
 
@@ -4129,12 +4172,13 @@ static void M_BuildLevelTable()
 		{
 			entry->m_text = Z_Strdup("- : --");
 		}
-	END_LOOP_LEVEL_TABLE_COLUMN
+	});
 
 	column_x += 80;
-	INSERT_LEVEL_TABLE_COLUMN("NM TIME", column_x)
+	insertColumn("NM TIME", column_x);
 
-	LOOP_LEVEL_TABLE_COLUMN
+	forEachMapRow([&](map_stats_t* const map, setup_menu_t* const entry)
+	{
 		entry->m_flags = SetupFlag::Label | SetupFlag::Skip;
 		entry->m_x = column_x;
 
@@ -4148,11 +4192,11 @@ static void M_BuildLevelTable()
 		{
 			entry->m_text = Z_Strdup("- : --");
 		}
-	END_LOOP_LEVEL_TABLE_COLUMN
+	});
 
-	INSERT_LEVEL_TABLE_PREV_PAGE
-	INSERT_LEVEL_TABLE_NEXT_PAGE
-	INSERT_FINAL_LEVEL_TABLE_ENTRY
+	insertPrevPage();
+	insertNextPage();
+	insertFinalEntry();
 
 	// -------- //
 
@@ -4174,7 +4218,7 @@ static void M_BuildLevelTable()
 	level_table_page[page][base_i].m_x = 162;
 	++base_i;
 
-	INSERT_LEVEL_TABLE_EMPTY_LINE
+	insertEmptyLine();
 
 	dsda_StringPrintF(&m_text, "Kill Completion");
 	level_table_page[page][base_i].m_text = m_text.string;
@@ -4182,7 +4226,7 @@ static void M_BuildLevelTable()
 	level_table_page[page][base_i].m_x = 162;
 	++base_i;
 
-	INSERT_LEVEL_TABLE_EMPTY_LINE
+	insertEmptyLine();
 
 	dsda_StringPrintF(&m_text, "Item Completion");
 	level_table_page[page][base_i].m_text = m_text.string;
@@ -4190,7 +4234,7 @@ static void M_BuildLevelTable()
 	level_table_page[page][base_i].m_x = 162;
 	++base_i;
 
-	INSERT_LEVEL_TABLE_EMPTY_LINE
+	insertEmptyLine();
 
 	dsda_StringPrintF(&m_text, "Secret Completion");
 	level_table_page[page][base_i].m_text = m_text.string;
@@ -4198,7 +4242,7 @@ static void M_BuildLevelTable()
 	level_table_page[page][base_i].m_x = 162;
 	++base_i;
 
-	INSERT_LEVEL_TABLE_EMPTY_LINE
+	insertEmptyLine();
 
 	dsda_StringPrintF(&m_text, "Time");
 	level_table_page[page][base_i].m_text = m_text.string;
@@ -4206,7 +4250,7 @@ static void M_BuildLevelTable()
 	level_table_page[page][base_i].m_x = 162;
 	++base_i;
 
-	INSERT_LEVEL_TABLE_EMPTY_LINE
+	insertEmptyLine();
 
 	dsda_StringPrintF(&m_text, "Max Time");
 	level_table_page[page][base_i].m_text = m_text.string;
@@ -4214,7 +4258,7 @@ static void M_BuildLevelTable()
 	level_table_page[page][base_i].m_x = 162;
 	++base_i;
 
-	INSERT_LEVEL_TABLE_EMPTY_LINE
+	insertEmptyLine();
 
 	dsda_StringPrintF(&m_text, "Nightmare Time");
 	level_table_page[page][base_i].m_text = m_text.string;
@@ -4225,8 +4269,8 @@ static void M_BuildLevelTable()
 	level_table_page[page][base_i] = new_column_template;
 	++base_i;
 
-	INSERT_LEVEL_TABLE_EMPTY_LINE
-	INSERT_LEVEL_TABLE_EMPTY_LINE
+	insertEmptyLine();
+	insertEmptyLine();
 
 	dsda_StringPrintF(&m_text, "%d / %d",
 		wad_stats_summary.completed_count, wad_stats.map_count);
@@ -4244,7 +4288,7 @@ static void M_BuildLevelTable()
 	level_table_page[page][base_i].m_x = 162;
 	++base_i;
 
-	INSERT_LEVEL_TABLE_EMPTY_LINE
+	insertEmptyLine();
 
 	dsda_StringPrintF(&m_text, "%d / ", wad_stats_summary.best_kills);
 	if(wad_stats_summary.completed_count)
@@ -4256,7 +4300,7 @@ static void M_BuildLevelTable()
 	level_table_page[page][base_i].m_x = 162;
 	++base_i;
 
-	INSERT_LEVEL_TABLE_EMPTY_LINE
+	insertEmptyLine();
 
 	dsda_StringPrintF(&m_text, "%d / ", wad_stats_summary.best_items);
 	if(wad_stats_summary.completed_count)
@@ -4268,7 +4312,7 @@ static void M_BuildLevelTable()
 	level_table_page[page][base_i].m_x = 162;
 	++base_i;
 
-	INSERT_LEVEL_TABLE_EMPTY_LINE
+	insertEmptyLine();
 
 	dsda_StringPrintF(&m_text, "%d / ", wad_stats_summary.best_secrets);
 	if(wad_stats_summary.completed_count)
@@ -4280,7 +4324,7 @@ static void M_BuildLevelTable()
 	level_table_page[page][base_i].m_x = 162;
 	++base_i;
 
-	INSERT_LEVEL_TABLE_EMPTY_LINE
+	insertEmptyLine();
 
 	if(wad_stats_summary.timed_count)
 		M_PrintTime(&m_text, wad_stats_summary.best_time);
@@ -4291,7 +4335,7 @@ static void M_BuildLevelTable()
 	level_table_page[page][base_i].m_x = 162;
 	++base_i;
 
-	INSERT_LEVEL_TABLE_EMPTY_LINE
+	insertEmptyLine();
 
 	if(wad_stats_summary.max_timed_count)
 		M_PrintTime(&m_text, wad_stats_summary.best_max_time);
@@ -4302,7 +4346,7 @@ static void M_BuildLevelTable()
 	level_table_page[page][base_i].m_x = 162;
 	++base_i;
 
-	INSERT_LEVEL_TABLE_EMPTY_LINE
+	insertEmptyLine();
 
 	if(wad_stats_summary.nm_timed_count)
 		M_PrintTime(&m_text, wad_stats_summary.best_nm_time);
@@ -4316,8 +4360,8 @@ static void M_BuildLevelTable()
 	level_table_page[page][base_i] = new_column_template;
 	++base_i;
 
-	INSERT_LEVEL_TABLE_PREV_PAGE
-	INSERT_FINAL_LEVEL_TABLE_ENTRY
+	insertPrevPage();
+	insertFinalEntry();
 }
 
 static void M_LevelTable(int choice)
@@ -4737,7 +4781,7 @@ setup_menu_t cred_settings[] = {
 	{"Colin Phipps",SetupFlag::Skip | SetupFlag::Credit | SetupFlag::LeftJustify, SetupGroup::Null, Credits2X},
 	{"Neil Stevens",SetupFlag::Skip | SetupFlag::Credit | SetupFlag::LeftJustify, SetupGroup::Null, Credits2X},
 	{"Andrey Budko",SetupFlag::Skip | SetupFlag::Credit | SetupFlag::LeftJustify, SetupGroup::Null, Credits2X},
-	EMPTY_LINE,
+	SetupEmptyLine,
 	{"Additional Credit To",SetupFlag::Skip | SetupFlag::Credit | SetupFlag::LeftJustify, SetupGroup::Null, CreditsX},
 	{"id Software for DOOM",SetupFlag::Skip | SetupFlag::Credit | SetupFlag::LeftJustify, SetupGroup::Null, Credits2X},
 	{"TeamTNT for BOOM",SetupFlag::Skip | SetupFlag::Credit | SetupFlag::LeftJustify, SetupGroup::Null, Credits2X},
@@ -4748,7 +4792,7 @@ setup_menu_t cred_settings[] = {
 	{"Jess Haas for lSDLDoom",SetupFlag::Skip | SetupFlag::Credit | SetupFlag::LeftJustify, SetupGroup::Null, Credits2X},
 	{"all others who helped (see AUTHORS file)",SetupFlag::Skip | SetupFlag::Credit | SetupFlag::LeftJustify, SetupGroup::Null, Credits2X},
 
-	FINAL_ENTRY
+	SetupFinalEntry
 };
 
 void M_DrawCredits() // killough 10/98: credit screen
