@@ -32,7 +32,6 @@
 //  and the total size == width*height*depth/8.,
 //
 
-static byte* viewimage;
 int viewwidth;
 int viewheight;
 

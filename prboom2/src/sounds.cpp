@@ -447,7 +447,9 @@ sfxinfo_t doom_S_sfx[] = {
 
 #define DISAMBIGUATED_SFX(id, tag) { "", 0, &doom_S_sfx[std::to_underlying(id)], 0, 0, 0, 0, tag }
 
-static sfxinfo_t doom_disambiguated_sfx[] = {
+// ZDoom-style logical sound names, each linked to the Doom sound it plays (upstream commit 625cd753c,
+// "Prepare disambiguated sfx table"). Nothing uses them yet; kept for a future SNDINFO-style lookup.
+[[maybe_unused]] static sfxinfo_t doom_disambiguated_sfx[] = {
 	DISAMBIGUATED_SFX(SfxId::Pistol, "weapons/pistol"),
 	DISAMBIGUATED_SFX(SfxId::Pistol, "grunt/attack"),
 	DISAMBIGUATED_SFX(SfxId::Pistol, "menu/choose"),

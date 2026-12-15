@@ -56,8 +56,6 @@ int gl_preprocessed = false;
 static int gl_spriteindex;
 static int scene_has_overlapped_sprites;
 
-static float gldepthmin, gldepthmax;
-
 dboolean invul_cm;
 float bw_red = 0.3f;
 float bw_green = 0.59f;

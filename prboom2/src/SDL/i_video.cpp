@@ -115,7 +115,6 @@ SDL_Renderer* I_GetSDLRenderer()
 
 ////////////////////////////////////////////////////////////////////////////
 // Input code
-static int leds_always_off = 0; // Expected by m_misc, not relevant
 
 // Mouse handling
 static dboolean mouse_enabled; // usemouse, but can be overriden by -nomouse

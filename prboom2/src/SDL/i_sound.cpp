@@ -56,9 +56,6 @@ static dboolean registered_non_rw = false;
 //  the size of the 16bit, 2 hardware channel (stereo)
 //  mixing buffer, and the samplerate of the raw data.
 
-// The actual output device.
-static int audio_fd;
-
 typedef struct
 {
 	// SFX id of the playing sound effect.

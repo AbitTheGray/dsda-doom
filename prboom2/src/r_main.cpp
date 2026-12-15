@@ -94,8 +94,6 @@ player_t* viewplayer;
 // e6y: Added for more precise flats drawing
 fixed_t viewfocratio;
 
-static int r_nearclip = 5;
-
 int FieldOfView;
 int viewport[4];
 float modelMatrix[16];

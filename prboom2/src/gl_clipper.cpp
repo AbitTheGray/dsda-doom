@@ -53,7 +53,6 @@ typedef struct clipnode_s
 } clipnode_t;
 
 static clipnode_t* freelist;
-static clipnode_t* clipnodes;
 static clipnode_t* cliphead;
 
 static clipnode_t* gld_clipnode_GetNew();

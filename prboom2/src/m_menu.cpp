@@ -243,8 +243,6 @@ static void M_ExtHelpNextScreen(int);
 static void M_ExtHelp(int);
 static int M_GetKeyString(KeyCode, int);
 
-static void M_ChangeUseGLSurface();
-
 // end of prototypes added to support Setup Menus and Extended HELP screens
 
 static constexpr EnumArray<char, KeyCode, KeyCode::AsciiCount> shiftxform =
@@ -3553,11 +3551,6 @@ void M_ChangeFullScreen()
 }
 
 void M_ChangeVideoMode()
-{
-	V_ChangeScreenResolution();
-}
-
-static void M_ChangeUseGLSurface()
 {
 	V_ChangeScreenResolution();
 }
