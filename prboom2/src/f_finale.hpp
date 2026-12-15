@@ -9,6 +9,17 @@
 #include "doomtype.hpp"
 #include "d_event.hpp"
 
+enum struct FinaleScreen : int32_t
+{
+	Text,
+	Art,
+	Cast,
+	Title
+};
+
+// Which screen the finale shows (f_finale.cpp; Heretic's finale uses it too).
+extern FinaleScreen finalestage;
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -29,14 +40,6 @@ void F_StartFinale();
 void F_StartCast(const char* background, const char* music, dboolean loop_music);
 void F_StartScroll(const char* right, const char* left, const char* music, dboolean loop_music);
 void F_StartPostFinale();
-
-enum struct FinaleScreen : int32_t
-{
-	Text,
-	Art,
-	Cast,
-	Title
-};
 
 #ifdef __cplusplus
 }

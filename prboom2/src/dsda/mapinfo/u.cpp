@@ -230,7 +230,6 @@ int dsda_UInterMusic(int* music_index, int* music_lump)
 	return true;
 }
 
-extern FinaleScreen finalestage;
 extern int finalecount;
 extern const char* finaletext;
 extern const char* finaleflat;

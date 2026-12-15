@@ -2603,7 +2603,7 @@ static void G_DoSaveGame(dboolean via_cmd)
 	P_SAVE_BYTE(0xe6); // consistency marker
 
 	Message::Add("{}", M_WriteFile(name, savebuffer, save_p - savebuffer)
-		? s_GGSAVED             /* Ty - externalised */
+		? current_game_text[GameTextId::GameSaved]             /* Ty - externalised */
 		: "Game save failed!"); // CPhipps - not externalised
 
 	/* Print some information about the save game */

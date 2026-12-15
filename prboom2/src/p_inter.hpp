@@ -11,6 +11,9 @@
 #include "d_player.hpp"
 #include "p_mobj.hpp"
 
+// hexen: the names of the keys, for the "YOU NEED THE ..." messages (p_inter.cpp).
+extern const char* TextKeyMessages[];
+
 #ifdef __cplusplus
 extern "C"
 {

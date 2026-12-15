@@ -5,6 +5,7 @@
 
 #include <utility>
 
+#include "d_deh.hpp"
 #include "doomstat.hpp"
 #include "g_game.hpp"
 #include "m_misc.hpp"
@@ -493,10 +494,6 @@ int dsda_LegacyMapAuthor(const char** author)
 
 int dsda_LegacyHUTitle(dsda_string_t* str)
 {
-	extern char** mapnames[];
-	extern char** mapnames2[];
-	extern char** mapnamesp[];
-	extern char** mapnamest[];
 	extern const char* LevelNames[];
 
 	dsda_InitString(str, nullptr);

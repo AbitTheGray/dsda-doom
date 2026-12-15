@@ -587,7 +587,7 @@ extern "C" void M_Episode(int choice)
 {
 	if(gamemode == GameMode::Shareware && choice && !episodes[choice].vanilla)
 	{
-		M_StartMessage(s_SWSTRING, nullptr, false); // Ty 03/27/98 - externalized
+		M_StartMessage(current_game_text[GameTextId::SharewareString], nullptr, false); // Ty 03/27/98 - externalized
 		M_SetupNextMenu(&ReadDef1);
 		return;
 	}
@@ -702,7 +702,7 @@ extern "C" void M_ChooseSkill(int choice)
 		if(skill_infos[choice].must_confirm)
 			message = skill_infos[choice].must_confirm;
 		else
-			message = s_NIGHTMARE; // Ty 03/27/98 - externalized
+			message = current_game_text[GameTextId::Nightmare]; // Ty 03/27/98 - externalized
 
 		M_StartMessage(message, M_VerifySkill, true);
 		M_SetupNextMenu(&ReadDef1); // Clear in-menu variables when "no" or "ESC"
@@ -1009,7 +1009,7 @@ static void M_ReadSaveStrings()
 
 		if(!fp || !fread(&savegamestrings[i], SAVESTRINGSIZE, 1, fp))
 		{
-			strcpy(&savegamestrings[i][0], s_EMPTYSTRING); // Ty 03/27/98 - externalized
+			strcpy(&savegamestrings[i][0], current_game_text[GameTextId::EmptyString]); // Ty 03/27/98 - externalized
 			LoadMenue[i].status = MenuItemType::Inactive;
 		}
 		else
@@ -1167,7 +1167,7 @@ static void M_SaveSelect(int choice)
 
 	saveSlot = choice;
 	strcpy(saveOldString, savegamestrings[choice]);
-	if(!strcmp(savegamestrings[choice], s_EMPTYSTRING) || // Ty 03/27/98 - externalized
+	if(!strcmp(savegamestrings[choice], current_game_text[GameTextId::EmptyString]) || // Ty 03/27/98 - externalized
 		IsMapName(savegamestrings[choice]))
 	{
 		FormatTo(savegamestrings[choice], "{}", dsda_MapLumpName(gameepisode, gamemap));
@@ -1331,11 +1331,11 @@ extern "C" void M_QuitDOOM(int choice)
 
 	// We pick index 0 which is language sensitive,
 	// or one at random, between 1 and maximum number.
-	// Ty 03/27/98 - externalized DOSY as a string s_DOSY that's in the sprintf
+	// Ty 03/27/98 - externalized DOSY as a string (GameTextId::DosY) that's in the sprintf
 	if(language != Language::English)
-		snprintf(endstring, sizeof(endstring), "%s\n\n%s", s_DOSY, *endmsg[0]);
+		snprintf(endstring, sizeof(endstring), "%s\n\n%s", current_game_text[GameTextId::DosY], *endmsg[0]);
 	else // killough 1/18/98: fix endgame message calculation:
-		snprintf(endstring, sizeof(endstring), "%s\n\n%s", *endmsg[gametic % (NUM_QUITMESSAGES - 1) + 1], s_DOSY);
+		snprintf(endstring, sizeof(endstring), "%s\n\n%s", *endmsg[gametic % (NUM_QUITMESSAGES - 1) + 1], current_game_text[GameTextId::DosY]);
 
 	if(dsda_SkipQuitPrompt())
 		M_QuitResponse(Confirmation::Yes);
@@ -1558,18 +1558,18 @@ extern "C" void M_EndGame(int choice)
 {
 	if(netgame)
 	{
-		M_StartMessage(s_NETEND, nullptr,false); // Ty 03/27/98 - externalized
+		M_StartMessage(current_game_text[GameTextId::NetEnd], nullptr,false); // Ty 03/27/98 - externalized
 		return;
 	}
-	M_StartMessage(s_ENDGAME, M_EndGameResponse,true); // Ty 03/27/98 - externalized
+	M_StartMessage(current_game_text[GameTextId::EndGame], M_EndGameResponse,true); // Ty 03/27/98 - externalized
 }
 
 void M_ChangeMessages()
 {
 	if(!dsda_ShowMessages())
-		dsda_AddUnblockableMessage(s_MSGOFF);
+		dsda_AddUnblockableMessage(current_game_text[GameTextId::MessagesOff]);
 	else
-		dsda_AddMessage(s_MSGON);
+		dsda_AddMessage(current_game_text[GameTextId::MessagesOn]);
 }
 
 /////////////////////////////
@@ -5738,7 +5738,7 @@ static dboolean M_InactiveMenuResponder(const std::optional<KeyCode> ch, const s
 	{
 		//e6y
 		dsda_CycleConfig(ConfigId::Usegamma, true);
-		dsda_AddMessage(usegamma == 0 ? s_GAMMALVL0 : usegamma == 1 ? s_GAMMALVL1 : usegamma == 2 ? s_GAMMALVL2 : usegamma == 3 ? s_GAMMALVL3 : s_GAMMALVL4);
+		dsda_AddMessage(usegamma == 0 ? current_game_text[GameTextId::GammaLevel0] : usegamma == 1 ? current_game_text[GameTextId::GammaLevel1] : usegamma == 2 ? current_game_text[GameTextId::GammaLevel2] : usegamma == 3 ? current_game_text[GameTextId::GammaLevel3] : current_game_text[GameTextId::GammaLevel4]);
 		return true;
 	}
 

@@ -925,7 +925,7 @@ dboolean P_CanUnlockGenDoor
 				!player->cards[std::to_underlying(Card::YellowSkull)]
 			)
 			{
-				dsda_AddPlayerMessage(s_PD_ANY, player);
+				dsda_AddPlayerMessage(current_game_text[GameTextId::DoorAny], player);
 				S_StartMobjSound(player->mo, SfxId::Oof); // killough 3/20/98
 				return false;
 			}
@@ -937,7 +937,7 @@ dboolean P_CanUnlockGenDoor
 				(!skulliscard || !player->cards[std::to_underlying(Card::RedSkull)])
 			)
 			{
-				dsda_AddPlayerMessage(skulliscard ? s_PD_REDK : s_PD_REDC, player);
+				dsda_AddPlayerMessage(skulliscard ? current_game_text[GameTextId::DoorRedKey] : current_game_text[GameTextId::DoorRedCard], player);
 				S_StartMobjSound(player->mo, SfxId::Oof); // killough 3/20/98
 				return false;
 			}
@@ -949,7 +949,7 @@ dboolean P_CanUnlockGenDoor
 				(!skulliscard || !player->cards[std::to_underlying(Card::BlueSkull)])
 			)
 			{
-				dsda_AddPlayerMessage(skulliscard ? s_PD_BLUEK : s_PD_BLUEC, player);
+				dsda_AddPlayerMessage(skulliscard ? current_game_text[GameTextId::DoorBlueKey] : current_game_text[GameTextId::DoorBlueCard], player);
 				S_StartMobjSound(player->mo, SfxId::Oof); // killough 3/20/98
 				return false;
 			}
@@ -961,7 +961,7 @@ dboolean P_CanUnlockGenDoor
 				(!skulliscard || !player->cards[std::to_underlying(Card::YellowSkull)])
 			)
 			{
-				dsda_AddPlayerMessage(skulliscard ? s_PD_YELLOWK : s_PD_YELLOWC, player);
+				dsda_AddPlayerMessage(skulliscard ? current_game_text[GameTextId::DoorYellowKey] : current_game_text[GameTextId::DoorYellowCard], player);
 				S_StartMobjSound(player->mo, SfxId::Oof); // killough 3/20/98
 				return false;
 			}
@@ -973,7 +973,7 @@ dboolean P_CanUnlockGenDoor
 				(!skulliscard || !player->cards[std::to_underlying(Card::RedCard)])
 			)
 			{
-				dsda_AddPlayerMessage(skulliscard ? s_PD_REDK : s_PD_REDS, player);
+				dsda_AddPlayerMessage(skulliscard ? current_game_text[GameTextId::DoorRedKey] : current_game_text[GameTextId::DoorRedSkull], player);
 				S_StartMobjSound(player->mo, SfxId::Oof); // killough 3/20/98
 				return false;
 			}
@@ -985,7 +985,7 @@ dboolean P_CanUnlockGenDoor
 				(!skulliscard || !player->cards[std::to_underlying(Card::BlueCard)])
 			)
 			{
-				dsda_AddPlayerMessage(skulliscard ? s_PD_BLUEK : s_PD_BLUES, player);
+				dsda_AddPlayerMessage(skulliscard ? current_game_text[GameTextId::DoorBlueKey] : current_game_text[GameTextId::DoorBlueSkull], player);
 				S_StartMobjSound(player->mo, SfxId::Oof); // killough 3/20/98
 				return false;
 			}
@@ -997,7 +997,7 @@ dboolean P_CanUnlockGenDoor
 				(!skulliscard || !player->cards[std::to_underlying(Card::YellowCard)])
 			)
 			{
-				dsda_AddPlayerMessage(skulliscard ? s_PD_YELLOWK : s_PD_YELLOWS, player);
+				dsda_AddPlayerMessage(skulliscard ? current_game_text[GameTextId::DoorYellowKey] : current_game_text[GameTextId::DoorYellowSkull], player);
 				S_StartMobjSound(player->mo, SfxId::Oof); // killough 3/20/98
 				return false;
 			}
@@ -1016,7 +1016,7 @@ dboolean P_CanUnlockGenDoor
 				)
 			)
 			{
-				dsda_AddPlayerMessage(s_PD_ALL6, player);
+				dsda_AddPlayerMessage(current_game_text[GameTextId::DoorAll6], player);
 				S_StartMobjSound(player->mo, SfxId::Oof); // killough 3/20/98
 				return false;
 			}
@@ -1040,7 +1040,7 @@ dboolean P_CanUnlockGenDoor
 				)
 			)
 			{
-				dsda_AddPlayerMessage(s_PD_ALL3, player);
+				dsda_AddPlayerMessage(current_game_text[GameTextId::DoorAll3], player);
 				S_StartMobjSound(player->mo, SfxId::Oof); // killough 3/20/98
 				return false;
 			}
@@ -1068,7 +1068,7 @@ dboolean P_CheckKeys(mobj_t* mo, ZDoomLock lock, dboolean legacy)
 		case ZDoomLock::RedCard:
 			if(!player->cards[std::to_underlying(Card::RedCard)])
 			{
-				message = legacy ? s_PD_REDC : nullptr;
+				message = legacy ? current_game_text[GameTextId::DoorRedCard] : nullptr;
 				sfx = legacy ? SfxId::Oof : SfxId::None;
 				successful = false;
 			}
@@ -1076,7 +1076,7 @@ dboolean P_CheckKeys(mobj_t* mo, ZDoomLock lock, dboolean legacy)
 		case ZDoomLock::BlueCard:
 			if(!player->cards[std::to_underlying(Card::BlueCard)])
 			{
-				message = legacy ? s_PD_BLUEC : nullptr;
+				message = legacy ? current_game_text[GameTextId::DoorBlueCard] : nullptr;
 				sfx = legacy ? SfxId::Oof : SfxId::None;
 				successful = false;
 			}
@@ -1084,7 +1084,7 @@ dboolean P_CheckKeys(mobj_t* mo, ZDoomLock lock, dboolean legacy)
 		case ZDoomLock::YellowCard:
 			if(!player->cards[std::to_underlying(Card::YellowCard)])
 			{
-				message = legacy ? s_PD_YELLOWC : nullptr;
+				message = legacy ? current_game_text[GameTextId::DoorYellowCard] : nullptr;
 				sfx = legacy ? SfxId::Oof : SfxId::None;
 				successful = false;
 			}
@@ -1092,7 +1092,7 @@ dboolean P_CheckKeys(mobj_t* mo, ZDoomLock lock, dboolean legacy)
 		case ZDoomLock::RedSkull:
 			if(!player->cards[std::to_underlying(Card::RedSkull)])
 			{
-				message = legacy ? s_PD_REDS : nullptr;
+				message = legacy ? current_game_text[GameTextId::DoorRedSkull] : nullptr;
 				sfx = legacy ? SfxId::Oof : SfxId::None;
 				successful = false;
 			}
@@ -1100,7 +1100,7 @@ dboolean P_CheckKeys(mobj_t* mo, ZDoomLock lock, dboolean legacy)
 		case ZDoomLock::BlueSkull:
 			if(!player->cards[std::to_underlying(Card::BlueSkull)])
 			{
-				message = legacy ? s_PD_BLUES : nullptr;
+				message = legacy ? current_game_text[GameTextId::DoorBlueSkull] : nullptr;
 				sfx = legacy ? SfxId::Oof : SfxId::None;
 				successful = false;
 			}
@@ -1108,7 +1108,7 @@ dboolean P_CheckKeys(mobj_t* mo, ZDoomLock lock, dboolean legacy)
 		case ZDoomLock::YellowSkull:
 			if(!player->cards[std::to_underlying(Card::YellowSkull)])
 			{
-				message = legacy ? s_PD_YELLOWS : nullptr;
+				message = legacy ? current_game_text[GameTextId::DoorYellowSkull] : nullptr;
 				sfx = legacy ? SfxId::Oof : SfxId::None;
 				successful = false;
 			}
@@ -1123,7 +1123,7 @@ dboolean P_CheckKeys(mobj_t* mo, ZDoomLock lock, dboolean legacy)
 				!player->cards[std::to_underlying(Card::YellowSkull)]
 			)
 			{
-				message = legacy ? s_PD_ANY : nullptr;
+				message = legacy ? current_game_text[GameTextId::DoorAny] : nullptr;
 				sfx = legacy ? SfxId::Oof : SfxId::None;
 				successful = false;
 			}
@@ -1138,7 +1138,7 @@ dboolean P_CheckKeys(mobj_t* mo, ZDoomLock lock, dboolean legacy)
 				!player->cards[std::to_underlying(Card::YellowSkull)]
 			)
 			{
-				message = legacy ? s_PD_ALL6 : nullptr;
+				message = legacy ? current_game_text[GameTextId::DoorAll6] : nullptr;
 				sfx = legacy ? SfxId::Oof : SfxId::None;
 				successful = false;
 			}
@@ -1147,7 +1147,7 @@ dboolean P_CheckKeys(mobj_t* mo, ZDoomLock lock, dboolean legacy)
 		case ZDoomLock::Redx:
 			if(!player->cards[std::to_underlying(Card::RedCard)] && !player->cards[std::to_underlying(Card::RedSkull)])
 			{
-				message = legacy ? s_PD_REDK : nullptr;
+				message = legacy ? current_game_text[GameTextId::DoorRedKey] : nullptr;
 				sfx = legacy ? SfxId::Oof : SfxId::None;
 				successful = false;
 			}
@@ -1156,7 +1156,7 @@ dboolean P_CheckKeys(mobj_t* mo, ZDoomLock lock, dboolean legacy)
 		case ZDoomLock::Bluex:
 			if(!player->cards[std::to_underlying(Card::BlueCard)] && !player->cards[std::to_underlying(Card::BlueSkull)])
 			{
-				message = legacy ? s_PD_BLUEK : nullptr;
+				message = legacy ? current_game_text[GameTextId::DoorBlueKey] : nullptr;
 				sfx = legacy ? SfxId::Oof : SfxId::None;
 				successful = false;
 			}
@@ -1165,7 +1165,7 @@ dboolean P_CheckKeys(mobj_t* mo, ZDoomLock lock, dboolean legacy)
 		case ZDoomLock::Yellowx:
 			if(!player->cards[std::to_underlying(Card::YellowCard)] && !player->cards[std::to_underlying(Card::YellowSkull)])
 			{
-				message = legacy ? s_PD_YELLOWK : nullptr;
+				message = legacy ? current_game_text[GameTextId::DoorYellowKey] : nullptr;
 				sfx = legacy ? SfxId::Oof : SfxId::None;
 				successful = false;
 			}
@@ -1177,7 +1177,7 @@ dboolean P_CheckKeys(mobj_t* mo, ZDoomLock lock, dboolean legacy)
 				(!player->cards[std::to_underlying(Card::YellowCard)] && !player->cards[std::to_underlying(Card::YellowSkull)])
 			)
 			{
-				message = legacy ? s_PD_ALL3 : nullptr;
+				message = legacy ? current_game_text[GameTextId::DoorAll3] : nullptr;
 				sfx = legacy ? SfxId::Oof : SfxId::None;
 				successful = false;
 			}
@@ -1414,7 +1414,7 @@ void P_PlayerCollectSecret(player_t* player)
 		if(I_GetSfxLumpNum(&S_sfx[std::to_underlying(g_sfx_secret)]) != -1)
 			sfx_id = g_sfx_secret;
 
-		SetCustomMessage(player - players, s_HUSTR_SECRETFOUND, 2 * TicRate, sfx_id);
+		SetCustomMessage(player - players, current_game_text[GameTextId::HudStringSecretFound], 2 * TicRate, sfx_id);
 	}
 }
 
@@ -5290,8 +5290,6 @@ char LockedBuffer[80];
 
 static dboolean CheckedLockedDoor(mobj_t* mo, byte lock)
 {
-	extern char* TextKeyMessages[11];
-
 	if(!mo->player)
 	{
 		return false;

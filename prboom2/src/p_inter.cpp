@@ -475,13 +475,13 @@ void P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 		case SpriteId::Arm1:
 			if(!P_GiveArmor(player, green_armor_class))
 				return;
-			dsda_AddPlayerMessage(s_GOTARMOR, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotArmor], player);
 			break;
 
 		case SpriteId::Arm2:
 			if(!P_GiveArmor(player, blue_armor_class))
 				return;
-			dsda_AddPlayerMessage(s_GOTMEGA, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotMega], player);
 			break;
 
 		// bonus items
@@ -491,7 +491,7 @@ void P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 			if(player->health > (maxhealthbonus))  //e6y
 				player->health = (maxhealthbonus); //e6y
 			player->mo->health = player->health;
-			dsda_AddPlayerMessage(s_GOTHTHBONUS, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotHealthBonus], player);
 			break;
 
 		case SpriteId::Bon2:
@@ -512,15 +512,15 @@ void P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 			if(!player->armortype)
 				player->armortype =
 					((!demo_compatibility || prboom_comp[std::to_underlying(PrboomComp::ApplyGreenArmorClassToArmorBonuses)].state) ? green_armor_class : 1);
-			dsda_AddPlayerMessage(s_GOTARMBONUS, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotArmorBonus], player);
 			break;
 
 		case SpriteId::Bon3: // killough 7/11/98: evil sceptre from beta version
-			dsda_AddPlayerMessage(s_BETA_BONUS3, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::BetaBonus3], player);
 			break;
 
 		case SpriteId::Bon4: // killough 7/11/98: unholy bible from beta version
-			dsda_AddPlayerMessage(s_BETA_BONUS4, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::BetaBonus4], player);
 			break;
 
 		case SpriteId::Soul:
@@ -528,7 +528,7 @@ void P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 			if(player->health > max_soul)
 				player->health = max_soul;
 			player->mo->health = player->health;
-			dsda_AddPlayerMessage(s_GOTSUPER, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotSuper], player);
 			sound = SfxId::Getpow;
 			break;
 
@@ -542,7 +542,7 @@ void P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 			// dehacked only affects the MegaArmor.
 			P_GiveArmor(player,
 				((!demo_compatibility || prboom_comp[std::to_underlying(PrboomComp::ApplyBlueArmorClassToMegasphere)].state) ? blue_armor_class : 2));
-			dsda_AddPlayerMessage(s_GOTMSPHERE, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotMegaSphere], player);
 			sound = SfxId::Getpow;
 			break;
 
@@ -550,7 +550,7 @@ void P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 		// leave cards for everyone
 		case SpriteId::Bkey:
 			if(!player->cards[std::to_underlying(Card::BlueCard)])
-				dsda_AddPlayerMessage(s_GOTBLUECARD, player);
+				dsda_AddPlayerMessage(current_game_text[GameTextId::GotBlueCard], player);
 			P_GiveCard(player, Card::BlueCard);
 			if(!netgame)
 				break;
@@ -558,7 +558,7 @@ void P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 
 		case SpriteId::Ykey:
 			if(!player->cards[std::to_underlying(Card::YellowCard)])
-				dsda_AddPlayerMessage(s_GOTYELWCARD, player);
+				dsda_AddPlayerMessage(current_game_text[GameTextId::GotYellowCard], player);
 			P_GiveCard(player, Card::YellowCard);
 			if(!netgame)
 				break;
@@ -566,7 +566,7 @@ void P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 
 		case SpriteId::Rkey:
 			if(!player->cards[std::to_underlying(Card::RedCard)])
-				dsda_AddPlayerMessage(s_GOTREDCARD, player);
+				dsda_AddPlayerMessage(current_game_text[GameTextId::GotRedCard], player);
 			P_GiveCard(player, Card::RedCard);
 			if(!netgame)
 				break;
@@ -574,7 +574,7 @@ void P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 
 		case SpriteId::Bsku:
 			if(!player->cards[std::to_underlying(Card::BlueSkull)])
-				dsda_AddPlayerMessage(s_GOTBLUESKUL, player);
+				dsda_AddPlayerMessage(current_game_text[GameTextId::GotBlueSkull], player);
 			P_GiveCard(player, Card::BlueSkull);
 			if(!netgame)
 				break;
@@ -582,7 +582,7 @@ void P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 
 		case SpriteId::Ysku:
 			if(!player->cards[std::to_underlying(Card::YellowSkull)])
-				dsda_AddPlayerMessage(s_GOTYELWSKUL, player);
+				dsda_AddPlayerMessage(current_game_text[GameTextId::GotYellowSkull], player);
 			P_GiveCard(player, Card::YellowSkull);
 			if(!netgame)
 				break;
@@ -590,7 +590,7 @@ void P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 
 		case SpriteId::Rsku:
 			if(!player->cards[std::to_underlying(Card::RedSkull)])
-				dsda_AddPlayerMessage(s_GOTREDSKULL, player);
+				dsda_AddPlayerMessage(current_game_text[GameTextId::GotRedSkull], player);
 			P_GiveCard(player, Card::RedSkull);
 			if(!netgame)
 				break;
@@ -600,7 +600,7 @@ void P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 		case SpriteId::Stim:
 			if(!P_GiveBody(player, 10))
 				return;
-			dsda_AddPlayerMessage(s_GOTSTIM, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotStimpack], player);
 			break;
 
 		case SpriteId::Medi:
@@ -608,9 +608,9 @@ void P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 				return;
 
 			if(player->health < 50) // cph - 25 + the 25 just added, thanks to Quasar for reporting this bug
-				dsda_AddPlayerMessage(s_GOTMEDINEED, player);
+				dsda_AddPlayerMessage(current_game_text[GameTextId::GotMedikitNeeded], player);
 			else
-				dsda_AddPlayerMessage(s_GOTMEDIKIT, player);
+				dsda_AddPlayerMessage(current_game_text[GameTextId::GotMedikit], player);
 			break;
 
 
@@ -618,14 +618,14 @@ void P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 		case SpriteId::Pinv:
 			if(!P_GivePower(player, PowerType::Invulnerability))
 				return;
-			dsda_AddPlayerMessage(s_GOTINVUL, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotInvulnerability], player);
 			sound = SfxId::Getpow;
 			break;
 
 		case SpriteId::Pstr:
 			if(!P_GivePower(player, PowerType::Strength))
 				return;
-			dsda_AddPlayerMessage(s_GOTBERSERK, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotBerserk], player);
 			if(player->readyweapon != WeaponType::Fist)
 				P_AutoSwitchWeapon(player, static_cast<WeaponType>(WeaponType::Fist));
 			sound = SfxId::Getpow;
@@ -634,28 +634,28 @@ void P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 		case SpriteId::Pins:
 			if(!P_GivePower(player, PowerType::Invisibility))
 				return;
-			dsda_AddPlayerMessage(s_GOTINVIS, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotInvisibility], player);
 			sound = SfxId::Getpow;
 			break;
 
 		case SpriteId::Suit:
 			if(!P_GivePower(player, PowerType::IronFeet))
 				return;
-			dsda_AddPlayerMessage(s_GOTSUIT, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotSuit], player);
 			sound = SfxId::Getpow;
 			break;
 
 		case SpriteId::Pmap:
 			if(!P_GivePower(player, PowerType::AllMap))
 				return;
-			dsda_AddPlayerMessage(s_GOTMAP, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotMap], player);
 			sound = SfxId::Getpow;
 			break;
 
 		case SpriteId::Pvis:
 			if(!P_GivePower(player, PowerType::Infrared))
 				return;
-			dsda_AddPlayerMessage(s_GOTVISOR, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotVisor], player);
 			sound = SfxId::Getpow;
 			break;
 
@@ -671,49 +671,49 @@ void P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 				if(!P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::Clip), 1))
 					return;
 			}
-			dsda_AddPlayerMessage(s_GOTCLIP, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotClip], player);
 			break;
 
 		case SpriteId::Ammo:
 			if(!P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::Clip), 5))
 				return;
-			dsda_AddPlayerMessage(s_GOTCLIPBOX, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotClipBox], player);
 			break;
 
 		case SpriteId::Rock:
 			if(!P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::Misl), 1))
 				return;
-			dsda_AddPlayerMessage(s_GOTROCKET, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotRocket], player);
 			break;
 
 		case SpriteId::Brok:
 			if(!P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::Misl), 5))
 				return;
-			dsda_AddPlayerMessage(s_GOTROCKBOX, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotRocketBox], player);
 			break;
 
 		case SpriteId::Cell:
 			if(!P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::Cell), 1))
 				return;
-			dsda_AddPlayerMessage(s_GOTCELL, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotCell], player);
 			break;
 
 		case SpriteId::Celp:
 			if(!P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::Cell), 5))
 				return;
-			dsda_AddPlayerMessage(s_GOTCELLBOX, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotCellBox], player);
 			break;
 
 		case SpriteId::Shel:
 			if(!P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::Shell), 1))
 				return;
-			dsda_AddPlayerMessage(s_GOTSHELLS, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotShells], player);
 			break;
 
 		case SpriteId::Sbox:
 			if(!P_GiveAmmo(player, static_cast<AmmoType>(AmmoType::Shell), 5))
 				return;
-			dsda_AddPlayerMessage(s_GOTSHELLBOX, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotShellBox], player);
 			break;
 
 		case SpriteId::Bpak:
@@ -725,56 +725,56 @@ void P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 			}
 			for(i = 0; i < std::to_underlying(AmmoType::Count); i++)
 				P_GiveAmmo(player, static_cast<AmmoType>(i), 1);
-			dsda_AddPlayerMessage(s_GOTBACKPACK, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotBackpack], player);
 			break;
 
 		// weapons
 		case SpriteId::Bfug:
 			if(!P_GiveWeapon(player, static_cast<WeaponType>(WeaponType::Bfg), false))
 				return;
-			dsda_AddPlayerMessage(s_GOTBFG9000, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotBfg9000], player);
 			sound = SfxId::Wpnup;
 			break;
 
 		case SpriteId::Mgun:
 			if(!P_GiveWeapon(player, static_cast<WeaponType>(WeaponType::Chaingun), (special->flags & MobjFlag::Dropped) != MobjFlag{}))
 				return;
-			dsda_AddPlayerMessage(s_GOTCHAINGUN, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotChaingun], player);
 			sound = SfxId::Wpnup;
 			break;
 
 		case SpriteId::Csaw:
 			if(!P_GiveWeapon(player, static_cast<WeaponType>(WeaponType::Chainsaw), false))
 				return;
-			dsda_AddPlayerMessage(s_GOTCHAINSAW, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotChainsaw], player);
 			sound = SfxId::Wpnup;
 			break;
 
 		case SpriteId::Laun:
 			if(!P_GiveWeapon(player, static_cast<WeaponType>(WeaponType::Missile), false))
 				return;
-			dsda_AddPlayerMessage(s_GOTLAUNCHER, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotLauncher], player);
 			sound = SfxId::Wpnup;
 			break;
 
 		case SpriteId::Plas:
 			if(!P_GiveWeapon(player, static_cast<WeaponType>(WeaponType::Plasma), false))
 				return;
-			dsda_AddPlayerMessage(s_GOTPLASMA, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotPlasma], player);
 			sound = SfxId::Wpnup;
 			break;
 
 		case SpriteId::Shot:
 			if(!P_GiveWeapon(player, static_cast<WeaponType>(WeaponType::Shotgun), (special->flags & MobjFlag::Dropped) != MobjFlag{}))
 				return;
-			dsda_AddPlayerMessage(s_GOTSHOTGUN, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotShotgun], player);
 			sound = SfxId::Wpnup;
 			break;
 
 		case SpriteId::Sgn2:
 			if(!P_GiveWeapon(player, static_cast<WeaponType>(WeaponType::Supershotgun), (special->flags & MobjFlag::Dropped) != MobjFlag{}))
 				return;
-			dsda_AddPlayerMessage(s_GOTSHOTGUN2, player);
+			dsda_AddPlayerMessage(current_game_text[GameTextId::GotShotgun2], player);
 			sound = SfxId::Wpnup;
 			break;
 

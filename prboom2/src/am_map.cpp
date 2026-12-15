@@ -1102,7 +1102,7 @@ dboolean AM_Responder
 	if(dsda_InputActivated(InputId::MapOverlay) && (automap_input || dsda_ShowMinimap()))
 	{
 		dsda_CycleConfig(ConfigId::AutomapOverlay, true);
-		dsda_AddMessage(automap_overlay == 0 ? s_AMSTR_OVERLAYOFF : automap_overlay == 1 ? s_AMSTR_OVERLAYON : "Overlay Mode Dark");
+		dsda_AddMessage(automap_overlay == 0 ? current_game_text[GameTextId::AutomapStringOverlayOff] : automap_overlay == 1 ? current_game_text[GameTextId::AutomapStringOverlayOn] : "Overlay Mode Dark");
 		AM_SetPosition();
 		AM_activateNewScale();
 
@@ -1216,14 +1216,14 @@ dboolean AM_Responder
 	else if(dsda_InputActivated(InputId::MapFollow))
 	{
 		dsda_ToggleConfig(ConfigId::AutomapFollow, true);
-		dsda_AddMessage(automap_follow ? s_AMSTR_FOLLOWON : s_AMSTR_FOLLOWOFF);
+		dsda_AddMessage(automap_follow ? current_game_text[GameTextId::AutomapStringFollowOn] : current_game_text[GameTextId::AutomapStringFollowOff]);
 
 		return true;
 	}
 	else if(dsda_InputActivated(InputId::MapGrid))
 	{
 		dsda_ToggleConfig(ConfigId::AutomapGrid, true);
-		dsda_AddMessage(automap_grid ? s_AMSTR_GRIDON : s_AMSTR_GRIDOFF);
+		dsda_AddMessage(automap_grid ? current_game_text[GameTextId::AutomapStringGridOn] : current_game_text[GameTextId::AutomapStringGridOff]);
 
 		return true;
 	}
@@ -1231,7 +1231,7 @@ dboolean AM_Responder
 	{
 		/* Ty 03/27/98 - *not* externalized
 		* cph 2001/11/20 - use doom_printf (now Message::Add) so we don't have our own buffer */
-		Message::Add("{} {}", s_AMSTR_MARKEDSPOT, markpointnum);
+		Message::Add("{} {}", current_game_text[GameTextId::AutomapStringMarkedSpot], markpointnum);
 		AM_addMark();
 
 		return true;
@@ -1245,21 +1245,21 @@ dboolean AM_Responder
 		if(markpointnum)
 			Message::Add("Cleared spot {}", markpointnum);
 		else
-			dsda_AddMessage(s_AMSTR_MARKSCLEARED);
+			dsda_AddMessage(current_game_text[GameTextId::AutomapStringMarksCleared]);
 
 		return true;
 	}
 	else if(dsda_InputActivated(InputId::MapRotate))
 	{
 		dsda_ToggleConfig(ConfigId::AutomapRotate, true);
-		dsda_AddMessage(automap_rotate ? s_AMSTR_ROTATEON : s_AMSTR_ROTATEOFF);
+		dsda_AddMessage(automap_rotate ? current_game_text[GameTextId::AutomapStringRotateOn] : current_game_text[GameTextId::AutomapStringRotateOff]);
 
 		return true;
 	}
 	else if(dsda_InputActivated(InputId::MapTextured))
 	{
 		dsda_ToggleConfig(ConfigId::MapTextured, true);
-		dsda_AddMessage(map_textured ? s_AMSTR_TEXTUREDON : s_AMSTR_TEXTUREDOFF);
+		dsda_AddMessage(map_textured ? current_game_text[GameTextId::AutomapStringTexturedOn] : current_game_text[GameTextId::AutomapStringTexturedOff]);
 
 		return true;
 	}

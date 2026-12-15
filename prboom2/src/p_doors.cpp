@@ -442,7 +442,7 @@ int EV_DoLockedDoor
 		case 133:
 			if(!p->cards[std::to_underlying(Card::BlueCard)] && !p->cards[std::to_underlying(Card::BlueSkull)])
 			{
-				dsda_AddPlayerMessage(s_PD_BLUEO, p);
+				dsda_AddPlayerMessage(current_game_text[GameTextId::DoorBlueObject], p);
 				S_StartMobjSound(p->mo, SfxId::Oof); // killough 3/20/98
 				return 0;
 			}
@@ -452,7 +452,7 @@ int EV_DoLockedDoor
 		case 135:
 			if(!p->cards[std::to_underlying(Card::RedCard)] && !p->cards[std::to_underlying(Card::RedSkull)])
 			{
-				dsda_AddPlayerMessage(s_PD_REDO, p);
+				dsda_AddPlayerMessage(current_game_text[GameTextId::DoorRedObject], p);
 				S_StartMobjSound(p->mo, SfxId::Oof); // killough 3/20/98
 				return 0;
 			}
@@ -462,7 +462,7 @@ int EV_DoLockedDoor
 		case 137:
 			if(!p->cards[std::to_underlying(Card::YellowCard)] && !p->cards[std::to_underlying(Card::YellowSkull)])
 			{
-				dsda_AddPlayerMessage(s_PD_YELLOWO, p);
+				dsda_AddPlayerMessage(current_game_text[GameTextId::DoorYellowObject], p);
 				S_StartMobjSound(p->mo, SfxId::Oof); // killough 3/20/98
 				return 0;
 			}
@@ -612,7 +612,7 @@ int EV_VerticalDoor
 				return 0;
 			if(!player->cards[std::to_underlying(Card::BlueCard)] && !player->cards[std::to_underlying(Card::BlueSkull)])
 			{
-				dsda_AddPlayerMessage(s_PD_BLUEK, player);
+				dsda_AddPlayerMessage(current_game_text[GameTextId::DoorBlueKey], player);
 				S_StartMobjSound(player->mo, SfxId::Oof); // killough 3/20/98
 				return 0;
 			}
@@ -624,7 +624,7 @@ int EV_VerticalDoor
 				return 0;
 			if(!player->cards[std::to_underlying(Card::YellowCard)] && !player->cards[std::to_underlying(Card::YellowSkull)])
 			{
-				dsda_AddPlayerMessage(s_PD_YELLOWK, player);
+				dsda_AddPlayerMessage(current_game_text[GameTextId::DoorYellowKey], player);
 				S_StartMobjSound(player->mo, SfxId::Oof); // killough 3/20/98
 				return 0;
 			}
@@ -636,7 +636,7 @@ int EV_VerticalDoor
 				return 0;
 			if(!player->cards[std::to_underlying(Card::RedCard)] && !player->cards[std::to_underlying(Card::RedSkull)])
 			{
-				dsda_AddPlayerMessage(s_PD_REDK, player);
+				dsda_AddPlayerMessage(current_game_text[GameTextId::DoorRedKey], player);
 				S_StartMobjSound(player->mo, SfxId::Oof); // killough 3/20/98
 				return 0;
 			}

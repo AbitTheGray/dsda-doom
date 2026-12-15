@@ -278,8 +278,6 @@ static int keyboxes[3];
 // a random number per tick
 static int st_randomnumber;
 
-extern char* mapnames[];
-
 static ColorRange cr_health_bad;
 static ColorRange cr_health_warning;
 static ColorRange cr_health_ok;

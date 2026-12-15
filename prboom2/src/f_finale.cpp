@@ -50,8 +50,8 @@ UMapinfoFlags endgameflags;
 
 // CPhipps - removed the old finale screen text message strings;
 // they were commented out for ages already
-// Ty 03/22/98 - ... the new s_WHATEVER extern variables are used
-// in the code below instead.
+// Ty 03/22/98 - ... the DEH-replaceable texts (current_game_text, d_deh.hpp)
+// are used in the code below instead.
 
 extern "C" void F_CastTicker();
 extern "C" dboolean F_CastResponder(event_t* ev);
@@ -111,19 +111,19 @@ void F_StartFinale()
 			{
 				case 1:
 					finaleflat = bgflatE1; // Ty 03/30/98 - new externalized bg flats
-					finaletext = s_E1TEXT; // Ty 03/23/98 - Was e1text variable.
+					finaletext = current_game_text[GameTextId::Episode1Text]; // Ty 03/23/98 - Was e1text variable.
 					break;
 				case 2:
 					finaleflat = bgflatE2;
-					finaletext = s_E2TEXT; // Ty 03/23/98 - Same stuff for each
+					finaletext = current_game_text[GameTextId::Episode2Text]; // Ty 03/23/98 - Same stuff for each
 					break;
 				case 3:
 					finaleflat = bgflatE3;
-					finaletext = s_E3TEXT;
+					finaletext = current_game_text[GameTextId::Episode3Text];
 					break;
 				case 4:
 					finaleflat = bgflatE4;
-					finaletext = s_E4TEXT;
+					finaletext = current_game_text[GameTextId::Episode4Text];
 					break;
 				default:
 					// Ouch.
@@ -140,27 +140,27 @@ void F_StartFinale()
 			{
 				case 6:
 					finaleflat = bgflat06;
-					finaletext = (gamemission == GameMission::PackTnt) ? s_T1TEXT : (gamemission == GameMission::PackPlut) ? s_P1TEXT : s_C1TEXT;
+					finaletext = (gamemission == GameMission::PackTnt) ? current_game_text[GameTextId::Tnt1Text] : (gamemission == GameMission::PackPlut) ? current_game_text[GameTextId::Plutonia1Text] : current_game_text[GameTextId::Commercial1Text];
 					break;
 				case 11:
 					finaleflat = bgflat11;
-					finaletext = (gamemission == GameMission::PackTnt) ? s_T2TEXT : (gamemission == GameMission::PackPlut) ? s_P2TEXT : s_C2TEXT;
+					finaletext = (gamemission == GameMission::PackTnt) ? current_game_text[GameTextId::Tnt2Text] : (gamemission == GameMission::PackPlut) ? current_game_text[GameTextId::Plutonia2Text] : current_game_text[GameTextId::Commercial2Text];
 					break;
 				case 20:
 					finaleflat = bgflat20;
-					finaletext = (gamemission == GameMission::PackTnt) ? s_T3TEXT : (gamemission == GameMission::PackPlut) ? s_P3TEXT : s_C3TEXT;
+					finaletext = (gamemission == GameMission::PackTnt) ? current_game_text[GameTextId::Tnt3Text] : (gamemission == GameMission::PackPlut) ? current_game_text[GameTextId::Plutonia3Text] : current_game_text[GameTextId::Commercial3Text];
 					break;
 				case 30:
 					finaleflat = bgflat30;
-					finaletext = (gamemission == GameMission::PackTnt) ? s_T4TEXT : (gamemission == GameMission::PackPlut) ? s_P4TEXT : s_C4TEXT;
+					finaletext = (gamemission == GameMission::PackTnt) ? current_game_text[GameTextId::Tnt4Text] : (gamemission == GameMission::PackPlut) ? current_game_text[GameTextId::Plutonia4Text] : current_game_text[GameTextId::Commercial4Text];
 					break;
 				case 15:
 					finaleflat = bgflat15;
-					finaletext = (gamemission == GameMission::PackTnt) ? s_T5TEXT : (gamemission == GameMission::PackPlut) ? s_P5TEXT : s_C5TEXT;
+					finaletext = (gamemission == GameMission::PackTnt) ? current_game_text[GameTextId::Tnt5Text] : (gamemission == GameMission::PackPlut) ? current_game_text[GameTextId::Plutonia5Text] : current_game_text[GameTextId::Commercial5Text];
 					break;
 				case 31:
 					finaleflat = bgflat31;
-					finaletext = (gamemission == GameMission::PackTnt) ? s_T6TEXT : (gamemission == GameMission::PackPlut) ? s_P6TEXT : s_C6TEXT;
+					finaletext = (gamemission == GameMission::PackTnt) ? current_game_text[GameTextId::Tnt6Text] : (gamemission == GameMission::PackPlut) ? current_game_text[GameTextId::Plutonia6Text] : current_game_text[GameTextId::Commercial6Text];
 					break;
 				default:
 					// Ouch.
@@ -169,7 +169,7 @@ void F_StartFinale()
 			if(gamemission == GameMission::PackNerve && gamemap == 8)
 			{
 				finaleflat = bgflat06;
-				finaletext = s_C6TEXT;
+				finaletext = current_game_text[GameTextId::Commercial6Text];
 			}
 			break;
 			// Ty 08/27/98 - end gamemission logic
@@ -178,7 +178,7 @@ void F_StartFinale()
 		// Indeterminate.
 		default:                   // Ty 03/30/98 - not externalized
 			finaleflat = "F_SKY1"; // Not used anywhere else.
-			finaletext = s_C1TEXT; // FIXME - other text, music?
+			finaletext = current_game_text[GameTextId::Commercial1Text]; // FIXME - other text, music?
 			break;
 	}
 
@@ -193,20 +193,20 @@ void F_StartFinale()
 				{
 					case 1:
 						finaleflat = bgflatE1;
-						finaletext = s_E1TEXT;
+						finaletext = current_game_text[GameTextId::Episode1Text];
 						break;
 					case 2:
 						finaleflat = bgflatE2;
-						finaletext = s_E2TEXT;
+						finaletext = current_game_text[GameTextId::Episode2Text];
 						break;
 					case 3:
 						finaleflat = bgflatE3;
-						finaletext = s_E3TEXT;
+						finaletext = current_game_text[GameTextId::Episode3Text];
 						break;
 					case 4:
 					default:
 						finaleflat = bgflatE4;
-						finaletext = s_E4TEXT;
+						finaletext = current_game_text[GameTextId::Episode4Text];
 						break;
 				}
 				break;
@@ -214,12 +214,12 @@ void F_StartFinale()
 				if(gamemission == GameMission::PackNerve)
 				{
 					finaleflat = bgflat06;
-					finaletext = s_C6TEXT;
+					finaletext = current_game_text[GameTextId::Commercial6Text];
 				}
 				else
 				{
 					finaleflat = bgflat30;
-					finaletext = (gamemission == GameMission::PackTnt) ? s_T4TEXT : (gamemission == GameMission::PackPlut) ? s_P4TEXT : s_C4TEXT;
+					finaletext = (gamemission == GameMission::PackTnt) ? current_game_text[GameTextId::Tnt4Text] : (gamemission == GameMission::PackPlut) ? current_game_text[GameTextId::Plutonia4Text] : current_game_text[GameTextId::Commercial4Text];
 				}
 				break;
 			case GameMode::Indetermined:
@@ -424,37 +424,37 @@ typedef struct
 } castinfo_t;
 
 static const castinfo_t castorder_d2[] = {
-	{&s_CC_ZOMBIE, MobjType::Possessed},
-	{&s_CC_SHOTGUN, MobjType::Shotguy},
-	{&s_CC_HEAVY, MobjType::Chainguy},
-	{&s_CC_IMP, MobjType::Troop},
-	{&s_CC_DEMON, MobjType::Sergeant},
-	{&s_CC_LOST, MobjType::Skull},
-	{&s_CC_CACO, MobjType::Head},
-	{&s_CC_HELL, MobjType::Knight},
-	{&s_CC_BARON, MobjType::Bruiser},
-	{&s_CC_ARACH, MobjType::Baby},
-	{&s_CC_PAIN, MobjType::Pain},
-	{&s_CC_REVEN, MobjType::Undead},
-	{&s_CC_MANCU, MobjType::Fatso},
-	{&s_CC_ARCH, MobjType::Vile},
-	{&s_CC_SPIDER, MobjType::Spider},
-	{&s_CC_CYBER, MobjType::Cyborg},
-	{&s_CC_HERO, MobjType::Player},
+	{&current_game_text[GameTextId::CastCallZombie], MobjType::Possessed},
+	{&current_game_text[GameTextId::CastCallShotgun], MobjType::Shotguy},
+	{&current_game_text[GameTextId::CastCallHeavy], MobjType::Chainguy},
+	{&current_game_text[GameTextId::CastCallImp], MobjType::Troop},
+	{&current_game_text[GameTextId::CastCallDemon], MobjType::Sergeant},
+	{&current_game_text[GameTextId::CastCallLostSoul], MobjType::Skull},
+	{&current_game_text[GameTextId::CastCallCacodemon], MobjType::Head},
+	{&current_game_text[GameTextId::CastCallHellKnight], MobjType::Knight},
+	{&current_game_text[GameTextId::CastCallBaron], MobjType::Bruiser},
+	{&current_game_text[GameTextId::CastCallArachnotron], MobjType::Baby},
+	{&current_game_text[GameTextId::CastCallPain], MobjType::Pain},
+	{&current_game_text[GameTextId::CastCallRevenant], MobjType::Undead},
+	{&current_game_text[GameTextId::CastCallMancubus], MobjType::Fatso},
+	{&current_game_text[GameTextId::CastCallArchVile], MobjType::Vile},
+	{&current_game_text[GameTextId::CastCallSpider], MobjType::Spider},
+	{&current_game_text[GameTextId::CastCallCyberdemon], MobjType::Cyborg},
+	{&current_game_text[GameTextId::CastCallHero], MobjType::Player},
 	{nullptr, static_cast<MobjType>(0)}
 };
 
 static const castinfo_t castorder_d1[] = {
-	{&s_CC_ZOMBIE, MobjType::Possessed},
-	{&s_CC_SHOTGUN, MobjType::Shotguy},
-	{&s_CC_IMP, MobjType::Troop},
-	{&s_CC_DEMON, MobjType::Sergeant},
-	{&s_CC_LOST, MobjType::Skull},
-	{&s_CC_CACO, MobjType::Head},
-	{&s_CC_BARON, MobjType::Bruiser},
-	{&s_CC_SPIDER, MobjType::Spider},
-	{&s_CC_CYBER, MobjType::Cyborg},
-	{&s_CC_HERO, MobjType::Player},
+	{&current_game_text[GameTextId::CastCallZombie], MobjType::Possessed},
+	{&current_game_text[GameTextId::CastCallShotgun], MobjType::Shotguy},
+	{&current_game_text[GameTextId::CastCallImp], MobjType::Troop},
+	{&current_game_text[GameTextId::CastCallDemon], MobjType::Sergeant},
+	{&current_game_text[GameTextId::CastCallLostSoul], MobjType::Skull},
+	{&current_game_text[GameTextId::CastCallCacodemon], MobjType::Head},
+	{&current_game_text[GameTextId::CastCallBaron], MobjType::Bruiser},
+	{&current_game_text[GameTextId::CastCallSpider], MobjType::Spider},
+	{&current_game_text[GameTextId::CastCallCyberdemon], MobjType::Cyborg},
+	{&current_game_text[GameTextId::CastCallHero], MobjType::Player},
 	{nullptr, static_cast<MobjType>(0)}
 };
 

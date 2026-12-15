@@ -266,7 +266,7 @@ static void cheat_mus(char buf[3])
 
 	if(W_LumpNameExists(mapname))
 	{
-		Message::Add("{}: {}", s_STSTR_MUS, mapname);
+		Message::Add("{}: {}", current_game_text[GameTextId::StatusStringMusic], mapname);
 
 		if(muslump != -1)
 		{
@@ -279,7 +279,7 @@ static void cheat_mus(char buf[3])
 	}
 	else
 	{
-		dsda_AddMessage(s_STSTR_NOMUS);
+		dsda_AddMessage(current_game_text[GameTextId::StatusStringNoMusic]);
 	}
 }
 
@@ -288,7 +288,7 @@ static void cheat_choppers()
 {
 	plyr->weaponowned[std::to_underlying(WeaponType::Chainsaw)] = true;
 	plyr->powers[std::to_underlying(PowerType::Invulnerability)] = true;
-	dsda_AddMessage(s_STSTR_CHOPPERS);
+	dsda_AddMessage(current_game_text[GameTextId::StatusStringChoppers]);
 }
 
 void M_CheatGod()
@@ -327,10 +327,10 @@ void M_CheatGod()
 			plyr->mo->health = god_health; // Ty 03/09/98 - deh
 
 		plyr->health = god_health;
-		dsda_AddMessage(s_STSTR_DQDON);
+		dsda_AddMessage(current_game_text[GameTextId::StatusStringDqdOn]);
 	}
 	else
-		dsda_AddMessage(s_STSTR_DQDOFF);
+		dsda_AddMessage(current_game_text[GameTextId::StatusStringDqdOff]);
 
 	if(raven) SB_Start();
 }
@@ -355,7 +355,7 @@ static void cheat_health()
 		if(plyr->mo)
 			plyr->mo->health = mega_health;
 		plyr->health = mega_health;
-		dsda_AddMessage(s_STSTR_BEHOLDX);
+		dsda_AddMessage(current_game_text[GameTextId::StatusStringBeholdX]);
 	}
 }
 
@@ -363,7 +363,7 @@ static void cheat_megaarmour()
 {
 	plyr->armorpoints[std::to_underlying(ArmorType::Armor)] = idfa_armor; // Ty 03/09/98 - deh
 	plyr->armortype = idfa_armor_class;          // Ty 03/09/98 - deh
-	dsda_AddMessage(s_STSTR_BEHOLDX);
+	dsda_AddMessage(current_game_text[GameTextId::StatusStringBeholdX]);
 }
 
 static void cheat_fa()
@@ -407,7 +407,7 @@ static void cheat_fa()
 			if(i != std::to_underlying(AmmoType::Cell) || gamemode != GameMode::Shareware)
 				plyr->ammo[i] = plyr->maxammo[i];
 
-		dsda_AddMessage(s_STSTR_FAADDED);
+		dsda_AddMessage(current_game_text[GameTextId::StatusStringFaAdded]);
 	}
 }
 
@@ -430,13 +430,13 @@ static void cheat_kfa()
 {
 	cheat_k();
 	cheat_fa();
-	dsda_AddMessage(s_STSTR_KFAADDED);
+	dsda_AddMessage(current_game_text[GameTextId::StatusStringKfaAdded]);
 }
 
 void M_CheatNoClip()
 {
 	plyr->cheats = plyr->cheats ^ CheatFlag::NoClip;
-	dsda_AddMessage((plyr->cheats & CheatFlag::NoClip) != CheatFlag{} ? s_STSTR_NCON : s_STSTR_NCOFF);
+	dsda_AddMessage((plyr->cheats & CheatFlag::NoClip) != CheatFlag{} ? current_game_text[GameTextId::StatusStringNoClipOn] : current_game_text[GameTextId::StatusStringNoClipOff]);
 }
 
 static void cheat_noclip()
@@ -467,13 +467,13 @@ static void cheat_pw(int pw)
 		if(pw != std::to_underlying(PowerType::Strength))
 			plyr->powers[pw] = -1; // infinite duration -- killough
 	}
-	dsda_AddMessage(s_STSTR_BEHOLDX);
+	dsda_AddMessage(current_game_text[GameTextId::StatusStringBeholdX]);
 }
 
 // 'behold' power-up menu
 static void cheat_behold()
 {
-	dsda_AddMessage(s_STSTR_BEHOLD);
+	dsda_AddMessage(current_game_text[GameTextId::StatusStringBehold]);
 }
 
 // check 'clev' change-level cheat
@@ -512,7 +512,7 @@ static void cheat_clev(char buf[3])
 
 	if(dsda_ResolveCLEV(&epsd, &map))
 	{
-		dsda_AddMessage(s_STSTR_CLEV);
+		dsda_AddMessage(current_game_text[GameTextId::StatusStringChangeLevel]);
 
 		G_DeferedInitNew(gameskill, epsd, map);
 	}

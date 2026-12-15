@@ -31,7 +31,6 @@ extern "C" float Get_TextSpeed();
 extern int acceleratestage;
 extern int midstage;
 
-extern int finalestage; // 0 = text, 1 = art screen
 extern int finalecount;
 extern const char* finaletext;
 extern const char* finaleflat;
@@ -98,13 +97,13 @@ void Heretic_F_StartFinale()
 	dsda_StartFinale();
 
 	acceleratestage = midstage = 0;
-	finalestage = 0;
+	finalestage = FinaleScreen::Text;
 	finalecount = 0;
 }
 
 static dboolean Heretic_F_BlockingInput() // Avoid bringing up menu when loading Heretic's custom E2 palette
 {
-	return (finalestage == 1) &&
+	return (finalestage == FinaleScreen::Art) &&
 		(((endgameflags & (UMapinfoFlags::EndGameClear | UMapinfoFlags::EndGameAny)) != UMapinfoFlags{}) ? (endpalette && endpalette[0]) : gameepisode == 2);
 }
 
@@ -118,7 +117,7 @@ dboolean Heretic_F_Responder(event_t* event)
 	if(Heretic_F_BlockingInput())
 	{
 		// we're showing the water pic, make any key kick to demo mode
-		finalestage++;
+		finalestage = FinaleScreen::Cast; // Heretic has no cast: stage 2 shows the title screen (was finalestage++ from 1)
 		S_StartVoidSound(g_sfx_swtchx);
 		V_SetPlayPal(PlaypalIndex::Default);
 		V_DrawRawScreen("TITLE");
@@ -142,12 +141,12 @@ void Heretic_F_Ticker()
 		WI_checkForAccelerate();
 
 	finalecount++;
-	if(!finalestage)
+	if(finalestage == FinaleScreen::Text)
 	{
 		if(finalecount > strlen(finaletext) * TEXTSPEED + (midstage ? NEWTEXTWAIT : TEXTWAIT) || (midstage && acceleratestage))
 		{
 			finalecount = 0;
-			finalestage = 1;
+			finalestage = FinaleScreen::Art;
 		}
 	}
 }
@@ -291,10 +290,10 @@ void Heretic_F_Drawer()
 {
 	switch(finalestage)
 	{
-		case 0:
+		case FinaleScreen::Text:
 			Heretic_F_TextWrite();
 			break;
-		case 1:
+		case FinaleScreen::Art:
 			if(endpalette && endpalette[0] && playpal_index != PlaypalIndex::Custom)
 			{
 				V_SetPlayPal(PlaypalIndex::Custom);
@@ -345,7 +344,7 @@ void Heretic_F_Drawer()
 			}
 
 			break;
-		case 2:
+		case FinaleScreen::Cast: // Heretic has no cast: its stage 2 (Doom's cast stage) shows the title screen
 			V_DrawRawScreen("TITLE");
 			break;
 	}

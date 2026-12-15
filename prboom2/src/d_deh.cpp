@@ -8,7 +8,12 @@
  */
 
 // killough 5/2/98: fixed headers, removed rendunant external declarations:
+#include <algorithm>
+#include <array>
+#include <deque>
+#include <string>
 #include <utility>
+#include <vector>
 
 #include "doomdef.hpp"
 #include "doomtype.hpp"
@@ -170,654 +175,431 @@ int HelperThing = -1; // in P_SpawnMapThing to substitute helper thing
 // variables used in other routines
 dboolean deh_pars = FALSE; // in wi_stuff to allow pars in modified games
 
-// #include "d_deh.hpp" -- we don't do that here but we declare the
-// variables.  This externalizes everything that there is a string
-// set for in the language files.  See d_deh.h for detailed comments,
-// original English values etc.  These are set to the macro values,
-// which are set by D_ENGLSH.H or D_FRENCH.H(etc).  BEX files are a
-// better way of changing these strings globally by language.
+// The game's texts as they are shown: they start as the English ones (d_englsh.hpp), and DEH/BEX
+// files replace them (deh_procStringSub). BEX files are a better way of changing these strings
+// globally by language.
 
 // ====================================================================
 // Any of these can be changed using the bex extensions
 #include "dstrings.hpp"
 #include "d_englsh.hpp"  // to get the initial values
 
-const char* s_PRESSKEY = English[GameTextId::PressKey];
-const char* s_PRESSYN = English[GameTextId::PressYesNo];
-const char* s_QUITMSG = English[GameTextId::QuitMessage];
-const char* s_QUITMSG1 = English[GameTextId::QuitMessage1];
-const char* s_QUITMSG2 = English[GameTextId::QuitMessage2];
-const char* s_QUITMSG3 = English[GameTextId::QuitMessage3];
-const char* s_QUITMSG4 = English[GameTextId::QuitMessage4];
-const char* s_QUITMSG5 = English[GameTextId::QuitMessage5];
-const char* s_QUITMSG6 = English[GameTextId::QuitMessage6];
-const char* s_QUITMSG7 = English[GameTextId::QuitMessage7];
-const char* s_QUITMSG8 = English[GameTextId::QuitMessage8];
-const char* s_QUITMSG9 = English[GameTextId::QuitMessage9];
-const char* s_QUITMSG10 = English[GameTextId::QuitMessage10];
-const char* s_QUITMSG11 = English[GameTextId::QuitMessage11];
-const char* s_QUITMSG12 = English[GameTextId::QuitMessage12];
-const char* s_QUITMSG13 = English[GameTextId::QuitMessage13];
-const char* s_QUITMSG14 = English[GameTextId::QuitMessage14];
-const char* s_QSAVESPOT = English[GameTextId::QuickSaveSpot];       // PRESSKEY;
-const char* s_SAVEDEAD = English[GameTextId::SaveDead];         // PRESSKEY; // remove duplicate y/n
-const char* s_NEWGAME = English[GameTextId::NewGame];           // PRESSKEY;
-const char* s_RESTARTLEVEL = English[GameTextId::RestartLevel]; // PRESSYN;
-const char* s_NIGHTMARE = English[GameTextId::Nightmare];       // PRESSYN;
-const char* s_SWSTRING = English[GameTextId::SharewareString];         // PRESSKEY;
-const char* s_MSGOFF = English[GameTextId::MessagesOff];
-const char* s_MSGON = English[GameTextId::MessagesOn];
-const char* s_NETEND = English[GameTextId::NetEnd];   // PRESSKEY;
-const char* s_ENDGAME = English[GameTextId::EndGame]; // PRESSYN; // killough 4/4/98: end
-const char* s_DOSY = English[GameTextId::DosY];
-const char* s_DETAILHI = English[GameTextId::DetailHigh];
-const char* s_DETAILLO = English[GameTextId::DetailLow];
-const char* s_GAMMALVL0 = English[GameTextId::GammaLevel0];
-const char* s_GAMMALVL1 = English[GameTextId::GammaLevel1];
-const char* s_GAMMALVL2 = English[GameTextId::GammaLevel2];
-const char* s_GAMMALVL3 = English[GameTextId::GammaLevel3];
-const char* s_GAMMALVL4 = English[GameTextId::GammaLevel4];
-const char* s_EMPTYSTRING = English[GameTextId::EmptyString];
-const char* s_GOTARMOR = English[GameTextId::GotArmor];
-const char* s_GOTMEGA = English[GameTextId::GotMega];
-const char* s_GOTHTHBONUS = English[GameTextId::GotHealthBonus];
-const char* s_GOTARMBONUS = English[GameTextId::GotArmorBonus];
-const char* s_GOTSTIM = English[GameTextId::GotStimpack];
-const char* s_GOTMEDINEED = English[GameTextId::GotMedikitNeeded];
-const char* s_GOTMEDIKIT = English[GameTextId::GotMedikit];
-const char* s_GOTSUPER = English[GameTextId::GotSuper];
-const char* s_GOTBLUECARD = English[GameTextId::GotBlueCard];
-const char* s_GOTYELWCARD = English[GameTextId::GotYellowCard];
-const char* s_GOTREDCARD = English[GameTextId::GotRedCard];
-const char* s_GOTBLUESKUL = English[GameTextId::GotBlueSkull];
-const char* s_GOTYELWSKUL = English[GameTextId::GotYellowSkull];
-const char* s_GOTREDSKULL = English[GameTextId::GotRedSkull];
-const char* s_GOTINVUL = English[GameTextId::GotInvulnerability];
-const char* s_GOTBERSERK = English[GameTextId::GotBerserk];
-const char* s_GOTINVIS = English[GameTextId::GotInvisibility];
-const char* s_GOTSUIT = English[GameTextId::GotSuit];
-const char* s_GOTMAP = English[GameTextId::GotMap];
-const char* s_GOTVISOR = English[GameTextId::GotVisor];
-const char* s_GOTMSPHERE = English[GameTextId::GotMegaSphere];
-const char* s_GOTCLIP = English[GameTextId::GotClip];
-const char* s_GOTCLIPBOX = English[GameTextId::GotClipBox];
-const char* s_GOTROCKET = English[GameTextId::GotRocket];
-const char* s_GOTROCKBOX = English[GameTextId::GotRocketBox];
-const char* s_GOTCELL = English[GameTextId::GotCell];
-const char* s_GOTCELLBOX = English[GameTextId::GotCellBox];
-const char* s_GOTSHELLS = English[GameTextId::GotShells];
-const char* s_GOTSHELLBOX = English[GameTextId::GotShellBox];
-const char* s_GOTBACKPACK = English[GameTextId::GotBackpack];
-const char* s_GOTBFG9000 = English[GameTextId::GotBfg9000];
-const char* s_GOTCHAINGUN = English[GameTextId::GotChaingun];
-const char* s_GOTCHAINSAW = English[GameTextId::GotChainsaw];
-const char* s_GOTLAUNCHER = English[GameTextId::GotLauncher];
-const char* s_GOTPLASMA = English[GameTextId::GotPlasma];
-const char* s_GOTSHOTGUN = English[GameTextId::GotShotgun];
-const char* s_GOTSHOTGUN2 = English[GameTextId::GotShotgun2];
-const char* s_BETA_BONUS3 = English[GameTextId::BetaBonus3];
-const char* s_BETA_BONUS4 = English[GameTextId::BetaBonus4];
-const char* s_PD_BLUEO = English[GameTextId::DoorBlueObject];
-const char* s_PD_REDO = English[GameTextId::DoorRedObject];
-const char* s_PD_YELLOWO = English[GameTextId::DoorYellowObject];
-const char* s_PD_BLUEK = English[GameTextId::DoorBlueKey];
-const char* s_PD_REDK = English[GameTextId::DoorRedKey];
-const char* s_PD_YELLOWK = English[GameTextId::DoorYellowKey];
-const char* s_PD_BLUEC = English[GameTextId::DoorBlueCard];
-const char* s_PD_REDC = English[GameTextId::DoorRedCard];
-const char* s_PD_YELLOWC = English[GameTextId::DoorYellowCard];
-const char* s_PD_BLUES = English[GameTextId::DoorBlueSkull];
-const char* s_PD_REDS = English[GameTextId::DoorRedSkull];
-const char* s_PD_YELLOWS = English[GameTextId::DoorYellowSkull];
-const char* s_PD_ANY = English[GameTextId::DoorAny];
-const char* s_PD_ALL3 = English[GameTextId::DoorAll3];
-const char* s_PD_ALL6 = English[GameTextId::DoorAll6];
-const char* s_GGSAVED = English[GameTextId::GameSaved];
-const char* s_HUSTR_MSGU = English[GameTextId::HudStringMessageUnsent];
-const char* s_HUSTR_E1M1 = English[GameTextId::HudStringE1M1];
-const char* s_HUSTR_E1M2 = English[GameTextId::HudStringE1M2];
-const char* s_HUSTR_E1M3 = English[GameTextId::HudStringE1M3];
-const char* s_HUSTR_E1M4 = English[GameTextId::HudStringE1M4];
-const char* s_HUSTR_E1M5 = English[GameTextId::HudStringE1M5];
-const char* s_HUSTR_E1M6 = English[GameTextId::HudStringE1M6];
-const char* s_HUSTR_E1M7 = English[GameTextId::HudStringE1M7];
-const char* s_HUSTR_E1M8 = English[GameTextId::HudStringE1M8];
-const char* s_HUSTR_E1M9 = English[GameTextId::HudStringE1M9];
-const char* s_HUSTR_E2M1 = English[GameTextId::HudStringE2M1];
-const char* s_HUSTR_E2M2 = English[GameTextId::HudStringE2M2];
-const char* s_HUSTR_E2M3 = English[GameTextId::HudStringE2M3];
-const char* s_HUSTR_E2M4 = English[GameTextId::HudStringE2M4];
-const char* s_HUSTR_E2M5 = English[GameTextId::HudStringE2M5];
-const char* s_HUSTR_E2M6 = English[GameTextId::HudStringE2M6];
-const char* s_HUSTR_E2M7 = English[GameTextId::HudStringE2M7];
-const char* s_HUSTR_E2M8 = English[GameTextId::HudStringE2M8];
-const char* s_HUSTR_E2M9 = English[GameTextId::HudStringE2M9];
-const char* s_HUSTR_E3M1 = English[GameTextId::HudStringE3M1];
-const char* s_HUSTR_E3M2 = English[GameTextId::HudStringE3M2];
-const char* s_HUSTR_E3M3 = English[GameTextId::HudStringE3M3];
-const char* s_HUSTR_E3M4 = English[GameTextId::HudStringE3M4];
-const char* s_HUSTR_E3M5 = English[GameTextId::HudStringE3M5];
-const char* s_HUSTR_E3M6 = English[GameTextId::HudStringE3M6];
-const char* s_HUSTR_E3M7 = English[GameTextId::HudStringE3M7];
-const char* s_HUSTR_E3M8 = English[GameTextId::HudStringE3M8];
-const char* s_HUSTR_E3M9 = English[GameTextId::HudStringE3M9];
-const char* s_HUSTR_E4M1 = English[GameTextId::HudStringE4M1];
-const char* s_HUSTR_E4M2 = English[GameTextId::HudStringE4M2];
-const char* s_HUSTR_E4M3 = English[GameTextId::HudStringE4M3];
-const char* s_HUSTR_E4M4 = English[GameTextId::HudStringE4M4];
-const char* s_HUSTR_E4M5 = English[GameTextId::HudStringE4M5];
-const char* s_HUSTR_E4M6 = English[GameTextId::HudStringE4M6];
-const char* s_HUSTR_E4M7 = English[GameTextId::HudStringE4M7];
-const char* s_HUSTR_E4M8 = English[GameTextId::HudStringE4M8];
-const char* s_HUSTR_E4M9 = English[GameTextId::HudStringE4M9];
-const char* s_HUSTR_1 = English[GameTextId::HudString1];
-const char* s_HUSTR_2 = English[GameTextId::HudString2];
-const char* s_HUSTR_3 = English[GameTextId::HudString3];
-const char* s_HUSTR_4 = English[GameTextId::HudString4];
-const char* s_HUSTR_5 = English[GameTextId::HudString5];
-const char* s_HUSTR_6 = English[GameTextId::HudString6];
-const char* s_HUSTR_7 = English[GameTextId::HudString7];
-const char* s_HUSTR_8 = English[GameTextId::HudString8];
-const char* s_HUSTR_9 = English[GameTextId::HudString9];
-const char* s_HUSTR_10 = English[GameTextId::HudString10];
-const char* s_HUSTR_11 = English[GameTextId::HudString11];
-const char* s_HUSTR_12 = English[GameTextId::HudString12];
-const char* s_HUSTR_13 = English[GameTextId::HudString13];
-const char* s_HUSTR_14 = English[GameTextId::HudString14];
-const char* s_HUSTR_15 = English[GameTextId::HudString15];
-const char* s_HUSTR_16 = English[GameTextId::HudString16];
-const char* s_HUSTR_17 = English[GameTextId::HudString17];
-const char* s_HUSTR_18 = English[GameTextId::HudString18];
-const char* s_HUSTR_19 = English[GameTextId::HudString19];
-const char* s_HUSTR_20 = English[GameTextId::HudString20];
-const char* s_HUSTR_21 = English[GameTextId::HudString21];
-const char* s_HUSTR_22 = English[GameTextId::HudString22];
-const char* s_HUSTR_23 = English[GameTextId::HudString23];
-const char* s_HUSTR_24 = English[GameTextId::HudString24];
-const char* s_HUSTR_25 = English[GameTextId::HudString25];
-const char* s_HUSTR_26 = English[GameTextId::HudString26];
-const char* s_HUSTR_27 = English[GameTextId::HudString27];
-const char* s_HUSTR_28 = English[GameTextId::HudString28];
-const char* s_HUSTR_29 = English[GameTextId::HudString29];
-const char* s_HUSTR_30 = English[GameTextId::HudString30];
-const char* s_HUSTR_31 = English[GameTextId::HudString31];
-const char* s_HUSTR_32 = English[GameTextId::HudString32];
-const char* s_HUSTR_33 = English[GameTextId::HudString33];
-const char* s_PHUSTR_1 = English[GameTextId::PlutoniaHudString1];
-const char* s_PHUSTR_2 = English[GameTextId::PlutoniaHudString2];
-const char* s_PHUSTR_3 = English[GameTextId::PlutoniaHudString3];
-const char* s_PHUSTR_4 = English[GameTextId::PlutoniaHudString4];
-const char* s_PHUSTR_5 = English[GameTextId::PlutoniaHudString5];
-const char* s_PHUSTR_6 = English[GameTextId::PlutoniaHudString6];
-const char* s_PHUSTR_7 = English[GameTextId::PlutoniaHudString7];
-const char* s_PHUSTR_8 = English[GameTextId::PlutoniaHudString8];
-const char* s_PHUSTR_9 = English[GameTextId::PlutoniaHudString9];
-const char* s_PHUSTR_10 = English[GameTextId::PlutoniaHudString10];
-const char* s_PHUSTR_11 = English[GameTextId::PlutoniaHudString11];
-const char* s_PHUSTR_12 = English[GameTextId::PlutoniaHudString12];
-const char* s_PHUSTR_13 = English[GameTextId::PlutoniaHudString13];
-const char* s_PHUSTR_14 = English[GameTextId::PlutoniaHudString14];
-const char* s_PHUSTR_15 = English[GameTextId::PlutoniaHudString15];
-const char* s_PHUSTR_16 = English[GameTextId::PlutoniaHudString16];
-const char* s_PHUSTR_17 = English[GameTextId::PlutoniaHudString17];
-const char* s_PHUSTR_18 = English[GameTextId::PlutoniaHudString18];
-const char* s_PHUSTR_19 = English[GameTextId::PlutoniaHudString19];
-const char* s_PHUSTR_20 = English[GameTextId::PlutoniaHudString20];
-const char* s_PHUSTR_21 = English[GameTextId::PlutoniaHudString21];
-const char* s_PHUSTR_22 = English[GameTextId::PlutoniaHudString22];
-const char* s_PHUSTR_23 = English[GameTextId::PlutoniaHudString23];
-const char* s_PHUSTR_24 = English[GameTextId::PlutoniaHudString24];
-const char* s_PHUSTR_25 = English[GameTextId::PlutoniaHudString25];
-const char* s_PHUSTR_26 = English[GameTextId::PlutoniaHudString26];
-const char* s_PHUSTR_27 = English[GameTextId::PlutoniaHudString27];
-const char* s_PHUSTR_28 = English[GameTextId::PlutoniaHudString28];
-const char* s_PHUSTR_29 = English[GameTextId::PlutoniaHudString29];
-const char* s_PHUSTR_30 = English[GameTextId::PlutoniaHudString30];
-const char* s_PHUSTR_31 = English[GameTextId::PlutoniaHudString31];
-const char* s_PHUSTR_32 = English[GameTextId::PlutoniaHudString32];
-const char* s_THUSTR_1 = English[GameTextId::TntHudString1];
-const char* s_THUSTR_2 = English[GameTextId::TntHudString2];
-const char* s_THUSTR_3 = English[GameTextId::TntHudString3];
-const char* s_THUSTR_4 = English[GameTextId::TntHudString4];
-const char* s_THUSTR_5 = English[GameTextId::TntHudString5];
-const char* s_THUSTR_6 = English[GameTextId::TntHudString6];
-const char* s_THUSTR_7 = English[GameTextId::TntHudString7];
-const char* s_THUSTR_8 = English[GameTextId::TntHudString8];
-const char* s_THUSTR_9 = English[GameTextId::TntHudString9];
-const char* s_THUSTR_10 = English[GameTextId::TntHudString10];
-const char* s_THUSTR_11 = English[GameTextId::TntHudString11];
-const char* s_THUSTR_12 = English[GameTextId::TntHudString12];
-const char* s_THUSTR_13 = English[GameTextId::TntHudString13];
-const char* s_THUSTR_14 = English[GameTextId::TntHudString14];
-const char* s_THUSTR_15 = English[GameTextId::TntHudString15];
-const char* s_THUSTR_16 = English[GameTextId::TntHudString16];
-const char* s_THUSTR_17 = English[GameTextId::TntHudString17];
-const char* s_THUSTR_18 = English[GameTextId::TntHudString18];
-const char* s_THUSTR_19 = English[GameTextId::TntHudString19];
-const char* s_THUSTR_20 = English[GameTextId::TntHudString20];
-const char* s_THUSTR_21 = English[GameTextId::TntHudString21];
-const char* s_THUSTR_22 = English[GameTextId::TntHudString22];
-const char* s_THUSTR_23 = English[GameTextId::TntHudString23];
-const char* s_THUSTR_24 = English[GameTextId::TntHudString24];
-const char* s_THUSTR_25 = English[GameTextId::TntHudString25];
-const char* s_THUSTR_26 = English[GameTextId::TntHudString26];
-const char* s_THUSTR_27 = English[GameTextId::TntHudString27];
-const char* s_THUSTR_28 = English[GameTextId::TntHudString28];
-const char* s_THUSTR_29 = English[GameTextId::TntHudString29];
-const char* s_THUSTR_30 = English[GameTextId::TntHudString30];
-const char* s_THUSTR_31 = English[GameTextId::TntHudString31];
-const char* s_THUSTR_32 = English[GameTextId::TntHudString32];
-const char* s_AMSTR_FOLLOWON = English[GameTextId::AutomapStringFollowOn];
-const char* s_AMSTR_FOLLOWOFF = English[GameTextId::AutomapStringFollowOff];
-const char* s_AMSTR_GRIDON = English[GameTextId::AutomapStringGridOn];
-const char* s_AMSTR_GRIDOFF = English[GameTextId::AutomapStringGridOff];
-const char* s_AMSTR_MARKEDSPOT = English[GameTextId::AutomapStringMarkedSpot];
-const char* s_AMSTR_MARKSCLEARED = English[GameTextId::AutomapStringMarksCleared];
-// CPhipps - automap rotate & overlay
-const char* s_AMSTR_ROTATEON = English[GameTextId::AutomapStringRotateOn];
-const char* s_AMSTR_ROTATEOFF = English[GameTextId::AutomapStringRotateOff];
-const char* s_AMSTR_OVERLAYON = English[GameTextId::AutomapStringOverlayOn];
-const char* s_AMSTR_OVERLAYOFF = English[GameTextId::AutomapStringOverlayOff];
-// e6y: textured automap
-const char* s_AMSTR_TEXTUREDON = English[GameTextId::AutomapStringTexturedOn];
-const char* s_AMSTR_TEXTUREDOFF = English[GameTextId::AutomapStringTexturedOff];
+constinit GameText current_game_text = English;
 
-const char* s_STSTR_MUS = English[GameTextId::StatusStringMusic];
-const char* s_STSTR_NOMUS = English[GameTextId::StatusStringNoMusic];
-const char* s_STSTR_DQDON = English[GameTextId::StatusStringDqdOn];
-const char* s_STSTR_DQDOFF = English[GameTextId::StatusStringDqdOff];
-const char* s_STSTR_KFAADDED = English[GameTextId::StatusStringKfaAdded];
-const char* s_STSTR_FAADDED = English[GameTextId::StatusStringFaAdded];
-const char* s_STSTR_NCON = English[GameTextId::StatusStringNoClipOn];
-const char* s_STSTR_NCOFF = English[GameTextId::StatusStringNoClipOff];
-const char* s_STSTR_BEHOLD = English[GameTextId::StatusStringBehold];
-const char* s_STSTR_BEHOLDX = English[GameTextId::StatusStringBeholdX];
-const char* s_STSTR_CHOPPERS = English[GameTextId::StatusStringChoppers];
-const char* s_STSTR_CLEV = English[GameTextId::StatusStringChangeLevel];
-const char* s_STSTR_COMPON = English[GameTextId::StatusStringCompatibilityOn];
-const char* s_STSTR_COMPOFF = English[GameTextId::StatusStringCompatibilityOff];
-const char* s_E1TEXT = English[GameTextId::Episode1Text];
-const char* s_E2TEXT = English[GameTextId::Episode2Text];
-const char* s_E3TEXT = English[GameTextId::Episode3Text];
-const char* s_E4TEXT = English[GameTextId::Episode4Text];
-const char* s_C1TEXT = English[GameTextId::Commercial1Text];
-const char* s_C2TEXT = English[GameTextId::Commercial2Text];
-const char* s_C3TEXT = English[GameTextId::Commercial3Text];
-const char* s_C4TEXT = English[GameTextId::Commercial4Text];
-const char* s_C5TEXT = English[GameTextId::Commercial5Text];
-const char* s_C6TEXT = English[GameTextId::Commercial6Text];
-const char* s_P1TEXT = English[GameTextId::Plutonia1Text];
-const char* s_P2TEXT = English[GameTextId::Plutonia2Text];
-const char* s_P3TEXT = English[GameTextId::Plutonia3Text];
-const char* s_P4TEXT = English[GameTextId::Plutonia4Text];
-const char* s_P5TEXT = English[GameTextId::Plutonia5Text];
-const char* s_P6TEXT = English[GameTextId::Plutonia6Text];
-const char* s_T1TEXT = English[GameTextId::Tnt1Text];
-const char* s_T2TEXT = English[GameTextId::Tnt2Text];
-const char* s_T3TEXT = English[GameTextId::Tnt3Text];
-const char* s_T4TEXT = English[GameTextId::Tnt4Text];
-const char* s_T5TEXT = English[GameTextId::Tnt5Text];
-const char* s_T6TEXT = English[GameTextId::Tnt6Text];
-const char* s_CC_ZOMBIE = English[GameTextId::CastCallZombie];
-const char* s_CC_SHOTGUN = English[GameTextId::CastCallShotgun];
-const char* s_CC_HEAVY = English[GameTextId::CastCallHeavy];
-const char* s_CC_IMP = English[GameTextId::CastCallImp];
-const char* s_CC_DEMON = English[GameTextId::CastCallDemon];
-const char* s_CC_LOST = English[GameTextId::CastCallLostSoul];
-const char* s_CC_CACO = English[GameTextId::CastCallCacodemon];
-const char* s_CC_HELL = English[GameTextId::CastCallHellKnight];
-const char* s_CC_BARON = English[GameTextId::CastCallBaron];
-const char* s_CC_ARACH = English[GameTextId::CastCallArachnotron];
-const char* s_CC_PAIN = English[GameTextId::CastCallPain];
-const char* s_CC_REVEN = English[GameTextId::CastCallRevenant];
-const char* s_CC_MANCU = English[GameTextId::CastCallMancubus];
-const char* s_CC_ARCH = English[GameTextId::CastCallArchVile];
-const char* s_CC_SPIDER = English[GameTextId::CastCallSpider];
-const char* s_CC_CYBER = English[GameTextId::CastCallCyberdemon];
-const char* s_CC_HERO = English[GameTextId::CastCallHero];
 // Ty 03/30/98 - new substitutions for background textures
 //               during int screens
-const char* bgflatE1 = "FLOOR4_8";   // end of DOOM Episode 1
-const char* bgflatE2 = "SFLR6_1";    // end of DOOM Episode 2
-const char* bgflatE3 = "MFLR8_4";    // end of DOOM Episode 3
-const char* bgflatE4 = "MFLR8_3";    // end of DOOM Episode 4
-const char* bgflat06 = "SLIME16";    // DOOM2 after MAP06
-const char* bgflat11 = "RROCK14";    // DOOM2 after MAP11
-const char* bgflat20 = "RROCK07";    // DOOM2 after MAP20
-const char* bgflat30 = "RROCK17";    // DOOM2 after MAP30
-const char* bgflat15 = "RROCK13";    // DOOM2 going MAP15 to MAP31
-const char* bgflat31 = "RROCK19";    // DOOM2 going MAP31 to MAP32
-const char* bgcastcall = "BOSSBACK"; // Panel behind cast call
+static constexpr const char* BackgroundFlatE1Default = "FLOOR4_8";   // end of DOOM Episode 1
+static constexpr const char* BackgroundFlatE2Default = "SFLR6_1";    // end of DOOM Episode 2
+static constexpr const char* BackgroundFlatE3Default = "MFLR8_4";    // end of DOOM Episode 3
+static constexpr const char* BackgroundFlatE4Default = "MFLR8_3";    // end of DOOM Episode 4
+static constexpr const char* BackgroundFlat06Default = "SLIME16";    // DOOM2 after MAP06
+static constexpr const char* BackgroundFlat11Default = "RROCK14";    // DOOM2 after MAP11
+static constexpr const char* BackgroundFlat20Default = "RROCK07";    // DOOM2 after MAP20
+static constexpr const char* BackgroundFlat30Default = "RROCK17";    // DOOM2 after MAP30
+static constexpr const char* BackgroundFlat15Default = "RROCK13";    // DOOM2 going MAP15 to MAP31
+static constexpr const char* BackgroundFlat31Default = "RROCK19";    // DOOM2 going MAP31 to MAP32
+static constexpr const char* BackgroundCastCallDefault = "BOSSBACK"; // Panel behind cast call
+
+const char* bgflatE1 = BackgroundFlatE1Default;
+const char* bgflatE2 = BackgroundFlatE2Default;
+const char* bgflatE3 = BackgroundFlatE3Default;
+const char* bgflatE4 = BackgroundFlatE4Default;
+const char* bgflat06 = BackgroundFlat06Default;
+const char* bgflat11 = BackgroundFlat11Default;
+const char* bgflat20 = BackgroundFlat20Default;
+const char* bgflat30 = BackgroundFlat30Default;
+const char* bgflat15 = BackgroundFlat15Default;
+const char* bgflat31 = BackgroundFlat31Default;
+const char* bgcastcall = BackgroundCastCallDefault;
 
 /* Ty 05/03/98 - externalized
  * cph - updated for prboom */
-const char* savegamename = PROJECT_TARNAME"-savegame";
-
-// secret messages
-const char* s_HUSTR_SECRETFOUND = English[GameTextId::HudStringSecretFound];
+static constexpr const char* SaveGameNameDefault = PROJECT_TARNAME"-savegame";
+const char* savegamename = SaveGameNameDefault;
 
 // end d_deh.h variable declarations
 // ====================================================================
 
-// Do this for a lookup--the pointer (loaded above) is cross-referenced
-// to a string key that is the same as the define above.  We will use
-// strdups to set these new values that we read from the file, orphaning
-// the original value set above.
+// The BEX name of each text, the key a [STRINGS] line uses ("" for texts DEH cannot replace).
+// These names are DEH's file format: they must never change.
+/* CPhipps - const
+ *         - removed redundant "Can't XXX in a netgame" strings
+ */
+static constexpr EnumArray<const char*, GameTextId> DehNames{
+	{At(GameTextId::PressKey), "PRESSKEY"},
+	{At(GameTextId::PressYesNo), "PRESSYN"},
+	{At(GameTextId::QuitMessage), "QUITMSG"},
+	{At(GameTextId::QuitMessage1), "QUITMSG1"},
+	{At(GameTextId::QuitMessage2), "QUITMSG2"},
+	{At(GameTextId::QuitMessage3), "QUITMSG3"},
+	{At(GameTextId::QuitMessage4), "QUITMSG4"},
+	{At(GameTextId::QuitMessage5), "QUITMSG5"},
+	{At(GameTextId::QuitMessage6), "QUITMSG6"},
+	{At(GameTextId::QuitMessage7), "QUITMSG7"},
+	{At(GameTextId::QuitMessage8), "QUITMSG8"},
+	{At(GameTextId::QuitMessage9), "QUITMSG9"},
+	{At(GameTextId::QuitMessage10), "QUITMSG10"},
+	{At(GameTextId::QuitMessage11), "QUITMSG11"},
+	{At(GameTextId::QuitMessage12), "QUITMSG12"},
+	{At(GameTextId::QuitMessage13), "QUITMSG13"},
+	{At(GameTextId::QuitMessage14), "QUITMSG14"},
+	{At(GameTextId::LoadNetgame), ""}, // unused, never had a DEH name
+	{At(GameTextId::QuickLoadNetgame), ""}, // unused, never had a DEH name
+	{At(GameTextId::QuickSaveSpot), "QSAVESPOT"},
+	{At(GameTextId::SaveDead), "SAVEDEAD"},
+	{At(GameTextId::QuickSavePrompt), ""}, // unused, never had a DEH name
+	{At(GameTextId::QuickLoadPrompt), ""}, // unused, never had a DEH name
+	{At(GameTextId::NewGame), "NEWGAME"},
+	{At(GameTextId::RestartLevel), "RESTARTLEVEL"},
+	{At(GameTextId::Nightmare), "NIGHTMARE"},
+	{At(GameTextId::SharewareString), "SWSTRING"},
+	{At(GameTextId::MessagesOff), "MSGOFF"},
+	{At(GameTextId::MessagesOn), "MSGON"},
+	{At(GameTextId::NetEnd), "NETEND"},
+	{At(GameTextId::EndGame), "ENDGAME"},
+	{At(GameTextId::DosY), "DOSY"},
+	{At(GameTextId::DetailHigh), "DETAILHI"},
+	{At(GameTextId::DetailLow), "DETAILLO"},
+	{At(GameTextId::GammaLevel0), "GAMMALVL0"},
+	{At(GameTextId::GammaLevel1), "GAMMALVL1"},
+	{At(GameTextId::GammaLevel2), "GAMMALVL2"},
+	{At(GameTextId::GammaLevel3), "GAMMALVL3"},
+	{At(GameTextId::GammaLevel4), "GAMMALVL4"},
+	{At(GameTextId::EmptyString), "EMPTYSTRING"},
+	{At(GameTextId::GotArmor), "GOTARMOR"},
+	{At(GameTextId::GotMega), "GOTMEGA"},
+	{At(GameTextId::GotHealthBonus), "GOTHTHBONUS"},
+	{At(GameTextId::GotArmorBonus), "GOTARMBONUS"},
+	{At(GameTextId::GotStimpack), "GOTSTIM"},
+	{At(GameTextId::GotMedikitNeeded), "GOTMEDINEED"},
+	{At(GameTextId::GotMedikit), "GOTMEDIKIT"},
+	{At(GameTextId::GotSuper), "GOTSUPER"},
+	{At(GameTextId::GotBlueCard), "GOTBLUECARD"},
+	{At(GameTextId::GotYellowCard), "GOTYELWCARD"},
+	{At(GameTextId::GotRedCard), "GOTREDCARD"},
+	{At(GameTextId::GotBlueSkull), "GOTBLUESKUL"},
+	{At(GameTextId::GotYellowSkull), "GOTYELWSKUL"},
+	{At(GameTextId::GotRedSkull), "GOTREDSKULL"},
+	{At(GameTextId::GotInvulnerability), "GOTINVUL"},
+	{At(GameTextId::GotBerserk), "GOTBERSERK"},
+	{At(GameTextId::GotInvisibility), "GOTINVIS"},
+	{At(GameTextId::GotSuit), "GOTSUIT"},
+	{At(GameTextId::GotMap), "GOTMAP"},
+	{At(GameTextId::GotVisor), "GOTVISOR"},
+	{At(GameTextId::GotMegaSphere), "GOTMSPHERE"},
+	{At(GameTextId::GotClip), "GOTCLIP"},
+	{At(GameTextId::GotClipBox), "GOTCLIPBOX"},
+	{At(GameTextId::GotRocket), "GOTROCKET"},
+	{At(GameTextId::GotRocketBox), "GOTROCKBOX"},
+	{At(GameTextId::GotCell), "GOTCELL"},
+	{At(GameTextId::GotCellBox), "GOTCELLBOX"},
+	{At(GameTextId::GotShells), "GOTSHELLS"},
+	{At(GameTextId::GotShellBox), "GOTSHELLBOX"},
+	{At(GameTextId::GotBackpack), "GOTBACKPACK"},
+	{At(GameTextId::GotBfg9000), "GOTBFG9000"},
+	{At(GameTextId::GotChaingun), "GOTCHAINGUN"},
+	{At(GameTextId::GotChainsaw), "GOTCHAINSAW"},
+	{At(GameTextId::GotLauncher), "GOTLAUNCHER"},
+	{At(GameTextId::GotPlasma), "GOTPLASMA"},
+	{At(GameTextId::GotShotgun), "GOTSHOTGUN"},
+	{At(GameTextId::GotShotgun2), "GOTSHOTGUN2"},
+	{At(GameTextId::BetaBonus3), "BETA_BONUS3"},
+	{At(GameTextId::BetaBonus4), "BETA_BONUS4"},
+	{At(GameTextId::DoorBlueObject), "PD_BLUEO"},
+	{At(GameTextId::DoorRedObject), "PD_REDO"},
+	{At(GameTextId::DoorYellowObject), "PD_YELLOWO"},
+	{At(GameTextId::DoorBlueKey), "PD_BLUEK"},
+	{At(GameTextId::DoorRedKey), "PD_REDK"},
+	{At(GameTextId::DoorYellowKey), "PD_YELLOWK"},
+	{At(GameTextId::DoorBlueCard), "PD_BLUEC"},
+	{At(GameTextId::DoorRedCard), "PD_REDC"},
+	{At(GameTextId::DoorYellowCard), "PD_YELLOWC"},
+	{At(GameTextId::DoorBlueSkull), "PD_BLUES"},
+	{At(GameTextId::DoorRedSkull), "PD_REDS"},
+	{At(GameTextId::DoorYellowSkull), "PD_YELLOWS"},
+	{At(GameTextId::DoorAny), "PD_ANY"},
+	{At(GameTextId::DoorAll3), "PD_ALL3"},
+	{At(GameTextId::DoorAll6), "PD_ALL6"},
+	{At(GameTextId::GameSaved), "GGSAVED"},
+	{At(GameTextId::HudStringMessageUnsent), "HUSTR_MSGU"},
+	{At(GameTextId::HudStringE1M1), "HUSTR_E1M1"},
+	{At(GameTextId::HudStringE1M2), "HUSTR_E1M2"},
+	{At(GameTextId::HudStringE1M3), "HUSTR_E1M3"},
+	{At(GameTextId::HudStringE1M4), "HUSTR_E1M4"},
+	{At(GameTextId::HudStringE1M5), "HUSTR_E1M5"},
+	{At(GameTextId::HudStringE1M6), "HUSTR_E1M6"},
+	{At(GameTextId::HudStringE1M7), "HUSTR_E1M7"},
+	{At(GameTextId::HudStringE1M8), "HUSTR_E1M8"},
+	{At(GameTextId::HudStringE1M9), "HUSTR_E1M9"},
+	{At(GameTextId::HudStringE2M1), "HUSTR_E2M1"},
+	{At(GameTextId::HudStringE2M2), "HUSTR_E2M2"},
+	{At(GameTextId::HudStringE2M3), "HUSTR_E2M3"},
+	{At(GameTextId::HudStringE2M4), "HUSTR_E2M4"},
+	{At(GameTextId::HudStringE2M5), "HUSTR_E2M5"},
+	{At(GameTextId::HudStringE2M6), "HUSTR_E2M6"},
+	{At(GameTextId::HudStringE2M7), "HUSTR_E2M7"},
+	{At(GameTextId::HudStringE2M8), "HUSTR_E2M8"},
+	{At(GameTextId::HudStringE2M9), "HUSTR_E2M9"},
+	{At(GameTextId::HudStringE3M1), "HUSTR_E3M1"},
+	{At(GameTextId::HudStringE3M2), "HUSTR_E3M2"},
+	{At(GameTextId::HudStringE3M3), "HUSTR_E3M3"},
+	{At(GameTextId::HudStringE3M4), "HUSTR_E3M4"},
+	{At(GameTextId::HudStringE3M5), "HUSTR_E3M5"},
+	{At(GameTextId::HudStringE3M6), "HUSTR_E3M6"},
+	{At(GameTextId::HudStringE3M7), "HUSTR_E3M7"},
+	{At(GameTextId::HudStringE3M8), "HUSTR_E3M8"},
+	{At(GameTextId::HudStringE3M9), "HUSTR_E3M9"},
+	{At(GameTextId::HudStringE4M1), "HUSTR_E4M1"},
+	{At(GameTextId::HudStringE4M2), "HUSTR_E4M2"},
+	{At(GameTextId::HudStringE4M3), "HUSTR_E4M3"},
+	{At(GameTextId::HudStringE4M4), "HUSTR_E4M4"},
+	{At(GameTextId::HudStringE4M5), "HUSTR_E4M5"},
+	{At(GameTextId::HudStringE4M6), "HUSTR_E4M6"},
+	{At(GameTextId::HudStringE4M7), "HUSTR_E4M7"},
+	{At(GameTextId::HudStringE4M8), "HUSTR_E4M8"},
+	{At(GameTextId::HudStringE4M9), "HUSTR_E4M9"},
+	{At(GameTextId::HudString1), "HUSTR_1"},
+	{At(GameTextId::HudString2), "HUSTR_2"},
+	{At(GameTextId::HudString3), "HUSTR_3"},
+	{At(GameTextId::HudString4), "HUSTR_4"},
+	{At(GameTextId::HudString5), "HUSTR_5"},
+	{At(GameTextId::HudString6), "HUSTR_6"},
+	{At(GameTextId::HudString7), "HUSTR_7"},
+	{At(GameTextId::HudString8), "HUSTR_8"},
+	{At(GameTextId::HudString9), "HUSTR_9"},
+	{At(GameTextId::HudString10), "HUSTR_10"},
+	{At(GameTextId::HudString11), "HUSTR_11"},
+	{At(GameTextId::HudString12), "HUSTR_12"},
+	{At(GameTextId::HudString13), "HUSTR_13"},
+	{At(GameTextId::HudString14), "HUSTR_14"},
+	{At(GameTextId::HudString15), "HUSTR_15"},
+	{At(GameTextId::HudString16), "HUSTR_16"},
+	{At(GameTextId::HudString17), "HUSTR_17"},
+	{At(GameTextId::HudString18), "HUSTR_18"},
+	{At(GameTextId::HudString19), "HUSTR_19"},
+	{At(GameTextId::HudString20), "HUSTR_20"},
+	{At(GameTextId::HudString21), "HUSTR_21"},
+	{At(GameTextId::HudString22), "HUSTR_22"},
+	{At(GameTextId::HudString23), "HUSTR_23"},
+	{At(GameTextId::HudString24), "HUSTR_24"},
+	{At(GameTextId::HudString25), "HUSTR_25"},
+	{At(GameTextId::HudString26), "HUSTR_26"},
+	{At(GameTextId::HudString27), "HUSTR_27"},
+	{At(GameTextId::HudString28), "HUSTR_28"},
+	{At(GameTextId::HudString29), "HUSTR_29"},
+	{At(GameTextId::HudString30), "HUSTR_30"},
+	{At(GameTextId::HudString31), "HUSTR_31"},
+	{At(GameTextId::HudString32), "HUSTR_32"},
+	{At(GameTextId::HudString33), "HUSTR_33"},
+	{At(GameTextId::PlutoniaHudString1), "PHUSTR_1"},
+	{At(GameTextId::PlutoniaHudString2), "PHUSTR_2"},
+	{At(GameTextId::PlutoniaHudString3), "PHUSTR_3"},
+	{At(GameTextId::PlutoniaHudString4), "PHUSTR_4"},
+	{At(GameTextId::PlutoniaHudString5), "PHUSTR_5"},
+	{At(GameTextId::PlutoniaHudString6), "PHUSTR_6"},
+	{At(GameTextId::PlutoniaHudString7), "PHUSTR_7"},
+	{At(GameTextId::PlutoniaHudString8), "PHUSTR_8"},
+	{At(GameTextId::PlutoniaHudString9), "PHUSTR_9"},
+	{At(GameTextId::PlutoniaHudString10), "PHUSTR_10"},
+	{At(GameTextId::PlutoniaHudString11), "PHUSTR_11"},
+	{At(GameTextId::PlutoniaHudString12), "PHUSTR_12"},
+	{At(GameTextId::PlutoniaHudString13), "PHUSTR_13"},
+	{At(GameTextId::PlutoniaHudString14), "PHUSTR_14"},
+	{At(GameTextId::PlutoniaHudString15), "PHUSTR_15"},
+	{At(GameTextId::PlutoniaHudString16), "PHUSTR_16"},
+	{At(GameTextId::PlutoniaHudString17), "PHUSTR_17"},
+	{At(GameTextId::PlutoniaHudString18), "PHUSTR_18"},
+	{At(GameTextId::PlutoniaHudString19), "PHUSTR_19"},
+	{At(GameTextId::PlutoniaHudString20), "PHUSTR_20"},
+	{At(GameTextId::PlutoniaHudString21), "PHUSTR_21"},
+	{At(GameTextId::PlutoniaHudString22), "PHUSTR_22"},
+	{At(GameTextId::PlutoniaHudString23), "PHUSTR_23"},
+	{At(GameTextId::PlutoniaHudString24), "PHUSTR_24"},
+	{At(GameTextId::PlutoniaHudString25), "PHUSTR_25"},
+	{At(GameTextId::PlutoniaHudString26), "PHUSTR_26"},
+	{At(GameTextId::PlutoniaHudString27), "PHUSTR_27"},
+	{At(GameTextId::PlutoniaHudString28), "PHUSTR_28"},
+	{At(GameTextId::PlutoniaHudString29), "PHUSTR_29"},
+	{At(GameTextId::PlutoniaHudString30), "PHUSTR_30"},
+	{At(GameTextId::PlutoniaHudString31), "PHUSTR_31"},
+	{At(GameTextId::PlutoniaHudString32), "PHUSTR_32"},
+	{At(GameTextId::TntHudString1), "THUSTR_1"},
+	{At(GameTextId::TntHudString2), "THUSTR_2"},
+	{At(GameTextId::TntHudString3), "THUSTR_3"},
+	{At(GameTextId::TntHudString4), "THUSTR_4"},
+	{At(GameTextId::TntHudString5), "THUSTR_5"},
+	{At(GameTextId::TntHudString6), "THUSTR_6"},
+	{At(GameTextId::TntHudString7), "THUSTR_7"},
+	{At(GameTextId::TntHudString8), "THUSTR_8"},
+	{At(GameTextId::TntHudString9), "THUSTR_9"},
+	{At(GameTextId::TntHudString10), "THUSTR_10"},
+	{At(GameTextId::TntHudString11), "THUSTR_11"},
+	{At(GameTextId::TntHudString12), "THUSTR_12"},
+	{At(GameTextId::TntHudString13), "THUSTR_13"},
+	{At(GameTextId::TntHudString14), "THUSTR_14"},
+	{At(GameTextId::TntHudString15), "THUSTR_15"},
+	{At(GameTextId::TntHudString16), "THUSTR_16"},
+	{At(GameTextId::TntHudString17), "THUSTR_17"},
+	{At(GameTextId::TntHudString18), "THUSTR_18"},
+	{At(GameTextId::TntHudString19), "THUSTR_19"},
+	{At(GameTextId::TntHudString20), "THUSTR_20"},
+	{At(GameTextId::TntHudString21), "THUSTR_21"},
+	{At(GameTextId::TntHudString22), "THUSTR_22"},
+	{At(GameTextId::TntHudString23), "THUSTR_23"},
+	{At(GameTextId::TntHudString24), "THUSTR_24"},
+	{At(GameTextId::TntHudString25), "THUSTR_25"},
+	{At(GameTextId::TntHudString26), "THUSTR_26"},
+	{At(GameTextId::TntHudString27), "THUSTR_27"},
+	{At(GameTextId::TntHudString28), "THUSTR_28"},
+	{At(GameTextId::TntHudString29), "THUSTR_29"},
+	{At(GameTextId::TntHudString30), "THUSTR_30"},
+	{At(GameTextId::TntHudString31), "THUSTR_31"},
+	{At(GameTextId::TntHudString32), "THUSTR_32"},
+	{At(GameTextId::AutomapStringFollowOn), "AMSTR_FOLLOWON"},
+	{At(GameTextId::AutomapStringFollowOff), "AMSTR_FOLLOWOFF"},
+	{At(GameTextId::AutomapStringGridOn), "AMSTR_GRIDON"},
+	{At(GameTextId::AutomapStringGridOff), "AMSTR_GRIDOFF"},
+	{At(GameTextId::AutomapStringMarkedSpot), "AMSTR_MARKEDSPOT"},
+	{At(GameTextId::AutomapStringMarksCleared), "AMSTR_MARKSCLEARED"},
+	// CPhipps - automap rotate & overlay
+	// These six have no DEH name: they were never in DEH's table (see Compatibility.md).
+	{At(GameTextId::AutomapStringRotateOn), ""},
+	{At(GameTextId::AutomapStringRotateOff), ""},
+	{At(GameTextId::AutomapStringOverlayOn), ""},
+	{At(GameTextId::AutomapStringOverlayOff), ""},
+	// e6y: textured automap
+	{At(GameTextId::AutomapStringTexturedOn), ""},
+	{At(GameTextId::AutomapStringTexturedOff), ""},
+	{At(GameTextId::StatusStringMusic), "STSTR_MUS"},
+	{At(GameTextId::StatusStringNoMusic), "STSTR_NOMUS"},
+	{At(GameTextId::StatusStringDqdOn), "STSTR_DQDON"},
+	{At(GameTextId::StatusStringDqdOff), "STSTR_DQDOFF"},
+	{At(GameTextId::StatusStringKfaAdded), "STSTR_KFAADDED"},
+	{At(GameTextId::StatusStringFaAdded), "STSTR_FAADDED"},
+	{At(GameTextId::StatusStringNoClipOn), "STSTR_NCON"},
+	{At(GameTextId::StatusStringNoClipOff), "STSTR_NCOFF"},
+	{At(GameTextId::StatusStringBehold), "STSTR_BEHOLD"},
+	{At(GameTextId::StatusStringBeholdX), "STSTR_BEHOLDX"},
+	{At(GameTextId::StatusStringChoppers), "STSTR_CHOPPERS"},
+	{At(GameTextId::StatusStringChangeLevel), "STSTR_CLEV"},
+	{At(GameTextId::StatusStringCompatibilityOn), "STSTR_COMPON"},
+	{At(GameTextId::StatusStringCompatibilityOff), "STSTR_COMPOFF"},
+	{At(GameTextId::Episode1Text), "E1TEXT"},
+	{At(GameTextId::Episode2Text), "E2TEXT"},
+	{At(GameTextId::Episode3Text), "E3TEXT"},
+	{At(GameTextId::Episode4Text), "E4TEXT"},
+	{At(GameTextId::Commercial1Text), "C1TEXT"},
+	{At(GameTextId::Commercial2Text), "C2TEXT"},
+	{At(GameTextId::Commercial3Text), "C3TEXT"},
+	{At(GameTextId::Commercial4Text), "C4TEXT"},
+	{At(GameTextId::Commercial5Text), "C5TEXT"},
+	{At(GameTextId::Commercial6Text), "C6TEXT"},
+	{At(GameTextId::Plutonia1Text), "P1TEXT"},
+	{At(GameTextId::Plutonia2Text), "P2TEXT"},
+	{At(GameTextId::Plutonia3Text), "P3TEXT"},
+	{At(GameTextId::Plutonia4Text), "P4TEXT"},
+	{At(GameTextId::Plutonia5Text), "P5TEXT"},
+	{At(GameTextId::Plutonia6Text), "P6TEXT"},
+	{At(GameTextId::Tnt1Text), "T1TEXT"},
+	{At(GameTextId::Tnt2Text), "T2TEXT"},
+	{At(GameTextId::Tnt3Text), "T3TEXT"},
+	{At(GameTextId::Tnt4Text), "T4TEXT"},
+	{At(GameTextId::Tnt5Text), "T5TEXT"},
+	{At(GameTextId::Tnt6Text), "T6TEXT"},
+	{At(GameTextId::CastCallZombie), "CC_ZOMBIE"},
+	{At(GameTextId::CastCallShotgun), "CC_SHOTGUN"},
+	{At(GameTextId::CastCallHeavy), "CC_HEAVY"},
+	{At(GameTextId::CastCallImp), "CC_IMP"},
+	{At(GameTextId::CastCallDemon), "CC_DEMON"},
+	{At(GameTextId::CastCallLostSoul), "CC_LOST"},
+	{At(GameTextId::CastCallCacodemon), "CC_CACO"},
+	{At(GameTextId::CastCallHellKnight), "CC_HELL"},
+	{At(GameTextId::CastCallBaron), "CC_BARON"},
+	{At(GameTextId::CastCallArachnotron), "CC_ARACH"},
+	{At(GameTextId::CastCallPain), "CC_PAIN"},
+	{At(GameTextId::CastCallRevenant), "CC_REVEN"},
+	{At(GameTextId::CastCallMancubus), "CC_MANCU"},
+	{At(GameTextId::CastCallArchVile), "CC_ARCH"},
+	{At(GameTextId::CastCallSpider), "CC_SPIDER"},
+	{At(GameTextId::CastCallCyberdemon), "CC_CYBER"},
+	{At(GameTextId::CastCallHero), "CC_HERO"},
+	// secret messages
+	{At(GameTextId::HudStringSecretFound), "HUSTR_SECRETFOUND"},
+};
+static_assert(std::ranges::all_of(DehNames, [](const char* name) { return name != nullptr; }), "every GameTextId needs a DEH name (\"\" if it has none)");
 
+// The other strings DEH can replace: they are not game texts, so they point at their variables above.
 // CPhipps - make strings pointed to const
 typedef struct
 {
 	const char** ppstr; // doubly indirect pointer to string
 	const char* lookup; // pointer to lookup string name
-	const char* orig;
+	const char* orig;   // the original value, which an old-style "Text" replacement matches
 } deh_strs;
 
-/* CPhipps - const
- *         - removed redundant "Can't XXX in a netgame" strings
- */
-static deh_strs deh_strlookup[] = {
-	{&s_PRESSKEY, "PRESSKEY"},
-	{&s_PRESSYN, "PRESSYN"},
-	{&s_QUITMSG, "QUITMSG"},
-	{&s_QUITMSG1, "QUITMSG1"},
-	{&s_QUITMSG2, "QUITMSG2"},
-	{&s_QUITMSG3, "QUITMSG3"},
-	{&s_QUITMSG4, "QUITMSG4"},
-	{&s_QUITMSG5, "QUITMSG5"},
-	{&s_QUITMSG6, "QUITMSG6"},
-	{&s_QUITMSG7, "QUITMSG7"},
-	{&s_QUITMSG8, "QUITMSG8"},
-	{&s_QUITMSG9, "QUITMSG9"},
-	{&s_QUITMSG10, "QUITMSG10"},
-	{&s_QUITMSG11, "QUITMSG11"},
-	{&s_QUITMSG12, "QUITMSG12"},
-	{&s_QUITMSG13, "QUITMSG13"},
-	{&s_QUITMSG14, "QUITMSG14"},
-	{&s_QSAVESPOT, "QSAVESPOT"},
-	{&s_SAVEDEAD, "SAVEDEAD"},
-	{&s_NEWGAME, "NEWGAME"},
-	{&s_RESTARTLEVEL, "RESTARTLEVEL"},
-	{&s_NIGHTMARE, "NIGHTMARE"},
-	{&s_SWSTRING, "SWSTRING"},
-	{&s_MSGOFF, "MSGOFF"},
-	{&s_MSGON, "MSGON"},
-	{&s_NETEND, "NETEND"},
-	{&s_ENDGAME, "ENDGAME"},
-	{&s_DOSY, "DOSY"},
-	{&s_DETAILHI, "DETAILHI"},
-	{&s_DETAILLO, "DETAILLO"},
-	{&s_GAMMALVL0, "GAMMALVL0"},
-	{&s_GAMMALVL1, "GAMMALVL1"},
-	{&s_GAMMALVL2, "GAMMALVL2"},
-	{&s_GAMMALVL3, "GAMMALVL3"},
-	{&s_GAMMALVL4, "GAMMALVL4"},
-	{&s_EMPTYSTRING, "EMPTYSTRING"},
-	{&s_GOTARMOR, "GOTARMOR"},
-	{&s_GOTMEGA, "GOTMEGA"},
-	{&s_GOTHTHBONUS, "GOTHTHBONUS"},
-	{&s_GOTARMBONUS, "GOTARMBONUS"},
-	{&s_GOTSTIM, "GOTSTIM"},
-	{&s_GOTMEDINEED, "GOTMEDINEED"},
-	{&s_GOTMEDIKIT, "GOTMEDIKIT"},
-	{&s_GOTSUPER, "GOTSUPER"},
-	{&s_GOTBLUECARD, "GOTBLUECARD"},
-	{&s_GOTYELWCARD, "GOTYELWCARD"},
-	{&s_GOTREDCARD, "GOTREDCARD"},
-	{&s_GOTBLUESKUL, "GOTBLUESKUL"},
-	{&s_GOTYELWSKUL, "GOTYELWSKUL"},
-	{&s_GOTREDSKULL, "GOTREDSKULL"},
-	{&s_GOTINVUL, "GOTINVUL"},
-	{&s_GOTBERSERK, "GOTBERSERK"},
-	{&s_GOTINVIS, "GOTINVIS"},
-	{&s_GOTSUIT, "GOTSUIT"},
-	{&s_GOTMAP, "GOTMAP"},
-	{&s_GOTVISOR, "GOTVISOR"},
-	{&s_GOTMSPHERE, "GOTMSPHERE"},
-	{&s_GOTCLIP, "GOTCLIP"},
-	{&s_GOTCLIPBOX, "GOTCLIPBOX"},
-	{&s_GOTROCKET, "GOTROCKET"},
-	{&s_GOTROCKBOX, "GOTROCKBOX"},
-	{&s_GOTCELL, "GOTCELL"},
-	{&s_GOTCELLBOX, "GOTCELLBOX"},
-	{&s_GOTSHELLS, "GOTSHELLS"},
-	{&s_GOTSHELLBOX, "GOTSHELLBOX"},
-	{&s_GOTBACKPACK, "GOTBACKPACK"},
-	{&s_GOTBFG9000, "GOTBFG9000"},
-	{&s_GOTCHAINGUN, "GOTCHAINGUN"},
-	{&s_GOTCHAINSAW, "GOTCHAINSAW"},
-	{&s_GOTLAUNCHER, "GOTLAUNCHER"},
-	{&s_GOTPLASMA, "GOTPLASMA"},
-	{&s_GOTSHOTGUN, "GOTSHOTGUN"},
-	{&s_GOTSHOTGUN2, "GOTSHOTGUN2"},
-	{&s_BETA_BONUS3, "BETA_BONUS3"},
-	{&s_BETA_BONUS4, "BETA_BONUS4"},
-	{&s_PD_BLUEO, "PD_BLUEO"},
-	{&s_PD_REDO, "PD_REDO"},
-	{&s_PD_YELLOWO, "PD_YELLOWO"},
-	{&s_PD_BLUEK, "PD_BLUEK"},
-	{&s_PD_REDK, "PD_REDK"},
-	{&s_PD_YELLOWK, "PD_YELLOWK"},
-	{&s_PD_BLUEC, "PD_BLUEC"},
-	{&s_PD_REDC, "PD_REDC"},
-	{&s_PD_YELLOWC, "PD_YELLOWC"},
-	{&s_PD_BLUES, "PD_BLUES"},
-	{&s_PD_REDS, "PD_REDS"},
-	{&s_PD_YELLOWS, "PD_YELLOWS"},
-	{&s_PD_ANY, "PD_ANY"},
-	{&s_PD_ALL3, "PD_ALL3"},
-	{&s_PD_ALL6, "PD_ALL6"},
-	{&s_GGSAVED, "GGSAVED"},
-	{&s_HUSTR_MSGU, "HUSTR_MSGU"},
-	{&s_HUSTR_E1M1, "HUSTR_E1M1"},
-	{&s_HUSTR_E1M2, "HUSTR_E1M2"},
-	{&s_HUSTR_E1M3, "HUSTR_E1M3"},
-	{&s_HUSTR_E1M4, "HUSTR_E1M4"},
-	{&s_HUSTR_E1M5, "HUSTR_E1M5"},
-	{&s_HUSTR_E1M6, "HUSTR_E1M6"},
-	{&s_HUSTR_E1M7, "HUSTR_E1M7"},
-	{&s_HUSTR_E1M8, "HUSTR_E1M8"},
-	{&s_HUSTR_E1M9, "HUSTR_E1M9"},
-	{&s_HUSTR_E2M1, "HUSTR_E2M1"},
-	{&s_HUSTR_E2M2, "HUSTR_E2M2"},
-	{&s_HUSTR_E2M3, "HUSTR_E2M3"},
-	{&s_HUSTR_E2M4, "HUSTR_E2M4"},
-	{&s_HUSTR_E2M5, "HUSTR_E2M5"},
-	{&s_HUSTR_E2M6, "HUSTR_E2M6"},
-	{&s_HUSTR_E2M7, "HUSTR_E2M7"},
-	{&s_HUSTR_E2M8, "HUSTR_E2M8"},
-	{&s_HUSTR_E2M9, "HUSTR_E2M9"},
-	{&s_HUSTR_E3M1, "HUSTR_E3M1"},
-	{&s_HUSTR_E3M2, "HUSTR_E3M2"},
-	{&s_HUSTR_E3M3, "HUSTR_E3M3"},
-	{&s_HUSTR_E3M4, "HUSTR_E3M4"},
-	{&s_HUSTR_E3M5, "HUSTR_E3M5"},
-	{&s_HUSTR_E3M6, "HUSTR_E3M6"},
-	{&s_HUSTR_E3M7, "HUSTR_E3M7"},
-	{&s_HUSTR_E3M8, "HUSTR_E3M8"},
-	{&s_HUSTR_E3M9, "HUSTR_E3M9"},
-	{&s_HUSTR_E4M1, "HUSTR_E4M1"},
-	{&s_HUSTR_E4M2, "HUSTR_E4M2"},
-	{&s_HUSTR_E4M3, "HUSTR_E4M3"},
-	{&s_HUSTR_E4M4, "HUSTR_E4M4"},
-	{&s_HUSTR_E4M5, "HUSTR_E4M5"},
-	{&s_HUSTR_E4M6, "HUSTR_E4M6"},
-	{&s_HUSTR_E4M7, "HUSTR_E4M7"},
-	{&s_HUSTR_E4M8, "HUSTR_E4M8"},
-	{&s_HUSTR_E4M9, "HUSTR_E4M9"},
-	{&s_HUSTR_1, "HUSTR_1"},
-	{&s_HUSTR_2, "HUSTR_2"},
-	{&s_HUSTR_3, "HUSTR_3"},
-	{&s_HUSTR_4, "HUSTR_4"},
-	{&s_HUSTR_5, "HUSTR_5"},
-	{&s_HUSTR_6, "HUSTR_6"},
-	{&s_HUSTR_7, "HUSTR_7"},
-	{&s_HUSTR_8, "HUSTR_8"},
-	{&s_HUSTR_9, "HUSTR_9"},
-	{&s_HUSTR_10, "HUSTR_10"},
-	{&s_HUSTR_11, "HUSTR_11"},
-	{&s_HUSTR_12, "HUSTR_12"},
-	{&s_HUSTR_13, "HUSTR_13"},
-	{&s_HUSTR_14, "HUSTR_14"},
-	{&s_HUSTR_15, "HUSTR_15"},
-	{&s_HUSTR_16, "HUSTR_16"},
-	{&s_HUSTR_17, "HUSTR_17"},
-	{&s_HUSTR_18, "HUSTR_18"},
-	{&s_HUSTR_19, "HUSTR_19"},
-	{&s_HUSTR_20, "HUSTR_20"},
-	{&s_HUSTR_21, "HUSTR_21"},
-	{&s_HUSTR_22, "HUSTR_22"},
-	{&s_HUSTR_23, "HUSTR_23"},
-	{&s_HUSTR_24, "HUSTR_24"},
-	{&s_HUSTR_25, "HUSTR_25"},
-	{&s_HUSTR_26, "HUSTR_26"},
-	{&s_HUSTR_27, "HUSTR_27"},
-	{&s_HUSTR_28, "HUSTR_28"},
-	{&s_HUSTR_29, "HUSTR_29"},
-	{&s_HUSTR_30, "HUSTR_30"},
-	{&s_HUSTR_31, "HUSTR_31"},
-	{&s_HUSTR_32, "HUSTR_32"},
-	{&s_HUSTR_33, "HUSTR_33"},
-	{&s_PHUSTR_1, "PHUSTR_1"},
-	{&s_PHUSTR_2, "PHUSTR_2"},
-	{&s_PHUSTR_3, "PHUSTR_3"},
-	{&s_PHUSTR_4, "PHUSTR_4"},
-	{&s_PHUSTR_5, "PHUSTR_5"},
-	{&s_PHUSTR_6, "PHUSTR_6"},
-	{&s_PHUSTR_7, "PHUSTR_7"},
-	{&s_PHUSTR_8, "PHUSTR_8"},
-	{&s_PHUSTR_9, "PHUSTR_9"},
-	{&s_PHUSTR_10, "PHUSTR_10"},
-	{&s_PHUSTR_11, "PHUSTR_11"},
-	{&s_PHUSTR_12, "PHUSTR_12"},
-	{&s_PHUSTR_13, "PHUSTR_13"},
-	{&s_PHUSTR_14, "PHUSTR_14"},
-	{&s_PHUSTR_15, "PHUSTR_15"},
-	{&s_PHUSTR_16, "PHUSTR_16"},
-	{&s_PHUSTR_17, "PHUSTR_17"},
-	{&s_PHUSTR_18, "PHUSTR_18"},
-	{&s_PHUSTR_19, "PHUSTR_19"},
-	{&s_PHUSTR_20, "PHUSTR_20"},
-	{&s_PHUSTR_21, "PHUSTR_21"},
-	{&s_PHUSTR_22, "PHUSTR_22"},
-	{&s_PHUSTR_23, "PHUSTR_23"},
-	{&s_PHUSTR_24, "PHUSTR_24"},
-	{&s_PHUSTR_25, "PHUSTR_25"},
-	{&s_PHUSTR_26, "PHUSTR_26"},
-	{&s_PHUSTR_27, "PHUSTR_27"},
-	{&s_PHUSTR_28, "PHUSTR_28"},
-	{&s_PHUSTR_29, "PHUSTR_29"},
-	{&s_PHUSTR_30, "PHUSTR_30"},
-	{&s_PHUSTR_31, "PHUSTR_31"},
-	{&s_PHUSTR_32, "PHUSTR_32"},
-	{&s_THUSTR_1, "THUSTR_1"},
-	{&s_THUSTR_2, "THUSTR_2"},
-	{&s_THUSTR_3, "THUSTR_3"},
-	{&s_THUSTR_4, "THUSTR_4"},
-	{&s_THUSTR_5, "THUSTR_5"},
-	{&s_THUSTR_6, "THUSTR_6"},
-	{&s_THUSTR_7, "THUSTR_7"},
-	{&s_THUSTR_8, "THUSTR_8"},
-	{&s_THUSTR_9, "THUSTR_9"},
-	{&s_THUSTR_10, "THUSTR_10"},
-	{&s_THUSTR_11, "THUSTR_11"},
-	{&s_THUSTR_12, "THUSTR_12"},
-	{&s_THUSTR_13, "THUSTR_13"},
-	{&s_THUSTR_14, "THUSTR_14"},
-	{&s_THUSTR_15, "THUSTR_15"},
-	{&s_THUSTR_16, "THUSTR_16"},
-	{&s_THUSTR_17, "THUSTR_17"},
-	{&s_THUSTR_18, "THUSTR_18"},
-	{&s_THUSTR_19, "THUSTR_19"},
-	{&s_THUSTR_20, "THUSTR_20"},
-	{&s_THUSTR_21, "THUSTR_21"},
-	{&s_THUSTR_22, "THUSTR_22"},
-	{&s_THUSTR_23, "THUSTR_23"},
-	{&s_THUSTR_24, "THUSTR_24"},
-	{&s_THUSTR_25, "THUSTR_25"},
-	{&s_THUSTR_26, "THUSTR_26"},
-	{&s_THUSTR_27, "THUSTR_27"},
-	{&s_THUSTR_28, "THUSTR_28"},
-	{&s_THUSTR_29, "THUSTR_29"},
-	{&s_THUSTR_30, "THUSTR_30"},
-	{&s_THUSTR_31, "THUSTR_31"},
-	{&s_THUSTR_32, "THUSTR_32"},
-	{&s_AMSTR_FOLLOWON, "AMSTR_FOLLOWON"},
-	{&s_AMSTR_FOLLOWOFF, "AMSTR_FOLLOWOFF"},
-	{&s_AMSTR_GRIDON, "AMSTR_GRIDON"},
-	{&s_AMSTR_GRIDOFF, "AMSTR_GRIDOFF"},
-	{&s_AMSTR_MARKEDSPOT, "AMSTR_MARKEDSPOT"},
-	{&s_AMSTR_MARKSCLEARED, "AMSTR_MARKSCLEARED"},
-	{&s_STSTR_MUS, "STSTR_MUS"},
-	{&s_STSTR_NOMUS, "STSTR_NOMUS"},
-	{&s_STSTR_DQDON, "STSTR_DQDON"},
-	{&s_STSTR_DQDOFF, "STSTR_DQDOFF"},
-	{&s_STSTR_KFAADDED, "STSTR_KFAADDED"},
-	{&s_STSTR_FAADDED, "STSTR_FAADDED"},
-	{&s_STSTR_NCON, "STSTR_NCON"},
-	{&s_STSTR_NCOFF, "STSTR_NCOFF"},
-	{&s_STSTR_BEHOLD, "STSTR_BEHOLD"},
-	{&s_STSTR_BEHOLDX, "STSTR_BEHOLDX"},
-	{&s_STSTR_CHOPPERS, "STSTR_CHOPPERS"},
-	{&s_STSTR_CLEV, "STSTR_CLEV"},
-	{&s_STSTR_COMPON, "STSTR_COMPON"},
-	{&s_STSTR_COMPOFF, "STSTR_COMPOFF"},
-	{&s_E1TEXT, "E1TEXT"},
-	{&s_E2TEXT, "E2TEXT"},
-	{&s_E3TEXT, "E3TEXT"},
-	{&s_E4TEXT, "E4TEXT"},
-	{&s_C1TEXT, "C1TEXT"},
-	{&s_C2TEXT, "C2TEXT"},
-	{&s_C3TEXT, "C3TEXT"},
-	{&s_C4TEXT, "C4TEXT"},
-	{&s_C5TEXT, "C5TEXT"},
-	{&s_C6TEXT, "C6TEXT"},
-	{&s_P1TEXT, "P1TEXT"},
-	{&s_P2TEXT, "P2TEXT"},
-	{&s_P3TEXT, "P3TEXT"},
-	{&s_P4TEXT, "P4TEXT"},
-	{&s_P5TEXT, "P5TEXT"},
-	{&s_P6TEXT, "P6TEXT"},
-	{&s_T1TEXT, "T1TEXT"},
-	{&s_T2TEXT, "T2TEXT"},
-	{&s_T3TEXT, "T3TEXT"},
-	{&s_T4TEXT, "T4TEXT"},
-	{&s_T5TEXT, "T5TEXT"},
-	{&s_T6TEXT, "T6TEXT"},
-	{&s_CC_ZOMBIE, "CC_ZOMBIE"},
-	{&s_CC_SHOTGUN, "CC_SHOTGUN"},
-	{&s_CC_HEAVY, "CC_HEAVY"},
-	{&s_CC_IMP, "CC_IMP"},
-	{&s_CC_DEMON, "CC_DEMON"},
-	{&s_CC_LOST, "CC_LOST"},
-	{&s_CC_CACO, "CC_CACO"},
-	{&s_CC_HELL, "CC_HELL"},
-	{&s_CC_BARON, "CC_BARON"},
-	{&s_CC_ARACH, "CC_ARACH"},
-	{&s_CC_PAIN, "CC_PAIN"},
-	{&s_CC_REVEN, "CC_REVEN"},
-	{&s_CC_MANCU, "CC_MANCU"},
-	{&s_CC_ARCH, "CC_ARCH"},
-	{&s_CC_SPIDER, "CC_SPIDER"},
-	{&s_CC_CYBER, "CC_CYBER"},
-	{&s_CC_HERO, "CC_HERO"},
-	{&bgflatE1, "BGFLATE1"},
-	{&bgflatE2, "BGFLATE2"},
-	{&bgflatE3, "BGFLATE3"},
-	{&bgflatE4, "BGFLATE4"},
-	{&bgflat06, "BGFLAT06"},
-	{&bgflat11, "BGFLAT11"},
-	{&bgflat20, "BGFLAT20"},
-	{&bgflat30, "BGFLAT30"},
-	{&bgflat15, "BGFLAT15"},
-	{&bgflat31, "BGFLAT31"},
-	{&bgcastcall, "BGCASTCALL"},
-	{&savegamename, "SAVEGAMENAME"}, // Ty 05/03/98
+static constexpr std::array<deh_strs, 12> deh_strlookup{{
+	{&bgflatE1, "BGFLATE1", BackgroundFlatE1Default},
+	{&bgflatE2, "BGFLATE2", BackgroundFlatE2Default},
+	{&bgflatE3, "BGFLATE3", BackgroundFlatE3Default},
+	{&bgflatE4, "BGFLATE4", BackgroundFlatE4Default},
+	{&bgflat06, "BGFLAT06", BackgroundFlat06Default},
+	{&bgflat11, "BGFLAT11", BackgroundFlat11Default},
+	{&bgflat20, "BGFLAT20", BackgroundFlat20Default},
+	{&bgflat30, "BGFLAT30", BackgroundFlat30Default},
+	{&bgflat15, "BGFLAT15", BackgroundFlat15Default},
+	{&bgflat31, "BGFLAT31", BackgroundFlat31Default},
+	{&bgcastcall, "BGCASTCALL", BackgroundCastCallDefault},
+	{&savegamename, "SAVEGAMENAME", SaveGameNameDefault}, // Ty 05/03/98
+}};
 
-	// secret messages
-	{&s_HUSTR_SECRETFOUND, "HUSTR_SECRETFOUND"},
-};
+// deh_procStringSub tries the texts first, then the strings above; upstream tried HUSTR_SECRETFOUND after
+// the strings above. The order cannot change a result as long as no lookup can match two entries, which
+// these checks guarantee: the names DEH looks up are all different, and so are the original values an
+// old-style "Text" replacement matches (both ignoring case, as stricmp does).
+[[nodiscard]]
+static constexpr char deh_lowerCase(const char c)
+{
+	return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
+}
 
-static int deh_numstrlookup = sizeof(deh_strlookup) / sizeof(deh_strlookup[0]);
+[[nodiscard]]
+static constexpr bool deh_lessIgnoringCase(const char* a, const char* b)
+{
+	for(; *a != '\0' && deh_lowerCase(*a) == deh_lowerCase(*b); ++a, ++b)
+	{
+	}
+	return deh_lowerCase(*a) < deh_lowerCase(*b);
+}
+
+[[nodiscard]]
+static constexpr bool deh_allDifferentIgnoringCase(std::vector<const char*> strings)
+{
+	std::ranges::sort(strings, deh_lessIgnoringCase);
+	const auto equal = [](const char* a, const char* b) { return !deh_lessIgnoringCase(a, b) && !deh_lessIgnoringCase(b, a); };
+	return std::ranges::adjacent_find(strings, equal) == strings.end();
+}
+
+static_assert([]
+{
+	std::vector<const char*> names;
+	for(const char* name : DehNames)
+		if(*name != '\0')
+			names.push_back(name);
+	for(const deh_strs& row : deh_strlookup)
+		names.push_back(row.lookup);
+	return deh_allDifferentIgnoringCase(names);
+}(), "two DEH names are equal ignoring case: deh_procStringSub's lookup order would matter");
+
+static_assert([]
+{
+	std::vector<const char*> originals;
+	for(const GameTextId id : GameText::Keys())
+		if(*DehNames[id] != '\0')
+			originals.push_back(English[id]);
+	for(const deh_strs& row : deh_strlookup)
+		originals.push_back(row.orig);
+	return deh_allDifferentIgnoringCase(originals);
+}(), "two original texts are equal ignoring case: deh_procStringSub's lookup order would matter");
 
 const char* deh_newlevel = "NEWLEVEL"; // CPhipps - const
 
@@ -825,45 +607,45 @@ const char* deh_newlevel = "NEWLEVEL"; // CPhipps - const
 // CPhipps - const**const
 extern const char** const mapnames[] =
 {
-	&s_HUSTR_E1M1,
-	&s_HUSTR_E1M2,
-	&s_HUSTR_E1M3,
-	&s_HUSTR_E1M4,
-	&s_HUSTR_E1M5,
-	&s_HUSTR_E1M6,
-	&s_HUSTR_E1M7,
-	&s_HUSTR_E1M8,
-	&s_HUSTR_E1M9,
+	&current_game_text[GameTextId::HudStringE1M1],
+	&current_game_text[GameTextId::HudStringE1M2],
+	&current_game_text[GameTextId::HudStringE1M3],
+	&current_game_text[GameTextId::HudStringE1M4],
+	&current_game_text[GameTextId::HudStringE1M5],
+	&current_game_text[GameTextId::HudStringE1M6],
+	&current_game_text[GameTextId::HudStringE1M7],
+	&current_game_text[GameTextId::HudStringE1M8],
+	&current_game_text[GameTextId::HudStringE1M9],
 
-	&s_HUSTR_E2M1,
-	&s_HUSTR_E2M2,
-	&s_HUSTR_E2M3,
-	&s_HUSTR_E2M4,
-	&s_HUSTR_E2M5,
-	&s_HUSTR_E2M6,
-	&s_HUSTR_E2M7,
-	&s_HUSTR_E2M8,
-	&s_HUSTR_E2M9,
+	&current_game_text[GameTextId::HudStringE2M1],
+	&current_game_text[GameTextId::HudStringE2M2],
+	&current_game_text[GameTextId::HudStringE2M3],
+	&current_game_text[GameTextId::HudStringE2M4],
+	&current_game_text[GameTextId::HudStringE2M5],
+	&current_game_text[GameTextId::HudStringE2M6],
+	&current_game_text[GameTextId::HudStringE2M7],
+	&current_game_text[GameTextId::HudStringE2M8],
+	&current_game_text[GameTextId::HudStringE2M9],
 
-	&s_HUSTR_E3M1,
-	&s_HUSTR_E3M2,
-	&s_HUSTR_E3M3,
-	&s_HUSTR_E3M4,
-	&s_HUSTR_E3M5,
-	&s_HUSTR_E3M6,
-	&s_HUSTR_E3M7,
-	&s_HUSTR_E3M8,
-	&s_HUSTR_E3M9,
+	&current_game_text[GameTextId::HudStringE3M1],
+	&current_game_text[GameTextId::HudStringE3M2],
+	&current_game_text[GameTextId::HudStringE3M3],
+	&current_game_text[GameTextId::HudStringE3M4],
+	&current_game_text[GameTextId::HudStringE3M5],
+	&current_game_text[GameTextId::HudStringE3M6],
+	&current_game_text[GameTextId::HudStringE3M7],
+	&current_game_text[GameTextId::HudStringE3M8],
+	&current_game_text[GameTextId::HudStringE3M9],
 
-	&s_HUSTR_E4M1,
-	&s_HUSTR_E4M2,
-	&s_HUSTR_E4M3,
-	&s_HUSTR_E4M4,
-	&s_HUSTR_E4M5,
-	&s_HUSTR_E4M6,
-	&s_HUSTR_E4M7,
-	&s_HUSTR_E4M8,
-	&s_HUSTR_E4M9,
+	&current_game_text[GameTextId::HudStringE4M1],
+	&current_game_text[GameTextId::HudStringE4M2],
+	&current_game_text[GameTextId::HudStringE4M3],
+	&current_game_text[GameTextId::HudStringE4M4],
+	&current_game_text[GameTextId::HudStringE4M5],
+	&current_game_text[GameTextId::HudStringE4M6],
+	&current_game_text[GameTextId::HudStringE4M7],
+	&current_game_text[GameTextId::HudStringE4M8],
+	&current_game_text[GameTextId::HudStringE4M9],
 
 	&deh_newlevel, // spares?  Unused.
 	&deh_newlevel,
@@ -889,119 +671,119 @@ extern const char** const mapnames[] =
 // CPhipps - const**const
 extern const char** const mapnames2[] = // DOOM 2 map names.
 {
-	&s_HUSTR_1,
-	&s_HUSTR_2,
-	&s_HUSTR_3,
-	&s_HUSTR_4,
-	&s_HUSTR_5,
-	&s_HUSTR_6,
-	&s_HUSTR_7,
-	&s_HUSTR_8,
-	&s_HUSTR_9,
-	&s_HUSTR_10,
-	&s_HUSTR_11,
+	&current_game_text[GameTextId::HudString1],
+	&current_game_text[GameTextId::HudString2],
+	&current_game_text[GameTextId::HudString3],
+	&current_game_text[GameTextId::HudString4],
+	&current_game_text[GameTextId::HudString5],
+	&current_game_text[GameTextId::HudString6],
+	&current_game_text[GameTextId::HudString7],
+	&current_game_text[GameTextId::HudString8],
+	&current_game_text[GameTextId::HudString9],
+	&current_game_text[GameTextId::HudString10],
+	&current_game_text[GameTextId::HudString11],
 
-	&s_HUSTR_12,
-	&s_HUSTR_13,
-	&s_HUSTR_14,
-	&s_HUSTR_15,
-	&s_HUSTR_16,
-	&s_HUSTR_17,
-	&s_HUSTR_18,
-	&s_HUSTR_19,
-	&s_HUSTR_20,
+	&current_game_text[GameTextId::HudString12],
+	&current_game_text[GameTextId::HudString13],
+	&current_game_text[GameTextId::HudString14],
+	&current_game_text[GameTextId::HudString15],
+	&current_game_text[GameTextId::HudString16],
+	&current_game_text[GameTextId::HudString17],
+	&current_game_text[GameTextId::HudString18],
+	&current_game_text[GameTextId::HudString19],
+	&current_game_text[GameTextId::HudString20],
 
-	&s_HUSTR_21,
-	&s_HUSTR_22,
-	&s_HUSTR_23,
-	&s_HUSTR_24,
-	&s_HUSTR_25,
-	&s_HUSTR_26,
-	&s_HUSTR_27,
-	&s_HUSTR_28,
-	&s_HUSTR_29,
-	&s_HUSTR_30,
-	&s_HUSTR_31,
-	&s_HUSTR_32,
-	&s_HUSTR_33,
+	&current_game_text[GameTextId::HudString21],
+	&current_game_text[GameTextId::HudString22],
+	&current_game_text[GameTextId::HudString23],
+	&current_game_text[GameTextId::HudString24],
+	&current_game_text[GameTextId::HudString25],
+	&current_game_text[GameTextId::HudString26],
+	&current_game_text[GameTextId::HudString27],
+	&current_game_text[GameTextId::HudString28],
+	&current_game_text[GameTextId::HudString29],
+	&current_game_text[GameTextId::HudString30],
+	&current_game_text[GameTextId::HudString31],
+	&current_game_text[GameTextId::HudString32],
+	&current_game_text[GameTextId::HudString33],
 };
 
 // CPhipps - const**const
 extern const char** const mapnamesp[] = // Plutonia WAD map names.
 {
-	&s_PHUSTR_1,
-	&s_PHUSTR_2,
-	&s_PHUSTR_3,
-	&s_PHUSTR_4,
-	&s_PHUSTR_5,
-	&s_PHUSTR_6,
-	&s_PHUSTR_7,
-	&s_PHUSTR_8,
-	&s_PHUSTR_9,
-	&s_PHUSTR_10,
-	&s_PHUSTR_11,
+	&current_game_text[GameTextId::PlutoniaHudString1],
+	&current_game_text[GameTextId::PlutoniaHudString2],
+	&current_game_text[GameTextId::PlutoniaHudString3],
+	&current_game_text[GameTextId::PlutoniaHudString4],
+	&current_game_text[GameTextId::PlutoniaHudString5],
+	&current_game_text[GameTextId::PlutoniaHudString6],
+	&current_game_text[GameTextId::PlutoniaHudString7],
+	&current_game_text[GameTextId::PlutoniaHudString8],
+	&current_game_text[GameTextId::PlutoniaHudString9],
+	&current_game_text[GameTextId::PlutoniaHudString10],
+	&current_game_text[GameTextId::PlutoniaHudString11],
 
-	&s_PHUSTR_12,
-	&s_PHUSTR_13,
-	&s_PHUSTR_14,
-	&s_PHUSTR_15,
-	&s_PHUSTR_16,
-	&s_PHUSTR_17,
-	&s_PHUSTR_18,
-	&s_PHUSTR_19,
-	&s_PHUSTR_20,
+	&current_game_text[GameTextId::PlutoniaHudString12],
+	&current_game_text[GameTextId::PlutoniaHudString13],
+	&current_game_text[GameTextId::PlutoniaHudString14],
+	&current_game_text[GameTextId::PlutoniaHudString15],
+	&current_game_text[GameTextId::PlutoniaHudString16],
+	&current_game_text[GameTextId::PlutoniaHudString17],
+	&current_game_text[GameTextId::PlutoniaHudString18],
+	&current_game_text[GameTextId::PlutoniaHudString19],
+	&current_game_text[GameTextId::PlutoniaHudString20],
 
-	&s_PHUSTR_21,
-	&s_PHUSTR_22,
-	&s_PHUSTR_23,
-	&s_PHUSTR_24,
-	&s_PHUSTR_25,
-	&s_PHUSTR_26,
-	&s_PHUSTR_27,
-	&s_PHUSTR_28,
-	&s_PHUSTR_29,
-	&s_PHUSTR_30,
-	&s_PHUSTR_31,
-	&s_PHUSTR_32,
+	&current_game_text[GameTextId::PlutoniaHudString21],
+	&current_game_text[GameTextId::PlutoniaHudString22],
+	&current_game_text[GameTextId::PlutoniaHudString23],
+	&current_game_text[GameTextId::PlutoniaHudString24],
+	&current_game_text[GameTextId::PlutoniaHudString25],
+	&current_game_text[GameTextId::PlutoniaHudString26],
+	&current_game_text[GameTextId::PlutoniaHudString27],
+	&current_game_text[GameTextId::PlutoniaHudString28],
+	&current_game_text[GameTextId::PlutoniaHudString29],
+	&current_game_text[GameTextId::PlutoniaHudString30],
+	&current_game_text[GameTextId::PlutoniaHudString31],
+	&current_game_text[GameTextId::PlutoniaHudString32],
 };
 
 // CPhipps - const**const
 extern const char** const mapnamest[] = // TNT WAD map names.
 {
-	&s_THUSTR_1,
-	&s_THUSTR_2,
-	&s_THUSTR_3,
-	&s_THUSTR_4,
-	&s_THUSTR_5,
-	&s_THUSTR_6,
-	&s_THUSTR_7,
-	&s_THUSTR_8,
-	&s_THUSTR_9,
-	&s_THUSTR_10,
-	&s_THUSTR_11,
+	&current_game_text[GameTextId::TntHudString1],
+	&current_game_text[GameTextId::TntHudString2],
+	&current_game_text[GameTextId::TntHudString3],
+	&current_game_text[GameTextId::TntHudString4],
+	&current_game_text[GameTextId::TntHudString5],
+	&current_game_text[GameTextId::TntHudString6],
+	&current_game_text[GameTextId::TntHudString7],
+	&current_game_text[GameTextId::TntHudString8],
+	&current_game_text[GameTextId::TntHudString9],
+	&current_game_text[GameTextId::TntHudString10],
+	&current_game_text[GameTextId::TntHudString11],
 
-	&s_THUSTR_12,
-	&s_THUSTR_13,
-	&s_THUSTR_14,
-	&s_THUSTR_15,
-	&s_THUSTR_16,
-	&s_THUSTR_17,
-	&s_THUSTR_18,
-	&s_THUSTR_19,
-	&s_THUSTR_20,
+	&current_game_text[GameTextId::TntHudString12],
+	&current_game_text[GameTextId::TntHudString13],
+	&current_game_text[GameTextId::TntHudString14],
+	&current_game_text[GameTextId::TntHudString15],
+	&current_game_text[GameTextId::TntHudString16],
+	&current_game_text[GameTextId::TntHudString17],
+	&current_game_text[GameTextId::TntHudString18],
+	&current_game_text[GameTextId::TntHudString19],
+	&current_game_text[GameTextId::TntHudString20],
 
-	&s_THUSTR_21,
-	&s_THUSTR_22,
-	&s_THUSTR_23,
-	&s_THUSTR_24,
-	&s_THUSTR_25,
-	&s_THUSTR_26,
-	&s_THUSTR_27,
-	&s_THUSTR_28,
-	&s_THUSTR_29,
-	&s_THUSTR_30,
-	&s_THUSTR_31,
-	&s_THUSTR_32,
+	&current_game_text[GameTextId::TntHudString21],
+	&current_game_text[GameTextId::TntHudString22],
+	&current_game_text[GameTextId::TntHudString23],
+	&current_game_text[GameTextId::TntHudString24],
+	&current_game_text[GameTextId::TntHudString25],
+	&current_game_text[GameTextId::TntHudString26],
+	&current_game_text[GameTextId::TntHudString27],
+	&current_game_text[GameTextId::TntHudString28],
+	&current_game_text[GameTextId::TntHudString29],
+	&current_game_text[GameTextId::TntHudString30],
+	&current_game_text[GameTextId::TntHudString31],
+	&current_game_text[GameTextId::TntHudString32],
 };
 
 // Function prototypes
@@ -3064,58 +2846,74 @@ static void deh_procStrings(DEHFILE* fpin, char* line)
 //          newstring -- string to put in its place if found
 // Returns: dboolean: True if string found, false if not
 //
-extern "C" dboolean deh_procStringSub(char* key, char* lookfor, char* newstring)
+// DEH replacements are never freed: pointers to them are kept (in messages, in tables) for the whole run.
+static std::deque<std::string> deh_replacements;
+
+// A copy of a DEH replacement, with each "\n" in it turned into a newline.
+[[nodiscard]]
+static const char* deh_storeReplacement(const char* newstring)
 {
-	dboolean found; // loop exit flag
-	int i;          // looper
-
-	found = false;
-	for(i = 0; i < deh_numstrlookup; i++)
+	std::string& stored = deh_replacements.emplace_back();
+	for(const char* s = newstring; *s; ++s)
 	{
-		if(deh_strlookup[i].orig == nullptr)
+		if(*s == '\\' && (s[1] == 'n' || s[1] == 'N')) // found one
 		{
-			deh_strlookup[i].orig = *deh_strlookup[i].ppstr;
+			++s; // skip one extra for second character
+			stored += '\n';
 		}
-		found = lookfor ? !stricmp(deh_strlookup[i].orig, lookfor) : !stricmp(deh_strlookup[i].lookup, key);
-
-		if(found)
+		else
 		{
-			char* t;
-			*deh_strlookup[i].ppstr = t = Z_Strdup(newstring); // orphan originalstring
-			found = true;
-			// Handle embedded \n's in the incoming string, convert to 0x0a's
-			{
-				const char* s;
-				for(s = *deh_strlookup[i].ppstr; *s; ++s, ++t)
-				{
-					if(*s == '\\' && (s[1] == 'n' || s[1] == 'N')) //found one
-						++s, *t = '\n';                            // skip one extra for second character
-					else
-						*t = *s;
-				}
-				*t = '\0'; // cap off the target string
-			}
-
-			if(key)
-				deh_log("Assigned key %s => '%s'\n", key, newstring);
-
-			if(!key)
-				deh_log("Assigned '%.12s%s' to'%.12s%s' at key %s\n",
-					lookfor, (strlen(lookfor) > 12) ? "..." : "",
-					newstring, (strlen(newstring) > 12) ? "..." : "",
-					deh_strlookup[i].lookup);
-
-			if(!key) // must have passed an old style string so showBEX
-				deh_log("*BEX FORMAT:\n%s = %s\n*END BEX\n",
-					deh_strlookup[i].lookup, dehReformatStr(newstring));
-
-			break;
+			stored += *s;
 		}
 	}
-	if(!found)
-		deh_log("Could not find '%.12s'\n", key ? key : lookfor);
+	return stored.c_str();
+}
 
-	return found;
+extern "C" dboolean deh_procStringSub(char* key, char* lookfor, char* newstring)
+{
+	auto replace = [&](const char*& target, const char* name)
+	{
+		target = deh_storeReplacement(newstring);
+
+		if(key)
+			deh_log("Assigned key %s => '%s'\n", key, newstring);
+
+		if(!key)
+			deh_log("Assigned '%.12s%s' to'%.12s%s' at key %s\n",
+				lookfor, (strlen(lookfor) > 12) ? "..." : "",
+				newstring, (strlen(newstring) > 12) ? "..." : "",
+				name);
+
+		if(!key) // must have passed an old style string so showBEX
+			deh_log("*BEX FORMAT:\n%s = %s\n*END BEX\n",
+				name, dehReformatStr(newstring));
+	};
+
+	// The first match wins; the static_asserts after deh_strlookup guarantee that the order does not matter.
+	for(const GameTextId id : GameText::Keys())
+	{
+		const char* const name = DehNames[id];
+		if(*name == '\0')
+			continue; // DEH cannot replace this one
+
+		if(lookfor ? !stricmp(English[id], lookfor) : !stricmp(name, key))
+		{
+			replace(current_game_text[id], name);
+			return true;
+		}
+	}
+
+	for(const deh_strs& row : deh_strlookup)
+	{
+		if(lookfor ? !stricmp(row.orig, lookfor) : !stricmp(row.lookup, key))
+		{
+			replace(*row.ppstr, row.lookup);
+			return true;
+		}
+	}
+
+	deh_log("Could not find '%.12s'\n", key ? key : lookfor);
+	return false;
 }
 
 //========================================================================
