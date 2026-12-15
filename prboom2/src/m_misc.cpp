@@ -561,12 +561,12 @@ static char* defaultfile; // CPhipps - static, const
 
 static dboolean forget_config_file;
 
-extern "C" void M_ForgetCurrentConfig()
+void M_ForgetCurrentConfig()
 {
 	forget_config_file = true;
 }
 
-extern "C" void M_RememberCurrentConfig()
+void M_RememberCurrentConfig()
 {
 	forget_config_file = false;
 }

@@ -50,12 +50,12 @@ int NextLightningFlash;
 int LightningFlash;
 static int* LightningLightLevels;
 
-extern "C" void P_AnimateCompatibleSurfaces()
+void P_AnimateCompatibleSurfaces()
 {
 	// nothing in doom
 }
 
-extern "C" void P_AnimateHereticSurfaces()
+void P_AnimateHereticSurfaces()
 {
 	int i;
 	line_t* line;
@@ -76,7 +76,7 @@ extern "C" void P_AnimateHereticSurfaces()
 	}
 }
 
-extern "C" void P_AnimateZDoomSurfaces()
+void P_AnimateZDoomSurfaces()
 {
 	// MAP_FORMAT_TODO: P_AnimateZDoomSurfaces
 	// The linespeciallist stuff isn't relevant (using doom scrollers)
@@ -84,7 +84,7 @@ extern "C" void P_AnimateZDoomSurfaces()
 	// Skies / lightning as well
 }
 
-extern "C" void P_AnimateHexenSurfaces()
+void P_AnimateHexenSurfaces()
 {
 	int i;
 	animDef_t* ad;

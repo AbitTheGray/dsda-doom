@@ -363,7 +363,7 @@ dboolean P_CheckSwitchRange(line_t* line, mobj_t* mo, int sideno)
 //
 // GetPairForSwitchTexture
 //
-extern "C" int GetPairForSwitchTexture(side_t* side)
+int GetPairForSwitchTexture(side_t* side)
 {
 	int i;
 	short *texture, *ttop, *tmid, *tbot;

@@ -17,7 +17,7 @@ static int quickstart_queued;
 static signed short angleturn_cache[35];
 static unsigned int angleturn_cache_index;
 
-extern "C" void dsda_InitQuickstartCache()
+void dsda_InitQuickstartCache()
 {
 	quickstart_cache_tics = dsda_IntConfig(ConfigId::QuickstartCacheTics);
 }

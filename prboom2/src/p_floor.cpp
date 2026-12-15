@@ -158,7 +158,7 @@ MoveResult T_MoveFloorPlane
 // jff 02/08/98 all cases with labels beginning with gen added to support
 // generalized line type behaviors.
 
-extern "C" void T_MoveCompatibleFloor(floormove_t* floor)
+void T_MoveCompatibleFloor(floormove_t* floor)
 {
 	MoveResult res;
 
@@ -295,7 +295,7 @@ extern "C" void T_MoveCompatibleFloor(floormove_t* floor)
 	}
 }
 
-extern "C" void T_MoveHexenFloor(floormove_t* floor)
+void T_MoveHexenFloor(floormove_t* floor)
 {
 	MoveResult res;
 
@@ -1949,7 +1949,7 @@ int Hexen_EV_BuildStairs(line_t* line, byte* args, int direction, StairsMode sta
 	return (1);
 }
 
-extern "C" void T_BuildHexenPillar(pillar_t* pillar)
+void T_BuildHexenPillar(pillar_t* pillar)
 {
 	MoveResult res1;
 	MoveResult res2;
@@ -1969,7 +1969,7 @@ extern "C" void T_BuildHexenPillar(pillar_t* pillar)
 	}
 }
 
-extern "C" void T_BuildZDoomPillar(pillar_t* pillar)
+void T_BuildZDoomPillar(pillar_t* pillar)
 {
 	MoveResult res1, res2;
 	fixed_t oldfloorheight, oldceilingheight;

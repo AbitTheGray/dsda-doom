@@ -177,7 +177,7 @@ void dsda_FreeDehSFX()
 static int dsda_parallel_sfx_limit;
 static int dsda_parallel_sfx_window;
 
-extern "C" void dsda_InitParallelSFXFilter()
+void dsda_InitParallelSFXFilter()
 {
 	dsda_parallel_sfx_limit = dsda_IntConfig(ConfigId::ParallelSfxLimit);
 	dsda_parallel_sfx_window = dsda_IntConfig(ConfigId::ParallelSfxWindow);

@@ -716,7 +716,7 @@ static void ST_doPaletteStuff()
 	}
 }
 
-extern "C" void M_ChangeApplyPalette()
+void M_ChangeApplyPalette()
 {
 	st_palette = -1;
 

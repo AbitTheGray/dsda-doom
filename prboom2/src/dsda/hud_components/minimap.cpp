@@ -91,7 +91,7 @@ void dsda_DrawMinimapHC(void* data)
 	AM_Drawer(true);
 }
 
-extern "C" void dsda_CopyMinimapCoordinates(int* f_x, int* f_y, int* f_w, int* f_h)
+void dsda_CopyMinimapCoordinates(int* f_x, int* f_y, int* f_w, int* f_h)
 {
 	if(!local)
 		return;
@@ -104,7 +104,7 @@ extern "C" void dsda_CopyMinimapCoordinates(int* f_x, int* f_y, int* f_w, int* f
 	*f_h = local->height;
 }
 
-extern "C" int dsda_MinimapScale()
+int dsda_MinimapScale()
 {
 	if(!local)
 		return 1024;

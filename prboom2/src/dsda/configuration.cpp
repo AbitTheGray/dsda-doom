@@ -1584,7 +1584,7 @@ const char* dsda_UpdateStringConfig(ConfigId id, const char* value, dboolean per
 }
 
 // No callbacks, to avoid recursion cases
-extern "C" const char* dsda_HackStringConfig(ConfigId id, const char* value, dboolean persist)
+const char* dsda_HackStringConfig(ConfigId id, const char* value, dboolean persist)
 {
 	if(dsda_config[id].transient_value.v_string)
 		Z_Free(dsda_config[id].transient_value.v_string);

@@ -34,7 +34,7 @@ const char* overflow_cfgname[std::to_underlying(OverrunList::Max)] =
 	"overrun_missedbackside_emulate"
 };
 
-extern "C" void ResetOverruns()
+void ResetOverruns()
 {
 	for(int overflow = 0; overflow < std::to_underlying(OverrunList::Max); ++overflow)
 	{

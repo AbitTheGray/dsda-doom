@@ -265,7 +265,7 @@ dboolean F_Responder(event_t* event)
 // Get_TextSpeed() returns the value of the text display speed  // phares
 // Rewritten to allow user-directed acceleration -- killough 3/28/98
 
-extern "C" float Get_TextSpeed()
+float Get_TextSpeed()
 {
 	return midstage ? NEWTEXTSPEED : (midstage = acceleratestage) ? acceleratestage = 0, NEWTEXTSPEED : TEXTSPEED;
 }
@@ -358,7 +358,7 @@ void F_Ticker()
 
 #include "hu_stuff.hpp"
 
-extern "C" void F_TextWrite()
+void F_TextWrite()
 {
 	if(finalepatch)
 	{
@@ -712,7 +712,7 @@ static void F_CastPrint(const char* text) // CPhipps - static, const char*
 // F_CastDrawer
 //
 
-extern "C" void F_CastDrawer()
+void F_CastDrawer()
 {
 	spritedef_t* sprdef;
 	spriteframe_t* sprframe;
@@ -784,7 +784,7 @@ void F_StartScroll(const char* right, const char* left, const char* music, dbool
 	F_StartScrollMusic(music, loop_music);
 }
 
-extern "C" void F_BunnyScroll()
+void F_BunnyScroll()
 {
 	char name[10];
 	int stage;

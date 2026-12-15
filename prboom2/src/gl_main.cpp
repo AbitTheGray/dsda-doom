@@ -243,7 +243,7 @@ static int map_textured_trans;
 static int map_textured_overlay_trans;
 static int map_lines_overlay_trans;
 
-extern "C" void gld_ResetAutomapTransparency()
+void gld_ResetAutomapTransparency()
 {
 	map_textured_trans = dsda_IntConfig(ConfigId::MapTexturedTrans);
 	map_textured_overlay_trans = dsda_IntConfig(ConfigId::MapTexturedOverlayTrans);

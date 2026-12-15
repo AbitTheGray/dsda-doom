@@ -1413,12 +1413,12 @@ void P_AdjustZLimits(mobj_t* thing)
 
 static dboolean Hexen_P_TryMove(mobj_t* thing, fixed_t x, fixed_t y);
 
-extern "C" void P_CheckCompatibleImpact(mobj_t* thing)
+void P_CheckCompatibleImpact(mobj_t* thing)
 {
 	// nothing in doom
 }
 
-extern "C" void P_CheckHereticImpact(mobj_t* thing)
+void P_CheckHereticImpact(mobj_t* thing)
 {
 	int i;
 
@@ -1433,7 +1433,7 @@ extern "C" void P_CheckHereticImpact(mobj_t* thing)
 	}
 }
 
-extern "C" void P_CheckZDoomImpact(mobj_t* thing)
+void P_CheckZDoomImpact(mobj_t* thing)
 {
 	if((thing->flags & (MobjFlag::Teleport | MobjFlag::NoClip)) == MobjFlag{})
 	{
@@ -1456,7 +1456,7 @@ extern "C" void P_CheckZDoomImpact(mobj_t* thing)
 	}
 }
 
-extern "C" void P_IterateCompatibleSpecHit(mobj_t* thing, fixed_t oldx, fixed_t oldy)
+void P_IterateCompatibleSpecHit(mobj_t* thing, fixed_t oldx, fixed_t oldy)
 {
 	while(numspechit--)
 		if(spechit[numspechit]->special) // see if the line was crossed
@@ -1471,7 +1471,7 @@ extern "C" void P_IterateCompatibleSpecHit(mobj_t* thing, fixed_t oldx, fixed_t 
 	numspechit = 0;
 }
 
-extern "C" void P_IterateZDoomSpecHit(mobj_t* thing, fixed_t oldx, fixed_t oldy)
+void P_IterateZDoomSpecHit(mobj_t* thing, fixed_t oldx, fixed_t oldy)
 {
 	// In hexen format, crossing a special line can trigger a missile spawn,
 	//   which will trigger a check that resets numspechit.
@@ -3198,7 +3198,7 @@ void P_FreeSecNodeList()
 	NULL_BLOCK_MEMORY_ALLOC_ZONE(secnodezone);
 }
 
-extern "C" msecnode_t* P_GetSecnode()
+msecnode_t* P_GetSecnode()
 {
 	return (msecnode_t*)Z_BMalloc(&secnodezone);
 }
@@ -3232,7 +3232,7 @@ void P_FreeSecNodeList()
 //
 // killough 11/98: reformatted
 //
-extern "C" msecnode_t* P_GetSecnode()
+msecnode_t* P_GetSecnode()
 {
 	msecnode_t* node;
 
@@ -3303,7 +3303,7 @@ static msecnode_t* P_AddSecnode(sector_t* s, mobj_t* thing, msecnode_t* nextnode
 // sectors this object appears in. Returns a pointer to the next node
 // on the linked list, or NULL.
 
-extern "C" msecnode_t* P_DelSecnode(msecnode_t* node)
+msecnode_t* P_DelSecnode(msecnode_t* node)
 {
 	msecnode_t* tp; // prev node on thing thread
 	msecnode_t* tn; // next node on thing thread

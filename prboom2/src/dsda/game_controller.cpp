@@ -177,7 +177,7 @@ void dsda_PollGameController()
 	dsda_PollRightStick();
 }
 
-extern "C" void dsda_InitGameControllerParameters()
+void dsda_InitGameControllerParameters()
 {
 	left_analog_x.deadzone = dsda_IntConfig(ConfigId::LeftAnalogDeadzone);
 	left_analog_x.sensitivity = dsda_IntConfig(ConfigId::LeftAnalogSensitivityX);

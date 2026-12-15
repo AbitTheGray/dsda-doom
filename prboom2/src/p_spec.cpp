@@ -1449,7 +1449,7 @@ static void P_CollectSecretZDoom(sector_t* sector, player_t* player)
 }
 
 
-extern "C" void P_CrossHexenSpecialLine(line_t* line, int side, mobj_t* thing, dboolean bossaction)
+void P_CrossHexenSpecialLine(line_t* line, int side, mobj_t* thing, dboolean bossaction)
 {
 	if(thing->player)
 	{
@@ -1486,7 +1486,7 @@ extern "C" void P_CrossHexenSpecialLine(line_t* line, int side, mobj_t* thing, d
 //  crossed. Change is qualified by demo_compatibility.
 //
 // CPhipps - take a line_t pointer instead of a line number, as in MBF
-extern "C" void P_CrossCompatibleSpecialLine(line_t* line, int side, mobj_t* thing, dboolean bossaction)
+void P_CrossCompatibleSpecialLine(line_t* line, int side, mobj_t* thing, dboolean bossaction)
 {
 	int ok;
 
@@ -2396,7 +2396,7 @@ extern "C" void P_CrossCompatibleSpecialLine(line_t* line, int side, mobj_t* thi
 	}
 }
 
-extern "C" void P_CrossZDoomSpecialLine(line_t* line, int side, mobj_t* thing, dboolean bossaction)
+void P_CrossZDoomSpecialLine(line_t* line, int side, mobj_t* thing, dboolean bossaction)
 {
 	if(thing->player)
 	{
@@ -2434,7 +2434,7 @@ extern "C" void P_CrossZDoomSpecialLine(line_t* line, int side, mobj_t* thing, d
 // impacted. Change is qualified by demo_compatibility.
 //
 
-extern "C" void P_ShootCompatibleSpecialLine(mobj_t* thing, line_t* line)
+void P_ShootCompatibleSpecialLine(mobj_t* thing, line_t* line)
 {
 	//jff 02/04/98 add check here for generalized linedef
 	if(!demo_compatibility)
@@ -2607,7 +2607,7 @@ extern "C" void P_ShootCompatibleSpecialLine(mobj_t* thing, line_t* line)
 	}
 }
 
-extern "C" void P_ShootHexenSpecialLine(mobj_t* thing, line_t* line)
+void P_ShootHexenSpecialLine(mobj_t* thing, line_t* line)
 {
 	P_ActivateLine(line, thing, 0, LineActivation::Impact);
 }
@@ -2649,7 +2649,7 @@ static void P_ApplyGeneralizedSectorDamage(player_t* player, int level)
 	}
 }
 
-extern "C" void P_PlayerInCompatibleSector(player_t* player, sector_t* sector)
+void P_PlayerInCompatibleSector(player_t* player, sector_t* sector)
 {
 	//jff add if to handle old vs generalized types
 	if(sector->special < 32) // regular sector specials
@@ -2717,7 +2717,7 @@ extern "C" void P_PlayerInCompatibleSector(player_t* player, sector_t* sector)
 	}
 }
 
-extern "C" void P_PlayerInZDoomSector(player_t* player, sector_t* sector)
+void P_PlayerInZDoomSector(player_t* player, sector_t* sector)
 {
 	static const int heretic_carry[5] = {
 		2048 * 5,
@@ -2896,7 +2896,7 @@ void P_PlayerInSpecialSector(player_t* player)
 	map_format.player_in_special_sector(player, sector);
 }
 
-extern "C" dboolean P_MobjInCompatibleSector(mobj_t* mobj)
+dboolean P_MobjInCompatibleSector(mobj_t* mobj)
 {
 	if(mbf21)
 	{
@@ -2921,17 +2921,17 @@ extern "C" dboolean P_MobjInCompatibleSector(mobj_t* mobj)
 	return false;
 }
 
-extern "C" dboolean P_MobjInHereticSector(mobj_t* mobj)
+dboolean P_MobjInHereticSector(mobj_t* mobj)
 {
 	return false;
 }
 
-extern "C" dboolean P_MobjInHexenSector(mobj_t* mobj)
+dboolean P_MobjInHexenSector(mobj_t* mobj)
 {
 	return false;
 }
 
-extern "C" dboolean P_MobjInZDoomSector(mobj_t* mobj)
+dboolean P_MobjInZDoomSector(mobj_t* mobj)
 {
 	return false;
 }
@@ -3062,7 +3062,7 @@ void P_UpdateSpecials()
 //  scan for specials that spawn thinkers
 //
 
-extern "C" void P_SpawnCompatibleSectorSpecial(sector_t* sector, int i)
+void P_SpawnCompatibleSectorSpecial(sector_t* sector, int i)
 {
 	if(SectorSpecialHas(sector->special, BoomSectorFlag::Secret)) //jff 3/15/98 count extended
 		P_AddSectorSecret(sector);
@@ -3224,7 +3224,7 @@ static void P_SpawnZDoomGeneralizedSpecials(sector_t* sector)
 		sector->flags |= SectorFlag::Push;
 }
 
-extern "C" void P_SpawnZDoomSectorSpecial(sector_t* sector, int i)
+void P_SpawnZDoomSectorSpecial(sector_t* sector, int i)
 {
 	P_SpawnZDoomGeneralizedSpecials(sector);
 
@@ -3360,7 +3360,7 @@ static void P_SpawnVanillaExtras()
 			}
 }
 
-extern "C" void P_SpawnCompatibleExtra(line_t* l, int i)
+void P_SpawnCompatibleExtra(line_t* l, int i)
 {
 	const int* id_p;
 	int sec;
@@ -3411,7 +3411,7 @@ extern "C" void P_SpawnCompatibleExtra(line_t* l, int i)
 	}
 }
 
-extern "C" void P_SpawnZDoomExtra(line_t* l, int i)
+void P_SpawnZDoomExtra(line_t* l, int i)
 {
 	const int* id_p;
 	int sec;
@@ -3631,7 +3631,7 @@ static constexpr int32_t ScrollShift = 5;
 // (This is so scrolling floors and objects on them can move at same speed.)
 static constexpr fixed_t CarryFactor = static_cast<fixed_t>(FRACUNIT * .09375);
 
-extern "C" void P_SpawnCompatibleScroller(line_t* l, int i)
+void P_SpawnCompatibleScroller(line_t* l, int i)
 {
 	fixed_t dx = l->dx >> ScrollShift; // direction and speed of scrolling
 	fixed_t dy = l->dy >> ScrollShift;
@@ -3773,7 +3773,7 @@ static void P_FreeCopyScrollers()
 	}
 }
 
-extern "C" void P_SpawnZDoomScroller(line_t* l, int i)
+void P_SpawnZDoomScroller(line_t* l, int i)
 {
 	fixed_t dx = 0; // direction and speed of scrolling
 	fixed_t dy = 0;
@@ -4118,7 +4118,7 @@ static void P_ApplySectorFriction(int tag, int value, int use_thinker)
 	}
 }
 
-extern "C" void P_SpawnCompatibleFriction(line_t* l)
+void P_SpawnCompatibleFriction(line_t* l)
 {
 	if(l->special == 223)
 	{
@@ -4131,7 +4131,7 @@ extern "C" void P_SpawnCompatibleFriction(line_t* l)
 	}
 }
 
-extern "C" void P_SpawnZDoomFriction(line_t* l)
+void P_SpawnZDoomFriction(line_t* l)
 {
 	if(l->special == std::to_underlying(ZDoomLineSpecial::SectorSetFriction))
 	{
@@ -4452,7 +4452,7 @@ mobj_t* P_GetPushThing(int s)
 // Initialize the sectors where pushers are present
 //
 
-extern "C" void P_SpawnCompatiblePusher(line_t* l)
+void P_SpawnCompatiblePusher(line_t* l)
 {
 	const int* id_p;
 	mobj_t* thing;
@@ -4495,7 +4495,7 @@ static void CalculatePushVector(line_t* l, int magnitude, int angle, fixed_t* dx
 	*dy = FixedMul(magnitude, finesine[angle]);
 }
 
-extern "C" void P_SpawnZDoomPusher(line_t* l)
+void P_SpawnZDoomPusher(line_t* l)
 {
 	const int* id_p;
 	mobj_t* thing;
@@ -4856,7 +4856,7 @@ void P_InitTerrainTypes()
 	}
 }
 
-extern "C" void P_CrossHereticSpecialLine(line_t* line, int side, mobj_t* thing, dboolean bossaction)
+void P_CrossHereticSpecialLine(line_t* line, int side, mobj_t* thing, dboolean bossaction)
 {
 	if(!thing->player)
 	{
@@ -5096,7 +5096,7 @@ extern "C" void P_CrossHereticSpecialLine(line_t* line, int side, mobj_t* thing,
 	}
 }
 
-extern "C" void P_PlayerInHereticSector(player_t* player, sector_t* sector)
+void P_PlayerInHereticSector(player_t* player, sector_t* sector)
 {
 	static int pushTab[5] = {
 		2048 * 5,
@@ -5355,7 +5355,7 @@ static dboolean EV_LineSearchForPuzzleItem(line_t* line, byte* args, mobj_t* mo)
 	return false;
 }
 
-extern "C" dboolean P_TestActivateZDoomLine(line_t* line, mobj_t* mo, int side, LineActivation activationType)
+dboolean P_TestActivateZDoomLine(line_t* line, mobj_t* mo, int side, LineActivation activationType)
 {
 	LineActivation lineActivation;
 
@@ -5486,7 +5486,7 @@ extern "C" dboolean P_TestActivateZDoomLine(line_t* line, mobj_t* mo, int side, 
 	return true;
 }
 
-extern "C" dboolean P_TestActivateHexenLine(line_t* line, mobj_t* mo, int side, LineActivation activationType)
+dboolean P_TestActivateHexenLine(line_t* line, mobj_t* mo, int side, LineActivation activationType)
 {
 	LineActivation lineActivation;
 
@@ -5566,7 +5566,7 @@ dboolean P_ActivateLine(line_t* line, mobj_t* mo, int side, LineActivation activ
 	return true;
 }
 
-extern "C" void P_PlayerInHexenSector(player_t* player, sector_t* sector)
+void P_PlayerInHexenSector(player_t* player, sector_t* sector)
 {
 	static int pushTab[3] = {
 		2048 * 5,
@@ -5699,7 +5699,7 @@ static angle_t P_ArgToAngle(angle_t arg)
 	return arg * (ANG180 / 128);
 }
 
-extern "C" dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* line, int side, mobj_t* mo)
+dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* line, int side, mobj_t* mo)
 {
 	dboolean buttonSuccess = false;
 
@@ -7647,7 +7647,7 @@ extern "C" dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* li
 	return buttonSuccess;
 }
 
-extern "C" dboolean P_ExecuteHexenLineSpecial(int special, int* special_args, line_t* line, int side, mobj_t* mo)
+dboolean P_ExecuteHexenLineSpecial(int special, int* special_args, line_t* line, int side, mobj_t* mo)
 {
 	byte args[5];
 	dboolean buttonSuccess = false;

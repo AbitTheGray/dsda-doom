@@ -2011,7 +2011,7 @@ static void WI_drawStats()
 // Args:    none
 // Returns: void
 //
-extern "C" void WI_checkForAccelerate()
+void WI_checkForAccelerate()
 {
 	int i;
 	player_t* player;

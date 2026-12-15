@@ -434,7 +434,7 @@ int EV_TeleportInSector(int tag, short source_tid, short dest_tid,
 	return result;
 }
 
-extern "C" int EV_CompatibleTeleport(short thing_id, int tag, line_t* line, int side, mobj_t* thing, const TeleportFlag flags)
+int EV_CompatibleTeleport(short thing_id, int tag, line_t* line, int side, mobj_t* thing, const TeleportFlag flags)
 {
 	mobj_t* m;
 
@@ -712,7 +712,7 @@ dboolean P_Teleport(mobj_t* thing, fixed_t x, fixed_t y, angle_t angle, dboolean
 	return (true);
 }
 
-extern "C" int EV_HereticTeleport(short thing_id, int tag, line_t* line, int side, mobj_t* thing, const TeleportFlag flags)
+int EV_HereticTeleport(short thing_id, int tag, line_t* line, int side, mobj_t* thing, const TeleportFlag flags)
 {
 	int i;
 	mobj_t* m;

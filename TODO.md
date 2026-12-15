@@ -138,7 +138,6 @@ Left over:
 - **Unused globals, now visible because they are `static`:** `audio_fd` (`SDL/i_sound.cpp`), `leds_always_off` (`SDL/i_video.cpp`), `clipnodes` (`gl_clipper.cpp`), `gldepthmin`/`gldepthmax` (`gl_main.cpp`), `viewimage` (`r_draw.cpp`), `r_nearclip` (`r_main.cpp`, shadowed by a local of the same name) and `doom_disambiguated_sfx` (`sounds.cpp`, see "Tables left on C designators") warn as unused, `vileobj` (`p_enemy.cpp`) as set but never read; the function `M_ChangeUseGLSurface` (`m_menu.cpp`) is never called (hidden by `-Wno-unused-function`). Upstream (`master`) has them unused too, so no reference was lost here. Decide whether to delete them.
 - **Older `static`s that clang 23 reports as set but never read** (`-Wunused-but-set-global`): `sb_full_*` (10, `heretic/sb_bar.cpp`), `veryfirsttime`/`st_clock`/`st_notdeathmatch` (`st_stuff.cpp`), `StartDelay`/`TextureChange` (`p_floor.cpp`), `tempfuzzmap` (`r_draw.cpp`), `firstrefresh` (`wi_stuff.cpp`), `previous_page` (`m_menu.cpp`), `disable_message_box` (`lprintf.cpp`), `percussion_names` (`MUSIC/oplplayer.cpp`). They only show when their file is rebuilt.
 - **The menu pages' forward declarations** in `m_menu.cpp` (`extern setup_menu_t keys_movement_settings[];` and 27 more) stay: the tables refer to each other before their definitions, and C++ cannot forward-declare a `static` variable (an unnamed namespace could).
-- **`extern "C"` on definitions** (`extern "C" void A_Look(mobj_t* actor)`) is now redundant wherever a header declares the function; it goes with "Remove the `extern "C"` blocks".
 - `linespeciallist` is declared without its bound (`p_spec.hpp`), because the bound is the macro `MAXLINEANIMS` private to `p_spec.cpp`; it belongs to the `#define` series.
 - GCC's LTO build (`-Wlto-type-mismatch`) can check declarations across files too, once GCC builds the project.
 
@@ -250,7 +249,8 @@ Log the change in `Compatibility.md`; it changes gameplay (polyobject timing) fo
 ## Remove the `extern "C"` blocks
 
 For later; see the rule in `CLAUDE.md`.
-The blocks are left over from the C code and nothing external depends on them: 235 headers still have one, and 76 `.cpp` files define functions as `extern "C"` (mostly the action functions the state tables point at).
+The blocks are left over from the C code and nothing external depends on them: 232 headers still have one, and `umapinfo.cpp` has one around its C API.
+Done: the `extern "C"` prefix on 565 function definitions in 48 `.cpp` files is gone (2026-12-15); each of those functions is declared in a header's block, so the definition keeps C linkage from that declaration (all objects stayed byte-identical).
 They shrink as code moves out (types, enums and helpers go above the block). Once a header needs no C linkage, drop the block and its `#ifdef __cplusplus` guards; the `.cpp` side must change together with its declaration, so every declaration and definition of a function keeps the same linkage.
 
 ## Decode generalized linedef specials

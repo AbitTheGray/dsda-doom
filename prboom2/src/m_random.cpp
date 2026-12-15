@@ -182,7 +182,7 @@ int P_SubRandom()
 
 // hexen
 
-extern "C" void P_UseHexenRNG()
+void P_UseHexenRNG()
 {
 	rndtable = hexen_rndtable;
 }

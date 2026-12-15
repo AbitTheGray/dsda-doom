@@ -19,7 +19,7 @@ static local_component_t* local;
 
 static char* free_text;
 
-extern "C" void dsda_UpdateFreeText()
+void dsda_UpdateFreeText()
 {
 	int i, j;
 	const char* text;

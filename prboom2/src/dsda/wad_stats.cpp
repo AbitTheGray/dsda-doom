@@ -205,12 +205,12 @@ static void dsda_LoadWadStats()
 
 static dboolean forget_wad_stats;
 
-extern "C" void M_ForgetWadStats()
+void M_ForgetWadStats()
 {
 	forget_wad_stats = true;
 }
 
-extern "C" void M_RememberWadStats()
+void M_RememberWadStats()
 {
 	forget_wad_stats = false;
 }

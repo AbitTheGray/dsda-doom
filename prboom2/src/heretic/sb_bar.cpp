@@ -888,7 +888,7 @@ void DrawInventoryBar()
 	}
 }
 
-extern "C" void DrawArtifact(int x, int y, PatchTranslation vpt)
+void DrawArtifact(int x, int y, PatchTranslation vpt)
 {
 	inventory_t* inv;
 	const int delta_x = heretic ? 22 : 19;

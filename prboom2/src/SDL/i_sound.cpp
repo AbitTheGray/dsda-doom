@@ -109,7 +109,7 @@ static int snd_samplecount;
 
 static const char* snd_midiplayer;
 
-extern "C" void I_InitSoundParams()
+void I_InitSoundParams()
 {
 	pitched_sounds = dsda_IntConfig(ConfigId::PitchedSounds);
 
@@ -1084,7 +1084,7 @@ void I_InitMusic()
 // Derived value (not saved, accounts for muted music)
 static int music_volume;
 
-extern "C" void I_ResetMusicVolume()
+void I_ResetMusicVolume()
 {
 	snd_MusicVolume = dsda_IntConfig(ConfigId::MusicVolume);
 

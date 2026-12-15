@@ -1114,7 +1114,7 @@ static dboolean P_HelpFriend(mobj_t* actor)
 // DOOM II special, map 32.
 // Uses special tag 666.
 //
-extern "C" void A_KeenDie(mobj_t* mo)
+void A_KeenDie(mobj_t* mo)
 {
 	thinker_t* th;
 	line_t junk;
@@ -1145,7 +1145,7 @@ extern "C" void A_KeenDie(mobj_t* mo)
 // Stay in state until a player is sighted.
 //
 
-extern "C" void A_Look(mobj_t* actor)
+void A_Look(mobj_t* actor)
 {
 	mobj_t* targ = actor->subsector->sector->soundtarget;
 	actor->threshold = 0; // any shot will wake up
@@ -1240,7 +1240,7 @@ static void A_KeepChasing(mobj_t* actor)
 // so it tries to close as fast as possible
 //
 
-extern "C" void A_Chase(mobj_t* actor)
+void A_Chase(mobj_t* actor)
 {
 	if(actor->reactiontime)
 		actor->reactiontime--;
@@ -1422,7 +1422,7 @@ extern "C" void A_Chase(mobj_t* actor)
 //
 // A_FaceTarget
 //
-extern "C" void A_FaceTarget(mobj_t* actor)
+void A_FaceTarget(mobj_t* actor)
 {
 	if(!actor->target)
 		return;
@@ -1441,7 +1441,7 @@ extern "C" void A_FaceTarget(mobj_t* actor)
 // A_PosAttack
 //
 
-extern "C" void A_PosAttack(mobj_t* actor)
+void A_PosAttack(mobj_t* actor)
 {
 	int angle, damage, slope, t;
 
@@ -1459,7 +1459,7 @@ extern "C" void A_PosAttack(mobj_t* actor)
 	P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
 }
 
-extern "C" void A_SPosAttack(mobj_t* actor)
+void A_SPosAttack(mobj_t* actor)
 {
 	int i, bangle, slope;
 
@@ -1479,7 +1479,7 @@ extern "C" void A_SPosAttack(mobj_t* actor)
 	}
 }
 
-extern "C" void A_CPosAttack(mobj_t* actor)
+void A_CPosAttack(mobj_t* actor)
 {
 	int angle, bangle, damage, slope, t;
 
@@ -1497,7 +1497,7 @@ extern "C" void A_CPosAttack(mobj_t* actor)
 	P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
 }
 
-extern "C" void A_CPosRefire(mobj_t* actor)
+void A_CPosRefire(mobj_t* actor)
 {
 	// keep firing unless target got out of sight
 	A_FaceTarget(actor);
@@ -1521,7 +1521,7 @@ extern "C" void A_CPosRefire(mobj_t* actor)
 		P_SetMobjState(actor, actor->info->seestate);
 }
 
-extern "C" void A_SpidRefire(mobj_t* actor)
+void A_SpidRefire(mobj_t* actor)
 {
 	// keep firing unless target got out of sight
 	A_FaceTarget(actor);
@@ -1541,7 +1541,7 @@ extern "C" void A_SpidRefire(mobj_t* actor)
 		P_SetMobjState(actor, actor->info->seestate);
 }
 
-extern "C" void A_BspiAttack(mobj_t* actor)
+void A_BspiAttack(mobj_t* actor)
 {
 	if(!actor->target)
 		return;
@@ -1553,7 +1553,7 @@ extern "C" void A_BspiAttack(mobj_t* actor)
 // A_TroopAttack
 //
 
-extern "C" void A_TroopAttack(mobj_t* actor)
+void A_TroopAttack(mobj_t* actor)
 {
 	if(!actor->target)
 		return;
@@ -1569,7 +1569,7 @@ extern "C" void A_TroopAttack(mobj_t* actor)
 	P_SpawnMissile(actor, actor->target, MobjType::Troopshot); // launch a missile
 }
 
-extern "C" void A_SargAttack(mobj_t* actor)
+void A_SargAttack(mobj_t* actor)
 {
 	if(!actor->target)
 		return;
@@ -1589,7 +1589,7 @@ extern "C" void A_SargAttack(mobj_t* actor)
 	}
 }
 
-extern "C" void A_HeadAttack(mobj_t* actor)
+void A_HeadAttack(mobj_t* actor)
 {
 	int i;
 	mobj_t* fire;
@@ -1674,7 +1674,7 @@ extern "C" void A_HeadAttack(mobj_t* actor)
 	}
 }
 
-extern "C" void A_CyberAttack(mobj_t* actor)
+void A_CyberAttack(mobj_t* actor)
 {
 	if(!actor->target)
 		return;
@@ -1682,7 +1682,7 @@ extern "C" void A_CyberAttack(mobj_t* actor)
 	P_SpawnMissile(actor, actor->target, MobjType::Rocket);
 }
 
-extern "C" void A_BruisAttack(mobj_t* actor)
+void A_BruisAttack(mobj_t* actor)
 {
 	if(!actor->target)
 		return;
@@ -1701,7 +1701,7 @@ extern "C" void A_BruisAttack(mobj_t* actor)
 // A_SkelMissile
 //
 
-extern "C" void A_SkelMissile(mobj_t* actor)
+void A_SkelMissile(mobj_t* actor)
 {
 	mobj_t* mo;
 
@@ -1720,7 +1720,7 @@ extern "C" void A_SkelMissile(mobj_t* actor)
 
 static int TRACEANGLE = 0xc000000;
 
-extern "C" void A_Tracer(mobj_t* actor)
+void A_Tracer(mobj_t* actor)
 {
 	angle_t exact;
 	fixed_t dist;
@@ -1803,7 +1803,7 @@ extern "C" void A_Tracer(mobj_t* actor)
 		actor->momz += FRACUNIT / 8;
 }
 
-extern "C" void A_SkelWhoosh(mobj_t* actor)
+void A_SkelWhoosh(mobj_t* actor)
 {
 	if(!actor->target)
 		return;
@@ -1811,7 +1811,7 @@ extern "C" void A_SkelWhoosh(mobj_t* actor)
 	S_StartMobjSound(actor, SfxId::Skeswg);
 }
 
-extern "C" void A_SkelFist(mobj_t* actor)
+void A_SkelFist(mobj_t* actor)
 {
 	if(!actor->target)
 		return;
@@ -2061,7 +2061,7 @@ static dboolean P_HealCorpse(mobj_t* actor, int radius, StateId healstate, SfxId
 // A_VileChase
 //
 
-extern "C" void A_VileChase(mobj_t* actor)
+void A_VileChase(mobj_t* actor)
 {
 	if(!P_HealCorpse(actor, mobjinfo[std::to_underlying(MobjType::Vile)].radius, StateId::VileHeal1, static_cast<SfxId>(SfxId::Slop)))
 		A_Chase(actor); // Return to normal attack.
@@ -2071,7 +2071,7 @@ extern "C" void A_VileChase(mobj_t* actor)
 // A_VileStart
 //
 
-extern "C" void A_VileStart(mobj_t* actor)
+void A_VileStart(mobj_t* actor)
 {
 	S_StartMobjSound(actor, SfxId::Vilatk);
 }
@@ -2081,19 +2081,19 @@ extern "C" void A_VileStart(mobj_t* actor)
 // Keep fire in front of player unless out of sight
 //
 
-extern "C" void A_StartFire(mobj_t* actor)
+void A_StartFire(mobj_t* actor)
 {
 	S_StartMobjSound(actor, SfxId::Flamst);
 	A_Fire(actor);
 }
 
-extern "C" void A_FireCrackle(mobj_t* actor)
+void A_FireCrackle(mobj_t* actor)
 {
 	S_StartMobjSound(actor, SfxId::Flame);
 	A_Fire(actor);
 }
 
-extern "C" void A_Fire(mobj_t* actor)
+void A_Fire(mobj_t* actor)
 {
 	mobj_t* target;
 	unsigned an;
@@ -2122,7 +2122,7 @@ extern "C" void A_Fire(mobj_t* actor)
 // Spawn the hellfire
 //
 
-extern "C" void A_VileTarget(mobj_t* actor)
+void A_VileTarget(mobj_t* actor)
 {
 	mobj_t* fog;
 
@@ -2146,7 +2146,7 @@ extern "C" void A_VileTarget(mobj_t* actor)
 // A_VileAttack
 //
 
-extern "C" void A_VileAttack(mobj_t* actor)
+void A_VileAttack(mobj_t* actor)
 {
 	mobj_t* fire;
 	int an;
@@ -2185,13 +2185,13 @@ extern "C" void A_VileAttack(mobj_t* actor)
 
 static constexpr angle_t FatSpread = ANG90 / 8;
 
-extern "C" void A_FatRaise(mobj_t* actor)
+void A_FatRaise(mobj_t* actor)
 {
 	A_FaceTarget(actor);
 	S_StartMobjSound(actor, SfxId::Manatk);
 }
 
-extern "C" void A_FatAttack1(mobj_t* actor)
+void A_FatAttack1(mobj_t* actor)
 {
 	mobj_t* mo;
 	mobj_t* target;
@@ -2214,7 +2214,7 @@ extern "C" void A_FatAttack1(mobj_t* actor)
 	mo->momy = FixedMul(mo->info->speed, finesine[an]);
 }
 
-extern "C" void A_FatAttack2(mobj_t* actor)
+void A_FatAttack2(mobj_t* actor)
 {
 	mobj_t* mo;
 	mobj_t* target;
@@ -2236,7 +2236,7 @@ extern "C" void A_FatAttack2(mobj_t* actor)
 	mo->momy = FixedMul(mo->info->speed, finesine[an]);
 }
 
-extern "C" void A_FatAttack3(mobj_t* actor)
+void A_FatAttack3(mobj_t* actor)
 {
 	mobj_t* mo;
 	mobj_t* target;
@@ -2269,7 +2269,7 @@ extern "C" void A_FatAttack3(mobj_t* actor)
 //
 static constexpr fixed_t SkullSpeed = 20 * FRACUNIT;
 
-extern "C" void A_SkullAttack(mobj_t* actor)
+void A_SkullAttack(mobj_t* actor)
 {
 	mobj_t* dest;
 	angle_t an;
@@ -2294,7 +2294,7 @@ extern "C" void A_SkullAttack(mobj_t* actor)
 	actor->momz = (dest->z + (dest->height >> 1) - actor->z) / dist;
 }
 
-extern "C" void A_BetaSkullAttack(mobj_t* actor)
+void A_BetaSkullAttack(mobj_t* actor)
 {
 	int damage;
 
@@ -2310,7 +2310,7 @@ extern "C" void A_BetaSkullAttack(mobj_t* actor)
 	P_DamageMobj(actor->target, actor, actor, damage);
 }
 
-extern "C" void A_Stop(mobj_t* actor)
+void A_Stop(mobj_t* actor)
 {
 	if(compatibility_level < CompLevel::Mbf)
 		return;
@@ -2410,7 +2410,7 @@ static void A_PainShootSkull(mobj_t* actor, angle_t angle)
 // Spawn a lost soul and launch it at the target
 //
 
-extern "C" void A_PainAttack(mobj_t* actor)
+void A_PainAttack(mobj_t* actor)
 {
 	if(!actor->target)
 		return;
@@ -2418,7 +2418,7 @@ extern "C" void A_PainAttack(mobj_t* actor)
 	A_PainShootSkull(actor, actor->angle);
 }
 
-extern "C" void A_PainDie(mobj_t* actor)
+void A_PainDie(mobj_t* actor)
 {
 	A_Fall(actor);
 	A_PainShootSkull(actor, actor->angle + ANG90);
@@ -2429,7 +2429,7 @@ extern "C" void A_PainDie(mobj_t* actor)
 static void Heretic_A_Scream(mobj_t* actor);
 static void Hexen_A_Scream(mobj_t* actor);
 
-extern "C" void A_Scream(mobj_t* actor)
+void A_Scream(mobj_t* actor)
 {
 	SfxId sound;
 
@@ -2464,12 +2464,12 @@ extern "C" void A_Scream(mobj_t* actor)
 		S_StartMobjSound(actor, sound);
 }
 
-extern "C" void A_XScream(mobj_t* actor)
+void A_XScream(mobj_t* actor)
 {
 	S_StartMobjSound(actor, SfxId::Slop);
 }
 
-extern "C" void A_SkullPop(mobj_t* actor)
+void A_SkullPop(mobj_t* actor)
 {
 	mobj_t* mo;
 	player_t* player;
@@ -2502,13 +2502,13 @@ extern "C" void A_SkullPop(mobj_t* actor)
 	}
 }
 
-extern "C" void A_Pain(mobj_t* actor)
+void A_Pain(mobj_t* actor)
 {
 	if(actor->info->painsound != SfxId::None)
 		S_StartMobjSound(actor, actor->info->painsound);
 }
 
-extern "C" void A_Fall(mobj_t* actor)
+void A_Fall(mobj_t* actor)
 {
 	// actor is on ground, it can be walked over
 	actor->flags -= MobjFlag::Solid;
@@ -2517,7 +2517,7 @@ extern "C" void A_Fall(mobj_t* actor)
 //
 // A_Explode
 //
-extern "C" void A_Explode(mobj_t* thingy)
+void A_Explode(mobj_t* thingy)
 {
 	int damage;
 	int distance;
@@ -2651,7 +2651,7 @@ dboolean P_CheckBossDeath(mobj_t* mo)
 	return true;
 }
 
-extern "C" void A_BossDeath(mobj_t* mo)
+void A_BossDeath(mobj_t* mo)
 {
 	line_t junk;
 
@@ -2801,35 +2801,35 @@ extern "C" void A_BossDeath(mobj_t* mo)
 }
 
 
-extern "C" void A_Hoof(mobj_t* mo)
+void A_Hoof(mobj_t* mo)
 {
 	S_StartMobjSound(mo, SfxId::Hoof);
 	A_Chase(mo);
 }
 
-extern "C" void A_Metal(mobj_t* mo)
+void A_Metal(mobj_t* mo)
 {
 	S_StartMobjSound(mo, SfxId::Metal);
 	A_Chase(mo);
 }
 
-extern "C" void A_BabyMetal(mobj_t* mo)
+void A_BabyMetal(mobj_t* mo)
 {
 	S_StartMobjSound(mo, SfxId::Bspwlk);
 	A_Chase(mo);
 }
 
-extern "C" void A_OpenShotgun2(player_t* player, pspdef_t* psp)
+void A_OpenShotgun2(player_t* player, pspdef_t* psp)
 {
 	S_StartMobjSound(player->mo, SfxId::Dbopn);
 }
 
-extern "C" void A_LoadShotgun2(player_t* player, pspdef_t* psp)
+void A_LoadShotgun2(player_t* player, pspdef_t* psp)
 {
 	S_StartMobjSound(player->mo, SfxId::Dbload);
 }
 
-extern "C" void A_CloseShotgun2(player_t* player, pspdef_t* psp)
+void A_CloseShotgun2(player_t* player, pspdef_t* psp)
 {
 	S_StartMobjSound(player->mo, SfxId::Dbcls);
 	A_ReFire(player, psp);
@@ -2872,7 +2872,7 @@ void P_SpawnBrainTargets() // killough 3/26/98: renamed old function
 		}
 }
 
-extern "C" void A_BrainAwake(mobj_t* mo)
+void A_BrainAwake(mobj_t* mo)
 {
 	//e6y
 	if(demo_compatibility && !prboom_comp[std::to_underlying(PrboomComp::BoomBrainAwake)].state)
@@ -2884,12 +2884,12 @@ extern "C" void A_BrainAwake(mobj_t* mo)
 	S_StartVoidSound(SfxId::Bossit); // killough 3/26/98: only generates sound now
 }
 
-extern "C" void A_BrainPain(mobj_t* mo)
+void A_BrainPain(mobj_t* mo)
 {
 	S_StartVoidSound(SfxId::Bospn);
 }
 
-extern "C" void A_BrainScream(mobj_t* mo)
+void A_BrainScream(mobj_t* mo)
 {
 	int x;
 	for(x = mo->x - 196 * FRACUNIT; x < mo->x + 320 * FRACUNIT; x += FRACUNIT * 8)
@@ -2906,7 +2906,7 @@ extern "C" void A_BrainScream(mobj_t* mo)
 	S_StartVoidSound(SfxId::Bosdth);
 }
 
-extern "C" void A_BrainExplode(mobj_t* mo)
+void A_BrainExplode(mobj_t* mo)
 {
 	// killough 5/5/98: remove dependence on order of evaluation:
 	int t = P_Random(RandomClass::Brainexp);
@@ -2921,12 +2921,12 @@ extern "C" void A_BrainExplode(mobj_t* mo)
 		th->tics = 1;
 }
 
-extern "C" void A_BrainDie(mobj_t* mo)
+void A_BrainDie(mobj_t* mo)
 {
 	G_ExitLevel(0);
 }
 
-extern "C" void A_BrainSpit(mobj_t* mo)
+void A_BrainSpit(mobj_t* mo)
 {
 	mobj_t *targ, *newmobj;
 
@@ -2961,13 +2961,13 @@ extern "C" void A_BrainSpit(mobj_t* mo)
 }
 
 // travelling cube sound
-extern "C" void A_SpawnSound(mobj_t* mo)
+void A_SpawnSound(mobj_t* mo)
 {
 	S_StartMobjSound(mo, SfxId::Boscub);
 	A_SpawnFly(mo);
 }
 
-extern "C" void A_SpawnFly(mobj_t* mo)
+void A_SpawnFly(mobj_t* mo)
 {
 	mobj_t* newmobj;
 	mobj_t* fog;
@@ -3034,7 +3034,7 @@ extern "C" void A_SpawnFly(mobj_t* mo)
 	P_RemoveMobj(mo);
 }
 
-extern "C" void A_PlayerScream(mobj_t* mo)
+void A_PlayerScream(mobj_t* mo)
 {
 	SfxId sound = SfxId::Pldeth; // Default death sound.
 	if(gamemode != GameMode::Shareware && mo->health < -50)
@@ -3045,7 +3045,7 @@ extern "C" void A_PlayerScream(mobj_t* mo)
 /* cph - MBF-added codepointer functions */
 
 // killough 11/98: kill an object
-extern "C" void A_Die(mobj_t* actor)
+void A_Die(mobj_t* actor)
 {
 	if(compatibility_level < CompLevel::Lxdoom1 &&
 		!prboom_comp[std::to_underlying(PrboomComp::ApplyMbfCodepointersToAnyComplevel)].state)
@@ -3059,7 +3059,7 @@ extern "C" void A_Die(mobj_t* actor)
 // killough 8/9/98: same as A_Explode, except that the damage is variable
 //
 
-extern "C" void A_Detonate(mobj_t* mo)
+void A_Detonate(mobj_t* mo)
 {
 	if(compatibility_level < CompLevel::Lxdoom1 &&
 		!prboom_comp[std::to_underlying(PrboomComp::ApplyMbfCodepointersToAnyComplevel)].state)
@@ -3073,7 +3073,7 @@ extern "C" void A_Detonate(mobj_t* mo)
 // Original idea: Linguica
 //
 
-extern "C" void A_Mushroom(mobj_t* actor)
+void A_Mushroom(mobj_t* actor)
 {
 	int i, j, n;
 
@@ -3119,7 +3119,7 @@ extern "C" void A_Mushroom(mobj_t* actor)
 // A small set of highly-sought-after code pointers
 //
 
-extern "C" void A_Spawn(mobj_t* mo)
+void A_Spawn(mobj_t* mo)
 {
 	if(compatibility_level < CompLevel::Lxdoom1 &&
 		!prboom_comp[std::to_underlying(PrboomComp::ApplyMbfCodepointersToAnyComplevel)].state)
@@ -3139,7 +3139,7 @@ extern "C" void A_Spawn(mobj_t* mo)
 	}
 }
 
-extern "C" void A_Turn(mobj_t* mo)
+void A_Turn(mobj_t* mo)
 {
 	if(compatibility_level < CompLevel::Lxdoom1 &&
 		!prboom_comp[std::to_underlying(PrboomComp::ApplyMbfCodepointersToAnyComplevel)].state)
@@ -3148,7 +3148,7 @@ extern "C" void A_Turn(mobj_t* mo)
 	mo->angle += (unsigned int)(((uint64_t)mo->state->misc1 << 32) / 360);
 }
 
-extern "C" void A_Face(mobj_t* mo)
+void A_Face(mobj_t* mo)
 {
 	if(compatibility_level < CompLevel::Lxdoom1 &&
 		!prboom_comp[std::to_underlying(PrboomComp::ApplyMbfCodepointersToAnyComplevel)].state)
@@ -3157,7 +3157,7 @@ extern "C" void A_Face(mobj_t* mo)
 	mo->angle = (unsigned int)(((uint64_t)mo->state->misc1 << 32) / 360);
 }
 
-extern "C" void A_Scratch(mobj_t* mo)
+void A_Scratch(mobj_t* mo)
 {
 	if(compatibility_level < CompLevel::Lxdoom1 &&
 		!prboom_comp[std::to_underlying(PrboomComp::ApplyMbfCodepointersToAnyComplevel)].state)
@@ -3169,7 +3169,7 @@ extern "C" void A_Scratch(mobj_t* mo)
 		: (void)0;
 }
 
-extern "C" void A_PlaySound(mobj_t* mo)
+void A_PlaySound(mobj_t* mo)
 {
 	if(compatibility_level < CompLevel::Lxdoom1 &&
 		!prboom_comp[std::to_underlying(PrboomComp::ApplyMbfCodepointersToAnyComplevel)].state)
@@ -3178,7 +3178,7 @@ extern "C" void A_PlaySound(mobj_t* mo)
 	S_StartMobjSound(mo->state->misc2 ? nullptr : mo, static_cast<SfxId>(mo->state->misc1));
 }
 
-extern "C" void A_RandomJump(mobj_t* mo)
+void A_RandomJump(mobj_t* mo)
 {
 	if(compatibility_level < CompLevel::Lxdoom1 &&
 		!prboom_comp[std::to_underlying(PrboomComp::ApplyMbfCodepointersToAnyComplevel)].state)
@@ -3192,7 +3192,7 @@ extern "C" void A_RandomJump(mobj_t* mo)
 // This allows linedef effects to be activated inside deh frames.
 //
 
-extern "C" void A_LineEffect(mobj_t* mo)
+void A_LineEffect(mobj_t* mo)
 {
 	if(compatibility_level < CompLevel::Lxdoom1 &&
 		!prboom_comp[std::to_underlying(PrboomComp::ApplyMbfCodepointersToAnyComplevel)].state)
@@ -3234,7 +3234,7 @@ extern "C" void A_LineEffect(mobj_t* mo)
 //   args[6]: Y velocity (fixed point)
 //   args[7]: Z velocity (fixed point)
 //
-extern "C" void A_SpawnObject(mobj_t* actor)
+void A_SpawnObject(mobj_t* actor)
 {
 	int type, angle, ofs_x, ofs_y, ofs_z, vel_x, vel_y, vel_z;
 	angle_t an;
@@ -3302,7 +3302,7 @@ extern "C" void A_SpawnObject(mobj_t* actor)
 //   args[3]: X/Y spawn offset, relative to calling actor's angle
 //   args[4]: Z spawn offset, relative to actor's default projectile fire height
 //
-extern "C" void A_MonsterProjectile(mobj_t* actor)
+void A_MonsterProjectile(mobj_t* actor)
 {
 	int type, angle, pitch, spawnofs_xy, spawnofs_z;
 	mobj_t* mo;
@@ -3352,7 +3352,7 @@ extern "C" void A_MonsterProjectile(mobj_t* actor)
 //   args[3]: Base damage of attack (e.g. for 3d5, customize the 3); if not set, defaults to 3
 //   args[4]: Attack damage modulus (e.g. for 3d5, customize the 5); if not set, defaults to 5
 //
-extern "C" void A_MonsterBulletAttack(mobj_t* actor)
+void A_MonsterBulletAttack(mobj_t* actor)
 {
 	int hspread, vspread, numbullets, damagebase, damagemod;
 	int aimslope, i, damage, angle, slope;
@@ -3389,7 +3389,7 @@ extern "C" void A_MonsterBulletAttack(mobj_t* actor)
 //   args[2]: Sound to play if attack hits
 //   args[3]: Range (fixed point); if not set, defaults to monster's melee range
 //
-extern "C" void A_MonsterMeleeAttack(mobj_t* actor)
+void A_MonsterMeleeAttack(mobj_t* actor)
 {
 	int damagebase, damagemod, range;
 	SfxId hitsound;
@@ -3424,7 +3424,7 @@ extern "C" void A_MonsterMeleeAttack(mobj_t* actor)
 //   args[0]: Damage (int)
 //   args[1]: Radius (also int; no real need for fractional precision here)
 //
-extern "C" void A_RadiusDamage(mobj_t* actor)
+void A_RadiusDamage(mobj_t* actor)
 {
 	if(!mbf21 || !actor->state)
 		return;
@@ -3436,7 +3436,7 @@ extern "C" void A_RadiusDamage(mobj_t* actor)
 // A_NoiseAlert
 // Alerts nearby monsters (via sound) to the calling actor's target's presence.
 //
-extern "C" void A_NoiseAlert(mobj_t* actor)
+void A_NoiseAlert(mobj_t* actor)
 {
 	if(!mbf21 || !actor->target)
 		return;
@@ -3450,7 +3450,7 @@ extern "C" void A_NoiseAlert(mobj_t* actor)
 //   args[0]: State to jump to on the calling actor when resurrecting a corpse
 //   args[1]: Sound to play when resurrecting a corpse
 //
-extern "C" void A_HealChase(mobj_t* actor)
+void A_HealChase(mobj_t* actor)
 {
 	int state, sound;
 
@@ -3470,7 +3470,7 @@ extern "C" void A_HealChase(mobj_t* actor)
 //   args[0]: direct-homing threshold angle (degrees, in fixed point)
 //   args[1]: maximum turn angle (degrees, in fixed point)
 //
-extern "C" void A_SeekTracer(mobj_t* actor)
+void A_SeekTracer(mobj_t* actor)
 {
 	angle_t threshold, maxturnangle;
 
@@ -3489,7 +3489,7 @@ extern "C" void A_SeekTracer(mobj_t* actor)
 //   args[0]: field-of-view to search in (degrees, in fixed point); if zero, will search in all directions
 //   args[1]: distance to search (map blocks, i.e. 128 units)
 //
-extern "C" void A_FindTracer(mobj_t* actor)
+void A_FindTracer(mobj_t* actor)
 {
 	angle_t fov;
 	int dist;
@@ -3507,7 +3507,7 @@ extern "C" void A_FindTracer(mobj_t* actor)
 // A_ClearTracer
 // Clear current tracer (seek target).
 //
-extern "C" void A_ClearTracer(mobj_t* actor)
+void A_ClearTracer(mobj_t* actor)
 {
 	if(!mbf21 || !actor)
 		return;
@@ -3521,7 +3521,7 @@ extern "C" void A_ClearTracer(mobj_t* actor)
 //   args[0]: State to jump to
 //   args[1]: Health threshold
 //
-extern "C" void A_JumpIfHealthBelow(mobj_t* actor)
+void A_JumpIfHealthBelow(mobj_t* actor)
 {
 	int state, health;
 
@@ -3541,7 +3541,7 @@ extern "C" void A_JumpIfHealthBelow(mobj_t* actor)
 //   args[0]: State to jump to
 //   args[1]: Field-of-view to check (degrees, in fixed point); if zero, will check in all directions
 //
-extern "C" void A_JumpIfTargetInSight(mobj_t* actor)
+void A_JumpIfTargetInSight(mobj_t* actor)
 {
 	int state;
 	angle_t fov;
@@ -3566,7 +3566,7 @@ extern "C" void A_JumpIfTargetInSight(mobj_t* actor)
 //   args[0]: State to jump to
 //   args[1]: Distance threshold
 //
-extern "C" void A_JumpIfTargetCloser(mobj_t* actor)
+void A_JumpIfTargetCloser(mobj_t* actor)
 {
 	int state, distance;
 
@@ -3587,7 +3587,7 @@ extern "C" void A_JumpIfTargetCloser(mobj_t* actor)
 //   args[0]: State to jump to
 //   args[1]: Field-of-view to check (degrees, in fixed point); if zero, will check in all directions
 //
-extern "C" void A_JumpIfTracerInSight(mobj_t* actor)
+void A_JumpIfTracerInSight(mobj_t* actor)
 {
 	angle_t fov;
 	int state;
@@ -3612,7 +3612,7 @@ extern "C" void A_JumpIfTracerInSight(mobj_t* actor)
 //   args[0]: State to jump to
 //   args[1]: Distance threshold (fixed point)
 //
-extern "C" void A_JumpIfTracerCloser(mobj_t* actor)
+void A_JumpIfTracerCloser(mobj_t* actor)
 {
 	int state, distance;
 
@@ -3634,7 +3634,7 @@ extern "C" void A_JumpIfTracerCloser(mobj_t* actor)
 //   args[1]: Standard Flag(s) to check
 //   args[2]: MBF21 Flag(s) to check
 //
-extern "C" void A_JumpIfFlagsSet(mobj_t* actor)
+void A_JumpIfFlagsSet(mobj_t* actor)
 {
 	int state;
 	MobjFlag flags;
@@ -3658,7 +3658,7 @@ extern "C" void A_JumpIfFlagsSet(mobj_t* actor)
 //   args[0]: Standard Flag(s) to add
 //   args[1]: MBF21 Flag(s) to add
 //
-extern "C" void A_AddFlags(mobj_t* actor)
+void A_AddFlags(mobj_t* actor)
 {
 	MobjFlag flags;
 	MobjFlag2 flags2;
@@ -3691,7 +3691,7 @@ extern "C" void A_AddFlags(mobj_t* actor)
 //   args[0]: Flag(s) to remove
 //   args[1]: MBF21 Flag(s) to remove
 //
-extern "C" void A_RemoveFlags(mobj_t* actor)
+void A_RemoveFlags(mobj_t* actor)
 {
 	MobjFlag flags;
 	MobjFlag2 flags2;
@@ -3753,7 +3753,7 @@ void P_AddBossSpot(fixed_t x, fixed_t y, angle_t angle)
 	BossSpotCount++;
 }
 
-extern "C" void A_DripBlood(mobj_t* actor)
+void A_DripBlood(mobj_t* actor)
 {
 	mobj_t* mo;
 	int r1, r2;
@@ -3769,7 +3769,7 @@ extern "C" void A_DripBlood(mobj_t* actor)
 	mo->flags2 |= MobjFlag2::LoGrav;
 }
 
-extern "C" void A_KnightAttack(mobj_t* actor)
+void A_KnightAttack(mobj_t* actor)
 {
 	if(!actor->target)
 	{
@@ -3793,7 +3793,7 @@ extern "C" void A_KnightAttack(mobj_t* actor)
 	P_SpawnMissile(actor, actor->target, MobjType::HereticKnightaxe);
 }
 
-extern "C" void A_ImpExplode(mobj_t* actor)
+void A_ImpExplode(mobj_t* actor)
 {
 	mobj_t* mo;
 
@@ -3812,7 +3812,7 @@ extern "C" void A_ImpExplode(mobj_t* actor)
 	}
 }
 
-extern "C" void A_BeastPuff(mobj_t* actor)
+void A_BeastPuff(mobj_t* actor)
 {
 	if(P_Random(RandomClass::Heretic) > 64)
 	{
@@ -3826,7 +3826,7 @@ extern "C" void A_BeastPuff(mobj_t* actor)
 	}
 }
 
-extern "C" void A_ImpMeAttack(mobj_t* actor)
+void A_ImpMeAttack(mobj_t* actor)
 {
 	if(!actor->target)
 	{
@@ -3839,7 +3839,7 @@ extern "C" void A_ImpMeAttack(mobj_t* actor)
 	}
 }
 
-extern "C" void A_ImpMsAttack(mobj_t* actor)
+void A_ImpMsAttack(mobj_t* actor)
 {
 	mobj_t* dest;
 	angle_t an;
@@ -3866,7 +3866,7 @@ extern "C" void A_ImpMsAttack(mobj_t* actor)
 	actor->momz = (dest->z + (dest->height >> 1) - actor->z) / dist;
 }
 
-extern "C" void A_ImpMsAttack2(mobj_t* actor)
+void A_ImpMsAttack2(mobj_t* actor)
 {
 	if(!actor->target)
 	{
@@ -3881,7 +3881,7 @@ extern "C" void A_ImpMsAttack2(mobj_t* actor)
 	P_SpawnMissile(actor, actor->target, MobjType::HereticImpball);
 }
 
-extern "C" void A_ImpDeath(mobj_t* actor)
+void A_ImpDeath(mobj_t* actor)
 {
 	actor->flags -= MobjFlag::Solid;
 	actor->flags2 |= MobjFlag2::FootClip;
@@ -3891,7 +3891,7 @@ extern "C" void A_ImpDeath(mobj_t* actor)
 	}
 }
 
-extern "C" void A_ImpXDeath1(mobj_t* actor)
+void A_ImpXDeath1(mobj_t* actor)
 {
 	actor->flags -= MobjFlag::Solid;
 	actor->flags |= MobjFlag::NoGravity;
@@ -3899,7 +3899,7 @@ extern "C" void A_ImpXDeath1(mobj_t* actor)
 	actor->special1.i = 666; // Flag the crash routine
 }
 
-extern "C" void A_ImpXDeath2(mobj_t* actor)
+void A_ImpXDeath2(mobj_t* actor)
 {
 	actor->flags -= MobjFlag::NoGravity;
 	if(actor->z <= actor->floorz)
@@ -3952,7 +3952,7 @@ static dboolean P_UpdateChicken(mobj_t* actor, int tics)
 	return (true);
 }
 
-extern "C" void A_ChicAttack(mobj_t* actor)
+void A_ChicAttack(mobj_t* actor)
 {
 	if(P_UpdateChicken(actor, 18))
 	{
@@ -3968,7 +3968,7 @@ extern "C" void A_ChicAttack(mobj_t* actor)
 	}
 }
 
-extern "C" void A_ChicLook(mobj_t* actor)
+void A_ChicLook(mobj_t* actor)
 {
 	if(P_UpdateChicken(actor, 10))
 	{
@@ -3977,7 +3977,7 @@ extern "C" void A_ChicLook(mobj_t* actor)
 	A_Look(actor);
 }
 
-extern "C" void A_ChicChase(mobj_t* actor)
+void A_ChicChase(mobj_t* actor)
 {
 	if(P_UpdateChicken(actor, 3))
 	{
@@ -3986,7 +3986,7 @@ extern "C" void A_ChicChase(mobj_t* actor)
 	A_Chase(actor);
 }
 
-extern "C" void A_ChicPain(mobj_t* actor)
+void A_ChicPain(mobj_t* actor)
 {
 	if(P_UpdateChicken(actor, 10))
 	{
@@ -3995,7 +3995,7 @@ extern "C" void A_ChicPain(mobj_t* actor)
 	S_StartMobjSound(actor, actor->info->painsound);
 }
 
-extern "C" void A_Feathers(mobj_t* actor)
+void A_Feathers(mobj_t* actor)
 {
 	int i;
 	int count;
@@ -4023,7 +4023,7 @@ extern "C" void A_Feathers(mobj_t* actor)
 	}
 }
 
-extern "C" void A_MummyAttack(mobj_t* actor)
+void A_MummyAttack(mobj_t* actor)
 {
 	if(!actor->target)
 	{
@@ -4039,7 +4039,7 @@ extern "C" void A_MummyAttack(mobj_t* actor)
 	S_StartMobjSound(actor, SfxId::HereticMumat1);
 }
 
-extern "C" void A_MummyAttack2(mobj_t* actor)
+void A_MummyAttack2(mobj_t* actor)
 {
 	mobj_t* mo;
 
@@ -4061,12 +4061,12 @@ extern "C" void A_MummyAttack2(mobj_t* actor)
 	}
 }
 
-extern "C" void A_MummyFX1Seek(mobj_t* actor)
+void A_MummyFX1Seek(mobj_t* actor)
 {
 	P_SeekerMissile(actor, &actor->special1.m, Ang1X * 10, Ang1X * 20, false);
 }
 
-extern "C" void A_MummySoul(mobj_t* mummy)
+void A_MummySoul(mobj_t* mummy)
 {
 	mobj_t* mo;
 
@@ -4075,13 +4075,13 @@ extern "C" void A_MummySoul(mobj_t* mummy)
 	mo->momz = FRACUNIT;
 }
 
-extern "C" void A_Sor1Pain(mobj_t* actor)
+void A_Sor1Pain(mobj_t* actor)
 {
 	actor->special1.i = 20; // Number of steps to walk fast
 	A_Pain(actor);
 }
 
-extern "C" void A_Sor1Chase(mobj_t* actor)
+void A_Sor1Chase(mobj_t* actor)
 {
 	if(actor->special1.i)
 	{
@@ -4091,7 +4091,7 @@ extern "C" void A_Sor1Chase(mobj_t* actor)
 	A_Chase(actor);
 }
 
-extern "C" void A_Srcr1Attack(mobj_t* actor)
+void A_Srcr1Attack(mobj_t* actor)
 {
 	mobj_t* mo;
 	fixed_t momz;
@@ -4141,7 +4141,7 @@ extern "C" void A_Srcr1Attack(mobj_t* actor)
 	}
 }
 
-extern "C" void A_SorcererRise(mobj_t* actor)
+void A_SorcererRise(mobj_t* actor)
 {
 	mobj_t* mo;
 
@@ -4191,7 +4191,7 @@ void P_DSparilTeleport(mobj_t* actor)
 }
 
 
-extern "C" void A_Srcr2Decide(mobj_t* actor)
+void A_Srcr2Decide(mobj_t* actor)
 {
 	static int chance[] = {
 		192, 120, 120, 120, 64, 64, 32, 16, 0
@@ -4208,7 +4208,7 @@ extern "C" void A_Srcr2Decide(mobj_t* actor)
 	}
 }
 
-extern "C" void A_Srcr2Attack(mobj_t* actor)
+void A_Srcr2Attack(mobj_t* actor)
 {
 	int chance;
 
@@ -4238,7 +4238,7 @@ extern "C" void A_Srcr2Attack(mobj_t* actor)
 	}
 }
 
-extern "C" void A_BlueSpark(mobj_t* actor)
+void A_BlueSpark(mobj_t* actor)
 {
 	int i;
 	mobj_t* mo;
@@ -4252,7 +4252,7 @@ extern "C" void A_BlueSpark(mobj_t* actor)
 	}
 }
 
-extern "C" void A_GenWizard(mobj_t* actor)
+void A_GenWizard(mobj_t* actor)
 {
 	mobj_t* mo;
 	mobj_t* fog;
@@ -4297,13 +4297,13 @@ void P_Massacre()
 	}
 }
 
-extern "C" void A_Sor2DthInit(mobj_t* actor)
+void A_Sor2DthInit(mobj_t* actor)
 {
 	actor->special1.i = 7; // Animation loop counter
 	P_Massacre();          // Kill monsters early
 }
 
-extern "C" void A_Sor2DthLoop(mobj_t* actor)
+void A_Sor2DthLoop(mobj_t* actor)
 {
 	if(--actor->special1.i)
 	{
@@ -4312,37 +4312,37 @@ extern "C" void A_Sor2DthLoop(mobj_t* actor)
 	}
 }
 
-extern "C" void A_SorZap(mobj_t* actor)
+void A_SorZap(mobj_t* actor)
 {
 	S_StartVoidSound(SfxId::HereticSorzap);
 }
 
-extern "C" void A_SorRise(mobj_t* actor)
+void A_SorRise(mobj_t* actor)
 {
 	S_StartVoidSound(SfxId::HereticSorrise);
 }
 
-extern "C" void A_SorDSph(mobj_t* actor)
+void A_SorDSph(mobj_t* actor)
 {
 	S_StartVoidSound(SfxId::HereticSordsph);
 }
 
-extern "C" void A_SorDExp(mobj_t* actor)
+void A_SorDExp(mobj_t* actor)
 {
 	S_StartVoidSound(SfxId::HereticSordexp);
 }
 
-extern "C" void A_SorDBon(mobj_t* actor)
+void A_SorDBon(mobj_t* actor)
 {
 	S_StartVoidSound(SfxId::HereticSordbon);
 }
 
-extern "C" void A_SorSightSnd(mobj_t* actor)
+void A_SorSightSnd(mobj_t* actor)
 {
 	S_StartVoidSound(SfxId::HereticSorsit);
 }
 
-extern "C" void A_MinotaurAtk1(mobj_t* actor)
+void A_MinotaurAtk1(mobj_t* actor)
 {
 	player_t* player;
 
@@ -4362,7 +4362,7 @@ extern "C" void A_MinotaurAtk1(mobj_t* actor)
 	}
 }
 
-extern "C" void A_MinotaurDecide(mobj_t* actor)
+void A_MinotaurDecide(mobj_t* actor)
 {
 	angle_t angle;
 	mobj_t* target;
@@ -4411,7 +4411,7 @@ extern "C" void A_MinotaurDecide(mobj_t* actor)
 	}
 }
 
-extern "C" void A_MinotaurCharge(mobj_t* actor)
+void A_MinotaurCharge(mobj_t* actor)
 {
 	mobj_t* puff;
 
@@ -4434,7 +4434,7 @@ extern "C" void A_MinotaurCharge(mobj_t* actor)
 	}
 }
 
-extern "C" void A_MinotaurAtk2(mobj_t* actor)
+void A_MinotaurAtk2(mobj_t* actor)
 {
 	mobj_t* mo;
 	angle_t angle;
@@ -4464,7 +4464,7 @@ extern "C" void A_MinotaurAtk2(mobj_t* actor)
 	}
 }
 
-extern "C" void A_MinotaurAtk3(mobj_t* actor)
+void A_MinotaurAtk3(mobj_t* actor)
 {
 	mobj_t* mo;
 	player_t* player;
@@ -4497,7 +4497,7 @@ extern "C" void A_MinotaurAtk3(mobj_t* actor)
 	}
 }
 
-extern "C" void A_MntrFloorFire(mobj_t* actor)
+void A_MntrFloorFire(mobj_t* actor)
 {
 	mobj_t* mo;
 	int r1, r2;
@@ -4514,7 +4514,7 @@ extern "C" void A_MntrFloorFire(mobj_t* actor)
 	P_CheckMissileSpawn(mo);
 }
 
-extern "C" void A_BeastAttack(mobj_t* actor)
+void A_BeastAttack(mobj_t* actor)
 {
 	if(!actor->target)
 	{
@@ -4529,7 +4529,7 @@ extern "C" void A_BeastAttack(mobj_t* actor)
 	P_SpawnMissile(actor, actor->target, MobjType::HereticBeastball);
 }
 
-extern "C" void A_WhirlwindSeek(mobj_t* actor)
+void A_WhirlwindSeek(mobj_t* actor)
 {
 	actor->health -= 3;
 	if(actor->health < 0)
@@ -4552,7 +4552,7 @@ extern "C" void A_WhirlwindSeek(mobj_t* actor)
 	P_SeekerMissile(actor, &actor->special1.m, Ang1X * 10, Ang1X * 30, false);
 }
 
-extern "C" void A_HeadIceImpact(mobj_t* ice)
+void A_HeadIceImpact(mobj_t* ice)
 {
 	unsigned int i;
 	angle_t angle;
@@ -4572,7 +4572,7 @@ extern "C" void A_HeadIceImpact(mobj_t* ice)
 	}
 }
 
-extern "C" void A_HeadFireGrow(mobj_t* fire)
+void A_HeadFireGrow(mobj_t* fire)
 {
 	fire->health--;
 	fire->z += 9 * FRACUNIT;
@@ -4583,7 +4583,7 @@ extern "C" void A_HeadFireGrow(mobj_t* fire)
 	}
 }
 
-extern "C" void A_SnakeAttack(mobj_t* actor)
+void A_SnakeAttack(mobj_t* actor)
 {
 	if(!actor->target)
 	{
@@ -4595,7 +4595,7 @@ extern "C" void A_SnakeAttack(mobj_t* actor)
 	P_SpawnMissile(actor, actor->target, MobjType::HereticSnakeproA);
 }
 
-extern "C" void A_SnakeAttack2(mobj_t* actor)
+void A_SnakeAttack2(mobj_t* actor)
 {
 	if(!actor->target)
 	{
@@ -4607,7 +4607,7 @@ extern "C" void A_SnakeAttack2(mobj_t* actor)
 	P_SpawnMissile(actor, actor->target, MobjType::HereticSnakeproB);
 }
 
-extern "C" void A_ClinkAttack(mobj_t* actor)
+void A_ClinkAttack(mobj_t* actor)
 {
 	int damage;
 
@@ -4623,24 +4623,24 @@ extern "C" void A_ClinkAttack(mobj_t* actor)
 	}
 }
 
-extern "C" void A_GhostOff(mobj_t* actor)
+void A_GhostOff(mobj_t* actor)
 {
 	actor->flags -= MobjFlag::Shadow;
 }
 
-extern "C" void A_WizAtk1(mobj_t* actor)
+void A_WizAtk1(mobj_t* actor)
 {
 	A_FaceTarget(actor);
 	actor->flags -= MobjFlag::Shadow;
 }
 
-extern "C" void A_WizAtk2(mobj_t* actor)
+void A_WizAtk2(mobj_t* actor)
 {
 	A_FaceTarget(actor);
 	actor->flags |= MobjFlag::Shadow;
 }
 
-extern "C" void A_WizAtk3(mobj_t* actor)
+void A_WizAtk3(mobj_t* actor)
 {
 	mobj_t* mo;
 	angle_t angle;
@@ -4684,7 +4684,7 @@ static void P_DropItem(mobj_t* source, MobjType type, int special, int chance)
 	mo->health = special;
 }
 
-extern "C" void A_NoBlocking(mobj_t* actor)
+void A_NoBlocking(mobj_t* actor)
 {
 	actor->flags -= MobjFlag::Solid;
 
@@ -4730,7 +4730,7 @@ extern "C" void A_NoBlocking(mobj_t* actor)
 	}
 }
 
-extern "C" void A_PodPain(mobj_t* actor)
+void A_PodPain(mobj_t* actor)
 {
 	int i;
 	int count;
@@ -4754,7 +4754,7 @@ extern "C" void A_PodPain(mobj_t* actor)
 	}
 }
 
-extern "C" void A_RemovePod(mobj_t* actor)
+void A_RemovePod(mobj_t* actor)
 {
 	mobj_t* mo;
 
@@ -4770,7 +4770,7 @@ extern "C" void A_RemovePod(mobj_t* actor)
 
 static constexpr int32_t MaxGenPods = 16;
 
-extern "C" void A_MakePod(mobj_t* actor)
+void A_MakePod(mobj_t* actor)
 {
 	mobj_t* mo;
 	fixed_t x;
@@ -4798,7 +4798,7 @@ extern "C" void A_MakePod(mobj_t* actor)
 	return;
 }
 
-extern "C" void A_ESound(mobj_t* mo)
+void A_ESound(mobj_t* mo)
 {
 	SfxId sound = SfxId::None;
 
@@ -4819,7 +4819,7 @@ extern "C" void A_ESound(mobj_t* mo)
 	S_StartMobjSound(mo, sound);
 }
 
-extern "C" void A_SpawnTeleGlitter(mobj_t* actor)
+void A_SpawnTeleGlitter(mobj_t* actor)
 {
 	mobj_t* mo;
 	int r1, r2;
@@ -4832,7 +4832,7 @@ extern "C" void A_SpawnTeleGlitter(mobj_t* actor)
 	mo->momz = FRACUNIT / 4;
 }
 
-extern "C" void A_SpawnTeleGlitter2(mobj_t* actor)
+void A_SpawnTeleGlitter2(mobj_t* actor)
 {
 	mobj_t* mo;
 	int r1, r2;
@@ -4845,7 +4845,7 @@ extern "C" void A_SpawnTeleGlitter2(mobj_t* actor)
 	mo->momz = FRACUNIT / 4;
 }
 
-extern "C" void A_AccTeleGlitter(mobj_t* actor)
+void A_AccTeleGlitter(mobj_t* actor)
 {
 	if(++actor->health > TicRate)
 	{
@@ -4853,7 +4853,7 @@ extern "C" void A_AccTeleGlitter(mobj_t* actor)
 	}
 }
 
-extern "C" void A_InitKeyGizmo(mobj_t* gizmo)
+void A_InitKeyGizmo(mobj_t* gizmo)
 {
 	mobj_t* mo;
 	StateId state = static_cast<StateId>(g_s_null);
@@ -4877,12 +4877,12 @@ extern "C" void A_InitKeyGizmo(mobj_t* gizmo)
 	P_SetMobjState(mo, static_cast<StateId>(state));
 }
 
-extern "C" void A_VolcanoSet(mobj_t* volcano)
+void A_VolcanoSet(mobj_t* volcano)
 {
 	volcano->tics = 105 + (P_Random(RandomClass::Heretic) & 127);
 }
 
-extern "C" void A_VolcanoBlast(mobj_t* volcano)
+void A_VolcanoBlast(mobj_t* volcano)
 {
 	int i;
 	int count;
@@ -4905,7 +4905,7 @@ extern "C" void A_VolcanoBlast(mobj_t* volcano)
 	}
 }
 
-extern "C" void A_VolcBallImpact(mobj_t* ball)
+void A_VolcBallImpact(mobj_t* ball)
 {
 	unsigned int i;
 	mobj_t* tiny;
@@ -4933,7 +4933,7 @@ extern "C" void A_VolcBallImpact(mobj_t* ball)
 	}
 }
 
-extern "C" void A_CheckSkullFloor(mobj_t* actor)
+void A_CheckSkullFloor(mobj_t* actor)
 {
 	if(actor->z <= actor->floorz)
 	{
@@ -4943,7 +4943,7 @@ extern "C" void A_CheckSkullFloor(mobj_t* actor)
 	}
 }
 
-extern "C" void A_CheckSkullDone(mobj_t* actor)
+void A_CheckSkullDone(mobj_t* actor)
 {
 	if(actor->special2.i == 666)
 	{
@@ -4951,7 +4951,7 @@ extern "C" void A_CheckSkullDone(mobj_t* actor)
 	}
 }
 
-extern "C" void A_CheckBurnGone(mobj_t* actor)
+void A_CheckBurnGone(mobj_t* actor)
 {
 	if(actor->special2.i == 666)
 	{
@@ -4959,7 +4959,7 @@ extern "C" void A_CheckBurnGone(mobj_t* actor)
 	}
 }
 
-extern "C" void A_FreeTargMobj(mobj_t* mo)
+void A_FreeTargMobj(mobj_t* mo)
 {
 	mo->momx = mo->momy = mo->momz = 0;
 	mo->z = mo->ceilingz + 4 * FRACUNIT;
@@ -4980,13 +4980,13 @@ extern "C" void A_FreeTargMobj(mobj_t* mo)
 static int bodyqueslot, bodyquesize;
 static mobj_t** bodyque;
 
-extern "C" void A_ResetPlayerCorpseQueue()
+void A_ResetPlayerCorpseQueue()
 {
 	bodyqueslot = 0;
 	bodyquesize = dsda_IntConfig(ConfigId::MaxPlayerCorpse);
 }
 
-extern "C" void A_AddPlayerCorpse(mobj_t* actor)
+void A_AddPlayerCorpse(mobj_t* actor)
 {
 	if(bodyquesize > 0)
 	{
@@ -5008,18 +5008,18 @@ extern "C" void A_AddPlayerCorpse(mobj_t* actor)
 		P_RemoveMobj(actor);
 }
 
-extern "C" void A_FlameSnd(mobj_t* actor)
+void A_FlameSnd(mobj_t* actor)
 {
 	S_StartMobjSound(actor, SfxId::HereticHedat1); // Burn sound
 }
 
-extern "C" void A_HideThing(mobj_t* actor)
+void A_HideThing(mobj_t* actor)
 {
 	//P_UnsetThingPosition(actor);
 	actor->flags2 |= MobjFlag2::DontDraw;
 }
 
-extern "C" void A_UnHideThing(mobj_t* actor)
+void A_UnHideThing(mobj_t* actor)
 {
 	//P_SetThingPosition(actor);
 	actor->flags2 -= MobjFlag2::DontDraw;
@@ -5269,7 +5269,7 @@ static mobj_t* corpseQueue[CorpseQueueSize];
 static int corpseQueueSlot;
 
 // throw another corpse on the queue
-extern "C" void A_QueueCorpse(mobj_t* actor)
+void A_QueueCorpse(mobj_t* actor)
 {
 	mobj_t* corpse;
 
@@ -5285,7 +5285,7 @@ extern "C" void A_QueueCorpse(mobj_t* actor)
 }
 
 // Remove a mobj from the queue (for resurrection)
-extern "C" void A_DeQueueCorpse(mobj_t* actor)
+void A_DeQueueCorpse(mobj_t* actor)
 {
 	int slot;
 
@@ -5392,12 +5392,12 @@ static void A_SetInvulnerable(mobj_t* actor)
 	actor->flags2 |= MobjFlag2::Invulnerable;
 }
 
-extern "C" void A_UnSetInvulnerable(mobj_t* actor)
+void A_UnSetInvulnerable(mobj_t* actor)
 {
 	actor->flags2 -= MobjFlag2::Invulnerable;
 }
 
-extern "C" void A_SetReflective(mobj_t* actor)
+void A_SetReflective(mobj_t* actor)
 {
 	actor->flags2 |= MobjFlag2::Reflective;
 
@@ -5407,7 +5407,7 @@ extern "C" void A_SetReflective(mobj_t* actor)
 	}
 }
 
-extern "C" void A_UnSetReflective(mobj_t* actor)
+void A_UnSetReflective(mobj_t* actor)
 {
 	actor->flags2 -= MobjFlag2::Reflective;
 
@@ -5481,7 +5481,7 @@ static dboolean P_UpdateMorphedMonster(mobj_t* actor, int tics)
 	return (true);
 }
 
-extern "C" void A_PigLook(mobj_t* actor)
+void A_PigLook(mobj_t* actor)
 {
 	if(P_UpdateMorphedMonster(actor, 10))
 	{
@@ -5490,7 +5490,7 @@ extern "C" void A_PigLook(mobj_t* actor)
 	A_Look(actor);
 }
 
-extern "C" void A_PigChase(mobj_t* actor)
+void A_PigChase(mobj_t* actor)
 {
 	if(P_UpdateMorphedMonster(actor, 3))
 	{
@@ -5499,7 +5499,7 @@ extern "C" void A_PigChase(mobj_t* actor)
 	A_Chase(actor);
 }
 
-extern "C" void A_PigAttack(mobj_t* actor)
+void A_PigAttack(mobj_t* actor)
 {
 	if(P_UpdateMorphedMonster(actor, 18))
 	{
@@ -5516,7 +5516,7 @@ extern "C" void A_PigAttack(mobj_t* actor)
 	}
 }
 
-extern "C" void A_PigPain(mobj_t* actor)
+void A_PigPain(mobj_t* actor)
 {
 	A_Pain(actor);
 	if(actor->z <= actor->floorz)
@@ -5571,20 +5571,20 @@ static void FaceMovementDirection(mobj_t* actor)
 //      args[4]                 charge duration countdown
 //----------------------------------------------------------------------------
 
-extern "C" void A_MinotaurFade0(mobj_t* actor)
+void A_MinotaurFade0(mobj_t* actor)
 {
 	actor->flags -= MobjFlag::AltShadow;
 	actor->flags |= MobjFlag::Shadow;
 }
 
-extern "C" void A_MinotaurFade1(mobj_t* actor)
+void A_MinotaurFade1(mobj_t* actor)
 {
 	// Second level of transparency
 	actor->flags -= MobjFlag::Shadow;
 	actor->flags |= MobjFlag::AltShadow;
 }
 
-extern "C" void A_MinotaurFade2(mobj_t* actor)
+void A_MinotaurFade2(mobj_t* actor)
 {
 	// Make fully visible
 	actor->flags -= MobjFlag::Shadow;
@@ -5609,7 +5609,7 @@ static dboolean CheckMinotaurAge(mobj_t* mo)
 	return true;
 }
 
-extern "C" void A_MinotaurRoam(mobj_t* actor)
+void A_MinotaurRoam(mobj_t* actor)
 {
 	actor->flags -= MobjFlag::Shadow;    // In case pain caused him to
 	actor->flags -= MobjFlag::AltShadow; // skip his fade in.
@@ -5641,7 +5641,7 @@ extern "C" void A_MinotaurRoam(mobj_t* actor)
 
 static constexpr fixed_t MinotaurLookDist = 16 * 54 * FRACUNIT;
 
-extern "C" void A_MinotaurLook(mobj_t* actor)
+void A_MinotaurLook(mobj_t* actor)
 {
 	mobj_t* mo = nullptr;
 	player_t* player;
@@ -5717,7 +5717,7 @@ extern "C" void A_MinotaurLook(mobj_t* actor)
 	}
 }
 
-extern "C" void A_MinotaurChase(mobj_t* actor)
+void A_MinotaurChase(mobj_t* actor)
 {
 	actor->flags -= MobjFlag::Shadow;    // In case pain caused him to
 	actor->flags -= MobjFlag::AltShadow; // skip his fade in.
@@ -5858,19 +5858,19 @@ static void Hexen_A_Scream(mobj_t* actor)
 	}
 }
 
-extern "C" void A_SerpentUnHide(mobj_t* actor)
+void A_SerpentUnHide(mobj_t* actor)
 {
 	actor->flags2 -= MobjFlag2::DontDraw;
 	actor->floorclip = 24 * FRACUNIT;
 }
 
-extern "C" void A_SerpentHide(mobj_t* actor)
+void A_SerpentHide(mobj_t* actor)
 {
 	actor->flags2 |= MobjFlag2::DontDraw;
 	actor->floorclip = 0;
 }
 
-extern "C" void A_SerpentChase(mobj_t* actor)
+void A_SerpentChase(mobj_t* actor)
 {
 	int delta;
 	int oldX, oldY, oldFloor;
@@ -5983,17 +5983,17 @@ extern "C" void A_SerpentChase(mobj_t* actor)
 	}
 }
 
-extern "C" void A_SerpentRaiseHump(mobj_t* actor)
+void A_SerpentRaiseHump(mobj_t* actor)
 {
 	actor->floorclip -= 4 * FRACUNIT;
 }
 
-extern "C" void A_SerpentLowerHump(mobj_t* actor)
+void A_SerpentLowerHump(mobj_t* actor)
 {
 	actor->floorclip += 4 * FRACUNIT;
 }
 
-extern "C" void A_SerpentHumpDecide(mobj_t* actor)
+void A_SerpentHumpDecide(mobj_t* actor)
 {
 	if(actor->type == MobjType::HexenSerpentleader)
 	{
@@ -6027,17 +6027,17 @@ extern "C" void A_SerpentHumpDecide(mobj_t* actor)
 	}
 }
 
-extern "C" void A_SerpentBirthScream(mobj_t* actor)
+void A_SerpentBirthScream(mobj_t* actor)
 {
 	S_StartMobjSound(actor, SfxId::HexenSerpentBirth);
 }
 
-extern "C" void A_SerpentDiveSound(mobj_t* actor)
+void A_SerpentDiveSound(mobj_t* actor)
 {
 	S_StartMobjSound(actor, SfxId::HexenSerpentActive);
 }
 
-extern "C" void A_SerpentWalk(mobj_t* actor)
+void A_SerpentWalk(mobj_t* actor)
 {
 	int delta;
 
@@ -6132,7 +6132,7 @@ extern "C" void A_SerpentWalk(mobj_t* actor)
 	}
 }
 
-extern "C" void A_SerpentCheckForAttack(mobj_t* actor)
+void A_SerpentCheckForAttack(mobj_t* actor)
 {
 	if(!actor->target)
 	{
@@ -6163,7 +6163,7 @@ extern "C" void A_SerpentCheckForAttack(mobj_t* actor)
 	}
 }
 
-extern "C" void A_SerpentChooseAttack(mobj_t* actor)
+void A_SerpentChooseAttack(mobj_t* actor)
 {
 	if(!actor->target || P_CheckMeleeRange(actor))
 	{
@@ -6175,7 +6175,7 @@ extern "C" void A_SerpentChooseAttack(mobj_t* actor)
 	}
 }
 
-extern "C" void A_SerpentMeleeAttack(mobj_t* actor)
+void A_SerpentMeleeAttack(mobj_t* actor)
 {
 	if(!actor->target)
 	{
@@ -6192,7 +6192,7 @@ extern "C" void A_SerpentMeleeAttack(mobj_t* actor)
 	}
 }
 
-extern "C" void A_SerpentMissileAttack(mobj_t* actor)
+void A_SerpentMissileAttack(mobj_t* actor)
 {
 	if(!actor->target)
 	{
@@ -6202,13 +6202,13 @@ extern "C" void A_SerpentMissileAttack(mobj_t* actor)
 	P_SpawnMissile(actor, actor->target, MobjType::HexenSerpentfx);
 }
 
-extern "C" void A_SerpentHeadPop(mobj_t* actor)
+void A_SerpentHeadPop(mobj_t* actor)
 {
 	P_SpawnMobj(actor->x, actor->y, actor->z + 45 * FRACUNIT,
 		MobjType::HexenSerpentHead);
 }
 
-extern "C" void A_SerpentSpawnGibs(mobj_t* actor)
+void A_SerpentSpawnGibs(mobj_t* actor)
 {
 	mobj_t* mo;
 	int r1, r2;
@@ -6248,22 +6248,22 @@ extern "C" void A_SerpentSpawnGibs(mobj_t* actor)
 	}
 }
 
-extern "C" void A_FloatGib(mobj_t* actor)
+void A_FloatGib(mobj_t* actor)
 {
 	actor->floorclip -= FRACUNIT;
 }
 
-extern "C" void A_SinkGib(mobj_t* actor)
+void A_SinkGib(mobj_t* actor)
 {
 	actor->floorclip += FRACUNIT;
 }
 
-extern "C" void A_DelayGib(mobj_t* actor)
+void A_DelayGib(mobj_t* actor)
 {
 	actor->tics -= P_Random(RandomClass::Hexen) >> 2;
 }
 
-extern "C" void A_SerpentHeadCheck(mobj_t* actor)
+void A_SerpentHeadCheck(mobj_t* actor)
 {
 	if(actor->z <= actor->floorz)
 	{
@@ -6279,7 +6279,7 @@ extern "C" void A_SerpentHeadCheck(mobj_t* actor)
 	}
 }
 
-extern "C" void A_CentaurAttack(mobj_t* actor)
+void A_CentaurAttack(mobj_t* actor)
 {
 	if(!actor->target)
 	{
@@ -6291,7 +6291,7 @@ extern "C" void A_CentaurAttack(mobj_t* actor)
 	}
 }
 
-extern "C" void A_CentaurAttack2(mobj_t* actor)
+void A_CentaurAttack2(mobj_t* actor)
 {
 	if(!actor->target)
 	{
@@ -6301,7 +6301,7 @@ extern "C" void A_CentaurAttack2(mobj_t* actor)
 	S_StartMobjSound(actor, SfxId::HexenCentaurleaderAttack);
 }
 
-extern "C" void A_CentaurDropStuff(mobj_t* actor)
+void A_CentaurDropStuff(mobj_t* actor)
 {
 	mobj_t* mo;
 	angle_t angle;
@@ -6332,7 +6332,7 @@ extern "C" void A_CentaurDropStuff(mobj_t* actor)
 	}
 }
 
-extern "C" void A_CentaurDefend(mobj_t* actor)
+void A_CentaurDefend(mobj_t* actor)
 {
 	A_FaceTarget(actor);
 	if(P_CheckMeleeRange(actor) && P_Random(RandomClass::Hexen) < 32)
@@ -6342,7 +6342,7 @@ extern "C" void A_CentaurDefend(mobj_t* actor)
 	}
 }
 
-extern "C" void A_BishopAttack(mobj_t* actor)
+void A_BishopAttack(mobj_t* actor)
 {
 	if(!actor->target)
 	{
@@ -6357,7 +6357,7 @@ extern "C" void A_BishopAttack(mobj_t* actor)
 	actor->special1.i = (P_Random(RandomClass::Hexen) & 3) + 5;
 }
 
-extern "C" void A_BishopAttack2(mobj_t* actor)
+void A_BishopAttack2(mobj_t* actor)
 {
 	mobj_t* mo;
 
@@ -6376,7 +6376,7 @@ extern "C" void A_BishopAttack2(mobj_t* actor)
 	actor->special1.i--;
 }
 
-extern "C" void A_BishopMissileWeave(mobj_t* actor)
+void A_BishopMissileWeave(mobj_t* actor)
 {
 	fixed_t newX, newY;
 	int weaveXY, weaveZ;
@@ -6399,12 +6399,12 @@ extern "C" void A_BishopMissileWeave(mobj_t* actor)
 	actor->special2.i = weaveZ + (weaveXY << 16);
 }
 
-extern "C" void A_BishopMissileSeek(mobj_t* actor)
+void A_BishopMissileSeek(mobj_t* actor)
 {
 	P_SeekerMissile(actor, &actor->special1.m, ANG1 * 2, ANG1 * 3, false);
 }
 
-extern "C" void A_BishopDecide(mobj_t* actor)
+void A_BishopDecide(mobj_t* actor)
 {
 	if(P_Random(RandomClass::Hexen) < 220)
 	{
@@ -6416,7 +6416,7 @@ extern "C" void A_BishopDecide(mobj_t* actor)
 	}
 }
 
-extern "C" void A_BishopDoBlur(mobj_t* actor)
+void A_BishopDoBlur(mobj_t* actor)
 {
 	actor->special1.i = (P_Random(RandomClass::Hexen) & 3) + 3; // Random number of blurs
 	if(P_Random(RandomClass::Hexen) < 120)
@@ -6435,7 +6435,7 @@ extern "C" void A_BishopDoBlur(mobj_t* actor)
 	S_StartMobjSound(actor, SfxId::HexenBishopBlur);
 }
 
-extern "C" void A_BishopSpawnBlur(mobj_t* actor)
+void A_BishopSpawnBlur(mobj_t* actor)
 {
 	mobj_t* mo;
 
@@ -6459,14 +6459,14 @@ extern "C" void A_BishopSpawnBlur(mobj_t* actor)
 	}
 }
 
-extern "C" void A_BishopChase(mobj_t* actor)
+void A_BishopChase(mobj_t* actor)
 {
 	actor->z -= FloatBobOffsets[actor->special2.i] >> 1;
 	actor->special2.i = (actor->special2.i + 4) & 63;
 	actor->z += FloatBobOffsets[actor->special2.i] >> 1;
 }
 
-extern "C" void A_BishopPuff(mobj_t* actor)
+void A_BishopPuff(mobj_t* actor)
 {
 	mobj_t* mo;
 
@@ -6478,7 +6478,7 @@ extern "C" void A_BishopPuff(mobj_t* actor)
 	}
 }
 
-extern "C" void A_BishopPainBlur(mobj_t* actor)
+void A_BishopPainBlur(mobj_t* actor)
 {
 	mobj_t* mo;
 	int r1, r2, r3;
@@ -6647,7 +6647,7 @@ static void DragonSeek(mobj_t* actor, angle_t thresh, angle_t turnMax)
 	}
 }
 
-extern "C" void A_DragonInitFlight(mobj_t* actor)
+void A_DragonInitFlight(mobj_t* actor)
 {
 	int search;
 
@@ -6669,7 +6669,7 @@ extern "C" void A_DragonInitFlight(mobj_t* actor)
 	map_format.remove_mobj_thing_id(actor);
 }
 
-extern "C" void A_DragonFlight(mobj_t* actor)
+void A_DragonFlight(mobj_t* actor)
 {
 	angle_t angle;
 
@@ -6702,7 +6702,7 @@ extern "C" void A_DragonFlight(mobj_t* actor)
 	}
 }
 
-extern "C" void A_DragonFlap(mobj_t* actor)
+void A_DragonFlap(mobj_t* actor)
 {
 	A_DragonFlight(actor);
 	if(P_Random(RandomClass::Hexen) < 240)
@@ -6715,12 +6715,12 @@ extern "C" void A_DragonFlap(mobj_t* actor)
 	}
 }
 
-extern "C" void A_DragonAttack(mobj_t* actor)
+void A_DragonAttack(mobj_t* actor)
 {
 	P_SpawnMissile(actor, actor->target, MobjType::HexenDragonFx);
 }
 
-extern "C" void A_DragonFX2(mobj_t* actor)
+void A_DragonFX2(mobj_t* actor)
 {
 	mobj_t* mo;
 	int i;
@@ -6745,7 +6745,7 @@ extern "C" void A_DragonFX2(mobj_t* actor)
 	}
 }
 
-extern "C" void A_DragonPain(mobj_t* actor)
+void A_DragonPain(mobj_t* actor)
 {
 	A_Pain(actor);
 	if(!actor->special1.m)
@@ -6755,7 +6755,7 @@ extern "C" void A_DragonPain(mobj_t* actor)
 	}
 }
 
-extern "C" void A_DragonCheckCrash(mobj_t* actor)
+void A_DragonCheckCrash(mobj_t* actor)
 {
 	if(actor->z <= actor->floorz)
 	{
@@ -6763,7 +6763,7 @@ extern "C" void A_DragonCheckCrash(mobj_t* actor)
 	}
 }
 
-extern "C" void A_DemonAttack1(mobj_t* actor)
+void A_DemonAttack1(mobj_t* actor)
 {
 	if(P_CheckMeleeRange(actor))
 	{
@@ -6771,7 +6771,7 @@ extern "C" void A_DemonAttack1(mobj_t* actor)
 	}
 }
 
-extern "C" void A_DemonAttack2(mobj_t* actor)
+void A_DemonAttack2(mobj_t* actor)
 {
 	mobj_t* mo;
 	MobjType fireBall;
@@ -6792,7 +6792,7 @@ extern "C" void A_DemonAttack2(mobj_t* actor)
 	}
 }
 
-extern "C" void A_DemonDeath(mobj_t* actor)
+void A_DemonDeath(mobj_t* actor)
 {
 	mobj_t* mo;
 	angle_t angle;
@@ -6859,7 +6859,7 @@ extern "C" void A_DemonDeath(mobj_t* actor)
 	}
 }
 
-extern "C" void A_Demon2Death(mobj_t* actor)
+void A_Demon2Death(mobj_t* actor)
 {
 	mobj_t* mo;
 	angle_t angle;
@@ -6926,7 +6926,7 @@ extern "C" void A_Demon2Death(mobj_t* actor)
 	}
 }
 
-extern "C" dboolean A_SinkMobj(mobj_t* actor)
+dboolean A_SinkMobj(mobj_t* actor)
 {
 	if(actor->floorclip < actor->info->height)
 	{
@@ -6945,7 +6945,7 @@ extern "C" dboolean A_SinkMobj(mobj_t* actor)
 	return true;
 }
 
-extern "C" dboolean A_RaiseMobj(mobj_t* actor)
+dboolean A_RaiseMobj(mobj_t* actor)
 {
 	int done = true;
 
@@ -6978,13 +6978,13 @@ extern "C" dboolean A_RaiseMobj(mobj_t* actor)
 	return done; // Reached target height
 }
 
-extern "C" void A_WraithInit(mobj_t* actor)
+void A_WraithInit(mobj_t* actor)
 {
 	actor->z += 48 << FRACBITS;
 	actor->special1.i = 0; // index into floatbob
 }
 
-extern "C" void A_WraithRaiseInit(mobj_t* actor)
+void A_WraithRaiseInit(mobj_t* actor)
 {
 	actor->flags2 -= MobjFlag2::DontDraw;
 	actor->flags2 -= MobjFlag2::NonShootable;
@@ -6992,7 +6992,7 @@ extern "C" void A_WraithRaiseInit(mobj_t* actor)
 	actor->floorclip = actor->info->height;
 }
 
-extern "C" void A_WraithRaise(mobj_t* actor)
+void A_WraithRaise(mobj_t* actor)
 {
 	if(A_RaiseMobj(actor))
 	{
@@ -7003,7 +7003,7 @@ extern "C" void A_WraithRaise(mobj_t* actor)
 	P_SpawnDirt(actor, actor->radius);
 }
 
-extern "C" void A_WraithMelee(mobj_t* actor)
+void A_WraithMelee(mobj_t* actor)
 {
 	int amount;
 
@@ -7016,7 +7016,7 @@ extern "C" void A_WraithMelee(mobj_t* actor)
 	}
 }
 
-extern "C" void A_WraithMissile(mobj_t* actor)
+void A_WraithMissile(mobj_t* actor)
 {
 	mobj_t* mo;
 
@@ -7027,7 +7027,7 @@ extern "C" void A_WraithMissile(mobj_t* actor)
 	}
 }
 
-extern "C" void A_WraithFX2(mobj_t* actor)
+void A_WraithFX2(mobj_t* actor)
 {
 	mobj_t* mo;
 	angle_t angle;
@@ -7057,7 +7057,7 @@ extern "C" void A_WraithFX2(mobj_t* actor)
 	}
 }
 
-extern "C" void A_WraithFX3(mobj_t* actor)
+void A_WraithFX3(mobj_t* actor)
 {
 	mobj_t* mo;
 	int numdropped = P_Random(RandomClass::Hexen) % 15;
@@ -7127,13 +7127,13 @@ static void A_WraithFX4(mobj_t* actor)
 	}
 }
 
-extern "C" void A_WraithLook(mobj_t* actor)
+void A_WraithLook(mobj_t* actor)
 {
 	//  A_WraithFX4(actor);             // too expensive
 	A_Look(actor);
 }
 
-extern "C" void A_WraithChase(mobj_t* actor)
+void A_WraithChase(mobj_t* actor)
 {
 	int weaveindex = actor->special1.i;
 	actor->z += FloatBobOffsets[weaveindex];
@@ -7142,7 +7142,7 @@ extern "C" void A_WraithChase(mobj_t* actor)
 	A_WraithFX4(actor);
 }
 
-extern "C" void A_EttinAttack(mobj_t* actor)
+void A_EttinAttack(mobj_t* actor)
 {
 	if(P_CheckMeleeRange(actor))
 	{
@@ -7150,7 +7150,7 @@ extern "C" void A_EttinAttack(mobj_t* actor)
 	}
 }
 
-extern "C" void A_DropMace(mobj_t* actor)
+void A_DropMace(mobj_t* actor)
 {
 	mobj_t* mo;
 
@@ -7208,7 +7208,7 @@ static void A_FiredSpawnRock(mobj_t* actor)
 	actor->flags -= MobjFlag::JustAttacked;
 }
 
-extern "C" void A_FiredRocks(mobj_t* actor)
+void A_FiredRocks(mobj_t* actor)
 {
 	A_FiredSpawnRock(actor);
 	A_FiredSpawnRock(actor);
@@ -7217,7 +7217,7 @@ extern "C" void A_FiredRocks(mobj_t* actor)
 	A_FiredSpawnRock(actor);
 }
 
-extern "C" void A_FiredAttack(mobj_t* actor)
+void A_FiredAttack(mobj_t* actor)
 {
 	mobj_t* mo;
 	mo = P_SpawnMissile(actor, actor->target, MobjType::HexenFiredemonFx6);
@@ -7225,7 +7225,7 @@ extern "C" void A_FiredAttack(mobj_t* actor)
 		S_StartMobjSound(actor, SfxId::HexenFiredAttack);
 }
 
-extern "C" void A_SmBounce(mobj_t* actor)
+void A_SmBounce(mobj_t* actor)
 {
 	// give some more momentum (x,y,&z)
 	actor->z = actor->floorz + FRACUNIT;
@@ -7236,7 +7236,7 @@ extern "C" void A_SmBounce(mobj_t* actor)
 
 static constexpr fixed_t FireDemonAttackRange = 64 * 8 * FRACUNIT;
 
-extern "C" void A_FiredChase(mobj_t* actor)
+void A_FiredChase(mobj_t* actor)
 {
 	int weaveindex = actor->special1.i;
 	mobj_t* target = actor->target;
@@ -7326,7 +7326,7 @@ extern "C" void A_FiredChase(mobj_t* actor)
 	}
 }
 
-extern "C" void A_FiredSplotch(mobj_t* actor)
+void A_FiredSplotch(mobj_t* actor)
 {
 	mobj_t* mo;
 
@@ -7348,7 +7348,7 @@ extern "C" void A_FiredSplotch(mobj_t* actor)
 
 #include "heretic/sb_bar.hpp"
 
-extern "C" void A_FreezeDeath(mobj_t* actor)
+void A_FreezeDeath(mobj_t* actor)
 {
 	int r = P_Random(RandomClass::Hexen);
 	actor->tics = 75 + r + P_Random(RandomClass::Hexen);
@@ -7374,7 +7374,7 @@ extern "C" void A_FreezeDeath(mobj_t* actor)
 	}
 }
 
-extern "C" void A_IceSetTics(mobj_t* actor)
+void A_IceSetTics(mobj_t* actor)
 {
 
 	actor->tics = 70 + (P_Random(RandomClass::Hexen) & 63);
@@ -7389,7 +7389,7 @@ extern "C" void A_IceSetTics(mobj_t* actor)
 	}
 }
 
-extern "C" void A_IceCheckHeadDone(mobj_t* actor)
+void A_IceCheckHeadDone(mobj_t* actor)
 {
 	if(actor->special2.i == 666)
 	{
@@ -7397,7 +7397,7 @@ extern "C" void A_IceCheckHeadDone(mobj_t* actor)
 	}
 }
 
-extern "C" void A_FreezeDeathChunks(mobj_t* actor)
+void A_FreezeDeathChunks(mobj_t* actor)
 {
 	int i;
 	int r1, r2, r3;
@@ -7467,7 +7467,7 @@ extern "C" void A_FreezeDeathChunks(mobj_t* actor)
 	actor->flags2 |= MobjFlag2::DontDraw;
 }
 
-extern "C" void A_IceGuyLook(mobj_t* actor)
+void A_IceGuyLook(mobj_t* actor)
 {
 	fixed_t dist;
 	fixed_t an;
@@ -7485,7 +7485,7 @@ extern "C" void A_IceGuyLook(mobj_t* actor)
 	}
 }
 
-extern "C" void A_IceGuyChase(mobj_t* actor)
+void A_IceGuyChase(mobj_t* actor)
 {
 	fixed_t dist;
 	fixed_t an;
@@ -7511,7 +7511,7 @@ extern "C" void A_IceGuyChase(mobj_t* actor)
 	}
 }
 
-extern "C" void A_IceGuyAttack(mobj_t* actor)
+void A_IceGuyAttack(mobj_t* actor)
 {
 	fixed_t an;
 
@@ -7534,12 +7534,12 @@ extern "C" void A_IceGuyAttack(mobj_t* actor)
 	S_StartMobjSound(actor, actor->info->attacksound);
 }
 
-extern "C" void A_IceGuyMissilePuff(mobj_t* actor)
+void A_IceGuyMissilePuff(mobj_t* actor)
 {
 	P_SpawnMobj(actor->x, actor->y, actor->z + 2 * FRACUNIT, MobjType::HexenIcefxPuff);
 }
 
-extern "C" void A_IceGuyDie(mobj_t* actor)
+void A_IceGuyDie(mobj_t* actor)
 {
 	actor->momx = 0;
 	actor->momy = 0;
@@ -7548,7 +7548,7 @@ extern "C" void A_IceGuyDie(mobj_t* actor)
 	A_FreezeDeathChunks(actor);
 }
 
-extern "C" void A_IceGuyMissileExplode(mobj_t* actor)
+void A_IceGuyMissileExplode(mobj_t* actor)
 {
 	mobj_t* mo;
 	unsigned int i;
@@ -7616,7 +7616,7 @@ static void A_SorcUpdateBallAngle(mobj_t* actor);
 static void A_SorcOffense1(mobj_t* actor);
 static void A_SorcOffense2(mobj_t* actor);
 
-extern "C" void A_SorcSpinBalls(mobj_t* actor)
+void A_SorcSpinBalls(mobj_t* actor)
 {
 	mobj_t* mo;
 	fixed_t z;
@@ -7642,7 +7642,7 @@ extern "C" void A_SorcSpinBalls(mobj_t* actor)
 		P_SetTarget(&mo->target, actor);
 }
 
-extern "C" void A_SorcBallOrbit(mobj_t* actor)
+void A_SorcBallOrbit(mobj_t* actor)
 {
 	int x, y;
 	angle_t angle, baseangle;
@@ -7777,7 +7777,7 @@ extern "C" void A_SorcBallOrbit(mobj_t* actor)
 	actor->z = parent->z - parent->floorclip + parent->info->height;
 }
 
-extern "C" void A_SpeedBalls(mobj_t* actor)
+void A_SpeedBalls(mobj_t* actor)
 {
 	actor->special_args[3] = std::to_underlying(SorcererBallMode::Accelerate);         // speed mode
 	actor->special_args[2] = SorcBallTerminalSpeed; // target speed
@@ -7962,13 +7962,13 @@ static void A_SorcOffense2(mobj_t* actor)
 	}
 }
 
-extern "C" void A_SorcBossAttack(mobj_t* actor)
+void A_SorcBossAttack(mobj_t* actor)
 {
 	actor->special_args[3] = std::to_underlying(SorcererBallMode::Accelerate);
 	actor->special_args[2] = SorcBallInitialSpeed;
 }
 
-extern "C" void A_SpawnFizzle(mobj_t* actor)
+void A_SpawnFizzle(mobj_t* actor)
 {
 	fixed_t x, y, z;
 	fixed_t dist = 5 * FRACUNIT;
@@ -7998,7 +7998,7 @@ extern "C" void A_SpawnFizzle(mobj_t* actor)
 // Yellow spell - offense
 //============================================================================
 
-extern "C" void A_SorcFX1Seek(mobj_t* actor)
+void A_SorcFX1Seek(mobj_t* actor)
 {
 	A_BounceCheck(actor);
 	P_SeekerMissile(actor, &actor->special1.m, ANG1 * 2, ANG1 * 6, false);
@@ -8015,7 +8015,7 @@ extern "C" void A_SorcFX1Seek(mobj_t* actor)
 //              args[1]
 //============================================================================
 
-extern "C" void A_SorcFX2Split(mobj_t* actor)
+void A_SorcFX2Split(mobj_t* actor)
 {
 	mobj_t* mo;
 
@@ -8038,7 +8038,7 @@ extern "C" void A_SorcFX2Split(mobj_t* actor)
 	P_SetMobjStateNF(actor, StateId::HexenNull);
 }
 
-extern "C" void A_SorcFX2Orbit(mobj_t* actor)
+void A_SorcFX2Orbit(mobj_t* actor)
 {
 	angle_t angle;
 	fixed_t x, y, z;
@@ -8094,7 +8094,7 @@ extern "C" void A_SorcFX2Orbit(mobj_t* actor)
 // Green spell - spawn bishops
 //============================================================================
 
-extern "C" void A_SpawnBishop(mobj_t* actor)
+void A_SpawnBishop(mobj_t* actor)
 {
 	mobj_t* mo;
 	mo = P_SpawnMobj(actor->x, actor->y, actor->z, MobjType::HexenBishop);
@@ -8108,18 +8108,18 @@ extern "C" void A_SpawnBishop(mobj_t* actor)
 	P_SetMobjState(actor, StateId::HexenNull);
 }
 
-extern "C" void A_SmokePuffExit(mobj_t* actor)
+void A_SmokePuffExit(mobj_t* actor)
 {
 	P_SpawnMobj(actor->x, actor->y, actor->z, MobjType::HexenMntrsmokeexit);
 }
 
-extern "C" void A_SorcererBishopEntry(mobj_t* actor)
+void A_SorcererBishopEntry(mobj_t* actor)
 {
 	P_SpawnMobj(actor->x, actor->y, actor->z, MobjType::HexenSorcfx3Explosion);
 	S_StartMobjSound(actor, actor->info->seesound);
 }
 
-extern "C" void A_SorcFX4Check(mobj_t* actor)
+void A_SorcFX4Check(mobj_t* actor)
 {
 	if(actor->special2.i-- <= 0)
 	{
@@ -8127,7 +8127,7 @@ extern "C" void A_SorcFX4Check(mobj_t* actor)
 	}
 }
 
-extern "C" void A_SorcBallPop(mobj_t* actor)
+void A_SorcBallPop(mobj_t* actor)
 {
 	S_StartVoidSound(SfxId::HexenSorcererBallpop);
 	actor->flags -= MobjFlag::NoGravity;
@@ -8140,7 +8140,7 @@ extern "C" void A_SorcBallPop(mobj_t* actor)
 	actor->special_args[3] = 5;                // Bounce time in seconds
 }
 
-extern "C" void A_BounceCheck(mobj_t* actor)
+void A_BounceCheck(mobj_t* actor)
 {
 	if(actor->special_args[4]-- <= 0)
 	{
@@ -8170,7 +8170,7 @@ extern "C" void A_BounceCheck(mobj_t* actor)
 
 static constexpr fixed_t ClassBossStrafeRange = 64 * 10 * FRACUNIT;
 
-extern "C" void A_FastChase(mobj_t* actor)
+void A_FastChase(mobj_t* actor)
 {
 	int delta;
 	fixed_t dist;
@@ -8303,7 +8303,7 @@ nomissile:
 	}
 }
 
-extern "C" void A_FighterAttack(mobj_t* actor)
+void A_FighterAttack(mobj_t* actor)
 {
 
 	if(!actor->target)
@@ -8311,7 +8311,7 @@ extern "C" void A_FighterAttack(mobj_t* actor)
 	A_FSwordAttack2(actor);
 }
 
-extern "C" void A_ClericAttack(mobj_t* actor)
+void A_ClericAttack(mobj_t* actor)
 {
 
 	if(!actor->target)
@@ -8319,7 +8319,7 @@ extern "C" void A_ClericAttack(mobj_t* actor)
 	A_CHolyAttack3(actor);
 }
 
-extern "C" void A_MageAttack(mobj_t* actor)
+void A_MageAttack(mobj_t* actor)
 {
 
 	if(!actor->target)
@@ -8327,7 +8327,7 @@ extern "C" void A_MageAttack(mobj_t* actor)
 	A_MStaffAttack2(actor);
 }
 
-extern "C" void A_ClassBossHealth(mobj_t* actor)
+void A_ClassBossHealth(mobj_t* actor)
 {
 	if(netgame && !deathmatch) // co-op only
 	{
@@ -8339,7 +8339,7 @@ extern "C" void A_ClassBossHealth(mobj_t* actor)
 	}
 }
 
-extern "C" void A_CheckFloor(mobj_t* actor)
+void A_CheckFloor(mobj_t* actor)
 {
 	if(actor->z <= actor->floorz)
 	{
@@ -8381,7 +8381,7 @@ static void KSpiritInit(mobj_t* spirit, mobj_t* korax);
 static constexpr int32_t KoraxFirstTeleportTid = 248;
 static constexpr int32_t KoraxTeleportTid = 249;
 
-extern "C" void A_KoraxChase(mobj_t* actor)
+void A_KoraxChase(mobj_t* actor)
 {
 	mobj_t* spot;
 	int lastfound;
@@ -8431,18 +8431,18 @@ extern "C" void A_KoraxChase(mobj_t* actor)
 	}
 }
 
-extern "C" void A_KoraxStep(mobj_t* actor)
+void A_KoraxStep(mobj_t* actor)
 {
 	A_Chase(actor);
 }
 
-extern "C" void A_KoraxStep2(mobj_t* actor)
+void A_KoraxStep2(mobj_t* actor)
 {
 	S_StartVoidSound(SfxId::HexenKoraxStep);
 	A_Chase(actor);
 }
 
-extern "C" void A_KoraxBonePop(mobj_t* actor)
+void A_KoraxBonePop(mobj_t* actor)
 {
 	mobj_t* mo;
 	byte args[5];
@@ -8504,7 +8504,7 @@ static void KSpiritInit(mobj_t* spirit, mobj_t* korax)
 	P_SetTarget(&tail->special1.m, nullptr); // last tail bit
 }
 
-extern "C" void A_KoraxDecide(mobj_t* actor)
+void A_KoraxDecide(mobj_t* actor)
 {
 	if(P_Random(RandomClass::Hexen) < 220)
 	{
@@ -8516,7 +8516,7 @@ extern "C" void A_KoraxDecide(mobj_t* actor)
 	}
 }
 
-extern "C" void A_KoraxMissile(mobj_t* actor)
+void A_KoraxMissile(mobj_t* actor)
 {
 	MobjType type = MobjType::Null;
 	SfxId sound = SfxId::None;
@@ -8561,7 +8561,7 @@ extern "C" void A_KoraxMissile(mobj_t* actor)
 	KoraxFire6(actor, type);
 }
 
-extern "C" void A_KoraxCommand(mobj_t* actor)
+void A_KoraxCommand(mobj_t* actor)
 {
 	byte args[5];
 	fixed_t x, y, z;
@@ -8794,7 +8794,7 @@ static void A_KSpiritSeeker(mobj_t* actor, angle_t thresh, angle_t turnMax)
 	return;
 }
 
-extern "C" void A_KSpiritRoam(mobj_t* actor)
+void A_KSpiritRoam(mobj_t* actor)
 {
 	if(actor->health-- <= 0)
 	{
@@ -8816,7 +8816,7 @@ extern "C" void A_KSpiritRoam(mobj_t* actor)
 	}
 }
 
-extern "C" void A_KBolt(mobj_t* actor)
+void A_KBolt(mobj_t* actor)
 {
 	// Countdown lifetime
 	if(actor->special1.i-- <= 0)
@@ -8828,7 +8828,7 @@ extern "C" void A_KBolt(mobj_t* actor)
 static constexpr fixed_t KoraxBoltHeight = 48 * FRACUNIT;
 static constexpr int32_t KoraxBoltLifetime = 3;
 
-extern "C" void A_KBoltRaise(mobj_t* actor)
+void A_KBoltRaise(mobj_t* actor)
 {
 	mobj_t* mo;
 	fixed_t z;

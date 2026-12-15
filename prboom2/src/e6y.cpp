@@ -170,7 +170,7 @@ prboom_comp_t prboom_comp[std::to_underlying(PrboomComp::Max)] = {
 	{0x00000000, 0x02050104, 0, std::to_underlying(ArgId::ResetMonsterspawnerParamsAfterLoading)},
 };
 
-extern "C" void M_ChangeShorttics()
+void M_ChangeShorttics()
 {
 	shorttics = dsda_IntConfig(ConfigId::MovementShorttics) || dsda_Flag(ArgId::Shorttics);
 }

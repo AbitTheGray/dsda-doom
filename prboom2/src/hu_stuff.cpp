@@ -58,7 +58,7 @@ int hud_health_red;    // health amount less than which status is red
 int hud_health_yellow; // health amount less than which status is yellow
 int hud_health_green;  // health amount above is blue, below is green
 
-extern "C" void HU_InitThresholds()
+void HU_InitThresholds()
 {
 	hud_health_red = dsda_IntConfig(ConfigId::HudHealthRed);
 	hud_health_yellow = dsda_IntConfig(ConfigId::HudHealthYellow);
@@ -109,7 +109,7 @@ static int hudadd_crosshair_health;
 static int hudadd_crosshair_target;
 static int hudadd_crosshair_lock_target;
 
-extern "C" void HU_InitCrosshair()
+void HU_InitCrosshair()
 {
 	hudadd_crosshair_scale = dsda_IntConfig(ConfigId::HudaddCrosshairScale);
 	hudadd_crosshair_health = dsda_IntConfig(ConfigId::HudaddCrosshairHealth);
@@ -132,7 +132,7 @@ extern "C" void HU_InitCrosshair()
 		crosshair.flags |= PatchTranslation::Stretch;
 }
 
-extern "C" dboolean HU_CrosshairEnabled()
+dboolean HU_CrosshairEnabled()
 {
 	return hudadd_crosshair > 0;
 }
@@ -358,7 +358,7 @@ static void HU_UpdateSecretMessage(const char* message)
 	secret_message = Z_Strdup(message);
 }
 
-extern "C" char* HU_SecretMessage()
+char* HU_SecretMessage()
 {
 	return custom_message_p->ticks > 0 ? secret_message : nullptr;
 }

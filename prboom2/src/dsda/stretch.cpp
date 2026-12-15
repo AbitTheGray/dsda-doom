@@ -143,14 +143,14 @@ static void InitExTextParam(stretch_param_t* offsets, PatchTranslation flags)
 		offsets->deltay1 = offset2y;
 }
 
-extern "C" void dsda_UpdateExTextOffset(PatchTranslation flags, int offset)
+void dsda_UpdateExTextOffset(PatchTranslation flags, int offset)
 {
 	stretch_params_table[std::to_underlying(PatchStretch::ExText)][std::to_underlying(flags)].deltay1 +=
 		(ST_SCALED_HEIGHT - ex_text_st_scaled_height) * offset * hud_font.line_height / g_st_height +
 		(hud_font.line_height - exhud_font.line_height) * ex_text_scale_y * (offset > 0 ? 1 : -1);
 }
 
-extern "C" void dsda_ResetExTextOffsets()
+void dsda_ResetExTextOffsets()
 {
 	int k;
 

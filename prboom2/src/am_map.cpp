@@ -688,7 +688,7 @@ static void AM_SetPosition()
 	}
 }
 
-extern "C" void AM_initPlayerTrail()
+void AM_initPlayerTrail()
 {
 	trail_index = -1;
 	trail_size = 0;
@@ -824,7 +824,7 @@ static void AM_clearLastMark()
 		markpointnum--;
 }
 
-extern "C" void AM_InitParams()
+void AM_InitParams()
 {
 	map_blinking_locks = dsda_IntConfig(ConfigId::MapBlinkingLocks);
 	map_secret_after = dsda_IntConfig(ConfigId::MapSecretAfter);

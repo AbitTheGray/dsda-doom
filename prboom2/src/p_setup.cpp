@@ -1826,7 +1826,7 @@ static void P_LoadUDMFThings(int lump)
 //
 // killough 5/3/98: reformatted, cleaned up
 
-extern "C" LineFlag P_TranslateZDoomLineFlags(const uint32_t raw_flags, LineActivation* spac)
+LineFlag P_TranslateZDoomLineFlags(const uint32_t raw_flags, LineActivation* spac)
 {
 	static constexpr std::array<LineActivation, 8> spac_lookup = {
 		LineActivation::Cross,
@@ -1864,7 +1864,7 @@ extern "C" LineFlag P_TranslateZDoomLineFlags(const uint32_t raw_flags, LineActi
 	return result;
 }
 
-extern "C" LineFlag P_TranslateHexenLineFlags(const uint32_t raw_flags, LineActivation* spac)
+LineFlag P_TranslateHexenLineFlags(const uint32_t raw_flags, LineActivation* spac)
 {
 	static constexpr std::array<LineActivation, 8> spac_lookup = {
 		LineActivation::Cross,
@@ -1890,7 +1890,7 @@ extern "C" LineFlag P_TranslateHexenLineFlags(const uint32_t raw_flags, LineActi
 	return result;
 }
 
-extern "C" LineFlag P_TranslateCompatibleLineFlags(const uint32_t raw_flags, LineActivation* spac)
+LineFlag P_TranslateCompatibleLineFlags(const uint32_t raw_flags, LineActivation* spac)
 {
 	const LineFlag flags = static_cast<LineFlag>(raw_flags);
 	LineFlag filter;
@@ -2315,7 +2315,7 @@ static void P_LoadUDMFLineDefs(int lump)
 	}
 }
 
-extern "C" void P_PostProcessCompatibleLineSpecial(line_t* ld)
+void P_PostProcessCompatibleLineSpecial(line_t* ld)
 {
 	switch(ld->special)
 	{
@@ -2349,17 +2349,17 @@ extern "C" void P_PostProcessCompatibleLineSpecial(line_t* ld)
 	}
 }
 
-extern "C" void P_PostProcessHereticLineSpecial(line_t* ld)
+void P_PostProcessHereticLineSpecial(line_t* ld)
 {
 	// nothing in heretic
 }
 
-extern "C" void P_PostProcessHexenLineSpecial(line_t* ld)
+void P_PostProcessHexenLineSpecial(line_t* ld)
 {
 	// nothing in hexen
 }
 
-extern "C" void P_PostProcessZDoomLineSpecial(line_t* ld)
+void P_PostProcessZDoomLineSpecial(line_t* ld)
 {
 	switch(ld->special)
 	{
@@ -2425,7 +2425,7 @@ static void P_AllocateUDMFSideDefs(int lump)
 	sides = static_cast<decltype(sides)>(calloc_IfSameLevel(sides, numsides, sizeof(side_t)));
 }
 
-extern "C" void P_PostProcessCompatibleSidedefSpecial(side_t* sd, const char* bottom, const char* mid, const char* top, sector_t* sec, int i)
+void P_PostProcessCompatibleSidedefSpecial(side_t* sd, const char* bottom, const char* mid, const char* top, sector_t* sec, int i)
 {
 	// killough 4/4/98: allow sidedef texture names to be overloaded
 	// killough 4/11/98: refined to allow colormaps to work as wall
@@ -2460,21 +2460,21 @@ extern "C" void P_PostProcessCompatibleSidedefSpecial(side_t* sd, const char* bo
 	}
 }
 
-extern "C" void P_PostProcessHereticSidedefSpecial(side_t* sd, const char* bottom, const char* mid, const char* top, sector_t* sec, int i)
+void P_PostProcessHereticSidedefSpecial(side_t* sd, const char* bottom, const char* mid, const char* top, sector_t* sec, int i)
 {
 	sd->midtexture = R_SafeTextureNumForName(mid, i);
 	sd->toptexture = R_SafeTextureNumForName(top, i);
 	sd->bottomtexture = R_SafeTextureNumForName(bottom, i);
 }
 
-extern "C" void P_PostProcessHexenSidedefSpecial(side_t* sd, const char* bottom, const char* mid, const char* top, sector_t* sec, int i)
+void P_PostProcessHexenSidedefSpecial(side_t* sd, const char* bottom, const char* mid, const char* top, sector_t* sec, int i)
 {
 	sd->midtexture = R_SafeTextureNumForName(mid, i);
 	sd->toptexture = R_SafeTextureNumForName(top, i);
 	sd->bottomtexture = R_SafeTextureNumForName(bottom, i);
 }
 
-extern "C" void P_PostProcessZDoomSidedefSpecial(side_t* sd, const char* bottom, const char* mid, const char* top, sector_t* sec, int i)
+void P_PostProcessZDoomSidedefSpecial(side_t* sd, const char* bottom, const char* mid, const char* top, sector_t* sec, int i)
 {
 	sd->midtexture = R_SafeTextureNumForName(mid, i);
 	sd->toptexture = R_SafeTextureNumForName(top, i);
@@ -3677,7 +3677,7 @@ static void P_InitSubsectorsLines()
 
 static dboolean must_rebuild_blockmap;
 
-extern "C" void P_MustRebuildBlockmap()
+void P_MustRebuildBlockmap()
 {
 	must_rebuild_blockmap = true;
 }

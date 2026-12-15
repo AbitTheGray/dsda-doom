@@ -138,7 +138,7 @@ MoveResult T_MoveCeilingPlane
 // generalized line type behaviors.
 //
 
-extern "C" void T_MoveCompatibleCeiling(ceiling_t* ceiling)
+void T_MoveCompatibleCeiling(ceiling_t* ceiling)
 {
 	MoveResult res;
 
@@ -321,7 +321,7 @@ extern "C" void T_MoveCompatibleCeiling(ceiling_t* ceiling)
 	}
 }
 
-extern "C" void T_MoveHexenCeiling(ceiling_t* ceiling)
+void T_MoveHexenCeiling(ceiling_t* ceiling)
 {
 	MoveResult res;
 

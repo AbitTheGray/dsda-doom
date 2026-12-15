@@ -156,7 +156,7 @@ void dsda_ReplayMessage()
 	}
 }
 
-extern "C" char* dsda_PlayerMessage()
+char* dsda_PlayerMessage()
 {
 	if(!current_message)
 		return nullptr;

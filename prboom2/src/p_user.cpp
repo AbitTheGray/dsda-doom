@@ -70,13 +70,13 @@ fixed_t P_PlayerSpeed(player_t* player)
 // Moves the given origin along a given angle.
 //
 
-extern "C" void P_CompatiblePlayerThrust(player_t* player, angle_t angle, fixed_t move)
+void P_CompatiblePlayerThrust(player_t* player, angle_t angle, fixed_t move)
 {
 	player->mo->momx += FixedMul(move, finecosine[angle]);
 	player->mo->momy += FixedMul(move, finesine[angle]);
 }
 
-extern "C" void P_HereticPlayerThrust(player_t* player, angle_t angle, fixed_t move)
+void P_HereticPlayerThrust(player_t* player, angle_t angle, fixed_t move)
 {
 	if(player->powers[std::to_underlying(PowerType::Flight)] && !(player->mo->z <= player->mo->floorz))
 	{
@@ -95,7 +95,7 @@ extern "C" void P_HereticPlayerThrust(player_t* player, angle_t angle, fixed_t m
 	}
 }
 
-extern "C" void P_HexenPlayerThrust(player_t* player, angle_t angle, fixed_t move)
+void P_HexenPlayerThrust(player_t* player, angle_t angle, fixed_t move)
 {
 	if(player->powers[std::to_underlying(PowerType::Flight)] && !(player->mo->z <= player->mo->floorz))
 	{
@@ -2258,7 +2258,7 @@ static dboolean Hexen_P_UseArtifact(player_t* player, ArtiType arti)
 	return true;
 }
 
-extern "C" void A_SpeedFade(mobj_t* actor)
+void A_SpeedFade(mobj_t* actor)
 {
 	actor->flags |= MobjFlag::Shadow;
 	actor->flags -= MobjFlag::AltShadow;

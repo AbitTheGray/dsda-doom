@@ -367,7 +367,7 @@ static exhud_component_t* components;
 
 static int dsda_show_render_stats;
 
-extern "C" int dsda_ExHudVerticalOffset()
+int dsda_ExHudVerticalOffset()
 {
 	if(container && container->status_bar)
 		return g_st_height;

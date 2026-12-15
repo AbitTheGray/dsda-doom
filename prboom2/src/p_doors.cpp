@@ -40,7 +40,7 @@
 // jff 02/08/98 all cases with labels beginning with gen added to support
 // generalized line type behaviors.
 
-extern "C" void T_VerticalCompatibleDoor(vldoor_t* door)
+void T_VerticalCompatibleDoor(vldoor_t* door)
 {
 	MoveResult res;
 
@@ -304,7 +304,7 @@ extern "C" void T_VerticalCompatibleDoor(vldoor_t* door)
 	}
 }
 
-extern "C" void T_VerticalHexenDoor(vldoor_t* door)
+void T_VerticalHexenDoor(vldoor_t* door)
 {
 	MoveResult res;
 

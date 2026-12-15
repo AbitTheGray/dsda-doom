@@ -617,7 +617,7 @@ static void M_DrawSkillMenu()
 	V_DrawNamePatch(54, 38, 0, "M_SKILL", ColorRange::Default, PatchTranslation::Stretch);
 }
 
-extern "C" void M_NewGame(int choice)
+void M_NewGame(int choice)
 {
 	if(demorecording)
 	{
@@ -916,7 +916,7 @@ void M_ForcedLoadGame(const char* msg)
 // Selected from DOOM menu
 //
 
-extern "C" void M_LoadGame(int choice)
+void M_LoadGame(int choice)
 {
 	delete_verify = false;
 
@@ -1055,7 +1055,7 @@ static int M_AutoSaveSlot(const char* target_name)
 	return return_slot;
 }
 
-extern "C" void M_AutoSave()
+void M_AutoSave()
 {
 	int slot;
 	char target_name[SAVESTRINGSIZE];
@@ -1154,7 +1154,7 @@ static void M_SaveSelect(int choice)
 //
 // Selected from DOOM menu
 //
-extern "C" void M_SaveGame(int choice)
+void M_SaveGame(int choice)
 {
 	delete_verify = false;
 
@@ -1235,7 +1235,7 @@ static void M_DrawOptions()
 	V_DrawNamePatch(108, 15, 0, "M_OPTTTL", ColorRange::Default, PatchTranslation::Stretch);
 }
 
-extern "C" void M_Options(int choice)
+void M_Options(int choice)
 {
 	M_SetupNextMenu(&OptionsDef);
 }
@@ -1299,7 +1299,7 @@ static void M_QuitResponse(const Confirmation response)
 	I_SafeExit(0); // killough
 }
 
-extern "C" void M_QuitDOOM(int choice)
+void M_QuitDOOM(int choice)
 {
 	static char endstring[160];
 	setup_active = false;
@@ -3542,7 +3542,7 @@ setup_menu_t gen_misc_settings[] = {
 };
 
 // To (un)set fullscreen video after menu changes
-extern "C" void M_ChangeFullScreen()
+void M_ChangeFullScreen()
 {
 	I_UpdateVideoMode();
 
@@ -3552,7 +3552,7 @@ extern "C" void M_ChangeFullScreen()
 	}
 }
 
-extern "C" void M_ChangeVideoMode()
+void M_ChangeVideoMode()
 {
 	V_ChangeScreenResolution();
 }
@@ -3562,7 +3562,7 @@ static void M_ChangeUseGLSurface()
 	V_ChangeScreenResolution();
 }
 
-extern "C" void M_ChangeDemoSmoothTurns()
+void M_ChangeDemoSmoothTurns()
 {
 	R_SmoothPlaying_Reset(nullptr);
 }
@@ -6632,7 +6632,7 @@ void M_Drawer()
 	V_EndUIDraw();
 }
 
-extern "C" void M_ChangeMenu(menu_t* menudef, MenuActive mnact)
+void M_ChangeMenu(menu_t* menudef, MenuActive mnact)
 {
 	if(menudef && menudef != currentMenu)
 	{

@@ -182,13 +182,13 @@ void P_ExplodeMissile(mobj_t* mo)
 // Attempts to move something if it has momentum.
 //
 
-extern "C" void P_ApplyCompatibleSectorMovementSpecial(mobj_t* mo, int special)
+void P_ApplyCompatibleSectorMovementSpecial(mobj_t* mo, int special)
 {
 	// nothing in doom
 }
 
 // heretic, hexen, and zdoom all use the same values
-extern "C" void P_ApplyHereticSectorMovementSpecial(mobj_t* mo, int special)
+void P_ApplyHereticSectorMovementSpecial(mobj_t* mo, int special)
 {
 	static int windTab[3] = {2048 * 5, 2048 * 10, 2048 * 25};
 
@@ -3141,7 +3141,7 @@ void P_BlasterMobjThinker(mobj_t* mobj)
 	}
 }
 
-extern "C" void A_ContMobjSound(mobj_t* actor)
+void A_ContMobjSound(mobj_t* actor)
 {
 	switch(actor->type)
 	{
@@ -3666,7 +3666,7 @@ static void PlayerLandedOnThing(mobj_t* mo, mobj_t* onmobj, fixed_t gravity)
 	P_AutoCorrectLookDir(mo->player);
 }
 
-extern "C" void P_CreateTIDList()
+void P_CreateTIDList()
 {
 	int i;
 	mobj_t* mobj;
@@ -3698,7 +3698,7 @@ extern "C" void P_CreateTIDList()
 	TIDList[i] = 0;
 }
 
-extern "C" void P_InsertMobjIntoTIDList(mobj_t* mobj, short tid)
+void P_InsertMobjIntoTIDList(mobj_t* mobj, short tid)
 {
 	int i;
 	int index;
@@ -3729,7 +3729,7 @@ extern "C" void P_InsertMobjIntoTIDList(mobj_t* mobj, short tid)
 	TIDMobj[index] = mobj;
 }
 
-extern "C" void P_RemoveMobjFromTIDList(mobj_t* mobj)
+void P_RemoveMobjFromTIDList(mobj_t* mobj)
 {
 	int i;
 

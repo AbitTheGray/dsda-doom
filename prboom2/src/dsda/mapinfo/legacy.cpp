@@ -593,7 +593,7 @@ int dsda_LegacyPrepareInitNew()
 	return true;
 }
 
-extern "C" void dsda_LegacyParTime(int* partime, dboolean* modified)
+void dsda_LegacyParTime(int* partime, dboolean* modified)
 {
 
 	if(gamemode == GameMode::Commercial)

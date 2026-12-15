@@ -366,7 +366,7 @@ static void P_SetNewTarget(mobj_t** mop, mobj_t* targ)
 
 // savegame file stores ints in the corresponding * field; this function
 // safely casts them back to int.
-extern "C" int P_GetMobj(mobj_t* mi, size_t s)
+int P_GetMobj(mobj_t* mi, size_t s)
 {
 	size_t i = (size_t)mi;
 	if(i >= s)

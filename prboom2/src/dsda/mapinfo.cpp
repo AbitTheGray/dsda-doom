@@ -177,7 +177,7 @@ void dsda_UpdateGameMap(int episode, int map)
 	dsda_UpdateMapInfo();
 }
 
-extern "C" void dsda_ResetAirControl()
+void dsda_ResetAirControl()
 {
 	map_aircontrol = dsda_AirControl();
 }

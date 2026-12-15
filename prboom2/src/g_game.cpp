@@ -451,7 +451,7 @@ static double mouse_sensitivity_vert;
 static double mouse_sensitivity_mlook;
 static double mouse_strafe_divisor;
 
-extern "C" void G_UpdateMouseSensitivity()
+void G_UpdateMouseSensitivity()
 {
 	double horizontal_sensitivity, fine_sensitivity;
 
@@ -2431,7 +2431,7 @@ static void RecalculateDrawnSubsectors()
 	gld_ResetTexturedAutomap();
 }
 
-extern "C" void G_AfterLoad()
+void G_AfterLoad()
 {
 
 	dsda_ResetTrackers();

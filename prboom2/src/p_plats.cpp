@@ -35,7 +35,7 @@ platlist_t* activeplats; // killough 2/14/98: made global again
 // jff 02/08/98 all cases with labels beginning with gen added to support
 // generalized line type behaviors.
 
-extern "C" void T_CompatiblePlatRaise(plat_t* plat)
+void T_CompatiblePlatRaise(plat_t* plat)
 {
 	MoveResult res;
 
@@ -174,7 +174,7 @@ extern "C" void T_CompatiblePlatRaise(plat_t* plat)
 	}
 }
 
-extern "C" void T_ZDoomPlatRaise(plat_t* plat)
+void T_ZDoomPlatRaise(plat_t* plat)
 {
 	MoveResult res;
 
@@ -728,7 +728,7 @@ void P_RemoveAllActivePlats()
 
 // hexen
 
-extern "C" void T_HexenPlatRaise(plat_t* plat)
+void T_HexenPlatRaise(plat_t* plat)
 {
 	MoveResult res;
 

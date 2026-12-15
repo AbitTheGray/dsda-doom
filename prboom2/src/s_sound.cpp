@@ -119,7 +119,7 @@ static mobj_t* GetSoundListener();
 static void Heretic_S_StopSound(void* _origin);
 static void Raven_S_StartSoundAtVolume(void* _origin, SfxId sound_id, int volume, int loop_timeout);
 
-extern "C" void S_ResetSfxVolume()
+void S_ResetSfxVolume()
 {
 	snd_SfxVolume = dsda_IntConfig(ConfigId::SfxVolume);
 

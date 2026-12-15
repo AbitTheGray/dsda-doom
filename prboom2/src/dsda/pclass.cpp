@@ -91,7 +91,7 @@ constinit EnumArray<dsda_pclass_t, PClass> pclass = {
 	}},
 };
 
-extern "C" void dsda_ResetNullPClass()
+void dsda_ResetNullPClass()
 {
 	if(heretic)
 	{

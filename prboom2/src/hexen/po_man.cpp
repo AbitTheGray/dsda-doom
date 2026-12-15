@@ -61,7 +61,7 @@ static void ResetSegDrawingParameters(seg_t* seg)
 	seg->pangle = seg->angle;
 }
 
-extern "C" void ResetPolySubSector(polyobj_t* po)
+void ResetPolySubSector(polyobj_t* po)
 {
 	int i;
 	vertex_t avg;
@@ -971,7 +971,7 @@ dboolean PO_RotatePolyobj(int num, angle_t angle)
 	return true;
 }
 
-extern "C" void UnLinkPolyobj(polyobj_t* po)
+void UnLinkPolyobj(polyobj_t* po)
 {
 	polyblock_t* link;
 	int i, j;
@@ -1001,7 +1001,7 @@ extern "C" void UnLinkPolyobj(polyobj_t* po)
 	}
 }
 
-extern "C" void LinkPolyobj(polyobj_t* po)
+void LinkPolyobj(polyobj_t* po)
 {
 	int leftX, rightX;
 	int topY, bottomY;
@@ -1457,7 +1457,7 @@ dboolean PO_Detect(int doomednum)
 	return false;
 }
 
-extern "C" void PO_LoadThings(int lump)
+void PO_LoadThings(int lump)
 {
 	const byte* data;
 	int i;
@@ -1508,7 +1508,7 @@ extern "C" void PO_LoadThings(int lump)
 	}
 }
 
-extern "C" void PO_LoadUDMFThings(int lump)
+void PO_LoadUDMFThings(int lump)
 {
 	int i;
 	const udmf_thing_t* mt;

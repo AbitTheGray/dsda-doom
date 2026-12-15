@@ -90,7 +90,7 @@ static int orbitTableY[256] = {
 	-191400, -167685, -143865, -119955, -95970, -71940, -47850, -23745
 };
 
-extern "C" void A_PotteryExplode(mobj_t* actor)
+void A_PotteryExplode(mobj_t* actor)
 {
 	mobj_t* mo = nullptr;
 	int i;
@@ -119,13 +119,13 @@ extern "C" void A_PotteryExplode(mobj_t* actor)
 	P_RemoveMobj(actor);
 }
 
-extern "C" void A_PotteryChooseBit(mobj_t* actor)
+void A_PotteryChooseBit(mobj_t* actor)
 {
 	P_SetMobjState(actor, StateVariant(actor->info->deathstate, (P_Random(RandomClass::Hexen) % 5) + 1));
 	actor->tics = 256 + (P_Random(RandomClass::Hexen) << 1);
 }
 
-extern "C" void A_PotteryCheck(mobj_t* actor)
+void A_PotteryCheck(mobj_t* actor)
 {
 	int i;
 	mobj_t* pmo;
@@ -207,7 +207,7 @@ void P_SpawnDirt(mobj_t* actor, fixed_t radius)
 	}
 }
 
-extern "C" void A_CorpseBloodDrip(mobj_t* actor)
+void A_CorpseBloodDrip(mobj_t* actor)
 {
 	if(P_Random(RandomClass::Hexen) > 128)
 	{
@@ -217,7 +217,7 @@ extern "C" void A_CorpseBloodDrip(mobj_t* actor)
 		MobjType::HexenCorpseblooddrip);
 }
 
-extern "C" void A_CorpseExplode(mobj_t* actor)
+void A_CorpseExplode(mobj_t* actor)
 {
 	mobj_t* mo;
 	int i;
@@ -243,7 +243,7 @@ extern "C" void A_CorpseExplode(mobj_t* actor)
 	P_RemoveMobj(actor);
 }
 
-extern "C" void A_LeafSpawn(mobj_t* actor)
+void A_LeafSpawn(mobj_t* actor)
 {
 	mobj_t* mo;
 	int i;
@@ -268,7 +268,7 @@ extern "C" void A_LeafSpawn(mobj_t* actor)
 	}
 }
 
-extern "C" void A_LeafThrust(mobj_t* actor)
+void A_LeafThrust(mobj_t* actor)
 {
 	if(P_Random(RandomClass::Hexen) > 96)
 	{
@@ -277,7 +277,7 @@ extern "C" void A_LeafThrust(mobj_t* actor)
 	actor->momz += (P_Random(RandomClass::Hexen) << 9) + FRACUNIT;
 }
 
-extern "C" void A_LeafCheck(mobj_t* actor)
+void A_LeafCheck(mobj_t* actor)
 {
 	actor->special1.i++;
 	if(actor->special1.i >= 20)
@@ -301,7 +301,7 @@ extern "C" void A_LeafCheck(mobj_t* actor)
 	actor->flags |= MobjFlag::Missile;
 }
 
-extern "C" void A_BridgeOrbit(mobj_t* actor)
+void A_BridgeOrbit(mobj_t* actor)
 {
 	if(actor->target->special1.i)
 	{
@@ -314,7 +314,7 @@ extern "C" void A_BridgeOrbit(mobj_t* actor)
 	actor->z = actor->target->z;
 }
 
-extern "C" void A_BridgeInit(mobj_t* actor)
+void A_BridgeInit(mobj_t* actor)
 {
 	byte startangle;
 	mobj_t *ball1, *ball2, *ball3;
@@ -344,32 +344,32 @@ extern "C" void A_BridgeInit(mobj_t* actor)
 	A_BridgeOrbit(ball3);
 }
 
-extern "C" void A_BridgeRemove(mobj_t* actor)
+void A_BridgeRemove(mobj_t* actor)
 {
 	actor->special1.i = true; // Removing the bridge
 	actor->flags -= MobjFlag::Solid;
 	P_SetMobjState(actor, StateId::HexenFreeBridge1);
 }
 
-extern "C" void A_SetShootable(mobj_t* actor)
+void A_SetShootable(mobj_t* actor)
 {
 	actor->flags2 -= MobjFlag2::NonShootable;
 	actor->flags |= MobjFlag::Shootable;
 }
 
-extern "C" void A_UnSetShootable(mobj_t* actor)
+void A_UnSetShootable(mobj_t* actor)
 {
 	actor->flags2 |= MobjFlag2::NonShootable;
 	actor->flags -= MobjFlag::Shootable;
 }
 
-extern "C" void A_SetAltShadow(mobj_t* actor)
+void A_SetAltShadow(mobj_t* actor)
 {
 	actor->flags -= MobjFlag::Shadow;
 	actor->flags |= MobjFlag::AltShadow;
 }
 
-extern "C" void A_Summon(mobj_t* actor)
+void A_Summon(mobj_t* actor)
 {
 	mobj_t* mo;
 	mobj_t* master;
@@ -423,7 +423,7 @@ extern "C" void A_Summon(mobj_t* actor)
 //
 //==========================================================================
 
-extern "C" void A_FogSpawn(mobj_t* actor)
+void A_FogSpawn(mobj_t* actor)
 {
 	mobj_t* mo = nullptr;
 	angle_t delta;
@@ -463,7 +463,7 @@ extern "C" void A_FogSpawn(mobj_t* actor)
 	}
 }
 
-extern "C" void A_FogMove(mobj_t* actor)
+void A_FogMove(mobj_t* actor)
 {
 	int speed = actor->special_args[0] << FRACBITS;
 	angle_t angle;
@@ -490,7 +490,7 @@ extern "C" void A_FogMove(mobj_t* actor)
 	actor->momy = FixedMul(speed, finesine[angle]);
 }
 
-extern "C" void A_PoisonBagInit(mobj_t* actor)
+void A_PoisonBagInit(mobj_t* actor)
 {
 	mobj_t* mo;
 
@@ -509,7 +509,7 @@ extern "C" void A_PoisonBagInit(mobj_t* actor)
 	mo->flags -= MobjFlag::NoClip;
 }
 
-extern "C" void A_PoisonBagCheck(mobj_t* actor)
+void A_PoisonBagCheck(mobj_t* actor)
 {
 	if(!--actor->special1.i)
 	{
@@ -521,7 +521,7 @@ extern "C" void A_PoisonBagCheck(mobj_t* actor)
 	}
 }
 
-extern "C" void A_PoisonBagDamage(mobj_t* actor)
+void A_PoisonBagDamage(mobj_t* actor)
 {
 	int bobIndex;
 
@@ -533,12 +533,12 @@ extern "C" void A_PoisonBagDamage(mobj_t* actor)
 	actor->special2.i = (bobIndex + 1) & 63;
 }
 
-extern "C" void A_PoisonShroom(mobj_t* actor)
+void A_PoisonShroom(mobj_t* actor)
 {
 	actor->tics = 128 + (P_Random(RandomClass::Hexen) << 1);
 }
 
-extern "C" void A_CheckThrowBomb(mobj_t* actor)
+void A_CheckThrowBomb(mobj_t* actor)
 {
 	if(abs(actor->momx) < 1.5 * FRACUNIT && abs(actor->momy) < 1.5 * FRACUNIT
 		&& actor->momz < 2 * FRACUNIT
@@ -567,7 +567,7 @@ extern "C" void A_CheckThrowBomb(mobj_t* actor)
 //
 //===========================================================================
 
-extern "C" dboolean A_LocalQuake(byte* args, mobj_t* actor)
+dboolean A_LocalQuake(byte* args, mobj_t* actor)
 {
 	mobj_t *focus, *target;
 	int lastfound = 0;
@@ -599,7 +599,7 @@ extern "C" dboolean A_LocalQuake(byte* args, mobj_t* actor)
 
 int localQuakeHappening[MaxMaxPlayers];
 
-extern "C" void A_Quake(mobj_t* actor)
+void A_Quake(mobj_t* actor)
 {
 	angle_t an;
 	player_t* player;
@@ -649,7 +649,7 @@ extern "C" void A_Quake(mobj_t* actor)
 
 #define TELEPORT_LIFE 1
 
-extern "C" void A_TeloSpawnA(mobj_t* actor)
+void A_TeloSpawnA(mobj_t* actor)
 {
 	mobj_t* mo;
 
@@ -665,7 +665,7 @@ extern "C" void A_TeloSpawnA(mobj_t* actor)
 	}
 }
 
-extern "C" void A_TeloSpawnB(mobj_t* actor)
+void A_TeloSpawnB(mobj_t* actor)
 {
 	mobj_t* mo;
 
@@ -681,7 +681,7 @@ extern "C" void A_TeloSpawnB(mobj_t* actor)
 	}
 }
 
-extern "C" void A_TeloSpawnC(mobj_t* actor)
+void A_TeloSpawnC(mobj_t* actor)
 {
 	mobj_t* mo;
 
@@ -697,7 +697,7 @@ extern "C" void A_TeloSpawnC(mobj_t* actor)
 	}
 }
 
-extern "C" void A_TeloSpawnD(mobj_t* actor)
+void A_TeloSpawnD(mobj_t* actor)
 {
 	mobj_t* mo;
 
@@ -713,7 +713,7 @@ extern "C" void A_TeloSpawnD(mobj_t* actor)
 	}
 }
 
-extern "C" void A_CheckTeleRing(mobj_t* actor)
+void A_CheckTeleRing(mobj_t* actor)
 {
 	if(actor->special1.i-- <= 0)
 	{
@@ -732,7 +732,7 @@ extern "C" void A_CheckTeleRing(mobj_t* actor)
 //              args[1]         0 = normal,   1 = bloody
 //===========================================================================
 
-extern "C" void A_ThrustInitUp(mobj_t* actor)
+void A_ThrustInitUp(mobj_t* actor)
 {
 	actor->special2.i = 5;      // Raise speed
 	actor->special_args[0] = 1; // Mark as up
@@ -742,7 +742,7 @@ extern "C" void A_ThrustInitUp(mobj_t* actor)
 	P_SetTarget(&actor->special1.m, nullptr);
 }
 
-extern "C" void A_ThrustInitDn(mobj_t* actor)
+void A_ThrustInitDn(mobj_t* actor)
 {
 	mobj_t* mo;
 	actor->special2.i = 5;      // Raise speed
@@ -755,7 +755,7 @@ extern "C" void A_ThrustInitDn(mobj_t* actor)
 }
 
 
-extern "C" void A_ThrustRaise(mobj_t* actor)
+void A_ThrustRaise(mobj_t* actor)
 {
 	if(A_RaiseMobj(actor))
 	{
@@ -780,7 +780,7 @@ extern "C" void A_ThrustRaise(mobj_t* actor)
 	actor->special2.i++; // Increase raise speed
 }
 
-extern "C" void A_ThrustLower(mobj_t* actor)
+void A_ThrustLower(mobj_t* actor)
 {
 	if(A_SinkMobj(actor))
 	{
@@ -792,18 +792,18 @@ extern "C" void A_ThrustLower(mobj_t* actor)
 	}
 }
 
-extern "C" void A_ThrustBlock(mobj_t* actor)
+void A_ThrustBlock(mobj_t* actor)
 {
 	actor->flags |= MobjFlag::Solid;
 }
 
-extern "C" void A_ThrustImpale(mobj_t* actor)
+void A_ThrustImpale(mobj_t* actor)
 {
 	// Impale all shootables in radius
 	PIT_ThrustSpike(actor);
 }
 
-extern "C" void A_SoAExplode(mobj_t* actor)
+void A_SoAExplode(mobj_t* actor)
 {
 	mobj_t* mo;
 	int i;
@@ -842,20 +842,20 @@ extern "C" void A_SoAExplode(mobj_t* actor)
 	P_RemoveMobj(actor);
 }
 
-extern "C" void A_BellReset1(mobj_t* actor)
+void A_BellReset1(mobj_t* actor)
 {
 	actor->flags |= MobjFlag::NoGravity;
 	actor->height <<= 2;
 }
 
-extern "C" void A_BellReset2(mobj_t* actor)
+void A_BellReset2(mobj_t* actor)
 {
 	actor->flags |= MobjFlag::Shootable;
 	actor->flags -= MobjFlag::Corpse;
 	actor->health = 5;
 }
 
-extern "C" void A_FlameCheck(mobj_t* actor)
+void A_FlameCheck(mobj_t* actor)
 {
 	if(!actor->special_args[0]--) // Called every 8 tics
 	{
@@ -878,12 +878,12 @@ extern "C" void A_FlameCheck(mobj_t* actor)
 //      args[4]         turn amount per move (in degrees)
 //===========================================================================
 
-extern "C" void A_BatSpawnInit(mobj_t* actor)
+void A_BatSpawnInit(mobj_t* actor)
 {
 	actor->special1.i = 0; // Frequency count
 }
 
-extern "C" void A_BatSpawn(mobj_t* actor)
+void A_BatSpawn(mobj_t* actor)
 {
 	mobj_t* mo;
 	int delta;
@@ -908,7 +908,7 @@ extern "C" void A_BatSpawn(mobj_t* actor)
 	}
 }
 
-extern "C" void A_BatMove(mobj_t* actor)
+void A_BatMove(mobj_t* actor)
 {
 	angle_t newangle;
 	fixed_t speed;
@@ -942,7 +942,7 @@ extern "C" void A_BatMove(mobj_t* actor)
 	actor->special_args[0] = (actor->special_args[0] + 3) & 63;
 }
 
-extern "C" void A_TreeDeath(mobj_t* actor)
+void A_TreeDeath(mobj_t* actor)
 {
 	if((actor->flags2 & MobjFlag2::FireDamage) == MobjFlag2{})
 	{
@@ -958,7 +958,7 @@ extern "C" void A_TreeDeath(mobj_t* actor)
 	}
 }
 
-extern "C" void A_NoGravity(mobj_t* actor)
+void A_NoGravity(mobj_t* actor)
 {
 	actor->flags |= MobjFlag::NoGravity;
 }

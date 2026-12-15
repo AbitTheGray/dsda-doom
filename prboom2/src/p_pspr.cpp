@@ -542,7 +542,7 @@ void P_DropWeapon(player_t* player)
 // or after previous attack/fire sequence.
 //
 
-extern "C" void A_WeaponReady(player_t* player, pspdef_t* psp)
+void A_WeaponReady(player_t* player, pspdef_t* psp)
 {
 	CHECK_WEAPON_CODEPOINTER("A_WeaponReady", player);
 
@@ -626,7 +626,7 @@ extern "C" void A_WeaponReady(player_t* player, pspdef_t* psp)
 // without lowering it entirely.
 //
 
-extern "C" void A_ReFire(player_t* player, pspdef_t* psp)
+void A_ReFire(player_t* player, pspdef_t* psp)
 {
 	CHECK_WEAPON_CODEPOINTER("A_ReFire", player);
 
@@ -648,7 +648,7 @@ extern "C" void A_ReFire(player_t* player, pspdef_t* psp)
 
 dboolean boom_weapon_state_injection;
 
-extern "C" void A_CheckReload(player_t* player, pspdef_t* psp)
+void A_CheckReload(player_t* player, pspdef_t* psp)
 {
 	CHECK_WEAPON_CODEPOINTER("A_CheckReload", player);
 
@@ -670,7 +670,7 @@ extern "C" void A_CheckReload(player_t* player, pspdef_t* psp)
 //  and changes weapon at bottom.
 //
 
-extern "C" void A_Lower(player_t* player, pspdef_t* psp)
+void A_Lower(player_t* player, pspdef_t* psp)
 {
 	CHECK_WEAPON_CODEPOINTER("A_Lower", player);
 
@@ -716,7 +716,7 @@ extern "C" void A_Lower(player_t* player, pspdef_t* psp)
 // A_Raise
 //
 
-extern "C" void A_Raise(player_t* player, pspdef_t* psp)
+void A_Raise(player_t* player, pspdef_t* psp)
 {
 	StateId newstate;
 
@@ -776,7 +776,7 @@ static void A_FireSomething(player_t* player, int adder)
 // A_GunFlash
 //
 
-extern "C" void A_GunFlash(player_t* player, pspdef_t* psp)
+void A_GunFlash(player_t* player, pspdef_t* psp)
 {
 	CHECK_WEAPON_CODEPOINTER("A_GunFlash", player);
 
@@ -793,7 +793,7 @@ extern "C" void A_GunFlash(player_t* player, pspdef_t* psp)
 // A_Punch
 //
 
-extern "C" void A_Punch(player_t* player, pspdef_t* psp)
+void A_Punch(player_t* player, pspdef_t* psp)
 {
 	angle_t angle;
 	int t, slope, damage, range;
@@ -837,7 +837,7 @@ extern "C" void A_Punch(player_t* player, pspdef_t* psp)
 // A_Saw
 //
 
-extern "C" void A_Saw(player_t* player, pspdef_t* psp)
+void A_Saw(player_t* player, pspdef_t* psp)
 {
 	int slope, damage, range;
 	angle_t angle;
@@ -897,7 +897,7 @@ extern "C" void A_Saw(player_t* player, pspdef_t* psp)
 // A_FireMissile
 //
 
-extern "C" void A_FireMissile(player_t* player, pspdef_t* psp)
+void A_FireMissile(player_t* player, pspdef_t* psp)
 {
 	CHECK_WEAPON_CODEPOINTER("A_FireMissile", player);
 
@@ -909,7 +909,7 @@ extern "C" void A_FireMissile(player_t* player, pspdef_t* psp)
 // A_FireBFG
 //
 
-extern "C" void A_FireBFG(player_t* player, pspdef_t* psp)
+void A_FireBFG(player_t* player, pspdef_t* psp)
 {
 	CHECK_WEAPON_CODEPOINTER("A_FireBFG", player);
 
@@ -927,7 +927,7 @@ extern "C" void A_FireBFG(player_t* player, pspdef_t* psp)
 // Code leeches will be telefragged.
 
 static int autoaim = 0; // killough 7/19/98: autoaiming was not in original beta
-extern "C" void A_FireOldBFG(player_t* player, pspdef_t* psp)
+void A_FireOldBFG(player_t* player, pspdef_t* psp)
 {
 	MobjType type = MobjType::Plasma1;
 
@@ -986,7 +986,7 @@ extern "C" void A_FireOldBFG(player_t* player, pspdef_t* psp)
 // A_FirePlasma
 //
 
-extern "C" void A_FirePlasma(player_t* player, pspdef_t* psp)
+void A_FirePlasma(player_t* player, pspdef_t* psp)
 {
 	CHECK_WEAPON_CODEPOINTER("A_FirePlasma", player);
 
@@ -1037,7 +1037,7 @@ static void P_GunShot(mobj_t* mo, dboolean accurate)
 // A_FirePistol
 //
 
-extern "C" void A_FirePistol(player_t* player, pspdef_t* psp)
+void A_FirePistol(player_t* player, pspdef_t* psp)
 {
 	CHECK_WEAPON_CODEPOINTER("A_FirePistol", player);
 
@@ -1055,7 +1055,7 @@ extern "C" void A_FirePistol(player_t* player, pspdef_t* psp)
 // A_FireShotgun
 //
 
-extern "C" void A_FireShotgun(player_t* player, pspdef_t* psp)
+void A_FireShotgun(player_t* player, pspdef_t* psp)
 {
 	int i;
 
@@ -1078,7 +1078,7 @@ extern "C" void A_FireShotgun(player_t* player, pspdef_t* psp)
 // A_FireShotgun2
 //
 
-extern "C" void A_FireShotgun2(player_t* player, pspdef_t* psp)
+void A_FireShotgun2(player_t* player, pspdef_t* psp)
 {
 	int i;
 
@@ -1109,7 +1109,7 @@ extern "C" void A_FireShotgun2(player_t* player, pspdef_t* psp)
 // A_FireCGun
 //
 
-extern "C" void A_FireCGun(player_t* player, pspdef_t* psp)
+void A_FireCGun(player_t* player, pspdef_t* psp)
 {
 	dboolean has_ammo;
 
@@ -1134,21 +1134,21 @@ extern "C" void A_FireCGun(player_t* player, pspdef_t* psp)
 	P_GunShot(player->mo, !player->refire);
 }
 
-extern "C" void A_Light0(player_t* player, pspdef_t* psp)
+void A_Light0(player_t* player, pspdef_t* psp)
 {
 	CHECK_WEAPON_CODEPOINTER("A_Light0", player);
 
 	player->extralight = 0;
 }
 
-extern "C" void A_Light1(player_t* player, pspdef_t* psp)
+void A_Light1(player_t* player, pspdef_t* psp)
 {
 	CHECK_WEAPON_CODEPOINTER("A_Light1", player);
 
 	player->extralight = 1;
 }
 
-extern "C" void A_Light2(player_t* player, pspdef_t* psp)
+void A_Light2(player_t* player, pspdef_t* psp)
 {
 	CHECK_WEAPON_CODEPOINTER("A_Light2", player);
 
@@ -1160,7 +1160,7 @@ extern "C" void A_Light2(player_t* player, pspdef_t* psp)
 // Spawn a BFG explosion on every monster in view
 //
 
-extern "C" void A_BFGSpray(mobj_t* mo)
+void A_BFGSpray(mobj_t* mo)
 {
 	int i;
 
@@ -1194,7 +1194,7 @@ extern "C" void A_BFGSpray(mobj_t* mo)
 // A_BFGsound
 //
 
-extern "C" void A_BFGsound(player_t* player, pspdef_t* psp)
+void A_BFGsound(player_t* player, pspdef_t* psp)
 {
 	CHECK_WEAPON_CODEPOINTER("A_BFGsound", player);
 
@@ -1214,7 +1214,7 @@ extern "C" void A_BFGsound(player_t* player, pspdef_t* psp)
 //   args[3]: X/Y spawn offset, relative to calling player's angle
 //   args[4]: Z spawn offset, relative to player's default projectile fire height
 //
-extern "C" void A_WeaponProjectile(player_t* player, pspdef_t* psp)
+void A_WeaponProjectile(player_t* player, pspdef_t* psp)
 {
 	int type, angle, pitch, spawnofs_xy, spawnofs_z;
 	mobj_t* mo;
@@ -1266,7 +1266,7 @@ extern "C" void A_WeaponProjectile(player_t* player, pspdef_t* psp)
 //   args[3]: Base damage of attack (e.g. for 5d3, customize the 5); if not set, defaults to 5
 //   args[4]: Attack damage modulus (e.g. for 5d3, customize the 3); if not set, defaults to 3
 //
-extern "C" void A_WeaponBulletAttack(player_t* player, pspdef_t* psp)
+void A_WeaponBulletAttack(player_t* player, pspdef_t* psp)
 {
 	int hspread, vspread, numbullets, damagebase, damagemod;
 	int i, damage, angle, slope;
@@ -1303,7 +1303,7 @@ extern "C" void A_WeaponBulletAttack(player_t* player, pspdef_t* psp)
 //   args[3]: Sound to play if attack hits
 //   args[4]: Range (fixed point); if not set, defaults to player mobj's melee range
 //
-extern "C" void A_WeaponMeleeAttack(player_t* player, pspdef_t* psp)
+void A_WeaponMeleeAttack(player_t* player, pspdef_t* psp)
 {
 	int damagebase, damagemod, zerkfactor, range;
 	SfxId hitsound;
@@ -1360,7 +1360,7 @@ extern "C" void A_WeaponMeleeAttack(player_t* player, pspdef_t* psp)
 //   args[0]: ID of sound to play
 //   args[1]: If 1, play sound at full volume (may be useful in DM?)
 //
-extern "C" void A_WeaponSound(player_t* player, pspdef_t* psp)
+void A_WeaponSound(player_t* player, pspdef_t* psp)
 {
 	CHECK_WEAPON_CODEPOINTER("A_WeaponSound", player);
 
@@ -1374,7 +1374,7 @@ extern "C" void A_WeaponSound(player_t* player, pspdef_t* psp)
 // A_WeaponAlert
 // Alerts monsters to the player's presence. Handy when combined with WeaponFlag::Silent.
 //
-extern "C" void A_WeaponAlert(player_t* player, pspdef_t* psp)
+void A_WeaponAlert(player_t* player, pspdef_t* psp)
 {
 	CHECK_WEAPON_CODEPOINTER("A_WeaponAlert", player);
 
@@ -1391,7 +1391,7 @@ extern "C" void A_WeaponAlert(player_t* player, pspdef_t* psp)
 //   args[0]: State number
 //   args[1]: Chance, out of 255, to make the jump
 //
-extern "C" void A_WeaponJump(player_t* player, pspdef_t* psp)
+void A_WeaponJump(player_t* player, pspdef_t* psp)
 {
 	CHECK_WEAPON_CODEPOINTER("A_WeaponJump", player);
 
@@ -1407,7 +1407,7 @@ extern "C" void A_WeaponJump(player_t* player, pspdef_t* psp)
 // Subtracts ammo from the player's "inventory". 'Nuff said.
 //   args[0]: Amount of ammo to consume. If zero, use the weapon's ammo-per-shot amount.
 //
-extern "C" void A_ConsumeAmmo(player_t* player, pspdef_t* psp)
+void A_ConsumeAmmo(player_t* player, pspdef_t* psp)
 {
 	int amount;
 	AmmoType type;
@@ -1442,7 +1442,7 @@ extern "C" void A_ConsumeAmmo(player_t* player, pspdef_t* psp)
 //   args[0]: State to jump to
 //   args[1]: Minimum required ammo to NOT jump. If zero, use the weapon's ammo-per-shot amount.
 //
-extern "C" void A_CheckAmmo(player_t* player, pspdef_t* psp)
+void A_CheckAmmo(player_t* player, pspdef_t* psp)
 {
 	int amount;
 	AmmoType type;
@@ -1471,7 +1471,7 @@ extern "C" void A_CheckAmmo(player_t* player, pspdef_t* psp)
 //   args[0]: State to jump to
 //   args[1]: If nonzero, skip the ammo check
 //
-extern "C" void A_RefireTo(player_t* player, pspdef_t* psp)
+void A_RefireTo(player_t* player, pspdef_t* psp)
 {
 	CHECK_WEAPON_CODEPOINTER("A_RefireTo", player);
 
@@ -1490,7 +1490,7 @@ extern "C" void A_RefireTo(player_t* player, pspdef_t* psp)
 //   args[0]: State number
 //   args[1]: If nonzero, don't change the player actor state
 //
-extern "C" void A_GunFlashTo(player_t* player, pspdef_t* psp)
+void A_GunFlashTo(player_t* player, pspdef_t* psp)
 {
 	CHECK_WEAPON_CODEPOINTER("A_GunFlashTo", player);
 
@@ -1562,7 +1562,7 @@ static struct
 	fixed_t y;
 } MaceSpots[MAX_MACE_SPOTS];
 
-extern "C" void A_BeakReady(player_t* player, pspdef_t* psp)
+void A_BeakReady(player_t* player, pspdef_t* psp)
 {
 	if((player->cmd.buttons & ButtonCode::Attack) != ButtonCode{})
 	{
@@ -1590,14 +1590,14 @@ extern "C" void A_BeakReady(player_t* player, pspdef_t* psp)
 	}
 }
 
-extern "C" void A_BeakRaise(player_t* player, pspdef_t* psp)
+void A_BeakRaise(player_t* player, pspdef_t* psp)
 {
 	psp->sy = WEAPONTOP;
 	P_SetPsprite(player, PspNum::Weapon,
 		static_cast<StateId>(wpnlev1info[std::to_underlying(player->readyweapon)].readystate));
 }
 
-extern "C" void A_BeakAttackPL1(player_t* player, pspdef_t* psp)
+void A_BeakAttackPL1(player_t* player, pspdef_t* psp)
 {
 	angle_t angle;
 	int damage;
@@ -1619,7 +1619,7 @@ extern "C" void A_BeakAttackPL1(player_t* player, pspdef_t* psp)
 	psp->tics -= P_Random(RandomClass::Heretic) & 7;
 }
 
-extern "C" void A_BeakAttackPL2(player_t* player, pspdef_t* psp)
+void A_BeakAttackPL2(player_t* player, pspdef_t* psp)
 {
 	angle_t angle;
 	int damage;
@@ -1641,7 +1641,7 @@ extern "C" void A_BeakAttackPL2(player_t* player, pspdef_t* psp)
 	psp->tics -= P_Random(RandomClass::Heretic) & 3;
 }
 
-extern "C" void A_StaffAttackPL1(player_t* player, pspdef_t* psp)
+void A_StaffAttackPL1(player_t* player, pspdef_t* psp)
 {
 	angle_t angle;
 	int damage;
@@ -1664,7 +1664,7 @@ extern "C" void A_StaffAttackPL1(player_t* player, pspdef_t* psp)
 	}
 }
 
-extern "C" void A_StaffAttackPL2(player_t* player, pspdef_t* psp)
+void A_StaffAttackPL2(player_t* player, pspdef_t* psp)
 {
 	angle_t angle;
 	int damage;
@@ -1688,7 +1688,7 @@ extern "C" void A_StaffAttackPL2(player_t* player, pspdef_t* psp)
 	}
 }
 
-extern "C" void A_FireBlasterPL1(player_t* player, pspdef_t* psp)
+void A_FireBlasterPL1(player_t* player, pspdef_t* psp)
 {
 	mobj_t* mo;
 	angle_t angle;
@@ -1709,7 +1709,7 @@ extern "C" void A_FireBlasterPL1(player_t* player, pspdef_t* psp)
 	S_StartMobjSound(player->mo, SfxId::HereticBlssht);
 }
 
-extern "C" void A_FireBlasterPL2(player_t* player, pspdef_t* psp)
+void A_FireBlasterPL2(player_t* player, pspdef_t* psp)
 {
 	mobj_t* mo;
 
@@ -1723,7 +1723,7 @@ extern "C" void A_FireBlasterPL2(player_t* player, pspdef_t* psp)
 	S_StartMobjSound(player->mo, SfxId::HereticBlssht);
 }
 
-extern "C" void A_FireGoldWandPL1(player_t* player, pspdef_t* psp)
+void A_FireGoldWandPL1(player_t* player, pspdef_t* psp)
 {
 	mobj_t* mo;
 	angle_t angle;
@@ -1743,7 +1743,7 @@ extern "C" void A_FireGoldWandPL1(player_t* player, pspdef_t* psp)
 	S_StartMobjSound(player->mo, SfxId::HereticGldhit);
 }
 
-extern "C" void A_FireGoldWandPL2(player_t* player, pspdef_t* psp)
+void A_FireGoldWandPL2(player_t* player, pspdef_t* psp)
 {
 	int i;
 	mobj_t* mo;
@@ -1807,7 +1807,7 @@ static void A_FireMacePL1B(player_t* player, pspdef_t* psp)
 	P_CheckMissileSpawn(ball);
 }
 
-extern "C" void A_FireMacePL1(player_t* player, pspdef_t* psp)
+void A_FireMacePL1(player_t* player, pspdef_t* psp)
 {
 	mobj_t* ball;
 
@@ -1831,7 +1831,7 @@ extern "C" void A_FireMacePL1(player_t* player, pspdef_t* psp)
 	}
 }
 
-extern "C" void A_MacePL1Check(mobj_t* ball)
+void A_MacePL1Check(mobj_t* ball)
 {
 	angle_t angle;
 
@@ -1852,7 +1852,7 @@ extern "C" void A_MacePL1Check(mobj_t* ball)
 	ball->momz -= ball->momz >> 1;
 }
 
-extern "C" void A_MaceBallImpact(mobj_t* ball)
+void A_MaceBallImpact(mobj_t* ball)
 {
 	if((ball->z <= ball->floorz) && (P_HitFloor(ball) != FloorType::Solid))
 	{
@@ -1879,7 +1879,7 @@ extern "C" void A_MaceBallImpact(mobj_t* ball)
 	}
 }
 
-extern "C" void A_MaceBallImpact2(mobj_t* ball)
+void A_MaceBallImpact2(mobj_t* ball)
 {
 	mobj_t* tiny;
 	angle_t angle;
@@ -1929,7 +1929,7 @@ extern "C" void A_MaceBallImpact2(mobj_t* ball)
 	}
 }
 
-extern "C" void A_FireMacePL2(player_t* player, pspdef_t* psp)
+void A_FireMacePL2(player_t* player, pspdef_t* psp)
 {
 	mobj_t* mo;
 
@@ -1948,7 +1948,7 @@ extern "C" void A_FireMacePL2(player_t* player, pspdef_t* psp)
 	S_StartMobjSound(player->mo, SfxId::HereticLobsht);
 }
 
-extern "C" void A_DeathBallImpact(mobj_t* ball)
+void A_DeathBallImpact(mobj_t* ball)
 {
 	int i;
 	mobj_t* target;
@@ -2018,7 +2018,7 @@ extern "C" void A_DeathBallImpact(mobj_t* ball)
 	}
 }
 
-extern "C" void A_SpawnRippers(mobj_t* actor)
+void A_SpawnRippers(mobj_t* actor)
 {
 	unsigned int i;
 	angle_t angle;
@@ -2037,7 +2037,7 @@ extern "C" void A_SpawnRippers(mobj_t* actor)
 	}
 }
 
-extern "C" void A_FireCrossbowPL1(player_t* player, pspdef_t* psp)
+void A_FireCrossbowPL1(player_t* player, pspdef_t* psp)
 {
 	mobj_t* pmo;
 
@@ -2048,7 +2048,7 @@ extern "C" void A_FireCrossbowPL1(player_t* player, pspdef_t* psp)
 	P_SPMAngle(pmo, MobjType::HereticCrbowfx3, pmo->angle + (ANG45 / 10));
 }
 
-extern "C" void A_FireCrossbowPL2(player_t* player, pspdef_t* psp)
+void A_FireCrossbowPL2(player_t* player, pspdef_t* psp)
 {
 	mobj_t* pmo;
 
@@ -2062,7 +2062,7 @@ extern "C" void A_FireCrossbowPL2(player_t* player, pspdef_t* psp)
 	P_SPMAngle(pmo, MobjType::HereticCrbowfx3, pmo->angle + (ANG45 / 5));
 }
 
-extern "C" void A_BoltSpark(mobj_t* bolt)
+void A_BoltSpark(mobj_t* bolt)
 {
 	mobj_t* spark;
 
@@ -2074,7 +2074,7 @@ extern "C" void A_BoltSpark(mobj_t* bolt)
 	}
 }
 
-extern "C" void A_FireSkullRodPL1(player_t* player, pspdef_t* psp)
+void A_FireSkullRodPL1(player_t* player, pspdef_t* psp)
 {
 	mobj_t* mo;
 
@@ -2091,7 +2091,7 @@ extern "C" void A_FireSkullRodPL1(player_t* player, pspdef_t* psp)
 	}
 }
 
-extern "C" void A_FireSkullRodPL2(player_t* player, pspdef_t* psp)
+void A_FireSkullRodPL2(player_t* player, pspdef_t* psp)
 {
 	player->ammo[std::to_underlying(AmmoType::SkullRod)] -=
 		deathmatch ? SkullRodAmmoPerShot : SkullRodAmmoPerShotLevel2;
@@ -2116,12 +2116,12 @@ extern "C" void A_FireSkullRodPL2(player_t* player, pspdef_t* psp)
 	S_StartMobjSound(MissileMobj, SfxId::HereticHrnpow);
 }
 
-extern "C" void A_SkullRodPL2Seek(mobj_t* actor)
+void A_SkullRodPL2Seek(mobj_t* actor)
 {
 	P_SeekerMissile(actor, &actor->special1.m, Ang1X * 10, Ang1X * 30, false);
 }
 
-extern "C" void A_AddPlayerRain(mobj_t* actor)
+void A_AddPlayerRain(mobj_t* actor)
 {
 	int playerNum;
 	player_t* player;
@@ -2169,7 +2169,7 @@ extern "C" void A_AddPlayerRain(mobj_t* actor)
 	}
 }
 
-extern "C" void A_SkullRodStorm(mobj_t* actor)
+void A_SkullRodStorm(mobj_t* actor)
 {
 	fixed_t x;
 	fixed_t y;
@@ -2222,7 +2222,7 @@ extern "C" void A_SkullRodStorm(mobj_t* actor)
 	actor->special1.i++;
 }
 
-extern "C" void A_RainImpact(mobj_t* actor)
+void A_RainImpact(mobj_t* actor)
 {
 	if(actor->z > actor->floorz)
 	{
@@ -2234,12 +2234,12 @@ extern "C" void A_RainImpact(mobj_t* actor)
 	}
 }
 
-extern "C" void A_HideInCeiling(mobj_t* actor)
+void A_HideInCeiling(mobj_t* actor)
 {
 	actor->z = actor->ceilingz + 4 * FRACUNIT;
 }
 
-extern "C" void A_FirePhoenixPL1(player_t* player, pspdef_t* psp)
+void A_FirePhoenixPL1(player_t* player, pspdef_t* psp)
 {
 	angle_t angle;
 
@@ -2251,7 +2251,7 @@ extern "C" void A_FirePhoenixPL1(player_t* player, pspdef_t* psp)
 	player->mo->momy += FixedMul(4 * FRACUNIT, finesine[angle]);
 }
 
-extern "C" void A_PhoenixPuff(mobj_t* actor)
+void A_PhoenixPuff(mobj_t* actor)
 {
 	mobj_t* puff;
 	angle_t angle;
@@ -2277,17 +2277,17 @@ extern "C" void A_PhoenixPuff(mobj_t* actor)
 // The purpose of this object is unknown, as is this function.
 //
 
-extern "C" void A_RemovedPhoenixFunc(mobj_t* actor)
+void A_RemovedPhoenixFunc(mobj_t* actor)
 {
 	return;
 }
 
-extern "C" void A_InitPhoenixPL2(player_t* player, pspdef_t* psp)
+void A_InitPhoenixPL2(player_t* player, pspdef_t* psp)
 {
 	player->flamecount = FLAME_THROWER_TICS;
 }
 
-extern "C" void A_FirePhoenixPL2(player_t* player, pspdef_t* psp)
+void A_FirePhoenixPL2(player_t* player, pspdef_t* psp)
 {
 	mobj_t* mo;
 	mobj_t* pmo;
@@ -2327,22 +2327,22 @@ extern "C" void A_FirePhoenixPL2(player_t* player, pspdef_t* psp)
 	P_CheckMissileSpawn(mo);
 }
 
-extern "C" void A_ShutdownPhoenixPL2(player_t* player, pspdef_t* psp)
+void A_ShutdownPhoenixPL2(player_t* player, pspdef_t* psp)
 {
 	player->ammo[std::to_underlying(AmmoType::PhoenixRod)] -= PhoenixRodAmmoPerShotLevel2;
 }
 
-extern "C" void A_FlameEnd(mobj_t* actor)
+void A_FlameEnd(mobj_t* actor)
 {
 	actor->momz += (fixed_t)(1.5 * FRACUNIT);
 }
 
-extern "C" void A_FloatPuff(mobj_t* puff)
+void A_FloatPuff(mobj_t* puff)
 {
 	puff->momz += (fixed_t)(1.8 * FRACUNIT);
 }
 
-extern "C" void A_GauntletAttack(player_t* player, pspdef_t* psp)
+void A_GauntletAttack(player_t* player, pspdef_t* psp)
 {
 	angle_t angle;
 	int damage;
@@ -2701,7 +2701,7 @@ static void AdjustPlayerAngle(mobj_t* pmo)
 
 mobj_t* PuffSpawned;
 
-extern "C" void A_SnoutAttack(player_t* player, pspdef_t* psp)
+void A_SnoutAttack(player_t* player, pspdef_t* psp)
 {
 	angle_t angle;
 	int damage;
@@ -2727,7 +2727,7 @@ extern "C" void A_SnoutAttack(player_t* player, pspdef_t* psp)
 
 #define HAMMER_RANGE (MELEERANGE+MELEERANGE/2)
 
-extern "C" void A_FHammerAttack(player_t* player, pspdef_t* psp)
+void A_FHammerAttack(player_t* player, pspdef_t* psp)
 {
 	angle_t angle;
 	mobj_t* pmo = player->mo;
@@ -2790,7 +2790,7 @@ hammerdone:
 	return;
 }
 
-extern "C" void A_FHammerThrow(player_t* player, pspdef_t* psp)
+void A_FHammerThrow(player_t* player, pspdef_t* psp)
 {
 	mobj_t* mo;
 
@@ -2806,7 +2806,7 @@ extern "C" void A_FHammerThrow(player_t* player, pspdef_t* psp)
 	}
 }
 
-extern "C" void A_FSwordAttack(player_t* player, pspdef_t* psp)
+void A_FSwordAttack(player_t* player, pspdef_t* psp)
 {
 	mobj_t* pmo;
 
@@ -2825,7 +2825,7 @@ extern "C" void A_FSwordAttack(player_t* player, pspdef_t* psp)
 	S_StartMobjSound(pmo, SfxId::HexenFighterSwordFire);
 }
 
-extern "C" void A_FSwordAttack2(mobj_t* actor)
+void A_FSwordAttack2(mobj_t* actor)
 {
 	angle_t angle = actor->angle;
 
@@ -2837,7 +2837,7 @@ extern "C" void A_FSwordAttack2(mobj_t* actor)
 	S_StartMobjSound(actor, SfxId::HexenFighterSwordFire);
 }
 
-extern "C" void A_FSwordFlames(mobj_t* actor)
+void A_FSwordFlames(mobj_t* actor)
 {
 	int i;
 	int r1, r2, r3;
@@ -2853,7 +2853,7 @@ extern "C" void A_FSwordFlames(mobj_t* actor)
 	}
 }
 
-extern "C" void A_MWandAttack(player_t* player, pspdef_t* psp)
+void A_MWandAttack(player_t* player, pspdef_t* psp)
 {
 	mobj_t* mo;
 
@@ -2865,7 +2865,7 @@ extern "C" void A_MWandAttack(player_t* player, pspdef_t* psp)
 	S_StartMobjSound(player->mo, SfxId::HexenMageWandFire);
 }
 
-extern "C" void A_LightningReady(player_t* player, pspdef_t* psp)
+void A_LightningReady(player_t* player, pspdef_t* psp)
 {
 	A_WeaponReady(player, psp);
 	if(P_Random(RandomClass::Hexen) < 160)
@@ -2876,7 +2876,7 @@ extern "C" void A_LightningReady(player_t* player, pspdef_t* psp)
 
 #define ZAGSPEED FRACUNIT
 
-extern "C" void A_LightningClip(mobj_t* actor)
+void A_LightningClip(mobj_t* actor)
 {
 	mobj_t* cMo;
 	mobj_t* target = nullptr;
@@ -2933,7 +2933,7 @@ extern "C" void A_LightningClip(mobj_t* actor)
 	}
 }
 
-extern "C" void A_LightningZap(mobj_t* actor)
+void A_LightningZap(mobj_t* actor)
 {
 	mobj_t* mo;
 	fixed_t deltaZ;
@@ -3003,13 +3003,13 @@ static void A_MLightningAttack2(mobj_t* actor)
 	S_StartMobjSound(actor, SfxId::HexenMageLightningFire);
 }
 
-extern "C" void A_MLightningAttack(player_t* player, pspdef_t* psp)
+void A_MLightningAttack(player_t* player, pspdef_t* psp)
 {
 	A_MLightningAttack2(player->mo);
 	player->ammo[std::to_underlying(AmmoType::Mana2)] -= WeaponManaUse[player->pclass][player->readyweapon];
 }
 
-extern "C" void A_ZapMimic(mobj_t* actor)
+void A_ZapMimic(mobj_t* actor)
 {
 	mobj_t* mo;
 
@@ -3029,7 +3029,7 @@ extern "C" void A_ZapMimic(mobj_t* actor)
 	}
 }
 
-extern "C" void A_LastZap(mobj_t* actor)
+void A_LastZap(mobj_t* actor)
 {
 	mobj_t* mo;
 
@@ -3041,7 +3041,7 @@ extern "C" void A_LastZap(mobj_t* actor)
 	}
 }
 
-extern "C" void A_LightningRemove(mobj_t* actor)
+void A_LightningRemove(mobj_t* actor)
 {
 	mobj_t* mo;
 
@@ -3065,7 +3065,7 @@ static void MStaffSpawn(mobj_t* pmo, angle_t angle)
 	}
 }
 
-extern "C" void A_MStaffAttack(player_t* player, pspdef_t* psp)
+void A_MStaffAttack(player_t* player, pspdef_t* psp)
 {
 	angle_t angle;
 	mobj_t* pmo;
@@ -3088,7 +3088,7 @@ extern "C" void A_MStaffAttack(player_t* player, pspdef_t* psp)
 	}
 }
 
-extern "C" void A_MStaffPalette(player_t* player, pspdef_t* psp)
+void A_MStaffPalette(player_t* player, pspdef_t* psp)
 {
 	int pal;
 
@@ -3105,7 +3105,7 @@ extern "C" void A_MStaffPalette(player_t* player, pspdef_t* psp)
 	}
 }
 
-extern "C" void A_MStaffWeave(mobj_t* actor)
+void A_MStaffWeave(mobj_t* actor)
 {
 	fixed_t newX, newY;
 	int weaveXY, weaveZ;
@@ -3132,7 +3132,7 @@ extern "C" void A_MStaffWeave(mobj_t* actor)
 	actor->special2.i = weaveZ + (weaveXY << 16);
 }
 
-extern "C" void A_MStaffTrack(mobj_t* actor)
+void A_MStaffTrack(mobj_t* actor)
 {
 	if((actor->special1.m == nullptr) && (P_Random(RandomClass::Hexen) < 50))
 	{
@@ -3153,7 +3153,7 @@ static void MStaffSpawn2(mobj_t* actor, angle_t angle)
 	}
 }
 
-extern "C" void A_MStaffAttack2(mobj_t* actor)
+void A_MStaffAttack2(mobj_t* actor)
 {
 	angle_t angle;
 	angle = actor->angle;
@@ -3163,7 +3163,7 @@ extern "C" void A_MStaffAttack2(mobj_t* actor)
 	S_StartMobjSound(actor, SfxId::HexenMageStaffFire);
 }
 
-extern "C" void A_FPunchAttack(player_t* player, pspdef_t* psp)
+void A_FPunchAttack(player_t* player, pspdef_t* psp)
 {
 	angle_t angle;
 	int damage;
@@ -3235,7 +3235,7 @@ punchdone:
 
 #define AXERANGE 2.25*MELEERANGE
 
-extern "C" void A_FAxeAttack(player_t* player, pspdef_t* psp)
+void A_FAxeAttack(player_t* player, pspdef_t* psp)
 {
 	angle_t angle;
 	mobj_t* pmo = player->mo;
@@ -3310,7 +3310,7 @@ axedone:
 	return;
 }
 
-extern "C" void A_CMaceAttack(player_t* player, pspdef_t* psp)
+void A_CMaceAttack(player_t* player, pspdef_t* psp)
 {
 	angle_t angle;
 	int damage;
@@ -3350,7 +3350,7 @@ macedone:
 	return;
 }
 
-extern "C" void A_CStaffCheck(player_t* player, pspdef_t* psp)
+void A_CStaffCheck(player_t* player, pspdef_t* psp)
 {
 	mobj_t* pmo;
 	int damage;
@@ -3405,7 +3405,7 @@ extern "C" void A_CStaffCheck(player_t* player, pspdef_t* psp)
 	R_SmoothPlaying_Reset(player); // e6y
 }
 
-extern "C" void A_CStaffAttack(player_t* player, pspdef_t* psp)
+void A_CStaffAttack(player_t* player, pspdef_t* psp)
 {
 	mobj_t* mo;
 	mobj_t* pmo;
@@ -3425,7 +3425,7 @@ extern "C" void A_CStaffAttack(player_t* player, pspdef_t* psp)
 	S_StartMobjSound(player->mo, SfxId::HexenClericCstaffFire);
 }
 
-extern "C" void A_CStaffMissileSlither(mobj_t* actor)
+void A_CStaffMissileSlither(mobj_t* actor)
 {
 	fixed_t newX, newY;
 	int weaveXY;
@@ -3442,12 +3442,12 @@ extern "C" void A_CStaffMissileSlither(mobj_t* actor)
 	actor->special2.i = weaveXY;
 }
 
-extern "C" void A_CStaffInitBlink(player_t* player, pspdef_t* psp)
+void A_CStaffInitBlink(player_t* player, pspdef_t* psp)
 {
 	player->mo->special1.i = (P_Random(RandomClass::Hexen) >> 1) + 20;
 }
 
-extern "C" void A_CStaffCheckBlink(player_t* player, pspdef_t* psp)
+void A_CStaffCheckBlink(player_t* player, pspdef_t* psp)
 {
 	if(!--player->mo->special1.i)
 	{
@@ -3459,7 +3459,7 @@ extern "C" void A_CStaffCheckBlink(player_t* player, pspdef_t* psp)
 #define FLAMESPEED  (0.45*FRACUNIT)
 #define CFLAMERANGE (12*64*FRACUNIT)
 
-extern "C" void A_CFlameAttack(player_t* player, pspdef_t* psp)
+void A_CFlameAttack(player_t* player, pspdef_t* psp)
 {
 	mobj_t* mo;
 
@@ -3474,7 +3474,7 @@ extern "C" void A_CFlameAttack(player_t* player, pspdef_t* psp)
 	S_StartMobjSound(player->mo, SfxId::HexenClericFlameFire);
 }
 
-extern "C" void A_CFlamePuff(mobj_t* actor)
+void A_CFlamePuff(mobj_t* actor)
 {
 	A_UnHideThing(actor);
 	actor->momx = 0;
@@ -3483,7 +3483,7 @@ extern "C" void A_CFlamePuff(mobj_t* actor)
 	S_StartMobjSound(actor, SfxId::HexenClericFlameExplode);
 }
 
-extern "C" void A_CFlameMissile(mobj_t* actor)
+void A_CFlameMissile(mobj_t* actor)
 {
 	int i;
 	int an;
@@ -3530,7 +3530,7 @@ extern "C" void A_CFlameMissile(mobj_t* actor)
 
 #define FLAMEROTSPEED 2*FRACUNIT
 
-extern "C" void A_CFlameRotate(mobj_t* actor)
+void A_CFlameRotate(mobj_t* actor)
 {
 	int an;
 
@@ -3540,13 +3540,13 @@ extern "C" void A_CFlameRotate(mobj_t* actor)
 	actor->angle += ANG90 / 15;
 }
 
-extern "C" void A_CHolyAttack3(mobj_t* actor)
+void A_CHolyAttack3(mobj_t* actor)
 {
 	P_SpawnMissile(actor, actor->target, MobjType::HexenHolyMissile);
 	S_StartMobjSound(actor, SfxId::HexenCholyFire);
 }
 
-extern "C" void A_CHolyAttack2(mobj_t* actor)
+void A_CHolyAttack2(mobj_t* actor)
 {
 	int j;
 	int i;
@@ -3609,7 +3609,7 @@ extern "C" void A_CHolyAttack2(mobj_t* actor)
 	}
 }
 
-extern "C" void A_CHolyAttack(player_t* player, pspdef_t* psp)
+void A_CHolyAttack(player_t* player, pspdef_t* psp)
 {
 	player->ammo[std::to_underlying(AmmoType::Mana1)] -= WeaponManaUse[player->pclass][player->readyweapon];
 	player->ammo[std::to_underlying(AmmoType::Mana2)] -= WeaponManaUse[player->pclass][player->readyweapon];
@@ -3624,7 +3624,7 @@ extern "C" void A_CHolyAttack(player_t* player, pspdef_t* psp)
 	S_StartMobjSound(player->mo, SfxId::HexenCholyFire);
 }
 
-extern "C" void A_CHolyPalette(player_t* player, pspdef_t* psp)
+void A_CHolyPalette(player_t* player, pspdef_t* psp)
 {
 	int pal;
 
@@ -3753,7 +3753,7 @@ static void CHolyWeave(mobj_t* actor)
 	actor->special2.i = weaveZ + (weaveXY << 16);
 }
 
-extern "C" void A_CHolySeek(mobj_t* actor)
+void A_CHolySeek(mobj_t* actor)
 {
 	actor->health--;
 	if(actor->health <= 0)
@@ -3835,7 +3835,7 @@ static void CHolyTailRemove(mobj_t* actor)
 	P_RemoveMobj(actor);
 }
 
-extern "C" void A_CHolyTail(mobj_t* actor)
+void A_CHolyTail(mobj_t* actor)
 {
 	mobj_t* parent;
 
@@ -3864,7 +3864,7 @@ extern "C" void A_CHolyTail(mobj_t* actor)
 	}
 }
 
-extern "C" void A_CHolyCheckScream(mobj_t* actor)
+void A_CHolyCheckScream(mobj_t* actor)
 {
 	A_CHolySeek(actor);
 	if(P_Random(RandomClass::Hexen) < 20)
@@ -3877,7 +3877,7 @@ extern "C" void A_CHolyCheckScream(mobj_t* actor)
 	}
 }
 
-extern "C" void A_CHolySpawnPuff(mobj_t* actor)
+void A_CHolySpawnPuff(mobj_t* actor)
 {
 	P_SpawnMobj(actor->x, actor->y, actor->z, MobjType::HexenHolyMissilePuff);
 }
@@ -3892,7 +3892,7 @@ enum struct ShardSpawn : uint8_t
 };
 ENUM_FLAGS_FUNC(ShardSpawn)
 
-extern "C" void A_FireConePL1(player_t* player, pspdef_t* psp)
+void A_FireConePL1(player_t* player, pspdef_t* psp)
 {
 	angle_t angle;
 	int damage;
@@ -3934,7 +3934,7 @@ extern "C" void A_FireConePL1(player_t* player, pspdef_t* psp)
 	}
 }
 
-extern "C" void A_ShedShard(mobj_t* actor)
+void A_ShedShard(mobj_t* actor)
 {
 	mobj_t* mo;
 	const ShardSpawn spawndir = static_cast<ShardSpawn>(actor->special1.i);

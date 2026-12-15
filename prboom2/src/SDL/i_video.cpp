@@ -458,7 +458,7 @@ static void I_FlushMousePosition()
 	SDL_GetRelativeMouseState(&x, &y);
 }
 
-extern "C" void I_InitMouse()
+void I_InitMouse()
 {
 	static Uint8 empty_cursor_data = 0;
 

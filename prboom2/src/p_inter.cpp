@@ -225,7 +225,7 @@ static dboolean P_GiveAmmo(player_t* player, AmmoType ammo, int num)
 // The weapon name may have a MF_DROPPED flag ored in.
 //
 
-extern "C" dboolean P_GiveWeapon(player_t* player, WeaponType weapon, dboolean dropped)
+dboolean P_GiveWeapon(player_t* player, WeaponType weapon, dboolean dropped)
 {
 	dboolean gaveammo;
 	dboolean gaveweapon;
@@ -1845,14 +1845,14 @@ void P_DamageMobj(mobj_t* target, mobj_t* inflictor, mobj_t* source, int damage)
 
 #define CHICKENTICS (40*TicRate)
 
-extern "C" void A_RestoreArtifact(mobj_t* arti)
+void A_RestoreArtifact(mobj_t* arti)
 {
 	arti->flags |= MobjFlag::Special;
 	P_SetMobjState(arti, arti->info->spawnstate);
 	S_StartMobjSound(arti, g_sfx_respawn);
 }
 
-extern "C" void A_RestoreSpecialThing1(mobj_t* thing)
+void A_RestoreSpecialThing1(mobj_t* thing)
 {
 	if(thing->type == MobjType::HereticWmace)
 	{
@@ -1863,7 +1863,7 @@ extern "C" void A_RestoreSpecialThing1(mobj_t* thing)
 	S_StartMobjSound(thing, g_sfx_respawn);
 }
 
-extern "C" void A_RestoreSpecialThing2(mobj_t* thing)
+void A_RestoreSpecialThing2(mobj_t* thing)
 {
 	thing->flags |= MobjFlag::Special;
 	P_SetMobjState(thing, thing->info->spawnstate);

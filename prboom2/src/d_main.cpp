@@ -343,7 +343,7 @@ static void D_DrawPause()
 
 static dboolean must_fill_back_screen;
 
-extern "C" void D_MustFillBackScreen()
+void D_MustFillBackScreen()
 {
 	must_fill_back_screen = true;
 }
