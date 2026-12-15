@@ -4,7 +4,9 @@
  *      Game completion, final screen animation.
  */
 
+#include "f_finale.hpp"
 #include "umapinfo.hpp"
+#include "wi_stuff.hpp"
 
 #include <utility>
 
@@ -53,12 +55,9 @@ UMapinfoFlags endgameflags;
 // Ty 03/22/98 - ... the DEH-replaceable texts (current_game_text, d_deh.hpp)
 // are used in the code below instead.
 
-extern "C" void F_CastTicker();
-extern "C" dboolean F_CastResponder(event_t* ev);
-extern "C" void F_CastDrawer();
+static void F_CastTicker();
+static dboolean F_CastResponder(event_t* ev);
 
-extern "C" void WI_checkForAccelerate(); // killough 3/28/98: used to
-extern int acceleratestage;       // accelerate intermission screens
 int midstage;                     // whether we're in "mid-stage"
 
 //
@@ -512,7 +511,7 @@ void F_StartCast(const char* background, const char* music, dboolean loop_music)
 //
 // F_CastTicker
 //
-extern "C" void F_CastTicker()
+static void F_CastTicker()
 {
 	StateId st;
 	SfxId sfx;
@@ -637,7 +636,7 @@ extern "C" void F_CastTicker()
 // F_CastResponder
 //
 
-extern "C" dboolean F_CastResponder(event_t* ev)
+static dboolean F_CastResponder(event_t* ev)
 {
 	if(ev->type != EventType::KeyDown)
 		return false;

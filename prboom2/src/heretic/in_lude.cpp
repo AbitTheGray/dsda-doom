@@ -21,6 +21,10 @@
 #include "lprintf.hpp"
 #include "w_wad.hpp"
 #include "g_game.hpp"
+#include "wi_stuff.hpp"
+#include "m_menu.hpp"
+#include "heretic/level_names.hpp"
+#include "heretic/in_lude.hpp"
 
 #include "dsda/exhud.hpp"
 #include "dsda/font.hpp"
@@ -33,8 +37,6 @@
 #include "heretic/sb_bar.hpp"
 
 #include "in_lude.hpp"
-
-extern dboolean BorderNeedRefresh;
 
 enum struct GameType : int32_t
 {
@@ -114,17 +116,6 @@ static fixed_t dSlideX[MaxMaxPlayers];
 static fixed_t dSlideY[MaxMaxPlayers];
 
 static const char* KillersText[] = {"K", "I", "L", "L", "E", "R", "S"};
-
-extern const char* LevelNames[];
-
-extern const char* lf_levelname;
-extern const char* lf_levelpic;
-extern const char* lf_author;
-extern const char* exitpic;
-extern const char* el_levelname;
-extern const char* el_levelpic;
-extern const char* el_author;
-extern const char* enterpic;
 
 typedef struct
 {

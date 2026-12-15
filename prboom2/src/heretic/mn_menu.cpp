@@ -12,14 +12,13 @@
 #include "dsda/settings.hpp"
 #include "heretic/dstrings.hpp"
 #include "heretic/mn_menu.hpp"
+#include "dsda/global.hpp"
 
 #define ITEM_HEIGHT 20
 #define SELECTOR_XOFFSET (-28)
 #define SELECTOR_YOFFSET (-4)
 #define SFX_VOL_INDEX 1
 #define MUS_VOL_INDEX 3
-
-extern int g_menu_save_page_size;
 
 static int FontABaseLump;
 static int FontAYellowBaseLump;
@@ -44,50 +43,31 @@ static void MN_InitFonts()
 	FontBBaseLump = W_GetNumForName("FONTB_S") + 1;
 }
 
-extern menu_t MainDef;
-extern menu_t EpiDef;
-extern menu_t SkillDef;
-extern menu_t OptionsDef;
-extern menu_t SoundDef;
-extern menu_t LoadDef;
-extern menu_t SaveDef;
-extern menuitem_t SoundMenu[];
-
 /////////////////////////////
 //
 // Raven Prototypes
 //
 /////////////////////////////
 
-extern "C" void MN_GameFiles(int choice);
-extern "C" void MN_Info(int choice);
-extern "C" void MN_Info2(int choice);
-extern "C" void MN_Info3(int choice);
-extern "C" void MN_Info4(int choice);
-extern "C" void MN_FinishInfo(int choice);
+static void MN_GameFiles(int choice);
+static void MN_Info(int choice);
+static void MN_Info2(int choice);
+static void MN_Info3(int choice);
+static void MN_Info4(int choice);
+static void MN_FinishInfo(int choice);
 
-extern "C" void MN_DrawInfoAd();
-extern "C" void MN_DrawInfoHelp1();
-extern "C" void MN_DrawInfoHelp2();
-extern "C" void MN_DrawInfoCredits();
+static void MN_DrawInfoAd();
+static void MN_DrawInfoHelp1();
+static void MN_DrawInfoHelp2();
+static void MN_DrawInfoCredits();
 
-extern "C" void MN_DrawAd();
-extern "C" void MN_DrawCredits();
-extern "C" void MN_DrawHelp1();
-extern "C" void MN_DrawHelp2();
+static void MN_DrawAd();
+static void MN_DrawCredits();
+static void MN_DrawHelp1();
+static void MN_DrawHelp2();
 
 static void MN_DrTextAColor(const char* text, int x, int y, ColorRange cm);
 static void MN_DrTextBColor(const char* text, int x, int y, ColorRange cm);
-
-extern "C" void M_ChangeMenu(menu_t* menu, MenuActive mnact);
-extern dboolean inhelpscreens;
-extern menu_t ExtHelpDef;
-extern "C" void M_NewGame(int choice);
-extern "C" void M_Options(int choice);
-extern "C" void M_QuitDOOM(int choice);
-extern "C" void M_LoadGame(int choice);
-extern "C" void M_SaveGame(int choice);
-
 
 /////////////////////////////
 //
@@ -103,9 +83,9 @@ enum struct InfoItem3 : int32_t{ Empty, End };
 
 enum struct InfoItem4 : int32_t{ Empty, End };
 
-menuitem_t InfoMenu1[] = {{MenuItemType::Action, "", MN_Info2, KeyCode::None}};
-menuitem_t InfoMenu2[] = {{MenuItemType::Action, "", MN_Info3, KeyCode::None}};
-menuitem_t InfoMenu3[] = {{MenuItemType::Action, "", MN_Info4, KeyCode::None}};
+static menuitem_t InfoMenu1[] = {{MenuItemType::Action, "", MN_Info2, KeyCode::None}};
+static menuitem_t InfoMenu2[] = {{MenuItemType::Action, "", MN_Info3, KeyCode::None}};
+static menuitem_t InfoMenu3[] = {{MenuItemType::Action, "", MN_Info4, KeyCode::None}};
 menuitem_t InfoMenu4[] = {{MenuItemType::Action, "", MN_FinishInfo, KeyCode::None}};
 
 menu_t InfoDef1 =
@@ -118,7 +98,7 @@ menu_t InfoDef1 =
 	0
 };
 
-menu_t InfoDef2 =
+static menu_t InfoDef2 =
 {
 	std::to_underlying(InfoItem2::End),
 	&InfoDef1,
@@ -128,7 +108,7 @@ menu_t InfoDef2 =
 	0
 };
 
-menu_t InfoDef3 =
+static menu_t InfoDef3 =
 {
 	std::to_underlying(InfoItem3::End),
 	&InfoDef2,
@@ -148,37 +128,37 @@ menu_t InfoDef4 =
 	0
 };
 
-void MN_Info(int choice) { M_SetupNextMenu(&InfoDef1); }
-void MN_Info2(int choice) { M_SetupNextMenu(&InfoDef2); }
-void MN_Info3(int choice) { M_SetupNextMenu(&InfoDef3); }
-void MN_Info4(int choice) { M_SetupNextMenu(&InfoDef4); }
-void MN_FinishInfo(int choice) { M_SetupNextMenu(&MainDef); }
+static void MN_Info(int choice) { M_SetupNextMenu(&InfoDef1); }
+static void MN_Info2(int choice) { M_SetupNextMenu(&InfoDef2); }
+static void MN_Info3(int choice) { M_SetupNextMenu(&InfoDef3); }
+static void MN_Info4(int choice) { M_SetupNextMenu(&InfoDef4); }
+static void MN_FinishInfo(int choice) { M_SetupNextMenu(&MainDef); }
 
-extern "C" void MN_DrawInfoAd()
+static void MN_DrawInfoAd()
 {
 	inhelpscreens = true;
 	MN_DrawAd();
 }
 
-extern "C" void MN_DrawInfoHelp1()
+static void MN_DrawInfoHelp1()
 {
 	inhelpscreens = true;
 	MN_DrawHelp1();
 }
 
-extern "C" void MN_DrawInfoHelp2()
+static void MN_DrawInfoHelp2()
 {
 	inhelpscreens = true;
 	MN_DrawHelp2();
 }
 
-extern "C" void MN_DrawInfoCredits()
+static void MN_DrawInfoCredits()
 {
 	inhelpscreens = true;
 	MN_DrawCredits();
 }
 
-extern "C" void MN_DrawAd()
+static void MN_DrawAd()
 {
 	const char* ravenlump;
 	ravenlump = (heretic && (gamemode == GameMode::Shareware)) ? "ORDER" : "CREDIT";
@@ -186,19 +166,19 @@ extern "C" void MN_DrawAd()
 	V_DrawRawScreen(ravenlump);
 }
 
-extern "C" void MN_DrawHelp1()
+static void MN_DrawHelp1()
 {
 	M_ChangeMenu(nullptr, static_cast<MenuActive>(MenuActive::Full));
 	V_DrawRawScreen("HELP1");
 }
 
-extern "C" void MN_DrawHelp2()
+static void MN_DrawHelp2()
 {
 	M_ChangeMenu(nullptr, static_cast<MenuActive>(MenuActive::Full));
 	V_DrawRawScreen("HELP2");
 }
 
-extern "C" void MN_DrawCredits()
+static void MN_DrawCredits()
 {
 	M_ChangeMenu(nullptr, static_cast<MenuActive>(MenuActive::Full));
 	V_DrawRawScreen("CREDIT");
@@ -220,7 +200,7 @@ enum struct RavenMainItem : int32_t
 	End
 };
 
-menuitem_t RavenMainMenu[] =
+static menuitem_t RavenMainMenu[] =
 {
 	{static_cast<MenuItemType>(1), "", M_NewGame, KeyCode::N, "NEW GAME"},
 	{static_cast<MenuItemType>(1), "", M_Options, KeyCode::O, "OPTIONS"},
@@ -243,13 +223,13 @@ enum struct SaveLoadItem : int32_t
 	End
 };
 
-menuitem_t SaveLoadMenu[] =
+static menuitem_t SaveLoadMenu[] =
 {
 	{static_cast<MenuItemType>(1), "", M_LoadGame, KeyCode::L, "LOAD GAME"},
 	{static_cast<MenuItemType>(1), "", M_SaveGame, KeyCode::S, "SAVE GAME"},
 };
 
-menu_t SaveLoadDef =
+static menu_t SaveLoadDef =
 {
 	std::to_underlying(SaveLoadItem::End), // number of menu items
 	&MainDef,      // previous menu screen
@@ -259,7 +239,7 @@ menu_t SaveLoadDef =
 	0              // last menu item the user was on
 };
 
-extern "C" void MN_GameFiles(int choice)
+static void MN_GameFiles(int choice)
 {
 	M_SetupNextMenu(&SaveLoadDef);
 }
@@ -386,9 +366,6 @@ void MN_Ticker()
 	}
 	MenuTime++;
 }
-
-extern menu_t* currentMenu;
-extern short itemOn;
 
 void MN_DrawMessage(const char* messageString)
 {
@@ -596,12 +573,9 @@ void MN_DrawSound()
 	MN_DrTextA(num, SoundDef.x + 130, SoundDef.y + ITEM_HEIGHT * MUS_VOL_INDEX + 3);
 }
 
-extern char savegamestrings[10][SAVESTRINGSIZE];
-
 static void MN_DrawFileSlots(int x, int y, SaveOrLoadMenu menu)
 {
 	int i;
-	extern const char* saves_pages[];
 
 	for(i = 0; i < g_menu_save_page_size; i++)
 	{
@@ -630,9 +604,6 @@ void MN_DrawLoad()
 	if(delete_verify)
 		M_DrawDelVerify();
 }
-
-extern int saveStringEnter;
-extern int saveSlot;
 
 void MN_DrawSave()
 {

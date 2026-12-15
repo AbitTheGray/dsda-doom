@@ -9,6 +9,7 @@
 
 #include <utility>
 
+#include "MUSIC/portmidiplayer.hpp"
 #include "musicplayer.hpp"
 
 #ifndef HAVE_LIBPORTMIDI

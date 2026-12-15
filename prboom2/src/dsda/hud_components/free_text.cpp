@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "base.hpp"
+#include "dsda/hud_components/free_text.hpp"
 
 #include "free_text.hpp"
 

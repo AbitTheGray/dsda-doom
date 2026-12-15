@@ -83,12 +83,12 @@ typedef struct
 SkyType gl_drawskys;
 // Sky stretching is rather pointless with the GL renderer
 // now that it can handle all sky heights.
-int gl_stretchsky = false;
+static int gl_stretchsky = false;
 
 static PalEntry_t* SkyColor;
 
 SkyBoxParams_t SkyBox;
-float y_offset_saved;
+static float y_offset_saved;
 
 void gld_InitSky()
 {
@@ -105,7 +105,7 @@ void gld_InitFrameSky()
 	SkyBox.y_offset = 0;
 }
 
-void gld_DrawFakeSkyStrips()
+static void gld_DrawFakeSkyStrips()
 {
 	int i;
 
@@ -225,7 +225,7 @@ void gld_AddSkyTexture(GLWall* wall, int sky1, int sky2, const SkyCap skytype)
 }
 
 // The fussy arithmetic to correctly scale and translate the sky texture lives here.
-void gld_SkyTransform(GLWall* wall)
+static void gld_SkyTransform(GLWall* wall)
 {
 	// Make apparent scale of sky closer to software
 	const float scale_correction = 0.80f;
@@ -387,7 +387,7 @@ void gld_DrawSkyCaps()
 #define GPART(c)			(((c)>>8)&0xff)
 #define BPART(c)			((c)&0xff)
 
-void averageColor(PalEntry_t* PalEntry, const unsigned int* data, int size, fixed_t maxout_factor)
+static void averageColor(PalEntry_t* PalEntry, const unsigned int* data, int size, fixed_t maxout_factor)
 {
 	int i;
 	int maxv;
@@ -558,7 +558,7 @@ static void SkyVertex(vbo_vertex_t* vbo, int r, int c)
 	vbo->z = z / MAP_COEFF;
 }
 
-GLSkyVBO sky_vbo[2];
+static GLSkyVBO sky_vbo[2];
 
 static void gld_BuildSky(int row_count, int col_count, SkyBoxParams_t* sky, ColorRange cm)
 {

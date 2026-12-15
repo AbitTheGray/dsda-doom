@@ -11,6 +11,8 @@
 #include "lprintf.hpp"
 #include "w_wad.hpp"
 #include "p_setup.hpp"
+#include "hexen/p_anim.hpp"
+#include "p_spec.hpp"
 
 #include "dsda/map_format.hpp"
 #include "dsda/mapinfo.hpp"
@@ -36,12 +38,6 @@ typedef struct
 } frameDef_t;
 
 static void P_LightningFlash();
-
-extern fixed_t Sky1ColumnOffset;
-extern fixed_t Sky2ColumnOffset;
-extern dboolean DoubleSky;
-extern short numlinespecials;
-extern line_t* linespeciallist[];
 
 fixed_t Sky1ScrollDelta;
 fixed_t Sky2ScrollDelta;

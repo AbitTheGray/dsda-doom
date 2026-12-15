@@ -11,6 +11,7 @@
 #include "dsda/mapinfo/hexen.hpp"
 #include "dsda/mapinfo/u.hpp"
 #include "dsda/mapinfo/legacy.hpp"
+#include "dsda/mapinfo.hpp"
 
 #include "mapinfo.hpp"
 

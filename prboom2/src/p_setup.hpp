@@ -7,6 +7,7 @@
 #pragma once
 
 #include "p_mobj.hpp"
+#include "r_defs.hpp"
 
 #ifdef __cplusplus
 extern "C"
@@ -59,6 +60,23 @@ typedef struct
 
 extern map_loader_t map_loader;
 
+// Map format variants: dsda/map_format.cpp picks one of each for the loaded map's format.
+void P_PostProcessCompatibleLineSpecial(line_t* ld);
+void P_PostProcessHereticLineSpecial(line_t* ld);
+void P_PostProcessHexenLineSpecial(line_t* ld);
+void P_PostProcessZDoomLineSpecial(line_t* ld);
+void P_PostProcessCompatibleSidedefSpecial(side_t* sd, const char* bottom, const char* mid, const char* top, sector_t* sec, int i);
+void P_PostProcessHereticSidedefSpecial(side_t* sd, const char* bottom, const char* mid, const char* top, sector_t* sec, int i);
+void P_PostProcessHexenSidedefSpecial(side_t* sd, const char* bottom, const char* mid, const char* top, sector_t* sec, int i);
+void P_PostProcessZDoomSidedefSpecial(side_t* sd, const char* bottom, const char* mid, const char* top, sector_t* sec, int i);
+LineFlag P_TranslateHexenLineFlags(uint32_t raw_flags, LineActivation* spac);
+LineFlag P_TranslateZDoomLineFlags(uint32_t raw_flags, LineActivation* spac);
+LineFlag P_TranslateCompatibleLineFlags(uint32_t raw_flags, LineActivation* spac);
+
+void P_MustRebuildBlockmap();
+
 #ifdef __cplusplus
 }
 #endif
+
+extern int blocklinks_count;

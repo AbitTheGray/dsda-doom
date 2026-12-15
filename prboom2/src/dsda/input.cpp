@@ -9,6 +9,7 @@
 #include <stdlib.h>
 
 #include "cpp/EnumArray.hpp"
+#include "dsda/input.hpp"
 
 #include "input.hpp"
 

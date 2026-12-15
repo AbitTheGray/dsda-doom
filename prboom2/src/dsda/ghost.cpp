@@ -60,7 +60,7 @@ typedef struct
 	int count;
 } dsda_ghost_file_t;
 
-mobjinfo_t dsda_ghost_info = {
+static mobjinfo_t dsda_ghost_info = {
 	-1,                             // doomednum
 	StateId::Play,                         // spawnstate
 	0,                              // spawnhealth
@@ -86,8 +86,8 @@ mobjinfo_t dsda_ghost_info = {
 	StateId::Null                          // raisestate
 };
 
-FILE* dsda_ghost_export;
-dsda_ghost_import_t dsda_ghost_import;
+static FILE* dsda_ghost_export;
+static dsda_ghost_import_t dsda_ghost_import;
 
 void dsda_InitGhostExport(const char* name)
 {

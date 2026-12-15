@@ -16,6 +16,8 @@ void dsda_ApplyQuickstartMouseCache(int* mousex);
 void dsda_QueueQuickstart();
 void dsda_GetMousePosition(int* x, int* y);
 
+void dsda_InitQuickstartCache();
+
 #ifdef __cplusplus
 }
 #endif

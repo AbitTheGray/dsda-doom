@@ -24,6 +24,7 @@
 #include "p_tick.hpp"
 #include "g_overflow.hpp"
 #include "am_map.hpp"
+#include "p_user.hpp"
 
 #include "e6y.hpp"//e6y
 
@@ -76,10 +77,10 @@ dboolean felldown;
 fixed_t tmbbox[4];  // bounding box for line intersection checks
 fixed_t tmfloorz;   // floor you'd hit if free to fall
 fixed_t tmceilingz; // ceiling of sector you're in
-fixed_t tmdropoffz; // dropoff on other side of line you're crossing
+static fixed_t tmdropoffz; // dropoff on other side of line you're crossing
 
 // heretic
-MobjFlag tmflags;
+static MobjFlag tmflags;
 
 // hexen
 int tmfloorpic;
@@ -115,7 +116,7 @@ msecnode_t* sector_list = nullptr; // phares 3/16/98
 
 static dboolean telefrag; /* killough 8/9/98: whether to telefrag at exit */
 
-dboolean PIT_StompThing(mobj_t* thing)
+static dboolean PIT_StompThing(mobj_t* thing)
 {
 	fixed_t blockdist;
 
@@ -1827,7 +1828,7 @@ void P_ApplyTorque(mobj_t* mo)
 // and false will be returned.
 //
 
-dboolean P_ThingHeightClip(mobj_t* thing)
+static dboolean P_ThingHeightClip(mobj_t* thing)
 {
 	dboolean onfloor;
 
@@ -1891,7 +1892,7 @@ static fixed_t tmymove;
 // If the floor is icy, then you can bounce off a wall.             // phares
 //
 
-void P_HitSlideLine(line_t* ld)
+static void P_HitSlideLine(line_t* ld)
 {
 	int side;
 	angle_t lineangle;
@@ -1922,7 +1923,6 @@ void P_HitSlideLine(line_t* ld)
 	}
 	else
 	{
-		extern dboolean onground;
 		icyfloor = !compatibility &&
 			variable_friction &&
 			slidemo->player &&
@@ -2003,7 +2003,7 @@ void P_HitSlideLine(line_t* ld)
 // PTR_SlideTraverse
 //
 
-dboolean PTR_SlideTraverse(intercept_t* in)
+static dboolean PTR_SlideTraverse(intercept_t* in)
 {
 	line_t* li;
 
@@ -2179,9 +2179,9 @@ static mobj_t* shootthing;
 static MobjFlag aim_flags_mask;
 
 // Height if not aiming up or down
-fixed_t shootz;
+static fixed_t shootz;
 
-int la_damage;
+static int la_damage;
 fixed_t attackrange;
 
 static fixed_t aimslope;
@@ -2197,7 +2197,7 @@ static fixed_t bottomslope;
 // PTR_AimTraverse
 // Sets linetaget and aimslope when a target is aimed at.
 //
-dboolean PTR_AimTraverse(intercept_t* in)
+static dboolean PTR_AimTraverse(intercept_t* in)
 {
 	line_t* li;
 	mobj_t* th;
@@ -2298,13 +2298,10 @@ dboolean PTR_AimTraverse(intercept_t* in)
 	return false; // don't go any farther
 }
 
-// heretic
-extern MobjType PuffType;
-
 //
 // PTR_ShootTraverse
 //
-dboolean PTR_ShootTraverse(intercept_t* in)
+static dboolean PTR_ShootTraverse(intercept_t* in)
 {
 	fixed_t x;
 	fixed_t y;
@@ -2506,8 +2503,6 @@ dboolean PTR_ShootTraverse(intercept_t* in)
 		if(hexen && PuffType == MobjType::HexenFlamepuff2)
 		{
 			// Cleric FlameStrike does fire damage
-			extern mobj_t LavaInflictor;
-
 			P_DamageMobj(th, &LavaInflictor, shootthing, la_damage);
 		}
 		else
@@ -2616,9 +2611,9 @@ void P_LineAttack(mobj_t* t1, angle_t angle, fixed_t distance, fixed_t slope,
 // USE LINES
 //
 
-mobj_t* usething;
+static mobj_t* usething;
 
-dboolean PTR_UseTraverse(intercept_t* in)
+static dboolean PTR_UseTraverse(intercept_t* in)
 {
 	int side;
 
@@ -2727,7 +2722,7 @@ dboolean PTR_UseTraverse(intercept_t* in)
 // by Lee Killough
 //
 
-dboolean PTR_NoWayTraverse(intercept_t* in)
+static dboolean PTR_NoWayTraverse(intercept_t* in)
 {
 	line_t* ld = in->d.line;
 	// This linedef
@@ -2807,7 +2802,7 @@ int P_SplashDamage(fixed_t dist)
 	return damage;
 }
 
-dboolean PIT_RadiusAttack(mobj_t* thing)
+static dboolean PIT_RadiusAttack(mobj_t* thing)
 {
 	fixed_t dx;
 	fixed_t dy;
@@ -2978,7 +2973,7 @@ void P_RadiusAttack(mobj_t* spot, mobj_t* source, int damage, int distance, cons
 // PIT_ChangeSector
 //
 
-dboolean PIT_ChangeSector(mobj_t* thing)
+static dboolean PIT_ChangeSector(mobj_t* thing)
 {
 	mobj_t* mo;
 
@@ -3192,7 +3187,7 @@ dboolean P_CheckSector(sector_t* sector, int crunch)
 
 #include "z_bmalloc.hpp"
 
-IMPLEMENT_BLOCK_MEMORY_ALLOC_ZONE(secnodezone, sizeof(msecnode_t), 256, "SecNodes");
+static IMPLEMENT_BLOCK_MEMORY_ALLOC_ZONE(secnodezone, sizeof(msecnode_t), 256, "SecNodes");
 
 //
 // P_FreeSecNodeList
@@ -3263,7 +3258,7 @@ static void P_PutSecnode(msecnode_t* node)
 // sectors this object appears in. This is called when creating a list of
 // nodes that will get linked in later. Returns a pointer to the new node.
 
-msecnode_t* P_AddSecnode(sector_t* s, mobj_t* thing, msecnode_t* nextnode)
+static msecnode_t* P_AddSecnode(sector_t* s, mobj_t* thing, msecnode_t* nextnode)
 {
 	msecnode_t* node;
 
@@ -3365,7 +3360,7 @@ void P_DelSeclist(msecnode_t* node)
 // at this location, so don't bother with checking impassable or
 // blocking lines.
 
-dboolean PIT_GetSectors(line_t* ld)
+static dboolean PIT_GetSectors(line_t* ld)
 {
 	if(tmbbox[std::to_underlying(BoxEdge::Right)] <= ld->bbox[std::to_underlying(BoxEdge::Left)] ||
 		tmbbox[std::to_underlying(BoxEdge::Left)] >= ld->bbox[std::to_underlying(BoxEdge::Right)] ||
@@ -3512,7 +3507,7 @@ void P_MapEnd()
 
 // heretic
 
-mobj_t* onmobj; // generic global onmobj...used for landing on pods/players
+static mobj_t* onmobj; // generic global onmobj...used for landing on pods/players
 
 dboolean P_TestMobjLocation(mobj_t* mobj)
 {
@@ -3539,7 +3534,7 @@ dboolean P_TestMobjLocation(mobj_t* mobj)
 	return (false);
 }
 
-dboolean PIT_CheckOnmobjZ(mobj_t* thing)
+static dboolean PIT_CheckOnmobjZ(mobj_t* thing)
 {
 	fixed_t blockdist;
 
@@ -3752,7 +3747,7 @@ void P_AppendSpecHit(line_t* ld)
 
 // hexen
 
-dboolean PTR_BounceTraverse(intercept_t* in)
+static dboolean PTR_BounceTraverse(intercept_t* in)
 {
 	line_t* li;
 
@@ -3839,7 +3834,7 @@ void P_BounceWall(mobj_t* mo)
 	mo->momy = FixedMul(movelen, finesine[deltaangle]);
 }
 
-dboolean PIT_ThrustStompThing(mobj_t* thing)
+static dboolean PIT_ThrustStompThing(mobj_t* thing)
 {
 	fixed_t blockdist;
 
@@ -4068,7 +4063,7 @@ static dboolean PuzzleActivated;
 
 #include "hexen/p_acs.hpp"
 
-dboolean PTR_PuzzleItemTraverse(intercept_t* in)
+static dboolean PTR_PuzzleItemTraverse(intercept_t* in)
 {
 	mobj_t* mobj;
 	byte args[3];

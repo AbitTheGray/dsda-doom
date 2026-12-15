@@ -8,6 +8,8 @@
 #include <math.h>
 
 #include "cpp/EnumArray.hpp"
+#include "dsda.hpp"
+#include "p_setup.hpp"
 
 #include "d_player.hpp"
 #include "d_ticcmd.hpp"
@@ -98,7 +100,7 @@ constinit EnumArray<const char*, BruteForceAttribute, BruteForceAttribute::Attri
 	{At(BruteForceAttribute::Bmapwidth), "bmw"},
 };
 
-const char* dsda_bf_misc_names[std::to_underlying(BruteForceAttribute::MiscMax)] = {
+static const char* dsda_bf_misc_names[std::to_underlying(BruteForceAttribute::MiscMax)] = {
 	"line skip",
 	"line activation",
 	"have item",
@@ -271,8 +273,6 @@ static void dsda_EndBF(const BruteForceResult result)
 
 static fixed_t dsda_BFAttribute(BruteForceAttribute attribute)
 {
-	extern int bmapwidth;
-
 	player_t* player;
 
 	player = &players[displayplayer];
@@ -293,8 +293,6 @@ static fixed_t dsda_BFAttribute(BruteForceAttribute attribute)
 			return P_PlayerSpeed(player);
 		case BruteForceAttribute::Damage:
 		{
-			extern int player_damage_last_tic;
-
 			return player_damage_last_tic;
 		}
 		case BruteForceAttribute::Rng:

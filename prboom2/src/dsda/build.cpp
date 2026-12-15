@@ -80,7 +80,7 @@ static signed char minStrafeLeft()
 	return allow_turbo ? -128 : -strafe50();
 }
 
-void dsda_ChangeBuildCommand()
+static void dsda_ChangeBuildCommand()
 {
 	if(demoplayback)
 		dsda_JoinDemo(nullptr);
@@ -502,7 +502,7 @@ void dsda_EnterBuildMode()
 	dsda_RefreshExHudCommandDisplay();
 }
 
-void dsda_ExitBuildMode()
+static void dsda_ExitBuildMode()
 {
 	build_mode = false;
 	dsda_RemovePauseMode(PauseMode::BuildMode);

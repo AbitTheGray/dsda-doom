@@ -11,6 +11,7 @@
 #include <stdint.h>
 
 #include "g_overflow.hpp"
+#include "p_setup.hpp"
 
 #include "doomstat.hpp"
 #include "lprintf.hpp"
@@ -138,7 +139,6 @@ static void InterceptsMemoryOverrun(int location, int value)
 	}
 }
 
-extern "C" void P_MustRebuildBlockmap();
 void InterceptsOverrun(int num_intercepts, intercept_t* intercept)
 {
 
@@ -400,17 +400,17 @@ void RejectOverrun(unsigned int length, const byte** rejectmatrix, int totalline
 
 #define DOS_MEM_DUMP_SIZE 10
 
-unsigned char mem_dump_dos622[DOS_MEM_DUMP_SIZE] = {
+static unsigned char mem_dump_dos622[DOS_MEM_DUMP_SIZE] = {
 	0x57, 0x92, 0x19, 0x00, 0xF4, 0x06, 0x70, 0x00, 0x16, 0x00
 };
-unsigned char mem_dump_win98[DOS_MEM_DUMP_SIZE] = {
+static unsigned char mem_dump_win98[DOS_MEM_DUMP_SIZE] = {
 	0x9E, 0x0F, 0xC9, 0x00, 0x65, 0x04, 0x70, 0x00, 0x16, 0x00
 };
-unsigned char mem_dump_dosbox[DOS_MEM_DUMP_SIZE] = {
+static unsigned char mem_dump_dosbox[DOS_MEM_DUMP_SIZE] = {
 	0x00, 0x00, 0x00, 0xF1, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00
 };
 
-unsigned char* dos_mem_dump = mem_dump_dos622;
+static unsigned char* dos_mem_dump = mem_dump_dos622;
 
 static int GetMemoryValue(unsigned int offset, void* value, int size)
 {

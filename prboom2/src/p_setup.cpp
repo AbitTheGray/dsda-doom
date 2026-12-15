@@ -36,6 +36,7 @@
 #include "g_overflow.hpp"
 #include "am_map.hpp"
 #include "e6y.hpp"//e6y
+#include "r_state.hpp"
 
 #include "dsda.hpp"
 #include "cpp/Util.hpp"
@@ -108,10 +109,10 @@ enum struct NodesVersion : int32_t
 	ZDoomZgl3,
 };
 
-int firstglvertex = 0;
+static int firstglvertex = 0;
 static NodesVersion nodesVersion = NodesVersion::DefaultBsp;
 dboolean use_gl_nodes = false;
-dboolean has_behavior;
+static dboolean has_behavior;
 
 // figgi 08/21/00 -- glSegs
 typedef struct
@@ -3366,7 +3367,7 @@ static void R_CalcSegsLength()
 // Are these lumps in the same wad file?
 //
 
-dboolean P_CheckLumpsForSameSource(int lump1, int lump2)
+static dboolean P_CheckLumpsForSameSource(int lump1, int lump2)
 {
 	int wad1_index, wad2_index;
 	wadfile_info_t *wad1, *wad2;
@@ -3535,10 +3536,7 @@ static void P_UpdateUDMFLevelComponents(int lumpnum)
 		Log::Fatal("P_SetupLevel: Level wad structure is incomplete. There is no ZNODES lump.");
 }
 
-extern "C" void PO_LoadThings(int lump);
-extern "C" void PO_LoadUDMFThings(int lump);
-
-map_loader_t udmf_map_loader = {
+static map_loader_t udmf_map_loader = {
 	.load_vertexes = P_LoadUDMFVertexes,
 	.load_sectors = P_LoadUDMFSectors,
 	.load_things = P_LoadUDMFThings,
@@ -3549,7 +3547,7 @@ map_loader_t udmf_map_loader = {
 	.po_load_things = PO_LoadUDMFThings,
 };
 
-map_loader_t binary_map_loader = {
+static map_loader_t binary_map_loader = {
 	.load_vertexes = P_LoadVertexes,
 	.load_sectors = P_LoadSectors,
 	.load_things = P_LoadThings,
@@ -3562,7 +3560,7 @@ map_loader_t binary_map_loader = {
 
 map_loader_t map_loader;
 
-void P_UpdateMapLoader(int lumpnum)
+static void P_UpdateMapLoader(int lumpnum)
 {
 	map_loader = (P_CheckForUDMF(lumpnum)) ? udmf_map_loader : binary_map_loader;
 }
@@ -3573,7 +3571,7 @@ void P_UpdateMapLoader(int lumpnum)
 // Checking for presence of necessary lumps
 //
 
-void P_CheckLevelWadStructure(int lumpnum)
+static void P_CheckLevelWadStructure(int lumpnum)
 {
 	P_UpdateMapLoader(lumpnum);
 
@@ -3582,7 +3580,7 @@ void P_CheckLevelWadStructure(int lumpnum)
 	P_UpdateMapFormat();
 }
 
-void P_InitSubsectorsLines()
+static void P_InitSubsectorsLines()
 {
 	int num, count;
 
@@ -3689,7 +3687,6 @@ extern "C" void P_MustRebuildBlockmap()
 //
 // killough 5/3/98: reformatted, cleaned up
 
-extern "C" void A_ResetPlayerCorpseQueue();
 void P_SetupLevel(int episode, int map, int skill)
 {
 	int i;

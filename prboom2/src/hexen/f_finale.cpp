@@ -8,6 +8,7 @@
 #include "s_sound.hpp"
 #include "sounds.hpp"
 #include "lprintf.hpp"
+#include "hexen/in_lude.hpp"
 
 #include "dsda/palette.hpp"
 
@@ -267,8 +268,6 @@ void Hexen_F_Drawer()
 			break;
 	}
 }
-
-extern char ClusterMessage[MaxIntermissionMessageSize];
 
 static char* GetFinaleText(int sequence)
 {

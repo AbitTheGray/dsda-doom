@@ -3,6 +3,7 @@
 // DESCRIPTION:
 //	DSDA Render Stats
 
+#include "dsda/render_stats.hpp"
 #include "dsda/time.hpp"
 #include "dsda/utility.hpp"
 

@@ -4,6 +4,7 @@
 //	DSDA Message HUD Component
 
 #include "base.hpp"
+#include "dsda/messenger.hpp"
 
 #include "message.hpp"
 
@@ -15,7 +16,6 @@ typedef struct
 
 static local_component_t* local;
 
-extern "C" char* dsda_PlayerMessage();
 static void dsda_UpdateComponentText(char* str, size_t max_size)
 {
 

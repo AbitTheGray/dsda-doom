@@ -3,6 +3,7 @@
 // DESCRIPTION:
 //	DSDA Mouse
 
+#include "dsda/mouse.hpp"
 #include "SDL.h"
 
 #include "dsda/configuration.hpp"

@@ -55,3 +55,5 @@ void P_CleanThinkers();
 #ifdef __cplusplus
 }
 #endif
+
+extern int init_thinkers_count;

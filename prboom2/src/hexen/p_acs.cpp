@@ -580,8 +580,6 @@ dboolean P_StartLockedACS(line_t* line, byte* args, mobj_t* mo, int side)
 	int lock;
 	byte newArgs[5];
 
-	extern char LockedBuffer[80];
-
 	lock = args[4];
 	if(!mo->player)
 	{

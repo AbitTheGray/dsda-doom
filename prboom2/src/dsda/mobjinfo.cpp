@@ -10,6 +10,8 @@
 
 #include "sounds.hpp"
 #include "p_map.hpp"
+#include "doomdef.hpp"
+#include "dsda/mobjinfo.hpp"
 
 #include "dsda/map_format.hpp"
 
@@ -88,8 +90,6 @@ dsda_deh_mobjinfo_t dsda_GetDehMobjInfo(int index)
 
 void dsda_InitializeMobjInfo(int zero, int max, int count)
 {
-	extern dboolean hexen;
-
 	num_mobj_types = count;
 	mobj_types_zero = zero;
 

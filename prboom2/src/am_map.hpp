@@ -179,6 +179,11 @@ extern MapTrailMode map_trail_mode;
 void AM_updatePlayerTrail(fixed_t x, fixed_t y);
 void AM_RefreshMinimap();
 
+void AM_initPlayerTrail();
+void AM_InitParams();
+
 #ifdef __cplusplus
 }
 #endif
+
+extern int map_use_multisampling;

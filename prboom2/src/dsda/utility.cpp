@@ -284,7 +284,7 @@ double dsda_DistancePointToLine(fixed_t line_x1, fixed_t line_y1,
 	return dsda_DistanceLF(intersect_x, intersect_y, px, py);
 }
 
-angle_t dsda_IntersectionAngle(fixed_t x, fixed_t y,
+static angle_t dsda_IntersectionAngle(fixed_t x, fixed_t y,
 	fixed_t x1, fixed_t y1,
 	fixed_t x2, fixed_t y2)
 {

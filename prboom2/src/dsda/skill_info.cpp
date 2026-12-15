@@ -4,6 +4,8 @@
 //	DSDA Skill Info
 
 #include "doomstat.hpp"
+#include "dsda/skill_info.hpp"
+#include "g_game.hpp"
 
 #include "dsda/args.hpp"
 #include "dsda/configuration.hpp"
@@ -201,7 +203,6 @@ void dsda_RefreshAlwaysPistolStart()
 	dsda_ResetGameModifiers();
 }
 
-extern "C" void G_RefreshFastMonsters();
 void dsda_RefreshGameSkill()
 {
 

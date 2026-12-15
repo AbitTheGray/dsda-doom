@@ -7,9 +7,12 @@
 
 #include "doomstat.hpp"
 #include "g_game.hpp"
+#include "hexen/p_anim.hpp"
 #include "lprintf.hpp"
 #include "m_misc.hpp"
 #include "r_data.hpp"
+#include "r_main.hpp"
+#include "r_things.hpp"
 #include "sc_man.hpp"
 #include "sounds.hpp"
 #include "w_wad.hpp"
@@ -245,7 +248,7 @@ int dsda_HexenResolveCLEV(int* clev, int* episode, int* map)
 	return true;
 }
 
-dboolean partial_reset = false;
+static dboolean partial_reset = false;
 
 int dsda_HexenResolveINIT(int* init)
 {
@@ -366,8 +369,6 @@ int dsda_HexenSkyTexture(int* sky)
 
 int dsda_HexenPrepareInitNew()
 {
-	extern int RebornPosition;
-
 	if(!hexen)
 		return false;
 
@@ -572,9 +573,6 @@ int dsda_HexenMapLightning(int* lightning)
 
 int dsda_HexenApplyFadeTable()
 {
-	extern dboolean LevelUseFullBright;
-	extern const lighttable_t** colormaps;
-
 	int fade_lump;
 
 	if(!hexen)
@@ -639,9 +637,6 @@ int dsda_HexenAirControl(fixed_t* air_control)
 
 int dsda_HexenInitSky()
 {
-	extern fixed_t Sky1ScrollDelta;
-	extern fixed_t Sky2ScrollDelta;
-
 	if(!hexen)
 		return false;
 

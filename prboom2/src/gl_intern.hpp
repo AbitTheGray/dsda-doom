@@ -516,3 +516,5 @@ void glsl_SetLightLevel(float lightlevel);
 #ifdef __cplusplus
 }
 #endif
+
+extern int gld_paletteIndex;

@@ -112,7 +112,7 @@ void dsda_RemoveMobjThingID(mobj_t* mo)
 }
 
 // The allocated memory is automatically removed (zone memory)
-void dsda_WipeMobjThingIDList()
+static void dsda_WipeMobjThingIDList()
 {
 	int i;
 

@@ -14,6 +14,9 @@
 #include "p_saveg.hpp"
 #include "p_map.hpp"
 #include "s_sound.hpp"
+#include "m_menu.hpp"
+#include "d_deh.hpp"
+#include "dsda.hpp"
 
 #include "dsda/args.hpp"
 #include "dsda/configuration.hpp"
@@ -29,9 +32,6 @@
 
 static char* dsda_base_save_dir;
 static char* dsda_wad_save_dir;
-
-extern int dsda_max_kill_requirement;
-extern int player_damage_last_tic;
 
 static void dsda_ArchiveInternal()
 {
@@ -257,8 +257,6 @@ char* dsda_SaveDir()
 	return dsda_base_save_dir;
 }
 
-extern const char* savegamename;
-
 char* dsda_SaveGameName(int slot, dboolean via_cmd)
 {
 	int length;
@@ -358,7 +356,6 @@ void dsda_ResetLastSaveSlot()
 	last_save_file_slot = -1;
 }
 
-extern "C" void M_AutoSave();
 void dsda_UpdateAutoSaves()
 {
 	static int automap = -1;

@@ -14,6 +14,7 @@
 #include "smooth.hpp"
 #include "v_video.hpp"
 #include "gl_struct.hpp"
+#include "m_menu.hpp"
 
 #include "dsda/args.hpp"
 #include "dsda/build.hpp"
@@ -66,7 +67,6 @@ static void dsda_ResetSkipSettings()
 	nomusicparm = old_nomusicparm;
 }
 
-extern "C" void M_ClearMenus();
 void dsda_EnterSkipMode()
 {
 
@@ -204,9 +204,6 @@ void dsda_EvaluateSkipModeCheckDemoStatus()
 
 void dsda_HandleSkip()
 {
-	extern int warpmap;
-	extern int warpepisode;
-
 	dsda_arg_t* arg;
 
 	arg = dsda_Arg(ArgId::Skipsec);

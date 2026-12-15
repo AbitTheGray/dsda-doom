@@ -70,7 +70,7 @@ void FreeMapList()
 	Maps.mapcount = 0;
 }
 
-void ReplaceString(char** pptr, const char* newstring)
+static void ReplaceString(char** pptr, const char* newstring)
 {
 	if(*pptr != nullptr) Z_Free(*pptr);
 	*pptr = Z_Strdup(newstring);

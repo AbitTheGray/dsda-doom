@@ -21,6 +21,8 @@ int dsda_TranslateDehSFXIndex(int index);
 void dsda_FreeDehSFX();
 dboolean dsda_BlockSFX(sfxinfo_t* sfx);
 
+void dsda_InitParallelSFXFilter();
+
 #ifdef __cplusplus
 }
 #endif

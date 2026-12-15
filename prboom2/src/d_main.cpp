@@ -98,8 +98,8 @@
 static void D_PageDrawer();
 
 char* iwadlump;
-char* iwadver;
-int EpisodeStructure = false;
+static char* iwadver;
+static int EpisodeStructure = false;
 
 // jff 1/24/98 add new versions of these variables to remember command line
 dboolean clnomonsters;  // checkparm of -nomonsters
@@ -125,10 +125,6 @@ dboolean singletics = false; // debug flag to cancel adaptiveness
 //jff 1/22/98 parms for disabling music and sound
 dboolean nosfxparm;
 dboolean nomusicparm;
-
-//jff 4/18/98
-extern dboolean inhelpscreens;
-extern dboolean BorderNeedRefresh;
 
 int startskill;
 int startepisode;
@@ -318,7 +314,6 @@ static void D_Wipe()
 
 // wipegamestate can be set to -1 to force a wipe on the next draw
 GameState wipegamestate = GameState::Demoscreen;
-extern dboolean setsizeneeded;
 
 static void D_DrawPause()
 {
@@ -644,7 +639,7 @@ static int demosequence; // killough 5/2/98: made static
 static int pagetic;
 static const char* pagename; // CPhipps - const
 dboolean bfgedition = 0;
-dboolean freedm = 0;
+static dboolean freedm = 0;
 
 //
 // D_PageTicker
@@ -772,8 +767,6 @@ static void D_DrawTitle2(const char* name)
 
 /* killough 11/98: tabulate demo sequences
  */
-
-extern const demostate_t (*demostates)[4];
 
 extern const demostate_t doom_demostates[][4] =
 {
@@ -933,7 +926,7 @@ void D_AddFile(const char* file, WadSource source)
 // killough 10/98: support -dehout filename
 // cph - made const, don't cache results
 //e6y static
-const char* D_dehout()
+static const char* D_dehout()
 {
 	dsda_arg_t* arg;
 
@@ -956,7 +949,7 @@ const char* D_dehout()
 // the gamemode from it. Also note if DOOM II, whether secret levels exist
 // CPhipps - const char* for iwadname, made static
 //e6y static
-void CheckIWAD(const char* iwadname, GameMode* gmode, dboolean* hassec)
+static void CheckIWAD(const char* iwadname, GameMode* gmode, dboolean* hassec)
 {
 	if(M_ReadAccess(iwadname))
 	{
@@ -1163,8 +1156,6 @@ void AddIWAD(const char* iwad)
  */
 static inline dboolean CheckExeSuffix(const char* suffix)
 {
-	extern char** dsda_argv;
-
 	char* dash;
 
 	if((dash = strrchr(dsda_argv[0], '-')))
@@ -1243,9 +1234,6 @@ static dboolean FileMatchesIWAD(const char* name)
 
 static void DoLooseFiles()
 {
-	extern int dsda_argc;
-	extern char** dsda_argv;
-
 	int i, k;
 	const int loose_wad_index = 0;
 
@@ -1330,7 +1318,7 @@ static char* GetAutoloadDir(const char* iwadname, dboolean createdir)
 	return result;
 }
 
-const char* IWADBaseName()
+static const char* IWADBaseName()
 {
 	int i;
 
@@ -1536,7 +1524,7 @@ static const char* D_AutoLoadGameBase()
 
 // auto-loading of .wad files.
 
-void D_AutoloadIWadDir()
+static void D_AutoloadIWadDir()
 {
 	char* autoload_dir;
 

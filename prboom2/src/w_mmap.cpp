@@ -151,7 +151,7 @@ if (!lumpinfo[lump].wadfile)
 
 #else
 
-void** mapped_wad;
+static void** mapped_wad;
 
 void W_InitCache()
 {

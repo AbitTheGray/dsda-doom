@@ -2,6 +2,8 @@
 
 #pragma once
 
+#include "musicplayer.hpp"
+
 #ifdef __cplusplus
 extern "C"
 {

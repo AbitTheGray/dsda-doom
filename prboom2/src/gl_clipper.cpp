@@ -44,7 +44,7 @@
 #include "r_main.hpp"
 #include "e6y.hpp"
 
-float frustum[6][4];
+static float frustum[6][4];
 
 typedef struct clipnode_s
 {
@@ -52,9 +52,9 @@ typedef struct clipnode_s
 	angle_t start, end;
 } clipnode_t;
 
-clipnode_t* freelist;
-clipnode_t* clipnodes;
-clipnode_t* cliphead;
+static clipnode_t* freelist;
+static clipnode_t* clipnodes;
+static clipnode_t* cliphead;
 
 static clipnode_t* gld_clipnode_GetNew();
 static clipnode_t* gld_clipnode_NewRange(angle_t start, angle_t end);
@@ -158,7 +158,7 @@ void gld_clipper_SafeAddClipRange(angle_t startangle, angle_t endangle)
 	}
 }
 
-angle_t gld_clipper_AngleToPseudo(angle_t ang)
+static angle_t gld_clipper_AngleToPseudo(angle_t ang)
 {
 	double vecx = cos(ang * M_PI / ANG180);
 	double vecy = sin(ang * M_PI / ANG180);

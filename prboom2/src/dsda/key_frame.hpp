@@ -58,3 +58,9 @@ void dsda_RestoreQuickKeyFrame();
 #ifdef __cplusplus
 }
 #endif
+
+extern dsda_key_frame_t quick_kf;
+extern auto_kf_t* auto_key_frames;
+extern int auto_kf_size;
+extern dsda_key_frame_t* playback_key_frames;
+extern int playback_kf_size;

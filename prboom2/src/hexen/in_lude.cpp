@@ -14,6 +14,8 @@
 #include "w_wad.hpp"
 #include "g_game.hpp"
 #include "p_setup.hpp"
+#include "m_menu.hpp"
+#include "hexen/in_lude.hpp"
 
 #include "dsda/exhud.hpp"
 #include "dsda/mapinfo.hpp"
@@ -60,8 +62,6 @@ static signed int totalFrags[MaxMaxPlayers];
 
 static int HubCount;
 static char* HubText;
-
-extern dboolean BorderNeedRefresh;
 
 void Hexen_IN_Start(wbstartstruct_t* wbstartstruct)
 {

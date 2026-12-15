@@ -39,6 +39,15 @@ void P_ForceLightning();
 void P_InitLightning();
 void P_InitFTAnims();
 
+// Map format variants: dsda/map_format.cpp picks one of each for the loaded map's format.
+void P_AnimateCompatibleSurfaces();
+void P_AnimateHereticSurfaces();
+void P_AnimateHexenSurfaces();
+void P_AnimateZDoomSurfaces();
+
 #ifdef __cplusplus
 }
 #endif
+
+extern fixed_t Sky1ScrollDelta;
+extern fixed_t Sky2ScrollDelta;

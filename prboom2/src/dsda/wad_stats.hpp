@@ -45,6 +45,9 @@ void dsda_WadStatsKill();
 void dsda_SaveWadStats();
 void dsda_InitWadStats();
 
+void M_ForgetWadStats();
+void M_RememberWadStats();
+
 #ifdef __cplusplus
 }
 #endif

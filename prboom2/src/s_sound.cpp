@@ -101,16 +101,16 @@ int idmusnum;
 // Internals.
 //
 
-extern "C" void S_StopChannel(int cnum);
+static void S_StopChannel(int cnum);
 
-extern "C" int S_AdjustSoundParams(mobj_t* listener, mobj_t* source, channel_t* channel, sfx_params_t* params);
+static int S_AdjustSoundParams(mobj_t* listener, mobj_t* source, channel_t* channel, sfx_params_t* params);
 
 static int S_getChannel(void* origin, sfxinfo_t* sfxinfo, sfx_params_t* params);
 
 
 // heretic
-int max_snd_dist = 1600;
-int dist_adjust = 160;
+static int max_snd_dist = 1600;
+static int dist_adjust = 160;
 
 static byte* soundCurve;
 static int AmbChan = -1;
@@ -132,7 +132,6 @@ extern "C" void S_ResetSfxVolume()
 		sfx_volume = snd_SfxVolume;
 }
 
-extern "C" void I_ResetMusicVolume();
 void S_ResetVolume()
 {
 
@@ -145,7 +144,6 @@ void S_ResetVolume()
 //  allocates channel buffer, sets S_sfx lookup.
 //
 
-extern "C" void I_ResetMusicVolume();
 void S_Init()
 {
 	idmusnum = -1; //jff 3/17/98 insure idmus number is blank
@@ -777,7 +775,7 @@ void S_StopMusic()
 
 
 
-extern "C" void S_StopChannel(int cnum)
+static void S_StopChannel(int cnum)
 {
 	channel_t* c = &channels[cnum];
 
@@ -808,7 +806,7 @@ extern "C" void S_StopChannel(int cnum)
 // Otherwise, modifies parameters and returns 1.
 //
 
-extern "C" int S_AdjustSoundParams(mobj_t* listener, mobj_t* source, channel_t* channel, sfx_params_t* params)
+static int S_AdjustSoundParams(mobj_t* listener, mobj_t* source, channel_t* channel, sfx_params_t* params)
 {
 	fixed_t adx, ady;
 	ufixed_t approx_dist;

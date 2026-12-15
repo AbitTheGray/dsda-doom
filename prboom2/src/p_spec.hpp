@@ -1713,7 +1713,61 @@ int EV_TeleportGroup(short group_tid, mobj_t* thing, short source_tid, short des
 int EV_TeleportInSector(int tag, short source_tid, short dest_tid,
 	dboolean fog, short group_tid);
 
+// Map format variants: dsda/map_format.cpp picks one of each for the loaded map's format.
+// p_spec
+void P_SpawnCompatibleSectorSpecial(sector_t* sector, int i);
+void P_SpawnZDoomSectorSpecial(sector_t* sector, int i);
+void P_PlayerInCompatibleSector(player_t* player, sector_t* sector);
+void P_PlayerInZDoomSector(player_t* player, sector_t* sector);
+void P_PlayerInHereticSector(player_t* player, sector_t* sector);
+void P_PlayerInHexenSector(player_t* player, sector_t* sector);
+void P_SpawnCompatibleScroller(line_t* l, int i);
+void P_SpawnZDoomScroller(line_t* l, int i);
+void P_SpawnCompatibleFriction(line_t* l);
+void P_SpawnZDoomFriction(line_t* l);
+void P_SpawnCompatiblePusher(line_t* l);
+void P_SpawnZDoomPusher(line_t* l);
+void P_SpawnCompatibleExtra(line_t* l, int i);
+void P_SpawnZDoomExtra(line_t* l, int i);
+void P_CrossCompatibleSpecialLine(line_t* line, int side, mobj_t* thing, dboolean bossaction);
+void P_CrossZDoomSpecialLine(line_t* line, int side, mobj_t* thing, dboolean bossaction);
+void P_CrossHereticSpecialLine(line_t* line, int side, mobj_t* thing, dboolean bossaction);
+void P_CrossHexenSpecialLine(line_t* line, int side, mobj_t* thing, dboolean bossaction);
+void P_ShootCompatibleSpecialLine(mobj_t* thing, line_t* line);
+void P_ShootHexenSpecialLine(mobj_t* thing, line_t* line);
+dboolean P_TestActivateZDoomLine(line_t* line, mobj_t* mo, int side, LineActivation activationType);
+dboolean P_TestActivateHexenLine(line_t* line, mobj_t* mo, int side, LineActivation activationType);
+dboolean P_MobjInCompatibleSector(mobj_t* mobj);
+dboolean P_MobjInHereticSector(mobj_t* mobj);
+dboolean P_MobjInHexenSector(mobj_t* mobj);
+dboolean P_MobjInZDoomSector(mobj_t* mobj);
+dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* line, int side, mobj_t* mo);
+dboolean P_ExecuteHexenLineSpecial(int special, int* special_args, line_t* line, int side, mobj_t* mo);
 
+// p_doors
+void T_VerticalCompatibleDoor(vldoor_t* door);
+void T_VerticalHexenDoor(vldoor_t* door);
+
+// p_floor
+void T_MoveCompatibleFloor(floormove_t* floor);
+void T_MoveHexenFloor(floormove_t* floor);
+void T_BuildHexenPillar(pillar_t* pillar);
+void T_BuildZDoomPillar(pillar_t* pillar);
+
+// p_ceilng
+void T_MoveCompatibleCeiling(ceiling_t* ceiling);
+void T_MoveHexenCeiling(ceiling_t* ceiling);
+
+// p_plats
+void T_CompatiblePlatRaise(plat_t* plat);
+void T_HexenPlatRaise(plat_t* plat);
+void T_ZDoomPlatRaise(plat_t* plat);
+
+// p_telept
+int EV_CompatibleTeleport(short thing_id, int tag, line_t* line, int side, mobj_t* thing, TeleportFlag flags);
+int EV_HereticTeleport(short thing_id, int tag, line_t* line, int side, mobj_t* thing, TeleportFlag flags);
+
+int GetPairForSwitchTexture(side_t* side);
 
 #ifdef __cplusplus
 }
@@ -1818,3 +1872,9 @@ inline dboolean P_RevealedSecret(const sector_t* sec)
 {
 	return P_WasSecret(sec) && !P_IsSecret(sec);
 }
+
+extern short numlinespecials;
+extern line_t* linespeciallist[];
+extern int AmbSndSeqInit[];
+extern mobj_t LavaInflictor;
+extern char LockedBuffer[80];

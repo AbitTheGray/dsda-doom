@@ -7,7 +7,10 @@
 #include <string.h>
 #include <ctype.h>
 
+#include "doomdef.hpp"
+#include "doomstat.hpp"
 #include "doomtype.hpp"
+#include "dsda/sfx.hpp"
 
 #include "dsda/configuration.hpp"
 
@@ -134,7 +137,6 @@ sfxinfo_t* dsda_NewSFX(int* index)
 void dsda_InitializeSFX(sfxinfo_t* source, int count)
 {
 	int i;
-	extern int raven;
 
 	num_sfx = count;
 	highest_index = count - 1;
@@ -183,8 +185,6 @@ extern "C" void dsda_InitParallelSFXFilter()
 
 dboolean dsda_BlockSFX(sfxinfo_t* sfx)
 {
-	extern int gametic;
-
 	if(!dsda_parallel_sfx_limit) return false;
 
 	if(gametic - sfx->parallel_tic >= dsda_parallel_sfx_window)

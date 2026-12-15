@@ -421,9 +421,9 @@ int I_MessageBox(const char* text, unsigned int type)
 
 int stats_level;
 int stroller;
-int numlevels = 0;
-int levels_max = 0;
-timetable_t* stats = nullptr;
+static int numlevels = 0;
+static int levels_max = 0;
+static timetable_t* stats = nullptr;
 
 void e6y_G_DoCompleted()
 {
@@ -727,7 +727,6 @@ dboolean HU_MouseOnDemoProgressBar(int* position_x)
 
 int HU_DrawDemoProgress(int force)
 {
-	extern int mouse_hide_timer;
 	static unsigned int last_update = 0;
 	static int prev_len = -1;
 
@@ -761,11 +760,6 @@ int HU_DrawDemoProgress(int force)
 
 	if(dsda_IntConfig(ConfigId::PlaybackMouseControls) && mouse_hide_timer > 0 && !timingdemo && !walkcamera.type)
 	{
-		extern auto_kf_t* auto_key_frames;
-		extern int auto_kf_size;
-		extern dsda_key_frame_t* playback_key_frames;
-		extern int playback_kf_size;
-		extern dsda_key_frame_t quick_kf;
 		int x;
 
 		int bar_h = ST_SCALED_HEIGHT / 6;

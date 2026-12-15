@@ -68,7 +68,7 @@ static int deh_log(const char* s, ...)
 }
 
 // e6y: for compatibility with BOOM deh parser
-int deh_strcasecmp(const char* str1, const char* str2)
+static int deh_strcasecmp(const char* str1, const char* str2)
 {
 	if(prboom_comp[std::to_underlying(PrboomComp::BoomDehParser)].state &&
 		compatibility_level >= CompLevel::BoomCompatibility &&
@@ -82,7 +82,7 @@ int deh_strcasecmp(const char* str1, const char* str2)
 	}
 }
 
-const char* deh_getBitsDelims()
+static const char* deh_getBitsDelims()
 {
 	if(prboom_comp[std::to_underlying(PrboomComp::BoomDehParser)].state &&
 		compatibility_level >= CompLevel::BoomCompatibility &&
@@ -601,7 +601,7 @@ static_assert([]
 	return deh_allDifferentIgnoringCase(originals);
 }(), "two original texts are equal ignoring case: deh_procStringSub's lookup order would matter");
 
-const char* deh_newlevel = "NEWLEVEL"; // CPhipps - const
+static const char* deh_newlevel = "NEWLEVEL"; // CPhipps - const
 
 // DOOM shareware/registered/retail (Ultimate) names.
 // CPhipps - const**const
@@ -787,12 +787,12 @@ extern const char** const mapnamest[] = // TNT WAD map names.
 };
 
 // Function prototypes
-extern "C" void lfstrip(char*);     // strip the \r and/or \n off of a line
-extern "C" void rstrip(char*);      // strip trailing whitespace
-extern "C" char* ptr_lstrip(char*); // point past leading whitespace
-extern "C" dboolean deh_GetData(char*, char*, uint64_t*, char**);
-extern "C" dboolean deh_procStringSub(char*, char*, char*);
-extern "C" char* dehReformatStr(char*);
+static void lfstrip(char*);     // strip the \r and/or \n off of a line
+static void rstrip(char*);      // strip trailing whitespace
+static char* ptr_lstrip(char*); // point past leading whitespace
+static dboolean deh_GetData(char*, char*, uint64_t*, char**);
+static dboolean deh_procStringSub(char*, char*, char*);
+static char* dehReformatStr(char*);
 
 // Prototypes for block processing functions
 // Pointers to these functions are used as the blocks are encountered.
@@ -1322,13 +1322,13 @@ static const deh_bexptr deh_bexptrs[] = // CPhipps - static const
 
 #undef DOOM_ACTION
 
-int deh_maxhealth;
-int deh_max_soul;
-int deh_mega_health;
+static int deh_maxhealth;
+static int deh_max_soul;
+static int deh_mega_health;
 
-dboolean IsDehMaxHealth = false;
-dboolean IsDehMaxSoul = false;
-dboolean IsDehMegaHealth = false;
+static dboolean IsDehMaxHealth = false;
+static dboolean IsDehMaxSoul = false;
+static dboolean IsDehMegaHealth = false;
 
 static uint64_t deh_stringToFlags(char* strval, const struct deh_flag_s* flags)
 {
@@ -1365,7 +1365,6 @@ MobjFlag deh_stringToMobjFlags(char* strval)
 
 void deh_changeCompTranslucency()
 {
-	extern byte* edited_mobjinfo_bits;
 	int i;
 	int boom_translucent_sprites, vanilla_translucent_sprites, translucency_active;
 	MobjType predefined_translucency[] = {
@@ -1419,7 +1418,6 @@ void deh_changeCompTranslucency()
 
 void deh_applyCompatibility()
 {
-	extern byte* edited_mobjinfo_bits;
 	int comp_max = (compatibility_level == CompLevel::Doom12 ? 199 : 200);
 
 	max_soul = (IsDehMaxSoul ? deh_max_soul : comp_max);
@@ -2869,7 +2867,7 @@ static const char* deh_storeReplacement(const char* newstring)
 	return stored.c_str();
 }
 
-extern "C" dboolean deh_procStringSub(char* key, char* lookfor, char* newstring)
+static dboolean deh_procStringSub(char* key, char* lookfor, char* newstring)
 {
 	auto replace = [&](const char*& target, const char* name)
 	{
@@ -3108,7 +3106,7 @@ static void deh_procBexMusic(DEHFILE* fpin, char* line)
 // Args:    string -- the string to convert
 // Returns: the converted string (converted in a static buffer)
 //
-extern "C" char* dehReformatStr(char* string)
+static char* dehReformatStr(char* string)
 {
 	static char buff[DEH_BUFFERMAX]; // only processing the changed string,
 	//  don't need double buffer
@@ -3137,7 +3135,7 @@ extern "C" char* dehReformatStr(char* string)
 //
 // killough 10/98: only strip at end of line, not entire string
 
-void lfstrip(char* s) // strip the \r and/or \n off of a line
+static void lfstrip(char* s) // strip the \r and/or \n off of a line
 {
 	char* p = s + strlen(s);
 	while(p > s && (*--p == '\r' || *p == '\n'))
@@ -3150,7 +3148,7 @@ void lfstrip(char* s) // strip the \r and/or \n off of a line
 // Args:    s -- the string to work on
 // Returns: void -- the string is modified in place
 //
-void rstrip(char* s) // strip trailing whitespace
+static void rstrip(char* s) // strip trailing whitespace
 {
 	char* p = s + strlen(s);      // killough 4/4/98: same here
 	while(p > s && isspace(*--p)) // break on first non-whitespace
@@ -3164,7 +3162,7 @@ void rstrip(char* s) // strip trailing whitespace
 // Returns: char * pointing to the first nonblank character in the
 //          string.  The original string is not changed.
 //
-char* ptr_lstrip(char* p) // point past leading whitespace
+static char* ptr_lstrip(char* p) // point past leading whitespace
 {
 	while(isspace(*p))
 		p++;
@@ -3184,7 +3182,7 @@ char* ptr_lstrip(char* p) // point past leading whitespace
 //          as a long just in case.  The passed pointer to hold
 //          the key must be DEH_MAXKEYLEN in size.
 
-extern "C" dboolean deh_GetData(char* s, char* k, uint64_t* l, char** strval)
+static dboolean deh_GetData(char* s, char* k, uint64_t* l, char** strval)
 {
 	char* t;                    // current char
 	int val;                    // to hold value of pair
@@ -3254,8 +3252,6 @@ void PostProcessDeh()
 
 	if(processed_dehacked)
 	{
-		extern byte* defined_codeptr_args;
-
 		for(i = 0; i < num_states; i++)
 		{
 			bexptr_match = &null_bexptr;

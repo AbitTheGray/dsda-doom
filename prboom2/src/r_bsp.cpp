@@ -16,6 +16,7 @@
 #include "r_bsp.hpp" // cph - sanity checking
 #include "v_video.hpp"
 #include "lprintf.hpp"
+#include "r_bsp.hpp"
 
 // Turned off because it causes regressions on some maps (issue #256).  Fixing
 // this requires doing bleed with subsector granularity.
@@ -31,7 +32,7 @@
 // Same, but for ceiling
 #define CEILING_BLEED_THRESHOLD 400
 
-int currentsubsectornum;
+static int currentsubsectornum;
 
 seg_t* curline;
 side_t* sidedef;

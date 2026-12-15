@@ -115,6 +115,8 @@ SfxId S_GetSoundID(const char* name);
 
 void S_ResetVolume();
 
+void S_ResetSfxVolume();
+
 #ifdef __cplusplus
 }
 #endif

@@ -20,6 +20,7 @@
 #include "lprintf.hpp"
 #include "s_advsound.hpp"
 #include "e6y.hpp"//e6y
+#include "p_setup.hpp"
 
 #include "hexen/a_action.hpp"
 #include "hexen/p_acs.hpp"
@@ -464,7 +465,7 @@ void P_UnArchiveMap()
 	}
 }
 
-void P_ArchiveThinkerSubclass(ThinkerClass class_)
+static void P_ArchiveThinkerSubclass(ThinkerClass class_)
 {
 	int count;
 	thinker_t *cap, *th;
@@ -482,14 +483,14 @@ void P_ArchiveThinkerSubclass(ThinkerClass class_)
 	}
 }
 
-void P_ArchiveThinkerSubclasses()
+static void P_ArchiveThinkerSubclasses()
 {
 	// Other subclass ordering is not relevant
 	P_ArchiveThinkerSubclass(ThinkerClass::Friends);
 	P_ArchiveThinkerSubclass(ThinkerClass::Enemies);
 }
 
-void P_UnArchiveThinkerSubclass(ThinkerClass class_, mobj_t** mobj_p, int mobj_count)
+static void P_UnArchiveThinkerSubclass(ThinkerClass class_, mobj_t** mobj_p, int mobj_count)
 {
 	int i;
 	int count;
@@ -534,18 +535,13 @@ void P_UnArchiveThinkerSubclass(ThinkerClass class_, mobj_t** mobj_p, int mobj_c
 	}
 }
 
-void P_UnArchiveThinkerSubclasses(mobj_t** mobj_p, int mobj_count)
+static void P_UnArchiveThinkerSubclasses(mobj_t** mobj_p, int mobj_count)
 {
 	P_UnArchiveThinkerSubclass(ThinkerClass::Friends, mobj_p, mobj_count);
 	P_UnArchiveThinkerSubclass(ThinkerClass::Enemies, mobj_p, mobj_count);
 }
 
-extern mobj_t** blocklinks;
-extern int blocklinks_count;
-extern int bmapwidth;
-extern int bmapheight;
-
-void P_ArchiveBlockLinks()
+static void P_ArchiveBlockLinks()
 {
 	int i;
 
@@ -572,7 +568,7 @@ void P_ArchiveBlockLinks()
 	}
 }
 
-void P_UnArchiveBlockLinks(mobj_t** mobj_p, int mobj_count)
+static void P_UnArchiveBlockLinks(mobj_t** mobj_p, int mobj_count)
 {
 	int i;
 	int size;
@@ -616,7 +612,7 @@ static dboolean P_IsPolyObjThinker(thinker_t* th)
 	return th->function == reinterpret_cast<think_t>(T_RotatePoly) || th->function == reinterpret_cast<think_t>(T_MovePoly) || th->function == reinterpret_cast<think_t>(T_PolyDoor);
 }
 
-void P_ArchivePolyObjSpecialData()
+static void P_ArchivePolyObjSpecialData()
 {
 	thinker_t* th;
 
@@ -648,7 +644,7 @@ void P_ArchivePolyObjSpecialData()
 	}
 }
 
-void P_UnArchivePolyObjSpecialData()
+static void P_UnArchivePolyObjSpecialData()
 {
 	thinker_t* th;
 
@@ -1795,9 +1791,6 @@ void P_ArchivePolyobjs()
 	}
 }
 
-extern "C" void ResetPolySubSector(polyobj_t* po);
-extern "C" void UnLinkPolyobj(polyobj_t* po);
-extern "C" void LinkPolyobj(polyobj_t* po);
 void P_UnArchivePolyobjs()
 {
 
@@ -1986,8 +1979,6 @@ void P_UnArchiveAmbientSound()
 
 	if(AmbSfxPtrIndex == -1)
 	{
-		extern int AmbSndSeqInit[];
-
 		AmbSfxPtr = AmbSndSeqInit;
 	}
 	else

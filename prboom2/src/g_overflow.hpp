@@ -115,6 +115,8 @@ int DonutOverrun(fixed_t* pfloorheight, short* pfloorpic);
 int MissedBackSideOverrun(line_t* line);
 sector_t* GetSectorAtNullAddress();
 
+void ResetOverruns();
+
 #ifdef __cplusplus
 }
 #endif

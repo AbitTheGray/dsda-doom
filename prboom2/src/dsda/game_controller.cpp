@@ -5,6 +5,7 @@
 
 #include <utility>
 
+#include "dsda/game_controller.hpp"
 #include "SDL.h"
 
 #include "cpp/EnumArray.hpp"

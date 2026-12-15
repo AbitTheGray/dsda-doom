@@ -18,6 +18,10 @@
 #include "v_video.hpp"
 #include "hu_stuff.hpp"
 #include "heretic/def.hpp"
+#include "doomdef.hpp"
+#include "dsda/global.hpp"
+#include "dsda/pclass.hpp"
+#include "m_random.hpp"
 
 #include "global.hpp"
 
@@ -32,9 +36,6 @@
 #define IGNORE_VALUE -1
 
 const demostate_t (*demostates)[4];
-extern const demostate_t doom_demostates[][4];
-extern const demostate_t heretic_demostates[][4];
-extern const demostate_t hexen_demostates[][4];
 
 weaponinfo_t* weaponinfo;
 
@@ -477,7 +478,6 @@ static void dsda_InitHeretic()
 	maxammo[5] = 150; // mace
 }
 
-extern "C" void P_UseHexenRNG();
 static void dsda_InitHexen()
 {
 	int i, j;
@@ -670,8 +670,6 @@ static dboolean dsda_AutoDetectHexen()
 
 	return false;
 }
-
-extern "C" void dsda_ResetNullPClass();
 
 void dsda_InitGlobal()
 {

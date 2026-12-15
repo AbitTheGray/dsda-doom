@@ -28,8 +28,6 @@
 
 #include "text_file.hpp"
 
-extern int dsda_last_leveltime, dsda_last_gamemap, dsda_startmap;
-
 // The demo's name with a `.lmp` extension (in any case) swapped for `.txt`, or `.txt` appended to any other name.
 // Empty when no demo is played back.
 static std::string dsda_TextFileName()
@@ -55,8 +53,6 @@ static std::string dsda_TextFileName()
 
 static int dsda_IL()
 {
-	extern int dsda_startmap;
-
 	return dsda_startmap == dsda_last_gamemap;
 }
 

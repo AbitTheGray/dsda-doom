@@ -20,6 +20,8 @@
 #include "g_game.hpp"
 #include "g_overflow.hpp"
 #include "e6y.hpp"//e6y
+#include "hexen/po_man.hpp"
+#include "p_pspr.hpp"
 
 #include "dsda/map_format.hpp"
 #include <dsda/configuration.hpp>
@@ -182,7 +184,7 @@ dboolean P_GetMidTexturePosition(const line_t* line, int sideno, fixed_t* top, f
 	return true;
 }
 
-void P_LineOpening_3dMidtex(const line_t* line, const mobj_t* actor)
+static void P_LineOpening_3dMidtex(const line_t* line, const mobj_t* actor)
 {
 	fixed_t bottom3d, top3d;
 
@@ -213,8 +215,6 @@ void P_LineOpening_3dMidtex(const line_t* line, const mobj_t* actor)
 
 void P_LineOpening(const line_t* linedef, const mobj_t* actor)
 {
-	extern int tmfloorpic;
-
 	if(linedef->sidenum[1] == NO_INDEX) // single sided line
 	{
 		line_opening.range = 0;
@@ -426,7 +426,6 @@ dboolean P_BlockLinesIterator(int x, int y, dboolean func(line_t*))
 		int i;
 		seg_t** tempSeg;
 		polyblock_t* polyLink;
-		extern polyblock_t** PolyBlockMap;
 
 		polyLink = PolyBlockMap[offset];
 		while(polyLink)
@@ -503,7 +502,6 @@ dboolean P_BlockLinesIterator2(int x, int y, dboolean func(line_t*))
 		int i;
 		seg_t** tempSeg;
 		polyblock_t* polyLink;
-		extern polyblock_t** PolyBlockMap;
 
 		polyLink = PolyBlockMap[offset];
 		while(polyLink)
@@ -608,7 +606,7 @@ divline_t trace;
 //
 // killough 5/3/98: reformatted, cleaned up
 
-dboolean PIT_AddLineIntercepts(line_t* ld)
+static dboolean PIT_AddLineIntercepts(line_t* ld)
 {
 	int s1;
 	int s2;
@@ -654,7 +652,7 @@ dboolean PIT_AddLineIntercepts(line_t* ld)
 //
 // killough 5/3/98: reformatted, cleaned up
 
-dboolean PIT_AddThingIntercepts(mobj_t* thing)
+static dboolean PIT_AddThingIntercepts(mobj_t* thing)
 {
 	fixed_t x1, y1;
 	fixed_t x2, y2;
@@ -712,7 +710,7 @@ dboolean PIT_AddThingIntercepts(mobj_t* thing)
 //
 // killough 5/3/98: reformatted, cleaned up
 
-dboolean P_TraverseIntercepts(traverser_t func, fixed_t maxfrac)
+static dboolean P_TraverseIntercepts(traverser_t func, fixed_t maxfrac)
 {
 	intercept_t* in = nullptr;
 	int count = intercept_p - intercepts;
@@ -1113,8 +1111,6 @@ int P_GetSafeBlockY(int coord)
 // Almost all of the values to overwrite are 32-bit integers, except for
 // playerstarts, which is effectively an array of 16-bit integers and
 // must be treated differently.
-
-extern fixed_t bulletslope;
 
 intercepts_overrun_t intercepts_overrun[] =
 {

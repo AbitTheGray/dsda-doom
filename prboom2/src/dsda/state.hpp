@@ -26,3 +26,6 @@ void dsda_FreeDehStates();
 #ifdef __cplusplus
 }
 #endif
+
+extern byte* defined_codeptr_args;
+extern StateId* seenstate_tab;

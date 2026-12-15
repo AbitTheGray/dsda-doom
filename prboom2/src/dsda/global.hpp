@@ -120,3 +120,7 @@ void dsda_InitGlobal();
 #ifdef __cplusplus
 }
 #endif
+
+extern const char* g_menu_flat;
+extern int g_menu_save_page_size;
+extern int g_menu_font_spacing;

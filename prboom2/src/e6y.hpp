@@ -223,6 +223,8 @@ void I_vWarning(const char* message, va_list argList);
 #define PRB_IDNO                7
 int I_MessageBox(const char* text, unsigned int type);
 
+void M_ChangeShorttics();
+
 #ifdef __cplusplus
 }
 #endif

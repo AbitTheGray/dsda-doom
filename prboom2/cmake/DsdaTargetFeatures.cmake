@@ -125,6 +125,15 @@ function(dsda_target_set_warnings tgt)
     PRIVATE
     ${DSDA_ENABLED_WARNINGS}
   )
+
+  # Every global is either `static` or declared in a header its definition sees, so the compiler checks each
+  # declaration against its definition. Not in the cached list above, so existing build trees get it too.
+  # GCC has no C++ warning for variables; MSVC has neither.
+  if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    target_compile_options(${tgt} PRIVATE -Wmissing-variable-declarations -Wmissing-prototypes)
+  elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(${tgt} PRIVATE -Wmissing-declarations)
+  endif()
 endfunction()
 
 function(dsda_target_silence_deprecation tgt)

@@ -6,7 +6,18 @@
 
 #pragma once
 
+#include "d_player.hpp"
 #include "doomdef.hpp"
+
+extern int acceleratestage;
+extern const char* enterpic;
+extern const char* exitpic;
+extern const char* lf_levelname;
+extern const char* lf_levelpic;
+extern const char* lf_author;
+extern const char* el_levelname;
+extern const char* el_levelpic;
+extern const char* el_author;
 
 #ifdef __cplusplus
 extern "C"
@@ -36,6 +47,8 @@ void WI_Start(wbstartstruct_t* wbstartstruct);
 
 // Release intermission screen memory
 void WI_End();
+
+void WI_checkForAccelerate();
 
 #ifdef __cplusplus
 }

@@ -3,6 +3,7 @@
 // DESCRIPTION:
 //	DSDA Level Splits HUD Component
 
+#include "doomstat.hpp"
 #include "dsda/split_tracker.hpp"
 
 #include "base.hpp"
@@ -16,8 +17,6 @@ typedef struct
 } local_component_t;
 
 static local_component_t* local;
-
-extern int leveltime, totalleveltimes;
 
 static int dsda_SplitComparisonDelta(dsda_split_time_t* split_time)
 {

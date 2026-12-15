@@ -202,7 +202,7 @@ static void I_Quit()
 // Sets the priority class for the prboom-plus process
 //
 
-void I_SetProcessPriority()
+static void I_SetProcessPriority()
 {
 	int process_priority = dsda_IntConfig(ConfigId::ProcessPriority);
 

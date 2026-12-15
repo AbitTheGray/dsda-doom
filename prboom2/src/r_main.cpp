@@ -12,6 +12,9 @@
 
 #include <utility>
 
+#include "hu_stuff.hpp"
+#include "m_menu.hpp"
+#include "r_segs.hpp"
 #include "SDL.h"
 
 #include "doomstat.hpp"
@@ -73,8 +76,8 @@ int centerx, centery;
 // e6y: wide-res
 int wide_centerx;
 
-fixed_t focallength;
-fixed_t focallengthy;
+static fixed_t focallength;
+static fixed_t focallengthy;
 fixed_t globaluclip, globaldclip;
 fixed_t centerxfrac, centeryfrac;
 fixed_t yaspectmul;
@@ -91,14 +94,12 @@ player_t* viewplayer;
 // e6y: Added for more precise flats drawing
 fixed_t viewfocratio;
 
-int r_nearclip = 5;
+static int r_nearclip = 5;
 
 int FieldOfView;
 int viewport[4];
 float modelMatrix[16];
 float projMatrix[16];
-
-extern const lighttable_t** walllights;
 
 //
 // precalculated math tables
@@ -127,7 +128,7 @@ angle_t* linearskyangle;
 // killough 4/4/98: support dynamic number of them as well
 
 int numcolormaps;
-const lighttable_t* (*c_scalelight)[LIGHTLEVELS_MAX][MAXLIGHTSCALE];
+static const lighttable_t* (*c_scalelight)[LIGHTLEVELS_MAX][MAXLIGHTSCALE];
 const lighttable_t* (*c_zlight)[LIGHTLEVELS_MAX][MAXLIGHTZ];
 const lighttable_t* (*scalelight)[MAXLIGHTSCALE];
 const lighttable_t* (*zlight)[MAXLIGHTZ];
@@ -255,7 +256,7 @@ int (*R_PointOnSegSide)(fixed_t x, fixed_t y, const seg_t* line);
 //
 // killough 5/2/98: reformatted, cleaned up
 
-angle_t R_PointToAngleSlope(fixed_t x1, fixed_t y1, fixed_t x, fixed_t y, slope_div_fn slope_div)
+static angle_t R_PointToAngleSlope(fixed_t x1, fixed_t y1, fixed_t x, fixed_t y, slope_div_fn slope_div)
 {
 	return (y -= y1, (x -= x1) || y)
 		? x >= 0
@@ -482,7 +483,6 @@ static void R_InitLightTables()
 // The change will take effect next refresh.
 //
 
-extern dboolean BorderNeedRefresh;
 dboolean setsizeneeded;
 static int setblocks;
 
@@ -493,7 +493,7 @@ void R_SetViewSize()
 	setblocks = dsda_IntConfig(ConfigId::Screenblocks);
 }
 
-void R_MultMatrixVecd(const float matrix[16], const float in[4], float out[4])
+static void R_MultMatrixVecd(const float matrix[16], const float in[4], float out[4])
 {
 	int i;
 
@@ -543,7 +543,7 @@ int R_Project(float objx, float objy, float objz, float* winx, float* winy, floa
 	return true;
 }
 
-void R_SetupViewport()
+static void R_SetupViewport()
 {
 	viewport[0] = 0;
 	viewport[1] = (SCREENHEIGHT - viewheight) / 2;
@@ -551,7 +551,7 @@ void R_SetupViewport()
 	viewport[3] = SCREENHEIGHT;
 }
 
-void R_SetupPerspective(float fovy, float aspect, float znear)
+static void R_SetupPerspective(float fovy, float aspect, float znear)
 {
 	int i;
 	float focallength = 1.0f / (float)tan(fovy * (float)M_PI / 360.0f);
@@ -567,7 +567,7 @@ void R_SetupPerspective(float fovy, float aspect, float znear)
 	m[14] = -2 * znear;
 }
 
-void R_BuildModelViewMatrix()
+static void R_BuildModelViewMatrix()
 {
 	float x, y, z;
 	float yaw, pitch;
@@ -846,7 +846,7 @@ void R_LineCenter(fixed_t* x, fixed_t* y, line_t* line)
 // R_SetupFreelook
 //
 
-void R_SetupFreelook()
+static void R_SetupFreelook()
 {
 	if(V_IsSoftwareMode())
 	{
@@ -878,7 +878,7 @@ void R_SetupFreelook()
 // R_SetupMatrix
 //
 
-void R_SetupMatrix()
+static void R_SetupMatrix()
 {
 	float fovy, aspect, znear;
 	int r_nearclip = 5;
@@ -903,7 +903,6 @@ void R_ResetColorMap()
 // R_SetupFrame
 //
 
-extern "C" dboolean HU_CrosshairEnabled();
 static void R_SetupFrame(player_t* player)
 {
 

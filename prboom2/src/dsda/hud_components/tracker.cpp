@@ -16,8 +16,6 @@
 
 #include "tracker.hpp"
 
-extern dsda_tracker_t dsda_tracker[TRACKER_LIMIT];
-
 typedef struct
 {
 	dsda_text_t component[TRACKER_LIMIT];

@@ -382,6 +382,19 @@ dboolean P_SpawnProjectile(short thing_id, mobj_t* source, int spawn_num, angle_
 	fixed_t speed, fixed_t vspeed, short dest_id, mobj_t* forcedest,
 	int gravity, short new_thing_id);
 
+// Map format variants: dsda/map_format.cpp picks one of each for the loaded map's format.
+void P_ApplyCompatibleSectorMovementSpecial(mobj_t* mo, int special);
+void P_ApplyHereticSectorMovementSpecial(mobj_t* mo, int special);
+void P_CreateTIDList();
+void P_InsertMobjIntoTIDList(mobj_t* mobj, short tid);
+void P_RemoveMobjFromTIDList(mobj_t* mobj);
+
+// Action functions of Heretic and Hexen (heretic/info.cpp, hexen/info.cpp)
+void A_ContMobjSound(mobj_t* actor);
+
 #ifdef __cplusplus
 }
 #endif
+
+extern fixed_t FloatBobOffsets[64];
+extern MobjType PuffType;

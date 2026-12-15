@@ -13,12 +13,14 @@
 #include "p_inter.hpp"
 #include "p_enemy.hpp"
 #include "p_tick.hpp"
+#include "hexen/a_action.hpp"
+#include "p_mobj.hpp"
 
 #include "hexen/p_things.hpp"
 
 #include "a_action.hpp"
 
-int orbitTableX[256] = {
+static int orbitTableX[256] = {
 	983025, 982725, 981825, 980340, 978255, 975600, 972330, 968490,
 	964065, 959070, 953475, 947325, 940590, 933300, 925440, 917025,
 	908055, 898545, 888495, 877905, 866775, 855135, 842985, 830310,
@@ -53,7 +55,7 @@ int orbitTableX[256] = {
 	964215, 968625, 972450, 975690, 978330, 980400, 981870, 982740
 };
 
-int orbitTableY[256] = {
+static int orbitTableY[256] = {
 	375, 24495, 48600, 72690, 96720, 120705, 144600, 168420,
 	192150, 215745, 239220, 262545, 285720, 308715, 331530, 354135,
 	376530, 398700, 420630, 442320, 463725, 484860, 505695, 526230,
@@ -87,8 +89,6 @@ int orbitTableY[256] = {
 	-375840, -353430, -330810, -307995, -285000, -261825, -238485, -215010,
 	-191400, -167685, -143865, -119955, -95970, -71940, -47850, -23745
 };
-
-extern fixed_t FloatBobOffsets[64];
 
 extern "C" void A_PotteryExplode(mobj_t* actor)
 {
@@ -521,7 +521,6 @@ extern "C" void A_PoisonBagCheck(mobj_t* actor)
 	}
 }
 
-extern "C" void A_Explode(mobj_t* actor);
 extern "C" void A_PoisonBagDamage(mobj_t* actor)
 {
 	int bobIndex;

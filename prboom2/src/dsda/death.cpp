@@ -8,6 +8,8 @@
 #include "doomstat.hpp"
 #include "d_player.hpp"
 #include "v_video.hpp"
+#include "heretic/def.hpp"
+#include "p_user.hpp"
 
 #include "dsda/configuration.hpp"
 #include "dsda/excmd.hpp"
@@ -16,11 +18,6 @@
 #include "dsda/skill_info.hpp"
 
 #include "death.hpp"
-
-extern int inv_ptr;
-extern int curpos;
-extern int newtorch;
-extern int newtorchdelta;
 
 enum struct DeathUseAction : int32_t
 {

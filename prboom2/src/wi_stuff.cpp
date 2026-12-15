@@ -21,6 +21,7 @@
 #include "lprintf.hpp"  // jff 08/03/98 - declaration of lprintf
 #include "r_draw.hpp"
 #include "hu_stuff.hpp"
+#include "d_deh.hpp"
 
 #include "dsda/exhud.hpp"
 #include "dsda/font.hpp"
@@ -28,9 +29,6 @@
 
 #include "heretic/in_lude.hpp"
 #include "hexen/in_lude.hpp"
-
-// Ty 03/17/98: flag that new par times have been loaded in d_deh
-extern dboolean deh_pars;
 
 //
 // Data needed to add patches to full screen intermission pics.
@@ -417,7 +415,7 @@ static void WI_endNetgameStats();
  * Args:    Episode and level, and buffer (must by 9 chars) to write to
  * Returns: void
  */
-void WI_levelNameLump(int epis, int map, char* buf)
+static void WI_levelNameLump(int epis, int map, char* buf)
 {
 	if(gamemode == GameMode::Commercial)
 	{
@@ -546,7 +544,7 @@ const char* lf_levelname;
 const char* lf_levelpic;
 const char* lf_author;
 
-void WI_drawLF()
+static void WI_drawLF()
 {
 	int y = TitleY;
 	char lname[9];
@@ -603,7 +601,7 @@ const char* el_levelname;
 const char* el_levelpic;
 const char* el_author;
 
-void WI_drawEL()
+static void WI_drawEL()
 {
 	int y = TitleY;
 	char lname[9];
@@ -662,7 +660,7 @@ void WI_drawEL()
  *          c[] -- array of names of patches to be drawn
  * Returns: void
  */
-void
+static void
 WI_drawOnLnode // draw stuff at a location by episode/map#
 (int n,
 	const char* const c[])
@@ -719,7 +717,7 @@ WI_drawOnLnode // draw stuff at a location by episode/map#
 // Args:    none
 // Returns: void
 //
-void WI_initAnimatedBack(int entering)
+static void WI_initAnimatedBack(int entering)
 {
 	int i;
 	wi_anim_t* a;
@@ -762,7 +760,7 @@ void WI_initAnimatedBack(int entering)
 // Args:    none
 // Returns: void
 //
-void WI_updateAnimatedBack()
+static void WI_updateAnimatedBack()
 {
 	int i;
 	wi_anim_t* a;
@@ -822,7 +820,7 @@ void WI_updateAnimatedBack()
 // Args:    none
 // Returns: void
 //
-void WI_drawAnimatedBack()
+static void WI_drawAnimatedBack()
 {
 	int i;
 	wi_anim_t* a;
@@ -998,7 +996,7 @@ static bool LongerNowEntering()
 	return allow_incompatibility && gamemode == GameMode::Commercial && !netgame;
 }
 
-void WI_wait()
+static void WI_wait()
 {
 	if(LongerNowEntering() && !F_ShowCast())
 		cnt = TicRate + 10;
@@ -1012,7 +1010,7 @@ void WI_wait()
 // Args:    none
 // Returns: void
 //
-void WI_initNoState()
+static void WI_initNoState()
 {
 	state = WiState::NoState;
 	acceleratestage = 0;
@@ -1067,7 +1065,7 @@ static void WI_drawTimeStats(int cnt_time, int cnt_total_time, int cnt_par)
 // Args:    none
 // Returns: void
 //
-void WI_updateNoState()
+static void WI_updateNoState()
 {
 	WI_updateAnimatedBack();
 
@@ -1084,8 +1082,8 @@ static dboolean snl_pointeron = false;
 // Args:    none
 // Returns: void
 //
-extern "C" void WI_loadData();
-void WI_initShowNextLoc()
+static void WI_loadData();
+static void WI_initShowNextLoc()
 {
 	ShowNextLocFlag behaviour;
 
@@ -1139,7 +1137,7 @@ void WI_initShowNextLoc()
 // Args:    none
 // Returns: void
 //
-void WI_updateShowNextLoc()
+static void WI_updateShowNextLoc()
 {
 	WI_updateAnimatedBack();
 
@@ -1156,7 +1154,7 @@ void WI_updateShowNextLoc()
 // Args:    none
 // Returns: void
 //
-void WI_drawShowNextLoc()
+static void WI_drawShowNextLoc()
 {
 	int i;
 	int last;
@@ -1215,7 +1213,7 @@ void WI_drawShowNextLoc()
 // Args:    none
 // Returns: void
 //
-void WI_drawNoState()
+static void WI_drawNoState()
 {
 	snl_pointeron = true;
 	WI_drawShowNextLoc();
@@ -1228,7 +1226,7 @@ void WI_drawNoState()
 // Args:    playernum -- the player to be calculated
 // Returns: the total frags for this player
 //
-int WI_fragSum(int playernum)
+static int WI_fragSum(int playernum)
 {
 	int i;
 	int frags = 0;
@@ -1261,7 +1259,7 @@ static short int* dm_totals; // totals by player
 // Args:    none
 // Returns: void
 //
-void WI_initDeathmatchStats()
+static void WI_initDeathmatchStats()
 {
 	int i; // looping variables
 
@@ -1313,7 +1311,7 @@ void WI_endDeathmatchStats()
 // Args:    none
 // Returns: void
 //
-void WI_updateDeathmatchStats()
+static void WI_updateDeathmatchStats()
 {
 	int i;
 	int j;
@@ -1420,7 +1418,7 @@ void WI_updateDeathmatchStats()
 //
 // proff/nicolas 09/20/98 -- changed for hi-res
 // CPhipps - patch drawing updated
-void WI_drawDeathmatchStats()
+static void WI_drawDeathmatchStats()
 {
 	int i;
 	int j;
@@ -1537,7 +1535,7 @@ static void WI_endNetgameStats()
 // Args:    none
 // Returns: void
 //
-void WI_initNetgameStats()
+static void WI_initNetgameStats()
 {
 	int i;
 
@@ -1570,7 +1568,7 @@ void WI_initNetgameStats()
 // Returns: void
 // Comment: This stuff sure is complicated for what it does
 //
-void WI_updateNetgameStats()
+static void WI_updateNetgameStats()
 {
 	int i;
 	int fsum;
@@ -1732,7 +1730,7 @@ void WI_updateNetgameStats()
 //
 // proff/nicolas 09/20/98 -- changed for hi-res
 // CPhipps - patch drawing updated
-void WI_drawNetgameStats()
+static void WI_drawNetgameStats()
 {
 	int i;
 	int x;
@@ -1810,7 +1808,7 @@ static SingleStatsState sp_state;
 // Comment: Seems like we could do all these stats in a more generic
 //          set of routines that weren't duplicated for dm, coop, sp
 //
-void WI_initStats()
+static void WI_initStats()
 {
 	state = WiState::StatCount;
 	acceleratestage = 0;
@@ -1832,7 +1830,7 @@ void WI_initStats()
 // Args:    none
 // Returns: void
 //
-void WI_updateStats()
+static void WI_updateStats()
 {
 	//e6y
 	static dboolean play_early_explosion = true;
@@ -1976,7 +1974,7 @@ void WI_updateStats()
 //
 // proff/nicolas 09/20/98 -- changed for hi-res
 // CPhipps - patch drawing updated
-void WI_drawStats()
+static void WI_drawStats()
 {
 	// line height
 	int lh;
@@ -2108,7 +2106,7 @@ void WI_Ticker()
  *           them by name
  */
 
-extern "C" void WI_loadData()
+static void WI_loadData()
 {
 	int i;
 	int j;
@@ -2194,7 +2192,7 @@ void WI_Drawer()
 // Args:    wbstartstruct -- pointer to the structure with the data
 // Returns: void
 //
-void WI_initVariables(wbstartstruct_t* wbstartstruct)
+static void WI_initVariables(wbstartstruct_t* wbstartstruct)
 {
 	wbs = wbstartstruct;
 

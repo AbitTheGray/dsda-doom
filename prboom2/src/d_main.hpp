@@ -63,6 +63,18 @@ typedef struct
 
 void D_SetPage(const char* name, int tics, MusicId music);
 
+void D_MustFillBackScreen();
+
 #ifdef __cplusplus
 }
 #endif
+
+// The title screen and demo sequences of each game (killough 11/98), and the one in use (dsda/global.cpp picks it).
+extern const demostate_t doom_demostates[][4];
+extern const demostate_t heretic_demostates[][4];
+extern const demostate_t hexen_demostates[][4];
+extern const demostate_t (*demostates)[4];
+
+extern int startmap;
+extern int warpepisode;
+extern int warpmap;

@@ -84,3 +84,6 @@ visplane_t* R_DupPlane(const visplane_t* pl, int start, int stop);
 #ifdef __cplusplus
 }
 #endif
+
+extern size_t maxopenings;
+extern int* openings;

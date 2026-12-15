@@ -51,7 +51,7 @@ typedef struct
 #define INPUT_SETTING(str, id, k, m, j) { str, id, { k, m, j } }
 #define MIGRATED_SETTING(id) { nullptr, id }
 
-cfg_def_t cfg_defs[] =
+static cfg_def_t cfg_defs[] =
 {
 	//e6y
 	SETTING_HEADING("System settings"),
@@ -362,7 +362,7 @@ cfg_def_t cfg_defs[] =
 	MIGRATED_SETTING(ConfigId::InputProfile),
 };
 
-cfg_input_def_t input_defs[] = {
+static cfg_input_def_t input_defs[] = {
 	INPUT_SETTING("input_forward", InputId::Forward, KeyCode::W, 2, -1),
 	INPUT_SETTING("input_backward", InputId::Backward, KeyCode::S, -1, -1),
 	INPUT_SETTING("input_turnleft", InputId::Turnleft, KeyCode::E, -1, -1),
@@ -835,7 +835,7 @@ void M_DoScreenShot(const char* fname)
 #define SCREENSHOT_EXT ".bmp"
 #endif
 
-const char* M_CheckWritableDir(const char* dir)
+static const char* M_CheckWritableDir(const char* dir)
 {
 	static char* base = nullptr;
 	static int base_len = 0;

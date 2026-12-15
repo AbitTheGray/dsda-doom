@@ -13,6 +13,7 @@
 #include "doomstat.hpp"
 #include "memio.hpp"
 #include "mus2mid.hpp"
+#include "MUSIC/oplplayer.hpp"
 
 #include "m_misc.hpp"
 #include "s_sound.hpp"
@@ -1692,7 +1693,7 @@ static void I_OPL_ShutdownMusic()
 
 // Initialize music subsystem
 
-int I_OPL_InitMusic(int samplerate)
+static int I_OPL_InitMusic(int samplerate)
 {
 	opl_opl3mode = dsda_IntConfig(ConfigId::MusOplOpl3mode);
 
@@ -1728,12 +1729,12 @@ int I_OPL_InitMusic(int samplerate)
 	return 1;
 }
 
-const char* I_OPL_SynthName()
+static const char* I_OPL_SynthName()
 {
 	return "opl synth player";
 }
 
-void I_OPL_RenderSamples(void* dest, unsigned nsamp)
+static void I_OPL_RenderSamples(void* dest, unsigned nsamp)
 {
 	OPL_Render_Samples(dest, nsamp);
 }

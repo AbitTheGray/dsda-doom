@@ -27,8 +27,8 @@ typedef struct
 	SfxId sfx_id;
 } named_sfx_t;
 
-std::unordered_map<std::string, named_sfx_t> name_to_sfx;
-std::unordered_map<int, ambient_sfx_t> id_to_ambient_sfx;
+static std::unordered_map<std::string, named_sfx_t> name_to_sfx;
+static std::unordered_map<int, ambient_sfx_t> id_to_ambient_sfx;
 
 dboolean dsda_IsLoopingAmbientSFX(SfxId sfx_id)
 {

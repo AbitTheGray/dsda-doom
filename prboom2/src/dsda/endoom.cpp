@@ -345,7 +345,7 @@ static void RestoreOldMode()
 }
 #endif
 
-int is_opengl = false;
+static int is_opengl = false;
 
 void dsda_CacheEndoom()
 {

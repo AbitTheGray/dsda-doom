@@ -6,9 +6,15 @@
 #include <utility>
 
 #include "doomstat.hpp"
+#include "dsda/thing_id.hpp"
 #include "dsda/udmf.hpp"
+#include "hexen/p_anim.hpp"
 #include "lprintf.hpp"
+#include "p_map.hpp"
+#include "p_mobj.hpp"
+#include "p_setup.hpp"
 #include "p_spec.hpp"
+#include "p_user.hpp"
 #include "r_main.hpp"
 #include "r_state.hpp"
 #include "w_wad.hpp"
@@ -228,106 +234,6 @@ static void dsda_MigrateMobjInfo()
 		}
 	}
 }
-
-extern "C" void P_SpawnCompatibleSectorSpecial(sector_t* sector, int i);
-extern "C" void P_SpawnZDoomSectorSpecial(sector_t* sector, int i);
-
-extern "C" void P_PlayerInCompatibleSector(player_t* player, sector_t* sector);
-extern "C" void P_PlayerInZDoomSector(player_t* player, sector_t* sector);
-extern "C" void P_PlayerInHereticSector(player_t* player, sector_t* sector);
-extern "C" void P_PlayerInHexenSector(player_t* player, sector_t* sector);
-
-extern "C" void P_SpawnCompatibleScroller(line_t* l, int i);
-extern "C" void P_SpawnZDoomScroller(line_t* l, int i);
-
-extern "C" void P_SpawnCompatibleFriction(line_t* l);
-extern "C" void P_SpawnZDoomFriction(line_t* l);
-
-extern "C" void P_SpawnCompatiblePusher(line_t* l);
-extern "C" void P_SpawnZDoomPusher(line_t* l);
-
-extern "C" void P_SpawnCompatibleExtra(line_t* l, int i);
-extern "C" void P_SpawnZDoomExtra(line_t* l, int i);
-
-extern "C" void P_CrossCompatibleSpecialLine(line_t* line, int side, mobj_t* thing, dboolean bossaction);
-extern "C" void P_CrossZDoomSpecialLine(line_t* line, int side, mobj_t* thing, dboolean bossaction);
-extern "C" void P_CrossHereticSpecialLine(line_t* line, int side, mobj_t* thing, dboolean bossaction);
-extern "C" void P_CrossHexenSpecialLine(line_t* line, int side, mobj_t* thing, dboolean bossaction);
-
-extern "C" void P_ShootCompatibleSpecialLine(mobj_t* thing, line_t* line);
-extern "C" void P_ShootHexenSpecialLine(mobj_t* thing, line_t* line);
-
-extern "C" dboolean P_TestActivateZDoomLine(line_t* line, mobj_t* mo, int side, LineActivation activationType);
-extern "C" dboolean P_TestActivateHexenLine(line_t* line, mobj_t* mo, int side, LineActivation activationType);
-
-extern "C" void P_PostProcessCompatibleLineSpecial(line_t* ld);
-extern "C" void P_PostProcessHereticLineSpecial(line_t* ld);
-extern "C" void P_PostProcessHexenLineSpecial(line_t* ld);
-extern "C" void P_PostProcessZDoomLineSpecial(line_t* ld);
-
-extern "C" void P_PostProcessCompatibleSidedefSpecial(side_t* sd, const char bottom[8], const char mid[8], const char top[8], sector_t* sec, int i);
-extern "C" void P_PostProcessHereticSidedefSpecial(side_t* sd, const char bottom[8], const char mid[8], const char top[8], sector_t* sec, int i);
-extern "C" void P_PostProcessHexenSidedefSpecial(side_t* sd, const char bottom[8], const char mid[8], const char top[8], sector_t* sec, int i);
-extern "C" void P_PostProcessZDoomSidedefSpecial(side_t* sd, const char bottom[8], const char mid[8], const char top[8], sector_t* sec, int i);
-
-extern "C" void P_AnimateCompatibleSurfaces();
-extern "C" void P_AnimateHereticSurfaces();
-extern "C" void P_AnimateHexenSurfaces();
-extern "C" void P_AnimateZDoomSurfaces();
-
-extern "C" void P_CheckCompatibleImpact(mobj_t*);
-extern "C" void P_CheckHereticImpact(mobj_t*);
-extern "C" void P_CheckZDoomImpact(mobj_t*);
-
-extern "C" LineFlag P_TranslateHexenLineFlags(uint32_t raw_flags, LineActivation* activation);
-extern "C" LineFlag P_TranslateZDoomLineFlags(uint32_t raw_flags, LineActivation* activation);
-extern "C" LineFlag P_TranslateCompatibleLineFlags(uint32_t raw_flags, LineActivation* activation);
-
-extern "C" void P_ApplyCompatibleSectorMovementSpecial(mobj_t*, int);
-extern "C" void P_ApplyHereticSectorMovementSpecial(mobj_t*, int);
-
-extern "C" dboolean P_MobjInCompatibleSector(mobj_t*);
-extern "C" dboolean P_MobjInHereticSector(mobj_t*);
-extern "C" dboolean P_MobjInHexenSector(mobj_t*);
-extern "C" dboolean P_MobjInZDoomSector(mobj_t*);
-
-extern "C" void P_CompatiblePlayerThrust(player_t* player, angle_t angle, fixed_t move);
-extern "C" void P_HereticPlayerThrust(player_t* player, angle_t angle, fixed_t move);
-extern "C" void P_HexenPlayerThrust(player_t* player, angle_t angle, fixed_t move);
-
-extern "C" dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* line, int side, mobj_t* mo);
-extern "C" dboolean P_ExecuteHexenLineSpecial(int special, int* args, line_t* line, int side, mobj_t* mo);
-
-extern "C" void T_VerticalCompatibleDoor(vldoor_t* door);
-extern "C" void T_VerticalHexenDoor(vldoor_t* door);
-
-extern "C" void T_MoveCompatibleFloor(floormove_t*);
-extern "C" void T_MoveHexenFloor(floormove_t*);
-
-extern "C" void T_MoveCompatibleCeiling(ceiling_t* ceiling);
-extern "C" void T_MoveHexenCeiling(ceiling_t* ceiling);
-
-extern "C" int EV_CompatibleTeleport(short thing_id, int tag, line_t* line, int side, mobj_t* thing, TeleportFlag flags);
-extern "C" int EV_HereticTeleport(short thing_id, int tag, line_t* line, int side, mobj_t* thing, TeleportFlag flags);
-
-extern "C" void T_BuildHexenPillar(pillar_t* pillar);
-extern "C" void T_BuildZDoomPillar(pillar_t* pillar);
-
-extern "C" void T_CompatiblePlatRaise(plat_t* plat);
-extern "C" void T_HexenPlatRaise(plat_t* plat);
-extern "C" void T_ZDoomPlatRaise(plat_t* plat);
-
-extern "C" void P_CreateTIDList();
-extern "C" void dsda_BuildMobjThingIDList();
-
-extern "C" void P_InsertMobjIntoTIDList(mobj_t* mobj, short tid);
-extern "C" void dsda_AddMobjThingID(mobj_t* mo, short thing_id);
-
-extern "C" void P_RemoveMobjFromTIDList(mobj_t* mobj);
-extern "C" void dsda_RemoveMobjThingID(mobj_t* mo);
-
-extern "C" void P_IterateCompatibleSpecHit(mobj_t* thing, fixed_t oldx, fixed_t oldy);
-extern "C" void P_IterateZDoomSpecHit(mobj_t* thing, fixed_t oldx, fixed_t oldy);
 
 static const map_format_t zdoom_map_format = {
 	.zdoom = true,

@@ -73,3 +73,5 @@ void deh_applyCompatibility();
 #ifdef __cplusplus
 }
 #endif
+
+extern dboolean deh_pars;

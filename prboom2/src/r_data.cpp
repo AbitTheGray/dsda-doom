@@ -75,10 +75,10 @@ static_assert(sizeof(maptexture_t) == 32, "packed layout of maptexture_t must no
 // A maptexturedef_t describes a rectangular texture, which is composed
 // of one or more mappatch_t structures that arrange graphic patches.
 
-// killough 4/17/98: make firstcolormaplump,lastcolormaplump external
-int firstcolormaplump, lastcolormaplump; // killough 4/17/98
+static int firstcolormaplump, lastcolormaplump; // killough 4/17/98
 
-int firstflat, lastflat, numflats;
+int firstflat, numflats;
+static int lastflat;
 int firstspritelump, lastspritelump, numspritelumps;
 int numtextures;
 texture_t** textures;   // proff - 04/05/2000 removed static for OpenGL
@@ -385,7 +385,6 @@ static void R_InitSpriteLumps()
 static void R_InitColormaps()
 {
 	int i;
-	extern const byte* colormap_lump;
 	// MAP_FORMAT_TODO: not sure about this
 	if(hexen)
 	{
@@ -633,7 +632,7 @@ void R_SetPatchNum(patchnum_t* patchnum, const char* name)
 	patchnum->lumpnum = W_GetNumForName(name);
 }
 
-void R_SetSpriteByNum(patchnum_t* patchnum, int lump)
+static void R_SetSpriteByNum(patchnum_t* patchnum, int lump)
 {
 	const rpatch_t* patch = R_PatchByNum(lump);
 	patchnum->width = patch->width;

@@ -26,6 +26,8 @@
 #include "hu_stuff.hpp"
 #include "lprintf.hpp"
 #include "e6y.hpp"//e6y
+#include "p_pspr.hpp"
+#include "p_mobj.hpp"
 
 #include "dsda.hpp"
 #include "dsda/configuration.hpp"
@@ -57,7 +59,6 @@ static int16_t MoveDir(const DirType dir)
 }
 
 static void P_NewChaseDir(mobj_t* actor);
-extern "C" void P_ZBumpCheck(mobj_t*); // phares
 
 //
 // ENEMY THINKING
@@ -352,10 +353,6 @@ static int P_IsUnderDamage(mobj_t* actor)
 
 static fixed_t xspeed[8] = {FRACUNIT, 47000, 0, -47000, -FRACUNIT, -47000, 0, 47000};
 static fixed_t yspeed[8] = {0, 47000,FRACUNIT, 47000, 0, -47000, -FRACUNIT, -47000};
-
-// 1/11/98 killough: Limit removed on special lines crossed
-extern line_t** spechit; // New code -- killough
-extern int numspechit;
 
 static dboolean P_Move(mobj_t* actor, dboolean dropoff) /* killough 9/12/98 */
 {
@@ -1721,7 +1718,7 @@ extern "C" void A_SkelMissile(mobj_t* actor)
 	P_SetTarget(&mo->tracer, actor->target);
 }
 
-int TRACEANGLE = 0xc000000;
+static int TRACEANGLE = 0xc000000;
 
 extern "C" void A_Tracer(mobj_t* actor)
 {
@@ -1832,11 +1829,11 @@ extern "C" void A_SkelFist(mobj_t* actor)
 // Detect a corpse that could be raised.
 //
 
-mobj_t* corpsehit;
-mobj_t* vileobj;
-fixed_t viletryx;
-fixed_t viletryy;
-int viletryradius;
+static mobj_t* corpsehit;
+static mobj_t* vileobj;
+static fixed_t viletryx;
+static fixed_t viletryy;
+static int viletryradius;
 
 static dboolean PIT_VileCheck(mobj_t* thing)
 {
@@ -2429,8 +2426,8 @@ extern "C" void A_PainDie(mobj_t* actor)
 	A_PainShootSkull(actor, actor->angle + ANG270);
 }
 
-extern "C" void Heretic_A_Scream(mobj_t* actor);
-extern "C" void Hexen_A_Scream(mobj_t* actor);
+static void Heretic_A_Scream(mobj_t* actor);
+static void Hexen_A_Scream(mobj_t* actor);
 
 extern "C" void A_Scream(mobj_t* actor)
 {
@@ -2839,9 +2836,9 @@ extern "C" void A_CloseShotgun2(player_t* player, pspdef_t* psp)
 }
 
 // killough 2/7/98: Remove limit on icon landings:
-mobj_t** braintargets;
-int numbraintargets_alloc;
-int numbraintargets;
+static mobj_t** braintargets;
+static int numbraintargets_alloc;
+static int numbraintargets;
 
 struct brain_s brain; // killough 3/26/98: global state of boss brain
 
@@ -3911,7 +3908,7 @@ extern "C" void A_ImpXDeath2(mobj_t* actor)
 	}
 }
 
-dboolean P_UpdateChicken(mobj_t* actor, int tics)
+static dboolean P_UpdateChicken(mobj_t* actor, int tics)
 {
 	mobj_t* fog;
 	fixed_t x;
@@ -4670,7 +4667,7 @@ extern "C" void A_WizAtk3(mobj_t* actor)
 	}
 }
 
-void P_DropItem(mobj_t* source, MobjType type, int special, int chance)
+static void P_DropItem(mobj_t* source, MobjType type, int special, int chance)
 {
 	mobj_t* mo;
 
@@ -5028,7 +5025,7 @@ extern "C" void A_UnHideThing(mobj_t* actor)
 	actor->flags2 -= MobjFlag2::DontDraw;
 }
 
-extern "C" void Heretic_A_Scream(mobj_t* actor)
+static void Heretic_A_Scream(mobj_t* actor)
 {
 	switch(actor->type)
 	{
@@ -5266,12 +5263,10 @@ dboolean Raven_P_LookForPlayers(mobj_t* actor, dboolean allaround)
 #include "hexen/a_action.hpp"
 #include "hexen/p_acs.hpp"
 
-extern fixed_t FloatBobOffsets[64];
-
 // Corpse queue for monsters - this should be saved out
 static constexpr int32_t CorpseQueueSize = 64;
-mobj_t* corpseQueue[CorpseQueueSize];
-int corpseQueueSlot;
+static mobj_t* corpseQueue[CorpseQueueSize];
+static int corpseQueueSlot;
 
 // throw another corpse on the queue
 extern "C" void A_QueueCorpse(mobj_t* actor)
@@ -5360,7 +5355,7 @@ void P_InitCreatureCorpseQueue(dboolean corpseScan)
 	}
 }
 
-dboolean P_CheckMeleeRange2(mobj_t* actor)
+static dboolean P_CheckMeleeRange2(mobj_t* actor)
 {
 	mobj_t* mo;
 	fixed_t dist;
@@ -5392,7 +5387,7 @@ dboolean P_CheckMeleeRange2(mobj_t* actor)
 	return (true);
 }
 
-extern "C" void A_SetInvulnerable(mobj_t* actor)
+static void A_SetInvulnerable(mobj_t* actor)
 {
 	actor->flags2 |= MobjFlag2::Invulnerable;
 }
@@ -5422,7 +5417,7 @@ extern "C" void A_UnSetReflective(mobj_t* actor)
 	}
 }
 
-dboolean P_UpdateMorphedMonster(mobj_t* actor, int tics)
+static dboolean P_UpdateMorphedMonster(mobj_t* actor, int tics)
 {
 	mobj_t* fog;
 	fixed_t x;
@@ -5530,7 +5525,7 @@ extern "C" void A_PigPain(mobj_t* actor)
 	}
 }
 
-void FaceMovementDirection(mobj_t* actor)
+static void FaceMovementDirection(mobj_t* actor)
 {
 	switch(static_cast<DirType>(actor->movedir))
 	{
@@ -5595,8 +5590,6 @@ extern "C" void A_MinotaurFade2(mobj_t* actor)
 	actor->flags -= MobjFlag::Shadow;
 	actor->flags -= MobjFlag::AltShadow;
 }
-
-extern "C" void A_MinotaurLook(mobj_t* actor);
 
 // Check the age of the minotaur and stomp it after MAULATORTICS of time
 // have passed. Returns false if killed.
@@ -5779,7 +5772,7 @@ extern "C" void A_MinotaurChase(mobj_t* actor)
 	}
 }
 
-extern "C" void Hexen_A_Scream(mobj_t* actor)
+static void Hexen_A_Scream(mobj_t* actor)
 {
 	SfxId sound;
 
@@ -7083,7 +7076,7 @@ extern "C" void A_WraithFX3(mobj_t* actor)
 	}
 }
 
-extern "C" void A_WraithFX4(mobj_t* actor)
+static void A_WraithFX4(mobj_t* actor)
 {
 	mobj_t* mo;
 	int chance = P_Random(RandomClass::Hexen);
@@ -7172,7 +7165,7 @@ extern "C" void A_DropMace(mobj_t* actor)
 	}
 }
 
-extern "C" void A_FiredSpawnRock(mobj_t* actor)
+static void A_FiredSpawnRock(mobj_t* actor)
 {
 	mobj_t* mo;
 	int x, y, z;
@@ -7614,21 +7607,14 @@ static constexpr angle_t Ball1AngleOffset = 0;
 static constexpr angle_t Ball2AngleOffset = ANGLE_MAX / 3;
 static constexpr angle_t Ball3AngleOffset = (ANGLE_MAX / 3) * 2;
 
-extern "C" void A_SorcBallOrbit(mobj_t* actor);
-extern "C" void A_SorcSpinBalls(mobj_t* actor);
-extern "C" void A_SpeedBalls(mobj_t* actor);
-extern "C" void A_SlowBalls(mobj_t* actor);
-extern "C" void A_StopBalls(mobj_t* actor);
-extern "C" void A_AccelBalls(mobj_t* actor);
-extern "C" void A_DecelBalls(mobj_t* actor);
-extern "C" void A_SorcBossAttack(mobj_t* actor);
-extern "C" void A_SpawnFizzle(mobj_t* actor);
-extern "C" void A_CastSorcererSpell(mobj_t* actor);
-extern "C" void A_SorcUpdateBallAngle(mobj_t* actor);
-extern "C" void A_BounceCheck(mobj_t* actor);
-extern "C" void A_SorcFX1Seek(mobj_t* actor);
-extern "C" void A_SorcOffense1(mobj_t* actor);
-extern "C" void A_SorcOffense2(mobj_t* actor);
+static void A_SlowBalls(mobj_t* actor);
+static void A_StopBalls(mobj_t* actor);
+static void A_AccelBalls(mobj_t* actor);
+static void A_DecelBalls(mobj_t* actor);
+static void A_CastSorcererSpell(mobj_t* actor);
+static void A_SorcUpdateBallAngle(mobj_t* actor);
+static void A_SorcOffense1(mobj_t* actor);
+static void A_SorcOffense2(mobj_t* actor);
 
 extern "C" void A_SorcSpinBalls(mobj_t* actor)
 {
@@ -7797,13 +7783,13 @@ extern "C" void A_SpeedBalls(mobj_t* actor)
 	actor->special_args[2] = SorcBallTerminalSpeed; // target speed
 }
 
-extern "C" void A_SlowBalls(mobj_t* actor)
+static void A_SlowBalls(mobj_t* actor)
 {
 	actor->special_args[3] = std::to_underlying(SorcererBallMode::Decelerate);        // slow mode
 	actor->special_args[2] = SorcBallInitialSpeed; // target speed
 }
 
-extern "C" void A_StopBalls(mobj_t* actor)
+static void A_StopBalls(mobj_t* actor)
 {
 	int chance = P_Random(RandomClass::Hexen);
 	actor->special_args[3] = std::to_underlying(SorcererBallMode::Stopping); // stopping mode
@@ -7824,7 +7810,7 @@ extern "C" void A_StopBalls(mobj_t* actor)
 	}
 }
 
-extern "C" void A_AccelBalls(mobj_t* actor)
+static void A_AccelBalls(mobj_t* actor)
 {
 	mobj_t* sorc = actor->target;
 
@@ -7843,7 +7829,7 @@ extern "C" void A_AccelBalls(mobj_t* actor)
 	}
 }
 
-extern "C" void A_DecelBalls(mobj_t* actor)
+static void A_DecelBalls(mobj_t* actor)
 {
 	mobj_t* sorc = actor->target;
 
@@ -7857,7 +7843,7 @@ extern "C" void A_DecelBalls(mobj_t* actor)
 	}
 }
 
-extern "C" void A_SorcUpdateBallAngle(mobj_t* actor)
+static void A_SorcUpdateBallAngle(mobj_t* actor)
 {
 	if(actor->type == MobjType::HexenSorcball1)
 	{
@@ -7865,7 +7851,7 @@ extern "C" void A_SorcUpdateBallAngle(mobj_t* actor)
 	}
 }
 
-extern "C" void A_CastSorcererSpell(mobj_t* actor)
+static void A_CastSorcererSpell(mobj_t* actor)
 {
 	mobj_t* mo;
 	MobjType spell = actor->type;
@@ -7923,7 +7909,7 @@ extern "C" void A_CastSorcererSpell(mobj_t* actor)
 	}
 }
 
-extern "C" void A_SorcOffense1(mobj_t* actor)
+static void A_SorcOffense1(mobj_t* actor)
 {
 	mobj_t* mo;
 	angle_t ang1, ang2;
@@ -7949,7 +7935,7 @@ extern "C" void A_SorcOffense1(mobj_t* actor)
 	}
 }
 
-extern "C" void A_SorcOffense2(mobj_t* actor)
+static void A_SorcOffense2(mobj_t* actor)
 {
 	angle_t ang1;
 	mobj_t* mo;
@@ -8317,7 +8303,6 @@ nomissile:
 	}
 }
 
-extern "C" void A_FSwordAttack2(mobj_t* actor);
 extern "C" void A_FighterAttack(mobj_t* actor)
 {
 
@@ -8326,7 +8311,6 @@ extern "C" void A_FighterAttack(mobj_t* actor)
 	A_FSwordAttack2(actor);
 }
 
-extern "C" void A_CHolyAttack3(mobj_t* actor);
 extern "C" void A_ClericAttack(mobj_t* actor)
 {
 
@@ -8335,7 +8319,6 @@ extern "C" void A_ClericAttack(mobj_t* actor)
 	A_CHolyAttack3(actor);
 }
 
-extern "C" void A_MStaffAttack2(mobj_t* actor);
 extern "C" void A_MageAttack(mobj_t* actor)
 {
 
@@ -8387,13 +8370,13 @@ static constexpr int32_t KoraxSpiritLifetime = 5 * (TicRate / 5); // 5 seconds: 
 static constexpr fixed_t KoraxCommandHeight = 120 * FRACUNIT;
 static constexpr fixed_t KoraxCommandOffset = 27 * FRACUNIT;
 
-extern "C" void KoraxFire1(mobj_t* actor, MobjType type);
-extern "C" void KoraxFire2(mobj_t* actor, MobjType type);
-extern "C" void KoraxFire3(mobj_t* actor, MobjType type);
-extern "C" void KoraxFire4(mobj_t* actor, MobjType type);
-extern "C" void KoraxFire5(mobj_t* actor, MobjType type);
-extern "C" void KoraxFire6(mobj_t* actor, MobjType type);
-extern "C" void KSpiritInit(mobj_t* spirit, mobj_t* korax);
+static void KoraxFire1(mobj_t* actor, MobjType type);
+static void KoraxFire2(mobj_t* actor, MobjType type);
+static void KoraxFire3(mobj_t* actor, MobjType type);
+static void KoraxFire4(mobj_t* actor, MobjType type);
+static void KoraxFire5(mobj_t* actor, MobjType type);
+static void KoraxFire6(mobj_t* actor, MobjType type);
+static void KSpiritInit(mobj_t* spirit, mobj_t* korax);
 
 static constexpr int32_t KoraxFirstTeleportTid = 248;
 static constexpr int32_t KoraxTeleportTid = 249;
@@ -8496,7 +8479,7 @@ extern "C" void A_KoraxBonePop(mobj_t* actor)
 	P_StartACS(255, 0, args, actor, nullptr, 0); // Death script
 }
 
-extern "C" void KSpiritInit(mobj_t* spirit, mobj_t* korax)
+static void KSpiritInit(mobj_t* spirit, mobj_t* korax)
 {
 	int i;
 	mobj_t *tail, *next;
@@ -8650,7 +8633,7 @@ static constexpr fixed_t KoraxArm6Height = 53 * FRACUNIT;
 //                      5       middle right
 //                      6       lower right
 
-extern "C" void KoraxFire1(mobj_t* actor, MobjType type)
+static void KoraxFire1(mobj_t* actor, MobjType type)
 {
 	angle_t ang;
 	fixed_t x, y, z;
@@ -8662,7 +8645,7 @@ extern "C" void KoraxFire1(mobj_t* actor, MobjType type)
 	P_SpawnKoraxMissile(x, y, z, actor, actor->target, static_cast<MobjType>(type));
 }
 
-extern "C" void KoraxFire2(mobj_t* actor, MobjType type)
+static void KoraxFire2(mobj_t* actor, MobjType type)
 {
 	angle_t ang;
 	fixed_t x, y, z;
@@ -8674,7 +8657,7 @@ extern "C" void KoraxFire2(mobj_t* actor, MobjType type)
 	P_SpawnKoraxMissile(x, y, z, actor, actor->target, static_cast<MobjType>(type));
 }
 
-extern "C" void KoraxFire3(mobj_t* actor, MobjType type)
+static void KoraxFire3(mobj_t* actor, MobjType type)
 {
 	angle_t ang;
 	fixed_t x, y, z;
@@ -8686,7 +8669,7 @@ extern "C" void KoraxFire3(mobj_t* actor, MobjType type)
 	P_SpawnKoraxMissile(x, y, z, actor, actor->target, static_cast<MobjType>(type));
 }
 
-extern "C" void KoraxFire4(mobj_t* actor, MobjType type)
+static void KoraxFire4(mobj_t* actor, MobjType type)
 {
 	angle_t ang;
 	fixed_t x, y, z;
@@ -8698,7 +8681,7 @@ extern "C" void KoraxFire4(mobj_t* actor, MobjType type)
 	P_SpawnKoraxMissile(x, y, z, actor, actor->target, static_cast<MobjType>(type));
 }
 
-extern "C" void KoraxFire5(mobj_t* actor, MobjType type)
+static void KoraxFire5(mobj_t* actor, MobjType type)
 {
 	angle_t ang;
 	fixed_t x, y, z;
@@ -8710,7 +8693,7 @@ extern "C" void KoraxFire5(mobj_t* actor, MobjType type)
 	P_SpawnKoraxMissile(x, y, z, actor, actor->target, static_cast<MobjType>(type));
 }
 
-extern "C" void KoraxFire6(mobj_t* actor, MobjType type)
+static void KoraxFire6(mobj_t* actor, MobjType type)
 {
 	angle_t ang;
 	fixed_t x, y, z;
@@ -8722,7 +8705,7 @@ extern "C" void KoraxFire6(mobj_t* actor, MobjType type)
 	P_SpawnKoraxMissile(x, y, z, actor, actor->target, static_cast<MobjType>(type));
 }
 
-extern "C" void A_KSpiritWeave(mobj_t* actor)
+static void A_KSpiritWeave(mobj_t* actor)
 {
 	fixed_t newX, newY;
 	int weaveXY, weaveZ;
@@ -8745,7 +8728,7 @@ extern "C" void A_KSpiritWeave(mobj_t* actor)
 	actor->special2.i = weaveZ + (weaveXY << 16);
 }
 
-extern "C" void A_KSpiritSeeker(mobj_t* actor, angle_t thresh, angle_t turnMax)
+static void A_KSpiritSeeker(mobj_t* actor, angle_t thresh, angle_t turnMax)
 {
 	int dir;
 	int dist;

@@ -19,6 +19,7 @@
 #include "g_game.hpp"
 #include "am_map.hpp"
 #include "lprintf.hpp"
+#include "r_bsp.hpp"
 
 #include "dsda/stretch.hpp"
 
@@ -31,7 +32,7 @@
 //  and the total size == width*height*depth/8.,
 //
 
-byte* viewimage;
+static byte* viewimage;
 int viewwidth;
 int viewheight;
 
@@ -443,8 +444,6 @@ void R_DrawSpan(draw_span_vars_t* dsvars)
 
 void R_InitBuffersRes()
 {
-	extern byte* solidcol;
-
 	if(solidcol) Z_Free(solidcol);
 	if(tempbuf) Z_Free(tempbuf);
 
@@ -484,9 +483,8 @@ void R_InitBuffer(int width, int height)
 // with a color
 //
 
-void R_FillBackColor()
+static void R_FillBackColor()
 {
-	extern patchnum_t stbarbg;
 	static byte col;
 	static byte col_top;
 	static int prevlump = -1;

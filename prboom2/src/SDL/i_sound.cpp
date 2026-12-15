@@ -57,7 +57,7 @@ static dboolean registered_non_rw = false;
 //  mixing buffer, and the samplerate of the raw data.
 
 // The actual output device.
-int audio_fd;
+static int audio_fd;
 
 typedef struct
 {
@@ -86,10 +86,10 @@ typedef struct
 	dboolean loop;
 } channel_info_t;
 
-channel_info_t channelinfo[MAX_CHANNELS];
+static channel_info_t channelinfo[MAX_CHANNELS];
 
 // Pitch to stepping lookup.
-int steptable[256];
+static int steptable[256];
 
 // Volume lookups.
 //int   vol_lookup[128 * 256];
@@ -99,9 +99,9 @@ static int dumping_sound = 0;
 
 
 // lock for updating any params related to sfx
-SDL_mutex* sfxmutex;
+static SDL_mutex* sfxmutex;
 // lock for updating any params related to music
-SDL_mutex* musmutex;
+static SDL_mutex* musmutex;
 
 static int pitched_sounds;
 int snd_samplerate; // samples per second

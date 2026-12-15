@@ -155,3 +155,5 @@ int R_Project(float objx, float objy, float objz, float* winx, float* winy, floa
 #ifdef __cplusplus
 }
 #endif
+
+extern dboolean setsizeneeded;

@@ -287,9 +287,9 @@ set(COMMON_SRC
     heretic/in_lude.cpp
     heretic/in_lude.hpp
     heretic/level_names.cpp
+    heretic/level_names.hpp
     heretic/mn_menu.cpp
     heretic/mn_menu.hpp
-    heretic/p_action.hpp
     heretic/sb_bar.cpp
     heretic/sb_bar.hpp
     heretic/sounds.cpp

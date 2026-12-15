@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "cpp/EnumArray.hpp"
+#include "p_mobj.hpp"
 
 #include "doomstat.hpp"
 #include "r_main.hpp"
@@ -50,9 +51,6 @@
 #else
 #define CHECK_WEAPON_CODEPOINTER(codepointer, player)
 #endif
-
-extern "C" void P_ForwardThrust(player_t*, angle_t, fixed_t);
-extern "C" void P_Thrust(player_t*, angle_t, fixed_t);
 
 // The following array holds the recoil values         // phares
 
@@ -928,7 +926,7 @@ extern "C" void A_FireBFG(player_t* player, pspdef_t* psp)
 // This code may not be used in other mods without appropriate credit given.
 // Code leeches will be telefragged.
 
-int autoaim = 0; // killough 7/19/98: autoaiming was not in original beta
+static int autoaim = 0; // killough 7/19/98: autoaiming was not in original beta
 extern "C" void A_FireOldBFG(player_t* player, pspdef_t* psp)
 {
 	MobjType type = MobjType::Plasma1;
@@ -1599,8 +1597,6 @@ extern "C" void A_BeakRaise(player_t* player, pspdef_t* psp)
 		static_cast<StateId>(wpnlev1info[std::to_underlying(player->readyweapon)].readystate));
 }
 
-extern MobjType PuffType;
-
 extern "C" void A_BeakAttackPL1(player_t* player, pspdef_t* psp)
 {
 	angle_t angle;
@@ -1773,7 +1769,7 @@ extern "C" void A_FireGoldWandPL2(player_t* player, pspdef_t* psp)
 	S_StartMobjSound(player->mo, SfxId::HereticGldhit);
 }
 
-extern "C" void A_FireMacePL1B(player_t* player, pspdef_t* psp)
+static void A_FireMacePL1B(player_t* player, pspdef_t* psp)
 {
 	mobj_t* pmo;
 	mobj_t* ball;
@@ -2579,8 +2575,6 @@ void P_CloseWeapons()
 
 #include "heretic/sb_bar.hpp"
 
-extern fixed_t FloatBobOffsets[64];
-
 static constinit EnumArray<EnumArray<int, WeaponType, WeaponType::HexenCount>, PClass> WeaponManaUse = {
 	{At(PClass::Fighter), {0, 2, 3, 14}},
 	{At(PClass::Cleric), {0, 1, 4, 18}},
@@ -2687,7 +2681,7 @@ static dboolean P_CheckMana(player_t* player)
 
 #define MAX_ANGADJUST SignedAngle(5 * ANG1)
 
-void AdjustPlayerAngle(mobj_t* pmo)
+static void AdjustPlayerAngle(mobj_t* pmo)
 {
 	angle_t angle;
 	int32_t difference;
@@ -2988,7 +2982,7 @@ extern "C" void A_LightningZap(mobj_t* actor)
 	}
 }
 
-extern "C" void A_MLightningAttack2(mobj_t* actor)
+static void A_MLightningAttack2(mobj_t* actor)
 {
 	mobj_t *fmo, *cmo;
 
@@ -3059,7 +3053,7 @@ extern "C" void A_LightningRemove(mobj_t* actor)
 	}
 }
 
-void MStaffSpawn(mobj_t* pmo, angle_t angle)
+static void MStaffSpawn(mobj_t* pmo, angle_t angle)
 {
 	mobj_t* mo;
 
@@ -3147,7 +3141,7 @@ extern "C" void A_MStaffTrack(mobj_t* actor)
 	P_SeekerMissile(actor, &actor->special1.m, ANG1 * 2, ANG1 * 10, false);
 }
 
-void MStaffSpawn2(mobj_t* actor, angle_t angle)
+static void MStaffSpawn2(mobj_t* actor, angle_t angle)
 {
 	mobj_t* mo;
 

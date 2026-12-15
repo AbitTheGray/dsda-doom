@@ -16,6 +16,7 @@
 #include "lprintf.hpp"
 #include "g_overflow.hpp"
 #include "e6y.hpp" //e6y
+#include "hexen/po_man.hpp"
 
 #include "dsda/map_format.hpp"
 
@@ -28,9 +29,9 @@ This uses specialized forms of the maputils routines for optimized performance
 ==============================================================================
 */
 
-fixed_t sightzstart;           // eye z of looker
-fixed_t topslope, bottomslope; // slopes to top and bottom of target
-int sightcounts[3];
+static fixed_t sightzstart;           // eye z of looker
+static fixed_t topslope, bottomslope; // slopes to top and bottom of target
+static int sightcounts[3];
 
 CrossSubsectorFunc P_CrossSubsector;
 
@@ -42,7 +43,7 @@ CrossSubsectorFunc P_CrossSubsector;
 ==============
 */
 
-dboolean PTR_SightTraverse(intercept_t* in)
+static dboolean PTR_SightTraverse(intercept_t* in)
 {
 	line_t* li;
 	fixed_t slope;
@@ -121,7 +122,7 @@ static dboolean P_SightCheckLine(line_t* ld)
 	return true;
 }
 
-dboolean P_SightBlockLinesIterator(int x, int y)
+static dboolean P_SightBlockLinesIterator(int x, int y)
 {
 	int offset;
 	int* list;
@@ -137,7 +138,6 @@ dboolean P_SightBlockLinesIterator(int x, int y)
 		polyblock_t* polyLink;
 		seg_t** segList;
 		int i;
-		extern polyblock_t** PolyBlockMap;
 
 		polyLink = PolyBlockMap[offset];
 		while(polyLink)
@@ -178,7 +178,7 @@ dboolean P_SightBlockLinesIterator(int x, int y)
 ====================
 */
 
-dboolean P_SightTraverseIntercepts()
+static dboolean P_SightTraverseIntercepts()
 {
 	int count;
 	fixed_t dist;
@@ -230,7 +230,7 @@ dboolean P_SightTraverseIntercepts()
 ==================
 */
 
-dboolean P_SightPathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2)
+static dboolean P_SightPathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2)
 {
 	fixed_t xt1, yt1, xt2, yt2;
 	fixed_t xstep, ystep;
@@ -361,7 +361,7 @@ dboolean P_SightPathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2)
 =====================
 */
 
-dboolean P_CheckSight_12(mobj_t* t1, mobj_t* t2)
+static dboolean P_CheckSight_12(mobj_t* t1, mobj_t* t2)
 {
 	int s1, s2;
 	int pnum, bytenum, bitnum;
@@ -451,7 +451,7 @@ inline static int P_DivlineCrossed(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y
 //
 // killough 4/19/98: made static and cleaned up
 
-dboolean P_CrossSubsector_Poly(int num)
+static dboolean P_CrossSubsector_Poly(int num)
 {
 	if(map_format.zdoom && subsectors[num].poly)
 	{

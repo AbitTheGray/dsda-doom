@@ -44,6 +44,9 @@ typedef struct array_s
 void M_ArrayClear(array_t* data);
 void* M_ArrayGetNewItem(array_t* data, int itemsize);
 
+void M_ForgetCurrentConfig();
+void M_RememberCurrentConfig();
+
 #ifdef __cplusplus
 }
 #endif

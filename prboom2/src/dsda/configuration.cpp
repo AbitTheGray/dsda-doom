@@ -13,6 +13,26 @@
 
 #include "cpp/EnumArray.hpp"
 #include "cpp/Util.hpp"
+#include "dsda.hpp"
+#include "dsda/configuration.hpp"
+#include "dsda/game_controller.hpp"
+#include "dsda/hud_components/free_text.hpp"
+#include "dsda/key_frame.hpp"
+#include "dsda/mapinfo.hpp"
+#include "dsda/mouse.hpp"
+#include "dsda/settings.hpp"
+#include "dsda/sfx.hpp"
+#include "dsda/skill_info.hpp"
+#include "e6y.hpp"
+#include "g_game.hpp"
+#include "i_main.hpp"
+#include "i_sound.hpp"
+#include "i_video.hpp"
+#include "m_menu.hpp"
+#include "p_pspr.hpp"
+#include "r_fps.hpp"
+#include "r_plane.hpp"
+#include "st_lib.hpp"
 
 #include "am_map.hpp"
 #include "d_deh.hpp"
@@ -87,63 +107,6 @@ typedef struct
 #define NOT_STRICT ConfigFlag{}, 0, 0
 #define STRICT_INT(x) ConfigFlag::Feature | ConfigFlag::Strict, x, x
 #define STRICT_RANGE(min, max) ConfigFlag::Feature | ConfigFlag::StrictRange, min, max
-
-extern int dsda_input_profile;
-extern int weapon_preferences[2][std::to_underlying(WeaponType::Count) + 1];
-extern int demo_smoothturns;
-extern int demo_smoothturnsfactor;
-extern int sts_colored_numbers;
-extern int sts_pct_always_gray;
-extern int sts_traditional_keys;
-extern int full_sounds;
-
-extern "C" void I_Init2();
-extern "C" void M_ChangeDemoSmoothTurns();
-extern "C" void M_ChangeSkyMode();
-extern "C" void M_ChangeMessages();
-extern "C" void S_ResetSfxVolume();
-extern "C" void I_ResetMusicVolume();
-extern "C" void M_ChangeAllowFog();
-extern "C" void gld_ResetShadowParameters();
-extern "C" void gld_MultisamplingInit();
-extern "C" void M_ChangeFOV();
-extern "C" void I_InitMouse();
-extern "C" void AccelChanging();
-extern "C" void G_UpdateMouseSensitivity();
-extern "C" void dsda_InitGameController();
-extern "C" void M_ChangeSpeed();
-extern "C" void M_ChangeShorttics();
-extern "C" void I_InitSoundParams();
-extern "C" void S_Init();
-extern "C" void M_ChangeMIDIPlayer();
-extern "C" void HU_InitCrosshair();
-extern "C" void HU_InitThresholds();
-extern "C" void dsda_InitAutoKeyFrames();
-extern "C" void dsda_UpdateStretchParams();
-extern "C" void dsda_InitCommandHistory();
-extern "C" void dsda_InitQuickstartCache();
-extern "C" void dsda_InitParallelSFXFilter();
-extern "C" void M_ChangeMapMultisamling();
-extern "C" void M_ChangeMapTextured();
-extern "C" void AM_InitParams();
-extern "C" void AM_initPlayerTrail();
-extern "C" void gld_ResetAutomapTransparency();
-extern "C" void M_ChangeVideoMode();
-extern "C" void M_ChangeUncappedFrameRate();
-extern "C" void M_ChangeFullScreen();
-extern "C" void R_SetViewSize();
-extern "C" void M_ChangeApplyPalette();
-extern "C" void M_ChangeStretch();
-extern "C" void M_ChangeAspectRatio();
-extern "C" void dsda_RefreshLinearSky();
-extern "C" void deh_changeCompTranslucency();
-extern "C" void dsda_InitGameControllerParameters();
-extern "C" void dsda_InitExHud();
-extern "C" void dsda_UpdateFreeText();
-extern "C" void dsda_ResetAirControl();
-extern "C" void dsda_AlterGameFlags();
-extern "C" void dsda_RefreshPistolStart();
-extern "C" void dsda_RefreshAlwaysPistolStart();
 
 void dsda_TrackConfigFeatures()
 {
@@ -232,7 +195,7 @@ void dsda_UpdateStrictMode()
 	dsda_TrackConfigFeatures();
 }
 
-constinit EnumArray<dsda_config_t, ConfigId> dsda_config = {
+static constinit EnumArray<dsda_config_t, ConfigId> dsda_config = {
 	{At(ConfigId::GameSpeed), {
 		"game_speed", ConfigId::GameSpeed,
 		ConfigType::Int, 3, 10000, {100}, nullptr, STRICT_INT(100), I_Init2
@@ -1634,7 +1597,6 @@ extern "C" const char* dsda_HackStringConfig(ConfigId id, const char* value, dbo
 	return dsda_StringConfig(id);
 }
 
-extern "C" dboolean dsda_StrictMode();
 int dsda_IntConfig(ConfigId id)
 {
 

@@ -141,6 +141,8 @@ int P_RandomHitscanSlope(RandomClass pr_class, fixed_t spread);
 
 int P_SubRandom();
 
+void P_UseHexenRNG();
+
 #ifdef __cplusplus
 }
 #endif

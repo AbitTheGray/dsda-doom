@@ -7,6 +7,7 @@
 #include <string.h>
 #include <ctype.h>
 
+#include "doomdef.hpp"
 #include "info.hpp"
 
 #include "sprite.hpp"
@@ -87,7 +88,6 @@ int dsda_GetOriginalSpriteIndex(const char* key)
 void dsda_InitializeSprites(const char** source, int count)
 {
 	int i;
-	extern int raven;
 
 	num_sprites = count;
 	deh_spritenames_size = num_sprites + 1;

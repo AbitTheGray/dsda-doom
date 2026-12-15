@@ -14,7 +14,7 @@
 
 #include "gameinfo.hpp"
 
-void dsda_ParseGameInfoLine(Scanner& scanner)
+static void dsda_ParseGameInfoLine(Scanner& scanner)
 {
 	if(!scanner.CheckString())
 	{

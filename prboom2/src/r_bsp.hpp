@@ -39,3 +39,6 @@ sector_t* R_FakeFlat(sector_t*, sector_t*, int*, int*, dboolean);
 #ifdef __cplusplus
 }
 #endif
+
+extern sector_t* poly_frontsector;
+extern dboolean poly_add_line;

@@ -2,6 +2,8 @@
 
 // LevelNames from am_map
 
+#include "heretic/level_names.hpp"
+
 const char* LevelNames[] = {
 	// EPISODE 1 - THE CITY OF THE DAMNED
 	"E1M1:  THE DOCKS",

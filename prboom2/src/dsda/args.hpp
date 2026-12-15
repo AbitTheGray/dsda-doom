@@ -172,3 +172,6 @@ void dsda_PrintArgHelp();
 #ifdef __cplusplus
 }
 #endif
+
+extern int dsda_argc;
+extern char** dsda_argv;

@@ -447,7 +447,7 @@ sfxinfo_t doom_S_sfx[] = {
 
 #define DISAMBIGUATED_SFX(id, tag) { "", 0, &doom_S_sfx[std::to_underlying(id)], 0, 0, 0, 0, tag }
 
-sfxinfo_t doom_disambiguated_sfx[] = {
+static sfxinfo_t doom_disambiguated_sfx[] = {
 	DISAMBIGUATED_SFX(SfxId::Pistol, "weapons/pistol"),
 	DISAMBIGUATED_SFX(SfxId::Pistol, "grunt/attack"),
 	DISAMBIGUATED_SFX(SfxId::Pistol, "menu/choose"),

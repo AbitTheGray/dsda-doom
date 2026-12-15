@@ -48,3 +48,5 @@ const byte* dsda_DemoMarkerPosition(byte* buffer, size_t file_size);
 #ifdef __cplusplus
 }
 #endif
+
+extern int demo_tics;

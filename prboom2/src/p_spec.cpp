@@ -103,7 +103,7 @@ short numlinespecials;
 line_t* linespeciallist[MAXLINEANIMS];
 
 //e6y
-void MarkAnimatedTextures()
+static void MarkAnimatedTextures()
 {
 	anim_t* anim;
 
@@ -2950,8 +2950,8 @@ extern "C" dboolean P_MobjInZDoomSector(mobj_t* mobj)
 
 static dboolean levelTimer;
 static int levelTimeCount;
-dboolean levelFragLimit; // Ty 03/18/98 Added -frags support
-int levelFragLimitCount; // Ty 03/18/98 Added -frags support
+static dboolean levelFragLimit; // Ty 03/18/98 Added -frags support
+static int levelFragLimitCount; // Ty 03/18/98 Added -frags support
 
 void P_UpdateSpecials()
 {
@@ -3136,7 +3136,7 @@ extern "C" void P_SpawnCompatibleSectorSpecial(sector_t* sector, int i)
 	}
 }
 
-void P_SpawnZDoomLights(sector_t* sector)
+static void P_SpawnZDoomLights(sector_t* sector)
 {
 	switch(static_cast<ZDoomSectorSpecial>(sector->special))
 	{
@@ -3184,7 +3184,7 @@ void P_SpawnZDoomLights(sector_t* sector)
 	}
 }
 
-void P_SetupSectorDamage(sector_t* sector, short amount,
+static void P_SetupSectorDamage(sector_t* sector, short amount,
 	byte interval, byte leakrate, const SectorFlag flags)
 {
 	// Only set if damage is not yet initialized.
@@ -4242,7 +4242,7 @@ static void Add_Pusher(PusherType type, int x_mag, int y_mag, mobj_t* source, in
 //
 // killough 10/98: allow to affect things besides players
 
-pusher_t* tmpusher; // pusher structure for blockmap searches
+static pusher_t* tmpusher; // pusher structure for blockmap searches
 
 static dboolean PIT_PushThing(mobj_t* thing)
 {
@@ -4577,7 +4577,7 @@ enum struct AmbientCmd : int32_t
 int* LevelAmbientSfx[MaxAmbientSfx];
 int* AmbSfxPtr;
 int AmbSfxPtrIndex;
-int AmbSfxCount;
+static int AmbSfxCount;
 int AmbSfxTics;
 int AmbSfxVolume;
 
@@ -4585,17 +4585,17 @@ int AmbSndSeqInit[] = {
 	// Startup
 	std::to_underlying(AmbientCmd::End)
 };
-int AmbSndSeq1[] = {
+static int AmbSndSeq1[] = {
 	// Scream
 	std::to_underlying(AmbientCmd::Play), std::to_underlying(SfxId::HereticAmb1),
 	std::to_underlying(AmbientCmd::End)
 };
-int AmbSndSeq2[] = {
+static int AmbSndSeq2[] = {
 	// Squish
 	std::to_underlying(AmbientCmd::Play), std::to_underlying(SfxId::HereticAmb2),
 	std::to_underlying(AmbientCmd::End)
 };
-int AmbSndSeq3[] = {
+static int AmbSndSeq3[] = {
 	// Drops
 	std::to_underlying(AmbientCmd::Play), std::to_underlying(SfxId::HereticAmb3),
 	std::to_underlying(AmbientCmd::Delay), 16,
@@ -4617,7 +4617,7 @@ int AmbSndSeq3[] = {
 	std::to_underlying(AmbientCmd::DelayRand), 31,
 	std::to_underlying(AmbientCmd::End)
 };
-int AmbSndSeq4[] = {
+static int AmbSndSeq4[] = {
 	// SlowFootSteps
 	std::to_underlying(AmbientCmd::Play), std::to_underlying(SfxId::HereticAmb4),
 	std::to_underlying(AmbientCmd::Delay), 15,
@@ -4636,7 +4636,7 @@ int AmbSndSeq4[] = {
 	std::to_underlying(AmbientCmd::PlayRelVol), std::to_underlying(SfxId::HereticAmb11), -3,
 	std::to_underlying(AmbientCmd::End)
 };
-int AmbSndSeq5[] = {
+static int AmbSndSeq5[] = {
 	// Heartbeat
 	std::to_underlying(AmbientCmd::Play), std::to_underlying(SfxId::HereticAmb5),
 	std::to_underlying(AmbientCmd::Delay), TicRate,
@@ -4647,7 +4647,7 @@ int AmbSndSeq5[] = {
 	std::to_underlying(AmbientCmd::Play), std::to_underlying(SfxId::HereticAmb5),
 	std::to_underlying(AmbientCmd::End)
 };
-int AmbSndSeq6[] = {
+static int AmbSndSeq6[] = {
 	// Bells
 	std::to_underlying(AmbientCmd::Play), std::to_underlying(SfxId::HereticAmb6),
 	std::to_underlying(AmbientCmd::Delay), 17,
@@ -4658,17 +4658,17 @@ int AmbSndSeq6[] = {
 	std::to_underlying(AmbientCmd::PlayRelVol), std::to_underlying(SfxId::HereticAmb6), -8,
 	std::to_underlying(AmbientCmd::End)
 };
-int AmbSndSeq7[] = {
+static int AmbSndSeq7[] = {
 	// Growl
 	std::to_underlying(AmbientCmd::Play), std::to_underlying(SfxId::HereticBstsit),
 	std::to_underlying(AmbientCmd::End)
 };
-int AmbSndSeq8[] = {
+static int AmbSndSeq8[] = {
 	// Magic
 	std::to_underlying(AmbientCmd::Play), std::to_underlying(SfxId::HereticAmb8),
 	std::to_underlying(AmbientCmd::End)
 };
-int AmbSndSeq9[] = {
+static int AmbSndSeq9[] = {
 	// Laughter
 	std::to_underlying(AmbientCmd::Play), std::to_underlying(SfxId::HereticAmb9),
 	std::to_underlying(AmbientCmd::Delay), 16,
@@ -4683,7 +4683,7 @@ int AmbSndSeq9[] = {
 	std::to_underlying(AmbientCmd::PlayRelVol), std::to_underlying(SfxId::HereticAmb10), -4,
 	std::to_underlying(AmbientCmd::End)
 };
-int AmbSndSeq10[] = {
+static int AmbSndSeq10[] = {
 	// FastFootsteps
 	std::to_underlying(AmbientCmd::Play), std::to_underlying(SfxId::HereticAmb4),
 	std::to_underlying(AmbientCmd::Delay), 8,
@@ -4703,7 +4703,7 @@ int AmbSndSeq10[] = {
 	std::to_underlying(AmbientCmd::End)
 };
 
-int* AmbientSfx[] = {
+static int* AmbientSfx[] = {
 	AmbSndSeq1, // Scream
 	AmbSndSeq2, // Squish
 	AmbSndSeq3, // Drops
@@ -5268,7 +5268,7 @@ line_t* P_FindLine(int lineTag, int* searchPosition)
 	return nullptr;
 }
 
-dboolean EV_SectorSoundChange(byte* args)
+static dboolean EV_SectorSoundChange(byte* args)
 {
 	const int* id_p;
 	dboolean rtn;
@@ -5309,7 +5309,7 @@ static dboolean CheckedLockedDoor(mobj_t* mo, byte lock)
 	return true;
 }
 
-dboolean EV_LineSearchForPuzzleItem(line_t* line, byte* args, mobj_t* mo)
+static dboolean EV_LineSearchForPuzzleItem(line_t* line, byte* args, mobj_t* mo)
 {
 	player_t* player;
 	int i;
@@ -5699,7 +5699,6 @@ static angle_t P_ArgToAngle(angle_t arg)
 	return arg * (ANG180 / 128);
 }
 
-extern "C" void P_NoiseAlert(mobj_t* target, mobj_t* emitter);
 extern "C" dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* line, int side, mobj_t* mo)
 {
 	dboolean buttonSuccess = false;

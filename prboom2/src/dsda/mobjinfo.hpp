@@ -30,3 +30,5 @@ void dsda_AppendZDoomMobjInfo();
 #ifdef __cplusplus
 }
 #endif
+
+extern byte* edited_mobjinfo_bits;

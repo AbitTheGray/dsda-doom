@@ -7,6 +7,7 @@
 #pragma once
 
 #include "doomtype.hpp"
+#include "p_mobj.hpp"
 
 #ifdef __cplusplus
 extern "C"
@@ -99,6 +100,8 @@ void P_ArchiveSounds();
 void P_UnArchiveSounds();
 void P_ArchiveMisc();
 void P_UnArchiveMisc();
+
+int P_GetMobj(mobj_t* mi, size_t s);
 
 #ifdef __cplusplus
 }

@@ -59,7 +59,7 @@ static GLTexture** gld_GLIndexedStaticPatchTextures = nullptr;
 /* [XA] Colormap textures, for indexed lightmode */
 static GLTexture** gld_GLColormapTextures = nullptr;
 static GLTexture** gld_GLFullbrightColormapTextures = nullptr; // yeah, a "fullbright colormap" is really just a palette, but it matches the name elsewhere...
-int gld_numGLColormaps = -1;
+static int gld_numGLColormaps = -1;
 int gld_paletteIndex = 0;
 /* [XA] Sky textures for indexed lightmode -- name is sort
 of a misnomer since the textures themselves aren't indexed,
@@ -83,7 +83,7 @@ int gld_GetTexDimension(int value)
 
 // e6y
 // Creates TIntDynArray
-void* NewIntDynArray(int dimCount, int* dims)
+static void* NewIntDynArray(int dimCount, int* dims)
 {
 	int i, dim;
 	int tableOffset;
@@ -365,7 +365,7 @@ static void gld_AddPatchToTexture_UnTranslated(GLTexture* gltexture, unsigned ch
 	}
 }
 
-void gld_AddPatchToTexture(GLTexture* gltexture, unsigned char* buffer, const rpatch_t* patch, int originx, int originy, ColorRange cm)
+static void gld_AddPatchToTexture(GLTexture* gltexture, unsigned char* buffer, const rpatch_t* patch, int originx, int originy, ColorRange cm)
 {
 	int x, y, j;
 	int xs, xe;
@@ -816,7 +816,7 @@ void gld_SetTexFilters(GLTexture* gltexture)
 		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, aniso_filter);
 }
 
-void gld_SetTexClamp(GLTexture* gltexture, GLTextureFlag flags)
+static void gld_SetTexClamp(GLTexture* gltexture, GLTextureFlag flags)
 {
 	//if ((gltexture->flags & GLTEXTURE_CLAMPXY) != (flags & GLTEXTURE_CLAMPXY))
 	/* sp1n0za 05/2010: simplify */
@@ -1429,7 +1429,6 @@ static void CalcHitsCount(const byte* hitlist, int size, int* hit, int* hitcount
 	}
 }
 
-extern "C" int GetPairForSwitchTexture(side_t* side);
 void gld_Precache()
 {
 	int i;

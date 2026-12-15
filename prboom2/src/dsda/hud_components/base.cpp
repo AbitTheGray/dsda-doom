@@ -8,11 +8,12 @@
 #include <math.h>
 
 #include "base.hpp"
+#include "dsda/exhud.hpp"
+#include "st_lib.hpp"
 
 static char digit_lump[9];
 static const char* digit_lump_format;
 
-extern "C" int dsda_ExHudVerticalOffset();
 int dsda_HudComponentY(int y_offset, PatchTranslation vpt, double ratio)
 {
 
@@ -95,7 +96,6 @@ int dsda_HexenArmor(player_t* player)
 
 static void dsda_DrawBigDigit(int x, int y, ColorRange cm, PatchTranslation vpt, int digit)
 {
-	extern int sts_colored_numbers;
 	if(digit > 9 || digit < 0)
 		return;
 

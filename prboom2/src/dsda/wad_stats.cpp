@@ -6,6 +6,7 @@
 #include <stdio.h>
 
 #include "doomstat.hpp"
+#include "dsda/wad_stats.hpp"
 #include "lprintf.hpp"
 #include "m_file.hpp"
 #include "w_wad.hpp"

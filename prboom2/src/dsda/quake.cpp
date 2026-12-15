@@ -9,11 +9,11 @@
 #include "p_inter.hpp"
 #include "p_spec.hpp"
 #include "p_tick.hpp"
+#include "hexen/a_action.hpp"
 
 #include "dsda/global.hpp"
 
-// TODO: move here
-extern int localQuakeHappening[MaxMaxPlayers];
+// TODO: move localQuakeHappening (hexen/a_action.cpp) here
 
 // The unit of quake distance is 64 (2^6)
 #define DISTBITS 6

@@ -48,7 +48,7 @@
 #define MAXBOB  0x100000
 
 dboolean onground; // whether player is on ground or in air
-int offgroundtics; // how many tics player has been in air
+static int offgroundtics; // how many tics player has been in air
 #define AIRBOBFADETICS 4 // num tics to scale bobbing to 0 in midair
 
 // heretic
@@ -308,7 +308,7 @@ void P_CalcHeight(player_t* player)
 //
 // killough 10/98: simplified
 
-void P_HandleExCmdLook(player_t* player)
+static void P_HandleExCmdLook(player_t* player)
 {
 	int look;
 
@@ -596,8 +596,6 @@ void P_PlayerEndFlight(player_t* player)
 //
 // P_PlayerThink
 //
-
-extern "C" void P_MorphPlayerThink(player_t* player);
 
 void P_PlayerThink(player_t* player)
 {
@@ -1117,8 +1115,6 @@ void P_PlayerThink(player_t* player)
 
 #include "p_tick.hpp"
 
-extern "C" void P_PlayerNextArtifact(player_t* player);
-
 int P_GetPlayerNum(player_t* player)
 {
 	int i;
@@ -1204,7 +1200,7 @@ dboolean P_UndoPlayerChicken(player_t* player)
 	return (true);
 }
 
-void P_ArtiTele(player_t* player)
+static void P_ArtiTele(player_t* player)
 {
 	int i;
 	int selections;
@@ -1649,7 +1645,7 @@ void ResetBlasted(mobj_t* mo)
 	}
 }
 
-void P_BlastMobj(mobj_t* source, mobj_t* victim, fixed_t strength)
+static void P_BlastMobj(mobj_t* source, mobj_t* victim, fixed_t strength)
 {
 	angle_t angle, ang;
 	mobj_t* mo;
@@ -1736,7 +1732,7 @@ void P_BlastMobj(mobj_t* source, mobj_t* victim, fixed_t strength)
 }
 
 // Blast all mobj things away
-void P_BlastRadius(player_t* player)
+static void P_BlastRadius(player_t* player)
 {
 	mobj_t* mo;
 	mobj_t* pmo = player->mo;
@@ -1931,7 +1927,7 @@ dboolean P_UndoPlayerMorph(player_t* player)
 	return (true);
 }
 
-void P_ArtiTeleportOther(player_t* player)
+static void P_ArtiTeleportOther(player_t* player)
 {
 	mobj_t* mo;
 
@@ -1943,7 +1939,7 @@ void P_ArtiTeleportOther(player_t* player)
 }
 
 
-void P_TeleportToPlayerStarts(mobj_t* victim)
+static void P_TeleportToPlayerStarts(mobj_t* victim)
 {
 	int i, selections = 0;
 	fixed_t destX, destY;
@@ -1962,7 +1958,7 @@ void P_TeleportToPlayerStarts(mobj_t* victim)
 	P_Teleport(victim, destX, destY, destAngle, true);
 }
 
-void P_TeleportToDeathmatchStarts(mobj_t* victim)
+static void P_TeleportToDeathmatchStarts(mobj_t* victim)
 {
 	int i, selections;
 	fixed_t destX, destY;
@@ -2010,7 +2006,7 @@ void P_TeleportOther(mobj_t* victim)
 #define HEAL_RADIUS_DIST	255*FRACUNIT
 
 // Do class specific effect for everyone in radius
-dboolean P_HealRadius(player_t* player)
+static dboolean P_HealRadius(player_t* player)
 {
 	mobj_t* mo;
 	mobj_t* pmo = player->mo;

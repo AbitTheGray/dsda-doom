@@ -27,7 +27,7 @@ int gld_ProgressStart()
 	return false;
 }
 
-int gld_ProgressRestoreScreen()
+static int gld_ProgressRestoreScreen()
 {
 	int total_w, total_h;
 	float fU1, fU2, fV1, fV2;

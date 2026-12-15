@@ -73,3 +73,5 @@ void dsda_LiftInputRestrictions();
 #ifdef __cplusplus
 }
 #endif
+
+extern int dsda_reveal_map;

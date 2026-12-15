@@ -4,6 +4,7 @@
 #include "config.h"
 #endif
 
+#include "MUSIC/madplayer.hpp"
 #include "musicplayer.hpp"
 
 #ifndef HAVE_LIBMAD

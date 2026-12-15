@@ -4,6 +4,7 @@
 //	DSDA Secret Message HUD Component
 
 #include "base.hpp"
+#include "hu_stuff.hpp"
 
 #include "secret_message.hpp"
 
@@ -15,7 +16,6 @@ typedef struct
 
 static local_component_t* local;
 
-extern "C" char* HU_SecretMessage();
 static void dsda_UpdateComponentText(char* str, size_t max_size)
 {
 

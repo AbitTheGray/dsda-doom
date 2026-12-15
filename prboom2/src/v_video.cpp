@@ -14,6 +14,7 @@
 #include <utility>
 
 #include <assert.h>
+#include "r_things.hpp"
 #include "SDL.h"
 
 #include "doomdef.hpp"
@@ -75,8 +76,8 @@ ColorRange V_BloodColor(int blood)
 // so it can be considered GPL as used here, rather than BSD. But,
 // I don't care either way. It is effectively dual-licensed I suppose.
 
-unsigned int Col2RGB8[65][256];
-byte RGB32k[32][32][32];
+static unsigned int Col2RGB8[65][256];
+static byte RGB32k[32][32][32];
 
 #define MAKECOLOR(a) (((a)<<3)|((a)>>2))
 
@@ -633,8 +634,6 @@ static void V_DrawMemPatch(int x, int y, int scrn, const rpatch_t* patch,
 static void FUNC_V_DrawShaded(int scrn, int x, int y, int width, int height, int shade)
 {
 	const lighttable_t* darkcolormap;
-	extern dboolean LevelUseFullBright;
-	extern const byte* colormap_lump;
 	byte* dest;
 	int ix, iy;
 
@@ -1096,11 +1095,6 @@ static void WRAP_V_DrawLine(fline_t* fl, int color)
 	}
 }
 
-extern SDL_Surface* screen;
-#define RGB2COLOR(r, g, b)\
-  ((r >> screen->format->Rloss) << screen->format->Rshift) |\
-  ((g >> screen->format->Gloss) << screen->format->Gshift) |\
-  ((b >> screen->format->Bloss) << screen->format->Bshift)
 // Given 65536, we need 2048; 65536 / 2048 == 32 == 2^5
 // Why 2048? ANG90 == 0x40000000 which >> 19 == 0x800 == 2048.
 // The trigonometric correction is based on an angle from 0 to 90.

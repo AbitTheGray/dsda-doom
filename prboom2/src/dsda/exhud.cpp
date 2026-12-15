@@ -9,6 +9,8 @@
 #include <stdio.h>
 
 #include "cpp/EnumArray.hpp"
+#include "dsda/exhud.hpp"
+#include "dsda/stretch.hpp"
 
 #include "am_map.hpp"
 #include "doomstat.hpp"
@@ -84,7 +86,7 @@ enum struct ExHudComponentId : int32_t
 	ComponentCount,
 };
 
-exhud_component_t components_template[std::to_underlying(ExHudComponentId::ComponentCount)] = {
+static exhud_component_t components_template[std::to_underlying(ExHudComponentId::ComponentCount)] = {
 	[std::to_underlying(ExHudComponentId::AmmoText)] = {
 		dsda_InitAmmoTextHC,
 		dsda_UpdateAmmoTextHC,
@@ -363,7 +365,7 @@ static constinit EnumArray<dsda_hud_container_t, HudVariant, HudVariant::Null> c
 static dsda_hud_container_t* container;
 static exhud_component_t* components;
 
-int dsda_show_render_stats;
+static int dsda_show_render_stats;
 
 extern "C" int dsda_ExHudVerticalOffset()
 {
@@ -616,8 +618,6 @@ static void dsda_UpdateActiveHUD()
 		dsda_ResetActiveHUD();
 }
 
-extern "C" void dsda_ResetExTextOffsets();
-extern "C" void dsda_UpdateExTextOffset(PatchTranslation flags, int offset);
 static void dsda_ResetOffsets()
 {
 

@@ -7,6 +7,11 @@
 // declared in v_video.hpp; the fixed underlying type makes this enough
 enum struct ColorRange : int32_t;
 
+extern dboolean mn_SuicideConsole;
+extern menuitem_t InfoMenu4[];
+extern menu_t InfoDef1;
+extern menu_t InfoDef4;
+
 #ifdef __cplusplus
 extern "C"
 {

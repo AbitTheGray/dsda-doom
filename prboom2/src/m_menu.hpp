@@ -19,6 +19,9 @@ enum struct ColorRange : int32_t;
 // declared in doomdef.hpp; the fixed underlying type makes this enough
 enum struct KeyCode : int32_t;
 
+// declared in doomstat.hpp; the fixed underlying type makes this enough
+enum struct MenuActive : int32_t;
+
 #include "d_event.hpp"
 #include "dsda/configuration.hpp"
 
@@ -257,6 +260,35 @@ extern dboolean delete_verify;
 
 dboolean M_ConsoleOpen();
 
+void M_AutoSave();
+void M_QuitDOOM(int choice);
+void M_ChangeDemoSmoothTurns();
+void M_ChangeVideoMode();
+void M_ChangeFullScreen();
+void M_ChangeMenu(menu_t* menudef, MenuActive mnact);
+void M_NewGame(int choice);
+void M_Options(int choice);
+void M_LoadGame(int choice);
+void M_SaveGame(int choice);
+
 #ifdef __cplusplus
 }
 #endif
+
+extern int saveStringEnter;
+extern int saveSlot;
+extern dboolean inhelpscreens;
+extern dboolean BorderNeedRefresh;
+extern char savegamestrings[10][SAVESTRINGSIZE];
+extern short itemOn;
+extern menu_t* currentMenu;
+extern menu_t MainDef;
+extern menu_t EpiDef;
+extern const char* saves_pages[];
+extern menu_t LoadDef;
+extern menu_t SaveDef;
+extern menu_t OptionsDef;
+extern menuitem_t SoundMenu[];
+extern menu_t SoundDef;
+extern menu_t ExtHelpDef;
+extern menu_t SkillDef;

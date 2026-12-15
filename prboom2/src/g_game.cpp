@@ -62,6 +62,9 @@
 #include "smooth.hpp"
 #include "r_fps.hpp"
 #include "e6y.hpp"//e6y
+#include "p_enemy.hpp"
+#include "heretic/mn_menu.hpp"
+#include "p_pspr.hpp"
 
 #include "dsda.hpp"
 #include "cpp/Util.hpp"
@@ -145,7 +148,7 @@ static dboolean load_via_cmd = false;
 dboolean timingdemo; // if true, exit with report on completion
 dboolean fastdemo;   // if true, run at full speed -- killough
 dboolean nodrawers;  // for comparative timing purposes
-int starttime;       // for comparative timing purposes
+static int starttime;       // for comparative timing purposes
 dboolean deathmatch; // only if started as net death
 dboolean netgame;    // only true if packets are broadcast
 dboolean playeringame[MaxMaxPlayers];
@@ -183,10 +186,10 @@ int shorttics;
 #define SLOWTURNTICS  6
 #define QUICKREVERSE (short)32768 // 180 degree reverse                    // phares
 
-fixed_t forwardmove[2] = {0x19, 0x32};
-fixed_t sidemove[2] = {0x18, 0x28};
-fixed_t angleturn[3] = {640, 1280, 320}; // + slow turn
-fixed_t flyspeed[2] = {1 * 256, 3 * 256};
+static fixed_t forwardmove[2] = {0x19, 0x32};
+static fixed_t sidemove[2] = {0x18, 0x28};
+static fixed_t angleturn[3] = {640, 1280, 320}; // + slow turn
+static fixed_t flyspeed[2] = {1 * 256, 3 * 256};
 
 static int turnheld; // for accelerative turning
 
@@ -251,8 +254,8 @@ char savedescription[SAVEDESCLEN]; // Description to save in savegame if gameact
 #include "p_user.hpp"
 #include "heretic/def.hpp"
 
-int inventoryTics;
-int lookheld;
+static int inventoryTics;
+static int lookheld;
 
 static dboolean InventoryMoveLeft();
 static dboolean InventoryMoveRight();
@@ -270,7 +273,7 @@ int RebornPosition;
 
 leave_data_t leave_data;
 
-extern "C" void G_DoTeleportNewMap();
+static void G_DoTeleportNewMap();
 static void Hexen_G_DoReborn(int playernum);
 // end hexen
 
@@ -461,7 +464,7 @@ extern "C" void G_UpdateMouseSensitivity()
 	mouse_strafe_divisor = dsda_IntConfig(ConfigId::MovementMousestrafedivisor);
 }
 
-void G_ResetMotion()
+static void G_ResetMotion()
 {
 	mousex = mousey = 0;
 	left_analog_x = left_analog_y = 0;
@@ -639,8 +642,6 @@ void G_BuildTiccmd(ticcmd_t* cmd)
 
 		if(hexen)
 		{
-			extern int mn_SuicideConsole;
-
 			if(dsda_InputActive(InputId::Jump))
 			{
 				cmd->arti |= std::to_underlying(ArtiCommandFlag::Jump);
@@ -825,7 +826,6 @@ void G_BuildTiccmd(ticcmd_t* cmd)
 	}
 
 	{
-		extern dboolean boom_weapon_state_injection;
 		static dboolean done_autoswitch = false;
 
 		if(!players[consoleplayer].attackdown)
@@ -1190,7 +1190,6 @@ static void G_ResetInventory(player_t* p)
 // G_DoLoadLevel
 //
 
-extern "C" void D_MustFillBackScreen();
 static void G_DoLoadLevel()
 {
 	int i;
@@ -1928,7 +1927,6 @@ void G_PlayerReborn(int player)
 // because something is occupying it
 //
 
-extern "C" void A_AddPlayerCorpse(mobj_t* actor);
 static dboolean G_CheckSpot(int playernum, mapthing_t* mthing)
 {
 	fixed_t x, y;
@@ -2294,8 +2292,6 @@ void G_DoWorldDone()
 	dsda_EvaluateSkipModeDoWorldDone();
 }
 
-extern dboolean setsizeneeded;
-
 //CPhipps - savename variable redundant
 
 /* killough 12/98:
@@ -2415,7 +2411,7 @@ const char* hexen_skill_mage[5] = {"APPRENTICE", "ENCHANTER", "SORCERER", "WARLO
 //
 //==========================================================================
 
-void RecalculateDrawnSubsectors()
+static void RecalculateDrawnSubsectors()
 {
 	int i, j;
 
@@ -2435,7 +2431,6 @@ void RecalculateDrawnSubsectors()
 	gld_ResetTexturedAutomap();
 }
 
-extern int BorderNeedRefresh;
 extern "C" void G_AfterLoad()
 {
 
@@ -2989,8 +2984,6 @@ int G_ValidateMapName(const char* mapname, int* pEpi, int* pMap)
 // consoleplayer, displayplayer, playeringame[] should be set.
 //
 
-extern int EpiCustom;
-
 void G_InitNew(int skill, int episode, int map, dboolean prepare)
 {
 	int i;
@@ -3079,8 +3072,6 @@ void G_InitNew(int skill, int episode, int map, dboolean prepare)
 	}
 
 	{
-		extern int dsda_startmap;
-
 		dsda_startmap = map;
 	}
 
@@ -4385,7 +4376,7 @@ void G_Completed(int map, int position, int flags, angle_t angle)
 	dsda_UpdateLeaveData(map, position, flags, angle);
 }
 
-extern "C" void G_DoTeleportNewMap()
+static void G_DoTeleportNewMap()
 {
 	SV_MapTeleport(leave_data.map, leave_data.position);
 	gamestate = GameState::Level;

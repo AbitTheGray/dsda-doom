@@ -165,6 +165,11 @@ void gld_ClearNiceThings();
 
 extern int gl_render_fov;
 
+void gld_ResetAutomapTransparency();
+
 #ifdef __cplusplus
 }
 #endif
+
+extern const int gl_colorbuffer_bits;
+extern const int gl_depthbuffer_bits;

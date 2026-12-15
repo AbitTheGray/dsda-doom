@@ -20,9 +20,6 @@
 
 #include "info.hpp"
 
-extern "C" void A_BetaSkullAttack(mobj_t* actor); // killough 10/98: beta lost souls attacked different
-extern "C" void A_Stop(mobj_t* actor);
-
 // ********************************************************************
 // Sprite names
 // ********************************************************************

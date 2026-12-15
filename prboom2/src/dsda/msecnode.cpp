@@ -7,15 +7,10 @@
 #include "p_saveg.hpp"
 #include "lprintf.hpp"
 #include "p_tick.hpp"
+#include "p_map.hpp"
+#include "r_state.hpp"
 
 #include "msecnode.hpp"
-
-extern sector_t* sectors;
-extern int numsectors;
-
-extern "C" msecnode_t* P_GetSecnode();
-extern "C" msecnode_t* P_DelSecnode(msecnode_t* node);
-extern "C" int P_GetMobj(mobj_t* mi, size_t s);
 
 static dboolean dsda_IsMSecNodeMobj(thinker_t* thinker)
 {

@@ -35,8 +35,8 @@ dboolean gl_ext_arb_vertex_buffer_object = false;
 dboolean gl_arb_pixel_buffer_object = false;
 dboolean gl_arb_shader_objects = false;
 
-int active_texture_enabled[32];
-int clieant_active_texture_enabled[32];
+static int active_texture_enabled[32];
+static int clieant_active_texture_enabled[32];
 
 /* EXT_framebuffer_object */
 PFNGLBINDFRAMEBUFFEREXTPROC GLEXT_glBindFramebufferEXT = nullptr;
@@ -98,10 +98,10 @@ PFNGLGETUNIFORMLOCATIONARBPROC GLEXT_glGetUniformLocationARB = nullptr;
 PFNGLGETACTIVEUNIFORMARBPROC GLEXT_glGetActiveUniformARB = nullptr;
 PFNGLGETUNIFORMFVARBPROC GLEXT_glGetUniformfvARB = nullptr;
 
-int gl_major_version;
-int gl_minor_version;
+static int gl_major_version;
+static int gl_minor_version;
 
-void gld_InitOpenGLVersion()
+static void gld_InitOpenGLVersion()
 {
 	sscanf((const char*)glGetString(GL_VERSION), "%d.%d", &gl_major_version, &gl_minor_version);
 }

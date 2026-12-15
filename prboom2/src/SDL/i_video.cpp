@@ -27,6 +27,7 @@
 #include <unistd.h>
 #endif
 
+#include "m_menu.hpp"
 #include "SDL.h"
 //e6y
 #ifdef _WIN32
@@ -88,20 +89,16 @@ static dboolean MouseIsInWindow();
 static dboolean MouseShouldBeGrabbed();
 static void UpdateFocus();
 
-extern const int gl_colorbuffer_bits;
-extern const int gl_depthbuffer_bits;
-
-extern "C" void M_QuitDOOM(int choice);
 int desired_fullscreen;
 int exclusive_fullscreen;
-SDL_Surface* screen;
+static SDL_Surface* screen;
 static SDL_Surface* buffer;
 SDL_Window* sdl_window;
 SDL_Renderer* sdl_renderer;
-SDL_Texture* sdl_texture;
+static SDL_Texture* sdl_texture;
 static SDL_GLContext sdl_glcontext;
-unsigned int windowid = 0;
-SDL_Rect src_rect = {0, 0, 0, 0};      // Drawn pixels, independent of window size
+static unsigned int windowid = 0;
+static SDL_Rect src_rect = {0, 0, 0, 0};      // Drawn pixels, independent of window size
 SDL_Rect window_rect = {0, 0, 0, 0};   // Physical window
 SDL_Rect renderer_rect = {0, 0, 0, 0}; // The window, but with HiDPI accounted
 SDL_Rect viewport_rect = {0, 0, 0, 0}; // The renderer, but without the black bars
@@ -118,7 +115,7 @@ SDL_Renderer* I_GetSDLRenderer()
 
 ////////////////////////////////////////////////////////////////////////////
 // Input code
-int leds_always_off = 0; // Expected by m_misc, not relevant
+static int leds_always_off = 0; // Expected by m_misc, not relevant
 
 // Mouse handling
 static dboolean mouse_enabled; // usemouse, but can be overriden by -nomouse
@@ -274,7 +271,7 @@ dboolean I_WindowFocused()
 
 /* cph - pulled out common button code logic */
 //e6y static
-int I_SDLtoDoomMouseState(Uint32 buttonstate)
+static int I_SDLtoDoomMouseState(Uint32 buttonstate)
 {
 	return 0
 		| (buttonstate & SDL_BUTTON(1) ? 1 : 0)
@@ -707,7 +704,7 @@ void I_PreInitGraphics()
 }
 
 // e6y: resolution limitation is removed
-void I_InitBuffersRes()
+static void I_InitBuffersRes()
 {
 	R_InitMeltRes();
 	R_InitSpritesRes();
@@ -724,7 +721,7 @@ const char* screen_resolutions_list[MAX_RESOLUTIONS_COUNT] = {nullptr};
 // Get current resolution from the config variable (WIDTHxHEIGHT format)
 // 640x480 if screen_resolution variable has wrong data
 //
-void I_GetScreenResolution()
+static void I_GetScreenResolution()
 {
 	int width, height;
 	const char* screen_resolution;
@@ -819,7 +816,6 @@ static void I_AppendCustomResolution(int* current_resolution_index, int* list_si
 // Get all the supported screen resolutions
 // and fill the list with them
 //
-extern "C" const char* dsda_HackStringConfig(ConfigId id, const char* value, dboolean persist);
 static void I_FillScreenResolutionsList()
 {
 	int display_index = 0;
@@ -910,7 +906,7 @@ static void I_FillScreenResolutionsList()
 
 // e6y
 // It is a simple test of CPU cache misses.
-unsigned int I_TestCPUCacheMisses(int width, int height, unsigned int mintime)
+static unsigned int I_TestCPUCacheMisses(int width, int height, unsigned int mintime)
 {
 	int i, k;
 	char *s, *d, *ps, *pd;
@@ -944,7 +940,7 @@ unsigned int I_TestCPUCacheMisses(int width, int height, unsigned int mintime)
 // CPhipps -
 // I_CalculateRes
 // Calculates the screen resolution, possibly using the supplied guide
-void I_CalculateRes(int width, int height)
+static void I_CalculateRes(int width, int height)
 {
 	SCREENWIDTH = width;
 	SCREENHEIGHT = height;

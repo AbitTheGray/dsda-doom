@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "doomstat.hpp"
+#include "dsda/mapinfo/legacy.hpp"
 #include "f_finale.hpp"
 #include "g_game.hpp"
 #include "lprintf.hpp"
@@ -18,6 +19,7 @@
 #include "umapinfo.hpp"
 #include "v_video.hpp"
 #include "w_wad.hpp"
+#include "wi_stuff.hpp"
 
 #include "dsda/args.hpp"
 #include "dsda/global.hpp"
@@ -230,16 +232,6 @@ int dsda_UInterMusic(int* music_index, int* music_lump)
 	return true;
 }
 
-extern int finalecount;
-extern const char* finaletext;
-extern const char* finaleflat;
-extern const char* finalepatch;
-extern const char* endpic;
-extern const char* endpalette;
-extern int acceleratestage;
-extern int midstage;
-extern UMapinfoFlags endgameflags;
-
 int dsda_UStartFinale()
 {
 	if(!gamemapinfo)
@@ -279,8 +271,6 @@ int dsda_UStartFinale()
 	return true;
 }
 
-extern "C" float Get_TextSpeed();
-extern "C" void WI_checkForAccelerate();
 int dsda_UFTicker()
 {
 
@@ -345,9 +335,6 @@ int dsda_UFTicker()
 	return true; // keep finale ownership
 }
 
-extern "C" void F_CastDrawer();
-extern "C" void F_TextWrite();
-extern "C" void F_BunnyScroll();
 void dsda_UFDrawer()
 {
 
@@ -478,7 +465,6 @@ int dsda_UPrepareInitNew()
 {
 	return false;
 }
-extern "C" void dsda_LegacyParTime(int* partime, dboolean* modified);
 int dsda_UPrepareIntermission(DoCompletedFlag* result)
 {
 	const char* next = "";
@@ -605,10 +591,6 @@ int dsda_UBorderTexture(const char** border_texture)
 
 int dsda_UPrepareEntering()
 {
-	extern const char* el_levelname;
-	extern const char* el_levelpic;
-	extern const char* el_author;
-
 	if(!nextmapinfo)
 		return false;
 
@@ -634,10 +616,6 @@ int dsda_UPrepareEntering()
 
 int dsda_UPrepareFinished()
 {
-	extern const char* lf_levelname;
-	extern const char* lf_levelpic;
-	extern const char* lf_author;
-
 	if(!lastmapinfo)
 		return false;
 

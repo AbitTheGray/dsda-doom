@@ -6,20 +6,19 @@
 #include <cstring>
 #include <vector>
 
-extern "C" void* Z_MallocLevel(size_t size);
-extern "C" char* Z_StrdupLevel(const char* s);
 #include "doomdef.hpp"
+#include "z_zone.hpp"
 
 #include "scanner.hpp"
 #include "udmf.hpp"
 
 UdmfNamespace udmf_namespace = UdmfNamespace::None;
 
-std::vector<udmf_line_t> udmf_lines;
-std::vector<udmf_side_t> udmf_sides;
-std::vector<udmf_vertex_t> udmf_vertices;
-std::vector<udmf_sector_t> udmf_sectors;
-std::vector<udmf_thing_t> udmf_things;
+static std::vector<udmf_line_t> udmf_lines;
+static std::vector<udmf_side_t> udmf_sides;
+static std::vector<udmf_vertex_t> udmf_vertices;
+static std::vector<udmf_sector_t> udmf_sectors;
+static std::vector<udmf_thing_t> udmf_things;
 
 static void dsda_SkipValue(Scanner& scanner)
 {

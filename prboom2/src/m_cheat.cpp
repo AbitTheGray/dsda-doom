@@ -20,6 +20,7 @@
 #include "r_main.hpp"
 #include "p_map.hpp"
 #include "d_deh.hpp"  // Ty 03/27/98 - externalized strings
+#include "p_enemy.hpp"
 /* cph 2006/07/23 - needs direct access to thinkercap */
 #include "p_tick.hpp"
 #include "w_wad.hpp"
@@ -617,7 +618,6 @@ static void cheat_pushers()
 	dsda_AddMessage((allow_pushers = !allow_pushers) ? "Pushers enabled" : "Pushers disabled");
 }
 
-extern "C" void A_PainDie(mobj_t*);
 static void cheat_massacre() // jff 2/01/98 kill all monsters
 {
 	// jff 02/01/98 'em' cheat - kill all monsters
@@ -660,8 +660,6 @@ static void cheat_massacre() // jff 2/01/98 kill all monsters
 
 void M_CheatIDDT()
 {
-	extern int dsda_reveal_map;
-
 	dsda_TrackFeature(FeatureFlag::Iddt);
 
 	dsda_reveal_map = (dsda_reveal_map + 1) % 3;
@@ -717,7 +715,6 @@ static void cheat_reveal_secret()
 
 static void cheat_cycle_mobj(mobj_t** last_mobj, int* last_count, MobjFlag flags, int alive)
 {
-	extern int init_thinkers_count;
 	thinker_t *th, *start_th;
 
 	// If the thinkers have been wiped, addresses are invalid

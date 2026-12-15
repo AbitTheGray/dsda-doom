@@ -137,7 +137,7 @@ extern "C" dboolean HU_CrosshairEnabled()
 	return hudadd_crosshair > 0;
 }
 
-void SetCrosshairTarget()
+static void SetCrosshairTarget()
 {
 	crosshair.target_screen_x = 0.0f;
 	crosshair.target_screen_y = 0.0f;
@@ -203,7 +203,7 @@ mobj_t* HU_Target()
 	return linetarget;
 }
 
-void HU_DrawCrosshair()
+static void HU_DrawCrosshair()
 {
 	ColorRange cm;
 
@@ -276,7 +276,7 @@ void HU_DrawCrosshair()
 	}
 }
 
-void HU_AnnounceMap()
+static void HU_AnnounceMap()
 {
 	if(dsda_IntConfig(ConfigId::AnnounceMap))
 	{
@@ -348,7 +348,7 @@ void HU_Drawer()
 	V_EndUIDraw();
 }
 
-char* secret_message;
+static char* secret_message;
 
 static void HU_UpdateSecretMessage(const char* message)
 {

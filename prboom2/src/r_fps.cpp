@@ -14,6 +14,7 @@
 #include "i_system.hpp"
 #include "i_capture.hpp"
 #include "e6y.hpp"
+#include "d_main.hpp"
 
 #include "dsda/aim.hpp"
 #include "dsda/build.hpp"
@@ -47,8 +48,6 @@ static int numinterpolations = 0;
 tic_vars_t tic_vars;
 
 static void R_DoAnInterpolation(int i, fixed_t smoothratio);
-
-extern "C" void D_Display(fixed_t frac);
 
 void M_ChangeUncappedFrameRate()
 {
@@ -315,7 +314,7 @@ void R_UpdateInterpolations()
 		R_CopyInterpToOld(i);
 }
 
-int interpolations_max = 0;
+static int interpolations_max = 0;
 
 static void R_SetInterpolation(InterpolationType type, void* posptr)
 {

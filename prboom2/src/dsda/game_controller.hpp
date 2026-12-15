@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -43,6 +45,8 @@ const char* dsda_GameControllerButtonName(int button);
 void dsda_PollGameController();
 void dsda_PollGameControllerButtons();
 void dsda_InitGameController();
+
+void dsda_InitGameControllerParameters();
 
 #ifdef __cplusplus
 }

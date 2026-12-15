@@ -21,6 +21,7 @@
 #include "i_system.hpp"
 #include "lprintf.hpp"
 #include "e6y.hpp"
+#include "dsda/key_frame.hpp"
 
 #include "heretic/sb_bar.hpp"
 
@@ -168,7 +169,7 @@ static dsda_key_frame_t* dsda_ClosestKeyFrame(int target_tic_count)
 	return closest;
 }
 
-void dsda_CopyKeyFrame(dsda_key_frame_t* dest, dsda_key_frame_t* source)
+static void dsda_CopyKeyFrame(dsda_key_frame_t* dest, dsda_key_frame_t* source)
 {
 	*dest = *source;
 	dest->buffer = static_cast<decltype(dest->buffer)>(Z_Malloc(dest->buffer_length));
@@ -223,7 +224,7 @@ void dsda_InitPlaybackKeyFrames()
 	playback_key_frames = static_cast<decltype(playback_key_frames)>(Z_Calloc(playback_kf_size, sizeof(dsda_key_frame_t)));
 }
 
-void dsda_ExportKeyFrame(byte* buffer, int length)
+static void dsda_ExportKeyFrame(byte* buffer, int length)
 {
 	char name[40];
 	int timestamp;
@@ -276,7 +277,6 @@ void dsda_StoreKeyFrame(dsda_key_frame_t* key_frame, byte complete, byte export_
 }
 
 // Stripped down version of G_DoLoadGame
-extern "C" void G_AfterLoad();
 void dsda_RestoreKeyFrame(dsda_key_frame_t* key_frame, dboolean skip_wipe)
 {
 
@@ -348,7 +348,7 @@ dboolean dsda_RestoreClosestKeyFrame(int tic)
 	return true;
 }
 
-void dsda_RestoreKeyFrameFile(const char* name)
+static void dsda_RestoreKeyFrameFile(const char* name)
 {
 	char* filename;
 	dsda_key_frame_t key_frame = {nullptr};

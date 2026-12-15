@@ -2,6 +2,11 @@
 
 #pragma once
 
+#include <cstdint>
+
+#include "doomtype.hpp"
+#include "cpp/Util.hpp"
+
 enum struct EdgeSlope : uint32_t
 {
 	TopUp   = (1 << 0),

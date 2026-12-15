@@ -12,8 +12,6 @@
 #include "dsda/utility.hpp"
 #include "dsda/destructible.hpp"
 
-extern bomb_t bomb;
-
 typedef struct
 {
 	int health;

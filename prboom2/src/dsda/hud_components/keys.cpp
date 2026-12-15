@@ -81,7 +81,7 @@ static const char* dsda_Key3Name(player_t* player)
 	return nullptr;
 }
 
-void drawKey(player_t* player, int* x, int* y, const char* (*key)(player_t*))
+static void drawKey(player_t* player, int* x, int* y, const char* (*key)(player_t*))
 {
 	const char* name;
 

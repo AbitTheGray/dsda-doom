@@ -83,6 +83,8 @@ short dsda_Sky1Texture();
 short dsda_Sky2Texture();
 void dsda_InitSky();
 
+void dsda_ResetAirControl();
+
 #ifdef __cplusplus
 }
 #endif

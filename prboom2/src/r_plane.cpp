@@ -23,6 +23,7 @@
 
 #include <utility>
 
+#include "r_defs.hpp"
 #include "z_zone.hpp"  /* memory allocation wrappers -- killough */
 
 #include "doomstat.hpp"

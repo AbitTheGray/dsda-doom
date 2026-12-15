@@ -89,6 +89,10 @@ void UpdateGrab();
 void I_SetWindowRect();
 void I_SetViewportRect();
 
+void I_InitMouse();
+
 #ifdef __cplusplus
 }
 #endif
+
+extern int mouse_hide_timer;

@@ -19,6 +19,7 @@
 #include "p_saveg.hpp"
 #include "hu_stuff.hpp"
 #include "lprintf.hpp"
+#include "heretic/def.hpp"
 
 #include "dsda/map_format.hpp"
 #include "dsda/mapinfo.hpp"
@@ -81,9 +82,6 @@ static int MobjCount;
 static mobj_t** MobjList;
 static mobj_t*** TargetPlayerAddrs;
 static int TargetPlayerCount;
-
-extern int inv_ptr;
-extern int curpos;
 
 typedef struct
 {
@@ -1875,7 +1873,7 @@ static void UnarchivePolyobjs()
 	}
 }
 
-void SV_SaveMap()
+static void SV_SaveMap()
 {
 	// Initialize the output buffer
 	SV_OpenWrite(gamemap);
@@ -1901,7 +1899,7 @@ void SV_SaveMap()
 	SV_WriteLong(std::to_underlying(GameArchiveSegment::End));
 }
 
-void SV_LoadMap()
+static void SV_LoadMap()
 {
 	// Load a base level
 	G_InitNew(gameskill, gameepisode, gamemap, false);

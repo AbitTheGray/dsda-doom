@@ -33,6 +33,7 @@
 #include "m_bbox.hpp"
 #include "d_main.hpp"
 #include "m_menu.hpp"
+#include "dsda/hud_components/minimap.hpp"
 
 #include "dsda/id_list.hpp"
 #include "dsda/input.hpp"
@@ -46,7 +47,7 @@ mapcolor_t mapcolor = {
 	.plyr = {112, 96, 64, 176},
 };
 
-mapcolor_t mapcolor_heretic = {
+static mapcolor_t mapcolor_heretic = {
 	.back = 0,
 	.grid = 5 * 8,
 	.wall = 104,
@@ -76,7 +77,7 @@ mapcolor_t mapcolor_heretic = {
 	.trail_2 = 15,
 };
 
-mapcolor_t mapcolor_hexen = {
+static mapcolor_t mapcolor_hexen = {
 	.back = 0,
 	.grid = 5 * 8,
 	.wall = 12 * 8,
@@ -137,7 +138,7 @@ static int map_grid_size;
 static int map_pan_speed;
 static int map_scroll_speed;
 static int map_wheel_zoom;
-int map_textured;
+static int map_textured;
 int map_use_multisampling;
 
 static MapThingsAppearance map_things_appearance;
@@ -193,7 +194,7 @@ static constexpr int32_t PlayerRadius = 16 * (1 << MAPBITS); // e6y
 static constexpr int32_t PlayerArrowRadius = (8 * PlayerRadius) / 7;
 static constexpr int32_t SymbolRadius = FRACUNIT;
 
-mline_t hexen_player_arrow[] = {
+static mline_t hexen_player_arrow[] = {
 	{{-PlayerArrowRadius + PlayerArrowRadius / 4, 0}, {0, 0}},     // center line.
 	{{-PlayerArrowRadius + PlayerArrowRadius / 4, PlayerArrowRadius / 8}, {PlayerArrowRadius, 0}}, // blade
 	{{-PlayerArrowRadius + PlayerArrowRadius / 4, -PlayerArrowRadius / 8}, {PlayerArrowRadius, 0}},
@@ -211,7 +212,7 @@ mline_t hexen_player_arrow[] = {
 //  A line drawing of the player pointing right,
 //   starting from the middle.
 //
-mline_t doom_player_arrow[] =
+static mline_t doom_player_arrow[] =
 {
 	{{-PlayerArrowRadius + PlayerArrowRadius / 8, 0}, {PlayerArrowRadius, 0}},    // -----
 	{{PlayerArrowRadius, 0}, {PlayerArrowRadius - PlayerArrowRadius / 2, PlayerArrowRadius / 4}}, // ----->
@@ -225,7 +226,7 @@ mline_t doom_player_arrow[] =
 static int numplyrlines;
 static mline_t* player_arrow;
 
-mline_t cheat_player_arrow[] =
+static mline_t cheat_player_arrow[] =
 {
 	// killough 3/22/98: He's alive, Jim :)
 	{{-PlayerArrowRadius + PlayerArrowRadius / 8, 0}, {PlayerArrowRadius, 0}},    // -----
@@ -245,21 +246,21 @@ mline_t cheat_player_arrow[] =
 };
 
 //jff 1/5/98 new symbol for keys on automap
-mline_t cross_mark[] =
+static mline_t cross_mark[] =
 {
 	{{-SymbolRadius, 0}, {SymbolRadius, 0}},
 	{{0, -SymbolRadius}, {0, SymbolRadius}},
 };
 //jff 1/5/98 end of new symbol
 
-mline_t thintriangle_guy[] =
+static mline_t thintriangle_guy[] =
 {
 	{{(fixed_t)(-.5 * SymbolRadius), (fixed_t)(-.7 * SymbolRadius)}, {(fixed_t)(SymbolRadius), (fixed_t)(0)}},
 	{{(fixed_t)(SymbolRadius), (fixed_t)(0)}, {(fixed_t)(-.5 * SymbolRadius), (fixed_t)(.7 * SymbolRadius)}},
 	{{(fixed_t)(-.5 * SymbolRadius), (fixed_t)(.7 * SymbolRadius)}, {(fixed_t)(-.5 * SymbolRadius), (fixed_t)(-.7 * SymbolRadius)}}
 };
 
-mline_t thingbox_guy[] =
+static mline_t thingbox_guy[] =
 {
 	{{(fixed_t)(-SymbolRadius), (fixed_t)(-SymbolRadius)}, {(fixed_t)(SymbolRadius), (fixed_t)(-SymbolRadius)}},
 	{{(fixed_t)(SymbolRadius), (fixed_t)(-SymbolRadius)}, {(fixed_t)(SymbolRadius), (fixed_t)(SymbolRadius)}},
@@ -669,7 +670,7 @@ static void AM_SetScale(AutomapScale scale)
 //
 // AM_SetPosition
 //
-void AM_SetPosition()
+static void AM_SetPosition()
 {
 	if(automap_full)
 	{
@@ -768,7 +769,6 @@ static void AM_ResetTagHighlight()
 	highlight.y = INT_MIN;
 }
 
-extern "C" void dsda_CopyMinimapCoordinates(int* f_x, int* f_y, int* f_w, int* f_h);
 static void AM_UpdateMinimapCoordinates()
 {
 	if(dsda_ShowMinimap())
@@ -778,7 +778,6 @@ static void AM_UpdateMinimapCoordinates()
 	}
 }
 
-extern "C" int dsda_MinimapScale();
 static void AM_SetMinimapScale()
 {
 
@@ -836,7 +835,7 @@ extern "C" void AM_InitParams()
 	map_things_appearance = static_cast<MapThingsAppearance>(dsda_IntConfig(ConfigId::MapThingsAppearance));
 }
 
-void AM_ExchangeScales(int full_automap, int* last_full_automap)
+static void AM_ExchangeScales(int full_automap, int* last_full_automap)
 {
 	static int full_min_scale_mtof;
 	static int full_max_scale_mtof;
@@ -1314,7 +1313,7 @@ static void AM_rotate(fixed_t* x, fixed_t* y, angle_t a)
 	*x = tmpx;
 }
 
-void AM_rotatePoint(mpoint_t* p)
+static void AM_rotatePoint(mpoint_t* p)
 {
 	fixed_t tmpx;
 
@@ -2921,7 +2920,7 @@ void M_ChangeMapMultisamling()
 //
 //=============================================================================
 
-void AM_drawSubsectors()
+static void AM_drawSubsectors()
 {
 	if(V_IsOpenGLMode())
 	{

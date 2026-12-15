@@ -12,6 +12,9 @@
 #include "s_sound.hpp"
 #include "sounds.hpp"
 #include "umapinfo.hpp"
+#include "f_finale.hpp"
+#include "wi_stuff.hpp"
+#include "heretic/in_lude.hpp"
 
 #include "dsda/palette.hpp"
 #include "dsda/mapinfo.hpp"
@@ -24,21 +27,6 @@
 #define TEXTSPEED       3
 #define TEXTWAIT        250
 #define NEWTEXTWAIT     1000
-
-// Stuff needed to advance forward
-extern "C" void WI_checkForAccelerate();
-extern "C" float Get_TextSpeed();
-extern int acceleratestage;
-extern int midstage;
-
-extern int finalecount;
-extern const char* finaletext;
-extern const char* finaleflat;
-extern const char* finalepatch;
-extern const char* endpic;
-extern const char* endpalette;
-extern dboolean finalintermission;
-extern UMapinfoFlags endgameflags;
 
 static int FontABaseLump;
 
@@ -159,7 +147,7 @@ void Heretic_F_Ticker()
 =======================
 */
 
-void Heretic_F_TextWrite()
+static void Heretic_F_TextWrite()
 {
 	int count;
 	const char* ch;
@@ -229,7 +217,7 @@ void Heretic_F_TextWrite()
 ==================
 */
 
-void F_DemonScroll()
+static void F_DemonScroll()
 {
 	static int yval = 0;
 	static int nextscroll = 0;
@@ -265,7 +253,7 @@ void F_DemonScroll()
 ==================
 */
 
-void F_DrawUnderwater()
+static void F_DrawUnderwater()
 {
 	if(menuactive != MenuActive::Inactive) // Force menu off to avoid bad palette on menu
 	{

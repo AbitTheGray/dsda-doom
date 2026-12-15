@@ -5,6 +5,7 @@
 
 #include <utility>
 
+#include "dsda/pclass.hpp"
 #include "info.hpp"
 
 #include "pclass.hpp"

@@ -20,6 +20,7 @@
 #include <sys/stat.h>
 #include <errno.h>
 
+#include "dsda/args.hpp"
 #include "SDL.h"
 
 #ifdef HAVE_CONFIG_H
@@ -226,8 +227,6 @@ const char* I_ConfigDir()
 
 const char* I_ExeDir()
 {
-	extern char** dsda_argv;
-
 	static char* base;
 	if(!base) // cache multiple requests
 	{
@@ -372,8 +371,6 @@ const char* I_ConfigDir()
 
 const char* I_ExeDir()
 {
-	extern char** dsda_argv;
-
 	static char* base;
 	if(!base) // cache multiple requests
 	{
@@ -446,7 +443,7 @@ static const char* I_GetBasePath()
 #define PATH_SEPARATOR ":"
 #endif
 
-char* I_FindFileInternal(const char* wfname, const char* ext, dboolean isStatic)
+static char* I_FindFileInternal(const char* wfname, const char* ext, dboolean isStatic)
 {
 	// lookup table of directories to search
 	static struct

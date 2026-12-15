@@ -58,3 +58,5 @@ void R_SetClipPlanes();
 #ifdef __cplusplus
 }
 #endif
+
+extern dboolean LevelUseFullBright;

@@ -252,3 +252,5 @@ dboolean dsda_InputJoyBActive(InputId identifier);
 #ifdef __cplusplus
 }
 #endif
+
+extern int dsda_input_profile;

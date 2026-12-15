@@ -58,6 +58,8 @@ int dsda_LegacyAirControl(fixed_t* air_control);
 int dsda_LegacyInitSky();
 int dsda_LegacyMapColorMap(int* colormap);
 
+void dsda_LegacyParTime(int* partime, dboolean* modified);
+
 #ifdef __cplusplus
 }
 #endif

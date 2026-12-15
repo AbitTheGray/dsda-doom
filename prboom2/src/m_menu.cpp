@@ -106,10 +106,6 @@ static dboolean setup_gather = false;    // gathering keys for value
 static dboolean colorbox_active = false; // color palette being shown
 
 
-extern const char* g_menu_flat;
-extern int g_menu_save_page_size;
-extern int g_menu_font_spacing;
-
 static constexpr int32_t QuickSaveSlot = 0;
 
 static int messageToPrint; // 1 = message to be printed
@@ -139,7 +135,7 @@ static void M_DrawBackground(const char* flat, int scrn)
 
 int saveStringEnter;
 int saveSlot;      // which slot to save in
-int saveCharIndex; // which char we're editing
+static int saveCharIndex; // which char we're editing
 // old save description before edit
 static char saveOldString[SAVESTRINGSIZE];
 
@@ -164,26 +160,17 @@ static const char skullName[2][/*8*/9] = {"M_SKULL1", "M_SKULL2"};
 
 menu_t* currentMenu; // current menudef
 
-extern menu_t InfoDef1;
-extern menu_t InfoDef4;
-extern menuitem_t InfoMenu4[];
-
 static int current_page;
 static int previous_page;
 
 //
 // PROTOTYPES
 //
-extern "C" void M_NewGame(int choice);
-extern "C" void M_Episode(int choice);
-extern "C" void M_ChooseSkill(int choice);
-extern "C" void M_LoadGame(int choice);
-extern "C" void M_SaveGame(int choice);
-extern "C" void M_Options(int choice);
-extern "C" void M_EndGame(int choice);
-extern "C" void M_ReadThis(int choice);
-extern "C" void M_ReadThis2(int choice);
-extern "C" void M_QuitDOOM(int choice);
+static void M_Episode(int choice);
+static void M_ChooseSkill(int choice);
+static void M_EndGame(int choice);
+static void M_ReadThis(int choice);
+static void M_ReadThis2(int choice);
 
 static void M_SfxVol(int choice);
 static void M_MusicVol(int choice);
@@ -223,9 +210,6 @@ static dboolean M_MenuHasMissingRequiredLumps(const menu_t* menu);
 static void M_StartMessage(const char* string, void (*routine)(Confirmation response), dboolean input);
 static void M_StopMessage();
 
-extern "C" void M_ChangeMenu(menu_t* menu, MenuActive mnact);
-extern "C" void M_ClearMenus();
-
 static dboolean M_MouseTabHovered(int page);
 
 // phares 3/30/98
@@ -259,13 +243,7 @@ static void M_ExtHelpNextScreen(int);
 static void M_ExtHelp(int);
 static int M_GetKeyString(KeyCode, int);
 
-extern "C" void M_ChangeDemoSmoothTurns();
-extern "C" void M_ChangeFullScreen();
-extern "C" void M_ChangeVideoMode();
-extern "C" void M_ChangeUseGLSurface();
-extern "C" void M_ChangeApplyPalette();
-
-extern menu_t SkillDef; // phares 5/04/98
+static void M_ChangeUseGLSurface();
 
 // end of prototypes added to support Setup Menus and Extended HELP screens
 
@@ -498,12 +476,12 @@ static menu_t HelpDef = // killough 10/98
 // M_ReadThis
 //
 
-extern "C" void M_ReadThis(int choice)
+static void M_ReadThis(int choice)
 {
 	M_SetupNextMenu(&ReadDef1);
 }
 
-extern "C" void M_ReadThis2(int choice)
+static void M_ReadThis2(int choice)
 {
 	M_SetupNextMenu(&ReadDef2);
 }
@@ -583,7 +561,7 @@ static void M_DrawEpisode()
 	V_DrawNamePatch(54, EpiDef.y - 25, 0, "M_EPISOD", ColorRange::Default, PatchTranslation::Stretch);
 }
 
-extern "C" void M_Episode(int choice)
+static void M_Episode(int choice)
 {
 	if(gamemode == GameMode::Shareware && choice && !episodes[choice].vanilla)
 	{
@@ -689,10 +667,8 @@ static void M_VerifySkill(const Confirmation response)
 		M_FinishGameSelection();
 }
 
-extern "C" void M_ChooseSkill(int choice)
+static void M_ChooseSkill(int choice)
 {
-	extern skill_info_t* skill_infos;
-
 	chosen_skill = choice;
 
 	if(choice < num_skills && (skill_infos[choice].flags & SkillFlag::MustConfirm) != SkillFlag{})
@@ -747,7 +723,7 @@ const char* saves_pages[] =
 
 // The definitions of the Load Game screen
 
-menuitem_t LoadMenue[] =
+static menuitem_t LoadMenue[] =
 {
 	{MenuItemType::Action, "", M_LoadSelect, KeyCode::Digit1},
 	{MenuItemType::Action, "", M_LoadSelect, KeyCode::Digit2},
@@ -1268,7 +1244,7 @@ extern "C" void M_Options(int choice)
 //
 // M_QuitDOOM
 //
-SfxId quitsounds[8] =
+static SfxId quitsounds[8] =
 {
 	SfxId::Pldeth,
 	SfxId::Dmpain,
@@ -1280,7 +1256,7 @@ SfxId quitsounds[8] =
 	SfxId::Sgtatk
 };
 
-SfxId quitsounds2[8] =
+static SfxId quitsounds2[8] =
 {
 	SfxId::Vilact,
 	SfxId::Getpow,
@@ -1554,7 +1530,7 @@ static void M_EndGameResponse(const Confirmation confirmation)
 	D_StartTitle();
 }
 
-extern "C" void M_EndGame(int choice)
+static void M_EndGame(int choice)
 {
 	if(netgame)
 	{
@@ -1906,7 +1882,7 @@ static void M_TrimSetupString(char* text, dboolean update_entry_index)
 // Blinking arrow
 //
 
-dboolean M_ShowBlinkingArrowRight(const setup_menu_t* s)
+static dboolean M_ShowBlinkingArrowRight(const setup_menu_t* s)
 {
 	return M_ItemSelected(s) && !setup_select;
 }
@@ -2663,7 +2639,7 @@ extern setup_menu_t keys_build_settings[];
 
 // The table which gets you from one screen table to the next.
 
-setup_menu_t* keys_settings[] =
+static setup_menu_t* keys_settings[] =
 {
 	keys_movement_settings,
 	keys_weapons_settings,
@@ -3047,7 +3023,7 @@ static const char* weap_pages[] =
 
 extern setup_menu_t weap_priority_settings[];
 
-setup_menu_t* weap_settings[] =
+static setup_menu_t* weap_settings[] =
 {
 	weap_priority_settings,
 	nullptr
@@ -3113,7 +3089,7 @@ static const char* demos_pages[] =
 extern setup_menu_t demos_options_settings[];
 extern setup_menu_t demos_tas_settings[];
 
-setup_menu_t* demos_settings[] =
+static setup_menu_t* demos_settings[] =
 {
 	demos_options_settings,
 	demos_tas_settings,
@@ -3202,7 +3178,7 @@ extern setup_menu_t auto_options_settings[];
 extern setup_menu_t auto_appearance_settings[];
 extern setup_menu_t auto_colors_settings[];
 
-setup_menu_t* auto_settings[] =
+static setup_menu_t* auto_settings[] =
 {
 	auto_options_settings,
 	auto_appearance_settings,
@@ -3318,8 +3294,8 @@ static void M_Automap(int choice)
 // Data used by the color palette that is displayed for the player to
 // select colors.
 
-int color_palette_x; // X position of the cursor on the color palette
-int color_palette_y; // Y position of the cursor on the color palette
+static int color_palette_x; // X position of the cursor on the color palette
+static int color_palette_y; // Y position of the cursor on the color palette
 
 // M_DrawColPal() draws the color palette when the user needs to select a
 // color.
@@ -3385,7 +3361,7 @@ static const char* gen_pages[] =
 extern setup_menu_t gen_video_settings[], gen_audio_settings[], gen_mouse_settings[];
 extern setup_menu_t gen_controller_settings[], gen_misc_settings[];
 
-setup_menu_t* gen_settings[] =
+static setup_menu_t* gen_settings[] =
 {
 	gen_video_settings,
 	gen_audio_settings,
@@ -3581,7 +3557,7 @@ extern "C" void M_ChangeVideoMode()
 	V_ChangeScreenResolution();
 }
 
-extern "C" void M_ChangeUseGLSurface()
+static void M_ChangeUseGLSurface()
 {
 	V_ChangeScreenResolution();
 }
@@ -3629,7 +3605,7 @@ static const char* display_pages[] =
 extern setup_menu_t display_options_settings[], display_statbar_settings[];
 extern setup_menu_t display_hud_settings[], display_crosshair_settings[];
 
-setup_menu_t* display_settings[] =
+static setup_menu_t* display_settings[] =
 {
 	display_options_settings,
 	display_statbar_settings,
@@ -3753,7 +3729,7 @@ static const char* comp_pages[] =
 
 extern setup_menu_t comp_options_settings[], comp_emulation_settings[];
 
-setup_menu_t* comp_settings[] =
+static setup_menu_t* comp_settings[] =
 {
 	comp_options_settings,
 	comp_emulation_settings,
@@ -4427,10 +4403,10 @@ static void M_SelectDone(setup_menu_t* ptr)
 // phares 3/30/98:
 // Extended Help Screen variables
 
-int extended_help_count; // number of user-defined help screens found
-int extended_help_index; // index of current extended help screen
+static int extended_help_count; // number of user-defined help screens found
+static int extended_help_index; // index of current extended help screen
 
-menuitem_t ExtHelpMenu[] =
+static menuitem_t ExtHelpMenu[] =
 {
 	{MenuItemType::Action, "", M_ExtHelpNextScreen, KeyCode::None}
 };
@@ -4775,7 +4751,7 @@ static void M_DrawAd()
 static constexpr int32_t CreditsX = 20;
 static constexpr int32_t Credits2X = 50;
 
-setup_menu_t cred_settings[] = {
+static setup_menu_t cred_settings[] = {
 	{"Programmers",SetupFlag::Skip | SetupFlag::Credit | SetupFlag::LeftJustify, SetupGroup::Null, CreditsX},
 	{"Florian 'Proff' Schulze",SetupFlag::Skip | SetupFlag::Credit | SetupFlag::LeftJustify, SetupGroup::Null, Credits2X},
 	{"Colin Phipps",SetupFlag::Skip | SetupFlag::Credit | SetupFlag::LeftJustify, SetupGroup::Null, Credits2X},
@@ -6424,7 +6400,6 @@ dboolean M_Responder(event_t* ev)
 
 static void M_InitializeSkillMenu()
 {
-	extern skill_info_t* skill_infos;
 	int i;
 
 	SkillDef.lastOn = dsda_IntConfig(ConfigId::DefaultSkill) - 1;

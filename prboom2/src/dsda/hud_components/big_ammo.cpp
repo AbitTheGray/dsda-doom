@@ -18,7 +18,7 @@ typedef struct
 
 static local_component_t* local;
 
-TextColorIndex dsda_AmmoColorBig(player_t* player)
+static TextColorIndex dsda_AmmoColorBig(player_t* player)
 {
 	int ammo_percent;
 

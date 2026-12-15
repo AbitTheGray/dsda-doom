@@ -30,6 +30,8 @@
 #include "sounds.hpp"
 #include "smooth.hpp"
 #include "v_video.hpp"
+#include "dsda/wad_stats.hpp"
+#include "heretic/sb_bar.hpp"
 
 #include "dsda.hpp"
 #include "dsda/build.hpp"
@@ -175,7 +177,6 @@ dboolean dsda_OpenConsole()
 	return true;
 }
 
-extern "C" void G_ExitLevel(int position);
 static dboolean console_LevelExit(const char* command, const char* args)
 {
 
@@ -191,7 +192,6 @@ static dboolean console_LevelExit(const char* command, const char* args)
 	return true;
 }
 
-extern "C" void G_SecretExitLevel(int position);
 static dboolean console_LevelSecretExit(const char* command, const char* args)
 {
 
@@ -276,7 +276,6 @@ static dboolean console_PlayerSetArmor(const char* command, const char* args)
 	return false;
 }
 
-extern "C" dboolean P_GiveWeapon(player_t* player, WeaponType weapon, dboolean dropped);
 static dboolean console_PlayerGiveWeapon(const char* command, const char* args)
 {
 	void TryPickupWeapon(player_t* player, PClass weaponClass,
@@ -423,8 +422,6 @@ static dboolean console_PlayerRemoveKey(const char* command, const char* args)
 	return false;
 }
 
-extern "C" void SB_Start();
-extern "C" dboolean P_GivePower(player_t* player, PowerType power);
 static dboolean console_PlayerGivePower(const char* command, const char* args)
 {
 
@@ -450,7 +447,6 @@ static dboolean console_PlayerGivePower(const char* command, const char* args)
 	return false;
 }
 
-extern "C" void SB_Start();
 static dboolean console_PlayerRemovePower(const char* command, const char* args)
 {
 
@@ -680,8 +676,6 @@ static dboolean console_GameQuit(const char* command, const char* args)
 
 static dboolean console_GameDescribe(const char* command, const char* args)
 {
-	extern dsda_string_t hud_title;
-
 	dsda_string_t str;
 
 	dsda_StringPrintF(&str, "%s\n"
@@ -1160,7 +1154,6 @@ static dboolean console_BuildTurbo(const char* command, const char* args)
 	return true;
 }
 
-extern "C" void M_ClearMenus();
 static dboolean console_Exit(const char* command, const char* args)
 {
 
@@ -1372,7 +1365,6 @@ static dboolean console_ToggleUpdate(const char* command, const char* args)
 	return console_ToggleConfig(command, args, true);
 }
 
-extern "C" void M_ForgetCurrentConfig();
 static dboolean console_ConfigForget(const char* command, const char* args)
 {
 
@@ -1381,7 +1373,6 @@ static dboolean console_ConfigForget(const char* command, const char* args)
 	return true;
 }
 
-extern "C" void M_RememberCurrentConfig();
 static dboolean console_ConfigRemember(const char* command, const char* args)
 {
 
@@ -1390,7 +1381,6 @@ static dboolean console_ConfigRemember(const char* command, const char* args)
 	return true;
 }
 
-extern "C" void M_ForgetWadStats();
 static dboolean console_WadStatsForget(const char* command, const char* args)
 {
 
@@ -1399,7 +1389,6 @@ static dboolean console_WadStatsForget(const char* command, const char* args)
 	return true;
 }
 
-extern "C" void M_RememberWadStats();
 static dboolean console_WadStatsRemember(const char* command, const char* args)
 {
 
@@ -2889,7 +2878,7 @@ void dsda_UpdateConsoleText(char* text)
 	dsda_UpdateConsoleDisplay();
 }
 
-void dsda_UpdateConsoleHistory()
+static void dsda_UpdateConsoleHistory()
 {
 	console_entry_t* last_command;
 

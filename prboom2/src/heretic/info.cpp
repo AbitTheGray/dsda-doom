@@ -2,8 +2,10 @@
 
 #include <utility>
 
+#include "p_enemy.hpp"
+#include "p_inter.hpp"
 #include "p_mobj.hpp"
-#include "p_action.hpp"
+#include "p_pspr.hpp"
 #include "sounds.hpp"
 #include "info.hpp"
 

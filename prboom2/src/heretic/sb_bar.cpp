@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "cpp/EnumArray.hpp"
+#include "heretic/sb_bar.hpp"
 
 #include "doomstat.hpp"
 #include "m_cheat.hpp"
@@ -50,7 +51,7 @@ dboolean inventory;
 int curpos;
 int inv_ptr;
 int ArtifactFlash;
-int SB_state = -1;
+static int SB_state = -1;
 
 // Private Data
 
@@ -58,29 +59,29 @@ static int HealthMarker;
 static int ChainWiggle;
 static player_t* CPlayer;
 
-int LumpLTFACE;
-int LumpRTFACE;
-int LumpBARBACK;
-int LumpCHAIN;
-int LumpSTATBAR;
-int LumpLIFEGEM;
-int LumpLTFCTOP;
-int LumpRTFCTOP;
-int LumpSELECTBOX;
-int LumpINVLFGEM1;
-int LumpINVLFGEM2;
-int LumpINVRTGEM1;
-int LumpINVRTGEM2;
-int LumpINumbers[10];
-int LumpNEGATIVE;
-int LumpSmNumbers[10];
-int LumpBLACKSQ;
-int LumpINVBAR;
-int LumpARMCLEAR;
-int LumpCHAINBACK;
-int FontBNumBase;
-int spinbooklump;
-int spinflylump;
+static int LumpLTFACE;
+static int LumpRTFACE;
+static int LumpBARBACK;
+static int LumpCHAIN;
+static int LumpSTATBAR;
+static int LumpLIFEGEM;
+static int LumpLTFCTOP;
+static int LumpRTFCTOP;
+static int LumpSELECTBOX;
+static int LumpINVLFGEM1;
+static int LumpINVLFGEM2;
+static int LumpINVRTGEM1;
+static int LumpINVRTGEM2;
+static int LumpINumbers[10];
+static int LumpNEGATIVE;
+static int LumpSmNumbers[10];
+static int LumpBLACKSQ;
+static int LumpINVBAR;
+static int LumpARMCLEAR;
+static int LumpCHAINBACK;
+static int FontBNumBase;
+static int spinbooklump;
+static int spinflylump;
 
 static char heretic_namearti[][10] = {
 	{"ARTIBOX"},  // none
@@ -194,9 +195,6 @@ void SB_Start()
 // PROC SB_Init
 //
 //---------------------------------------------------------------------------
-
-extern patchnum_t stbarbg;
-extern patchnum_t brdr_b;
 
 void SB_Init()
 {
@@ -504,7 +502,7 @@ static void ShadeChain()
 //
 //---------------------------------------------------------------------------
 
-char ammopic[][10] = {
+static char ammopic[][10] = {
 	{"INAMGLD"},
 	{"INAMBOW"},
 	{"INAMBST"},

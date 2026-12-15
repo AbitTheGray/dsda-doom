@@ -32,8 +32,6 @@ static dsda_arg_t* recordfromto_arg;
 static char* playback_name;
 static char* playback_filename;
 
-extern int demo_tics;
-
 dboolean demoplayback;
 dboolean userdemo;
 

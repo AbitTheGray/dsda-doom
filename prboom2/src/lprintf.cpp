@@ -39,8 +39,8 @@
 
 static dboolean disable_message_box;
 
-int cons_stdout_mask = std::to_underlying(OutputLevels::Info);
-int cons_stderr_mask = std::to_underlying(OutputLevels::Warn) | std::to_underlying(OutputLevels::Error);
+static int cons_stdout_mask = std::to_underlying(OutputLevels::Info);
+static int cons_stderr_mask = std::to_underlying(OutputLevels::Warn) | std::to_underlying(OutputLevels::Error);
 
 /* cphipps - enlarged message buffer and made non-static
  * We still have to be careful here, this function can be called after exit

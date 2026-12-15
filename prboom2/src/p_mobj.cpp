@@ -27,6 +27,10 @@
 #include "p_spec.hpp"
 #include "g_overflow.hpp"
 #include "e6y.hpp"//e6y
+#include "dsda/state.hpp"
+#include "p_mobj.hpp"
+#include "p_pspr.hpp"
+#include "r_draw.hpp"
 
 #include "dsda.hpp"
 #include "dsda/aim.hpp"
@@ -60,7 +64,6 @@ dboolean P_SetMobjState(mobj_t* mobj, StateId state)
 
 	// killough 4/9/98: remember states seen, to detect cycles:
 
-	extern StateId* seenstate_tab; // fast transition table
 	StateId* seenstate;            // pointer to table
 	static int recursion;             // detects recursion
 	StateId i;                     // initial state
@@ -701,7 +704,7 @@ fixed_t P_MobjGravity(mobj_t* mo)
 	return FixedMul(mo->subsector->sector->gravity, mo->gravity);
 }
 
-void P_AutoCorrectLookDir(player_t* player)
+static void P_AutoCorrectLookDir(player_t* player)
 {
 	if(allow_incompatibility && dsda_MouseLook())
 	{
@@ -2053,8 +2056,6 @@ void P_RespawnSpecials()
 //  between levels.
 //
 
-extern byte playernumtotrans[MaxMaxPlayers];
-
 void P_SpawnPlayer(int n, const mapthing_t* mthing)
 {
 	player_t* p;
@@ -2330,7 +2331,7 @@ static dboolean P_ShouldSpawnMapThing(MapThingFlag options)
 	return true;
 }
 
-void P_TrySpawnPlayer(const mapthing_t* mthing, int player)
+static void P_TrySpawnPlayer(const mapthing_t* mthing, int player)
 {
 	mapthing_t* player_start;
 
@@ -2741,8 +2742,6 @@ spawnit:
 //
 // P_SpawnPuff
 //
-
-extern fixed_t attackrange;
 
 void P_SpawnPuff(fixed_t x, fixed_t y, fixed_t z)
 {
@@ -3528,8 +3527,6 @@ void P_FloorBounceMissile(mobj_t* mo)
 	}
 }
 
-extern mobj_t* PuffSpawned;
-
 void Raven_P_SpawnPuff(fixed_t x, fixed_t y, fixed_t z)
 {
 	mobj_t* puff;
@@ -3592,8 +3589,6 @@ void P_RipperBlood(mobj_t* mo, mobj_t* bleeder)
 // hexen
 
 #define MAX_TID_COUNT 200
-
-extern mobj_t LavaInflictor;
 
 static int TIDList[MAX_TID_COUNT + 1]; // +1 for termination marker
 static mobj_t* TIDMobj[MAX_TID_COUNT];

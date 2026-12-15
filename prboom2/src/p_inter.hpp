@@ -86,6 +86,17 @@ dboolean P_GiveMana(player_t* player, manatype_t mana, int count);
 dboolean Hexen_P_GiveArmor(player_t* player, ArmorType armortype, int amount);
 dboolean P_MorphPlayer(player_t* player);
 
+// Action functions of Heretic and Hexen (heretic/info.cpp, hexen/info.cpp)
+void A_RestoreArtifact(mobj_t* arti);
+void A_RestoreSpecialThing1(mobj_t* thing);
+void A_RestoreSpecialThing2(mobj_t* thing);
+
+dboolean P_GiveWeapon(player_t* player, WeaponType weapon, dboolean dropped);
+
 #ifdef __cplusplus
 }
 #endif
+
+void TryPickupWeapon(player_t* player, PClass weaponClass,
+	WeaponType weaponType, mobj_t* weapon,
+	const char* message);

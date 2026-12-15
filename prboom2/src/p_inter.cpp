@@ -281,7 +281,7 @@ int P_PlayerHealthIncrease(int value)
 	return value;
 }
 
-int P_PlayerArmorIncrease(int value)
+static int P_PlayerArmorIncrease(int value)
 {
 	if(skill_info.armor_factor)
 		value = FixedMul(value, skill_info.armor_factor);
@@ -362,7 +362,7 @@ static dboolean P_GiveArmor(player_t* player, int armortype)
 // P_GiveCard
 //
 
-void P_GiveCard(player_t* player, Card card)
+static void P_GiveCard(player_t* player, Card card)
 {
 	if(player->cards[std::to_underlying(card)])
 		return;
@@ -2314,7 +2314,7 @@ int GetWeaponAmmo[std::to_underlying(WeaponType::Count)] = {
 	0   // beak
 };
 
-int WeaponValue[] = {
+static int WeaponValue[] = {
 	1, // staff
 	3, // goldwand
 	4, // crossbow
@@ -3092,7 +3092,7 @@ static void TryPickupWeaponPiece(player_t* player, PClass matchClass,
 	}
 }
 
-int P_GiveKey(player_t* player, Card key)
+static int P_GiveKey(player_t* player, Card key)
 {
 	if(player->cards[std::to_underlying(key)])
 	{

@@ -4,6 +4,7 @@
 #include "config.h"
 #endif
 
+#include "MUSIC/xmpplayer.hpp"
 #include "musicplayer.hpp"
 
 #ifndef HAVE_LIBXMP

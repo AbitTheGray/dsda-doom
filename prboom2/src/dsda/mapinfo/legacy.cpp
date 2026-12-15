@@ -7,12 +7,16 @@
 
 #include "d_deh.hpp"
 #include "doomstat.hpp"
+#include "dsda/excmd.hpp"
+#include "dsda/mapinfo/legacy.hpp"
 #include "g_game.hpp"
+#include "heretic/level_names.hpp"
 #include "m_misc.hpp"
 #include "r_data.hpp"
 #include "s_sound.hpp"
 #include "sounds.hpp"
 #include "w_wad.hpp"
+#include "wi_stuff.hpp"
 
 #include "dsda/map_format.hpp"
 #include "dsda/mapinfo.hpp"
@@ -494,8 +498,6 @@ int dsda_LegacyMapAuthor(const char** author)
 
 int dsda_LegacyHUTitle(dsda_string_t* str)
 {
-	extern const char* LevelNames[];
-
 	dsda_InitString(str, nullptr);
 
 	if(gamestate == GameState::Level && gamemap > 0 && gameepisode > 0)
@@ -591,7 +593,6 @@ int dsda_LegacyPrepareInitNew()
 	return true;
 }
 
-extern int deh_pars;
 extern "C" void dsda_LegacyParTime(int* partime, dboolean* modified)
 {
 
@@ -783,10 +784,6 @@ int dsda_LegacyBorderTexture(const char** border_texture)
 
 int dsda_LegacyPrepareEntering()
 {
-	extern const char* el_levelname;
-	extern const char* el_levelpic;
-	extern const char* el_author;
-
 	el_levelname = nullptr;
 	el_levelpic = nullptr;
 	el_author = nullptr;
@@ -796,10 +793,6 @@ int dsda_LegacyPrepareEntering()
 
 int dsda_LegacyPrepareFinished()
 {
-	extern const char* lf_levelname;
-	extern const char* lf_levelpic;
-	extern const char* lf_author;
-
 	lf_levelname = nullptr;
 	lf_levelpic = nullptr;
 	lf_author = nullptr;
@@ -847,7 +840,6 @@ int dsda_LegacyGravity(fixed_t* gravity)
 	return true;
 }
 
-extern "C" dboolean dsda_AllowJumping();
 int dsda_LegacyAirControl(fixed_t* air_control)
 {
 

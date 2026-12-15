@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <utility>
+
 #include "p_mobj.hpp"
 #include "m_fixed.hpp"
 #include "tables.hpp"
@@ -132,6 +134,94 @@ void P_SetPspriteNF(struct player_s* player, PspNum position, StateId stnum);
 void P_PostMorphWeapon(struct player_s* player, WeaponType weapon);
 void P_ActivateMorphWeapon(struct player_s* player);
 
+// Heretic's action functions (heretic/info.cpp)
+void A_BeakReady(struct player_s* player, pspdef_t* psp);
+void A_BeakRaise(struct player_s* player, pspdef_t* psp);
+void A_BeakAttackPL1(struct player_s* player, pspdef_t* psp);
+void A_BeakAttackPL2(struct player_s* player, pspdef_t* psp);
+void A_StaffAttackPL1(struct player_s* player, pspdef_t* psp);
+void A_StaffAttackPL2(struct player_s* player, pspdef_t* psp);
+void A_FireBlasterPL1(struct player_s* player, pspdef_t* psp);
+void A_FireBlasterPL2(struct player_s* player, pspdef_t* psp);
+void A_FireGoldWandPL1(struct player_s* player, pspdef_t* psp);
+void A_FireGoldWandPL2(struct player_s* player, pspdef_t* psp);
+void A_FireMacePL1(struct player_s* player, pspdef_t* psp);
+void A_MacePL1Check(mobj_t* ball);
+void A_MaceBallImpact(mobj_t* ball);
+void A_MaceBallImpact2(mobj_t* ball);
+void A_FireMacePL2(struct player_s* player, pspdef_t* psp);
+void A_DeathBallImpact(mobj_t* ball);
+void A_SpawnRippers(mobj_t* actor);
+void A_FireCrossbowPL1(struct player_s* player, pspdef_t* psp);
+void A_FireCrossbowPL2(struct player_s* player, pspdef_t* psp);
+void A_BoltSpark(mobj_t* bolt);
+void A_FireSkullRodPL1(struct player_s* player, pspdef_t* psp);
+void A_FireSkullRodPL2(struct player_s* player, pspdef_t* psp);
+void A_SkullRodPL2Seek(mobj_t* actor);
+void A_AddPlayerRain(mobj_t* actor);
+void A_SkullRodStorm(mobj_t* actor);
+void A_RainImpact(mobj_t* actor);
+void A_HideInCeiling(mobj_t* actor);
+void A_FirePhoenixPL1(struct player_s* player, pspdef_t* psp);
+void A_PhoenixPuff(mobj_t* actor);
+void A_RemovedPhoenixFunc(mobj_t* actor);
+void A_InitPhoenixPL2(struct player_s* player, pspdef_t* psp);
+void A_FirePhoenixPL2(struct player_s* player, pspdef_t* psp);
+void A_ShutdownPhoenixPL2(struct player_s* player, pspdef_t* psp);
+void A_FlameEnd(mobj_t* actor);
+void A_FloatPuff(mobj_t* puff);
+void A_GauntletAttack(struct player_s* player, pspdef_t* psp);
+
+// Hexen's action functions (hexen/info.cpp)
+void A_SnoutAttack(struct player_s* player, pspdef_t* psp);
+void A_FHammerAttack(struct player_s* player, pspdef_t* psp);
+void A_FHammerThrow(struct player_s* player, pspdef_t* psp);
+void A_FSwordAttack(struct player_s* player, pspdef_t* psp);
+void A_FSwordFlames(mobj_t* actor);
+void A_MWandAttack(struct player_s* player, pspdef_t* psp);
+void A_LightningReady(struct player_s* player, pspdef_t* psp);
+void A_LightningClip(mobj_t* actor);
+void A_LightningZap(mobj_t* actor);
+void A_MLightningAttack(struct player_s* player, pspdef_t* psp);
+void A_ZapMimic(mobj_t* actor);
+void A_LastZap(mobj_t* actor);
+void A_LightningRemove(mobj_t* actor);
+void A_MStaffAttack(struct player_s* player, pspdef_t* psp);
+void A_MStaffPalette(struct player_s* player, pspdef_t* psp);
+void A_MStaffWeave(mobj_t* actor);
+void A_MStaffTrack(mobj_t* actor);
+void A_FPunchAttack(struct player_s* player, pspdef_t* psp);
+void A_FAxeAttack(struct player_s* player, pspdef_t* psp);
+void A_CMaceAttack(struct player_s* player, pspdef_t* psp);
+void A_CStaffCheck(struct player_s* player, pspdef_t* psp);
+void A_CStaffAttack(struct player_s* player, pspdef_t* psp);
+void A_CStaffMissileSlither(mobj_t* actor);
+void A_CStaffInitBlink(struct player_s* player, pspdef_t* psp);
+void A_CStaffCheckBlink(struct player_s* player, pspdef_t* psp);
+void A_CFlameAttack(struct player_s* player, pspdef_t* psp);
+void A_CFlamePuff(mobj_t* actor);
+void A_CFlameMissile(mobj_t* actor);
+void A_CFlameRotate(mobj_t* actor);
+void A_CHolyAttack2(mobj_t* actor);
+void A_CHolyAttack(struct player_s* player, pspdef_t* psp);
+void A_CHolyPalette(struct player_s* player, pspdef_t* psp);
+void A_CHolySeek(mobj_t* actor);
+void A_CHolyTail(mobj_t* actor);
+void A_CHolyCheckScream(mobj_t* actor);
+void A_CHolySpawnPuff(mobj_t* actor);
+void A_FireConePL1(struct player_s* player, pspdef_t* psp);
+void A_ShedShard(mobj_t* actor);
+
+// Action functions other files call directly
+void A_FSwordAttack2(mobj_t* actor);
+void A_MStaffAttack2(mobj_t* actor);
+void A_CHolyAttack3(mobj_t* actor);
+
 #ifdef __cplusplus
 }
 #endif
+
+extern dboolean boom_weapon_state_injection;
+extern fixed_t bulletslope;
+extern mobj_t* PuffSpawned;
+extern int weapon_preferences[2][std::to_underlying(WeaponType::Count) + 1];

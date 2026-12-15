@@ -4,6 +4,7 @@
 //	DSDA Minimap HUD Component
 
 #include "base.hpp"
+#include "dsda/hud_components/minimap.hpp"
 
 #include "minimap.hpp"
 

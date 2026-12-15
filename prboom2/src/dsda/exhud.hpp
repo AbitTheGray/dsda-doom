@@ -25,6 +25,8 @@ void dsda_RefreshMapTotals();
 void dsda_RefreshMapTime();
 void dsda_RefreshMapTitle();
 
+int dsda_ExHudVerticalOffset();
+
 #ifdef __cplusplus
 }
 #endif

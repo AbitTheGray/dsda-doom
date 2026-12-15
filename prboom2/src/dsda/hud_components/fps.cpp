@@ -4,6 +4,7 @@
 //	DSDA FPS HUD Component
 
 #include "base.hpp"
+#include "dsda/render_stats.hpp"
 
 #include "fps.hpp"
 
@@ -16,8 +17,6 @@ static local_component_t* local;
 
 static void dsda_UpdateComponentText(char* str, size_t max_size)
 {
-	extern int dsda_render_stats_fps;
-
 	snprintf(
 		str,
 		max_size,

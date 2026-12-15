@@ -29,3 +29,7 @@ void dsda_UpdateRenderStats();
 #ifdef __cplusplus
 }
 #endif
+
+extern dsda_render_stats_t dsda_render_stats;
+extern dsda_render_stats_t dsda_render_stats_max;
+extern int dsda_render_stats_fps;

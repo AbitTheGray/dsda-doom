@@ -16,6 +16,7 @@
 #include "sounds.hpp"
 #include "s_sound.hpp"
 #include "am_map.hpp"
+#include "d_main.hpp"
 
 #include "dsda/analysis.hpp"
 #include "dsda/args.hpp"
@@ -36,15 +37,15 @@
 #define TELEFRAG_DAMAGE 10000
 
 // command-line toggles
-int dsda_track_pacifist;
-int dsda_track_100k;
-int dsda_track_reality;
+static int dsda_track_pacifist;
+static int dsda_track_100k;
+static int dsda_track_reality;
 
 int dsda_last_leveltime;
 int dsda_last_gamemap;
 int dsda_startmap;
-int dsda_movie_target;
-dboolean dsda_any_map_completed;
+static int dsda_movie_target;
+static dboolean dsda_any_map_completed;
 
 // other
 int dsda_max_kill_requirement;
@@ -61,9 +62,8 @@ static int dsda_time_keys;
 static int dsda_time_use;
 static int dsda_time_secrets;
 
-extern "C" dboolean dsda_IsWeapon(mobj_t* thing);
-extern "C" void dsda_DisplayNotification(const char* msg);
-extern "C" void dsda_ResetMapVariables();
+static dboolean dsda_IsWeapon(mobj_t* thing);
+static void dsda_DisplayNotification(const char* msg);
 
 dboolean dsda_ILComplete()
 {
@@ -245,14 +245,12 @@ void dsda_DecomposeILTime(dsda_level_time_t* level_time)
 
 void dsda_DecomposeMovieTime(dsda_movie_time_t* total_time)
 {
-	extern int totalleveltimes;
-
 	total_time->h = totalleveltimes / TicRate / 60 / 60;
 	total_time->m = (totalleveltimes % (60 * 60 * TicRate)) / TicRate / 60;
 	total_time->s = (totalleveltimes % (60 * TicRate)) / TicRate;
 }
 
-extern "C" void dsda_DisplayNotification(const char* msg)
+static void dsda_DisplayNotification(const char* msg)
 {
 	S_StartVoidSound(gamemode == GameMode::Commercial ? SfxId::Radio : SfxId::Itmbk);
 	Message::Add("{}", msg);
@@ -568,7 +566,7 @@ void dsda_WatchLevelCompletion()
 	dsda_WadStatsExitMap(missed_monsters);
 }
 
-extern "C" dboolean dsda_IsWeapon(mobj_t* thing)
+static dboolean dsda_IsWeapon(mobj_t* thing)
 {
 	switch(thing->sprite)
 	{
@@ -637,8 +635,6 @@ void dsda_WatchNewGame()
 
 void dsda_WatchLevelReload(int* reloaded)
 {
-	extern int startmap;
-
 	if(!demorecording || *reloaded) return;
 
 	G_DeferedInitNew(gameskill, gameepisode, startmap);

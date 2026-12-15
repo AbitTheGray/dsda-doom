@@ -11,6 +11,7 @@
 #include "lprintf.hpp"
 #include "e6y.hpp"
 #include "z_zone.hpp"
+#include "doomstat.hpp"
 
 #include "dsda/args.hpp"
 #include "dsda/demo.hpp"
@@ -28,9 +29,6 @@ static int current_split;
 static char* dsda_split_tracker_dir;
 static char* dsda_split_tracker_path;
 
-extern int gameskill, gamemap, gameepisode, leveltime, totalleveltimes;
-extern int respawnparm, fastparm, nomonsters;
-
 static char* dsda_SplitTrackerDir()
 {
 	if(!dsda_split_tracker_dir)
@@ -39,7 +37,7 @@ static char* dsda_SplitTrackerDir()
 	return dsda_split_tracker_dir;
 }
 
-const char* dsda_SplitFileBase()
+static const char* dsda_SplitFileBase()
 {
 	dsda_arg_t* arg;
 

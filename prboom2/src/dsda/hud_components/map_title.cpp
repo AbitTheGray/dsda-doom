@@ -4,6 +4,7 @@
 //	DSDA Map Title HUD Component
 
 #include "base.hpp"
+#include "hu_stuff.hpp"
 
 #include "map_title.hpp"
 
@@ -16,8 +17,6 @@ static local_component_t* local;
 
 static void dsda_UpdateComponentText(char* str, size_t max_size)
 {
-	extern dsda_string_t hud_title;
-
 	snprintf(
 		str,
 		max_size,

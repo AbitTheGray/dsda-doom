@@ -149,3 +149,6 @@ void STlib_updateMultIcon
 #ifdef __cplusplus
 }
 #endif
+
+extern int sts_colored_numbers;
+extern int sts_pct_always_gray;

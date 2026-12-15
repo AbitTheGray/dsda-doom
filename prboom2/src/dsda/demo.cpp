@@ -18,6 +18,9 @@
 #include "lprintf.hpp"
 #include "e6y.hpp"
 #include "p_saveg.hpp"
+#include "dsda/demo.hpp"
+#include "dsda/hud_components/command_display.hpp"
+#include "g_overflow.hpp"
 
 #include "dsda.hpp"
 #include "cpp/Util.hpp"
@@ -114,7 +117,7 @@ void dsda_SetDemoBaseName(const char* name)
 }
 
 // from crispy - incrementing demo file names
-char* dsda_GenerateDemoName(unsigned int* counter, const char* base_name)
+static char* dsda_GenerateDemoName(unsigned int* counter, const char* base_name)
 {
 	char* demo_name;
 	size_t demo_name_size;
@@ -140,7 +143,7 @@ char* dsda_GenerateDemoName(unsigned int* counter, const char* base_name)
                              counter = 2; \
                          END_ONCE
 
-char* dsda_FallbackDemoName()
+static char* dsda_FallbackDemoName()
 {
 	ADD_FILE_COUNTER
 
@@ -149,7 +152,7 @@ char* dsda_FallbackDemoName()
 	return dsda_GenerateDemoName(&counter, dsda_demo_name_base);
 }
 
-char* dsda_NewDemoName()
+static char* dsda_NewDemoName()
 {
 	ADD_FILE_COUNTER
 
@@ -165,7 +168,7 @@ static dboolean dsda_UseFailedDemoName()
 		!dsda_ILComplete() && !dsda_MovieComplete();
 }
 
-char* dsda_FailedDemoName()
+static char* dsda_FailedDemoName()
 {
 	static char* dsda_failed_demo_name_base;
 	ADD_FILE_COUNTER
@@ -260,8 +263,6 @@ void dsda_CopyPriorCmd(ticcmd_t* cmd, int delta)
 
 void dsda_RestoreCommandHistory()
 {
-	extern int dsda_command_history_size;
-
 	ticcmd_t cmd = {0};
 
 	// the dsda format has variable bytes_per_tic - ignoring these for now
@@ -599,7 +600,6 @@ static char* dsda_DemoNameWithTime()
 	return demo_name;
 }
 
-extern "C" void ResetOverruns();
 void dsda_EndDemoRecording()
 {
 
@@ -879,7 +879,6 @@ void dsda_ApplyDSDADemoFormat(byte** demo_p)
 int dsda_DemoTicsCount(const byte* p, const byte* demobuffer, int demolength)
 {
 	int count = 0;
-	extern int demo_playerscount;
 
 	if(dsda_demo_version)
 		return dsda_demo_header_data.demo_tics;

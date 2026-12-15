@@ -112,6 +112,9 @@ extern const char* midiplayers[];
 
 void M_ChangeMIDIPlayer();
 
+void I_InitSoundParams();
+void I_ResetMusicVolume();
+
 #ifdef __cplusplus
 }
 #endif

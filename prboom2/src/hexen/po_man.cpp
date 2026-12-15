@@ -14,6 +14,7 @@
 #include "p_inter.hpp"
 #include "p_map.hpp"
 #include "p_maputl.hpp"
+#include "hexen/po_man.hpp"
 
 #include "hexen/p_acs.hpp"
 #include "hexen/sn_sonix.hpp"
@@ -37,8 +38,6 @@ static int GetPolyobjMirror(int poly);
 static void ThrustMobj(mobj_t* mobj, seg_t* seg, polyobj_t* po);
 static void UpdateSegBBox(seg_t* seg, polyobj_t* po);
 static void RotatePt(int an, fixed_t* x, fixed_t* y, fixed_t startSpotX, fixed_t startSpotY);
-extern "C" void UnLinkPolyobj(polyobj_t* po);
-extern "C" void LinkPolyobj(polyobj_t* po);
 static dboolean CheckMobjBlocking(seg_t* seg, polyobj_t* po);
 static void InitBlockMap();
 static void IterFindPolySegs(int x, int y, seg_t** segList);

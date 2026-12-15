@@ -327,6 +327,8 @@ char* dsda_ConfigSummary(const char* name);
 ConfigId dsda_ConfigIDByName(const char* name);
 ConfigType dsda_ConfigType(ConfigId id);
 
+const char* dsda_HackStringConfig(ConfigId id, const char* value, dboolean persist);
+
 #ifdef __cplusplus
 }
 #endif

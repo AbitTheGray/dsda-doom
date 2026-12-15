@@ -5,6 +5,9 @@
 
 #pragma once
 
+#include "doomtype.hpp"
+#include "m_fixed.hpp"
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -61,6 +64,9 @@ stretch_param_t* dsda_StretchParams(PatchTranslation flags);
 void dsda_SetupStretchParams();
 void dsda_EvaluatePatchScale();
 void dsda_UpdateStretchParams();
+
+void dsda_UpdateExTextOffset(PatchTranslation flags, int offset);
+void dsda_ResetExTextOffsets();
 
 #ifdef __cplusplus
 }

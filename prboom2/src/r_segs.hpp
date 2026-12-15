@@ -31,3 +31,5 @@ extern int fake_contrast_mode; // a FakeContrastMode; int because the config bin
 #ifdef __cplusplus
 }
 #endif
+
+extern const lighttable_t** walllights;

@@ -33,6 +33,8 @@ void SB_PaletteFlash(dboolean forceChange);
 
 void SB_SetClassData();
 
+void DrawArtifact(int x, int y, PatchTranslation vpt);
+
 #ifdef __cplusplus
 }
 #endif

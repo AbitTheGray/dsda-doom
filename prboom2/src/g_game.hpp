@@ -109,6 +109,11 @@ extern int pwad_help2_check;
 
 void G_Completed(int map, int position, int flags, angle_t angle);
 
+void G_UpdateMouseSensitivity();
+void G_AfterLoad();
+
 #ifdef __cplusplus
 }
 #endif
+
+extern int RebornPosition;

@@ -48,3 +48,5 @@ mobj_t* dsda_FindMobj(int id);
 #ifdef __cplusplus
 }
 #endif
+
+extern dsda_tracker_t dsda_tracker[TRACKER_LIMIT];

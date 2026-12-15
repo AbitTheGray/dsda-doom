@@ -5,6 +5,7 @@
 
 #include "d_player.hpp"
 #include "doomstat.hpp"
+#include "dsda/messenger.hpp"
 #include "z_zone.hpp"
 
 #include "dsda/settings.hpp"

@@ -17,3 +17,5 @@ void dsda_DrawCommandDisplayHC(void* data);
 #ifdef __cplusplus
 }
 #endif
+
+extern int dsda_command_history_size;

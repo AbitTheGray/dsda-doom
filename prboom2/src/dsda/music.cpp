@@ -7,6 +7,7 @@
 #include <string.h>
 #include <ctype.h>
 
+#include "doomdef.hpp"
 #include "doomtype.hpp"
 #include "p_saveg.hpp"
 #include "s_advsound.hpp"
@@ -82,7 +83,6 @@ int dsda_GetOriginalMusicIndex(const char* key)
 void dsda_InitializeMusic(musicinfo_t* source, int count)
 {
 	int i;
-	extern int raven;
 
 	num_music = count;
 	deh_musicnames_size = num_music + 1;

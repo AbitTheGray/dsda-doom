@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "doomstat.hpp"
+#include "dsda/excmd.hpp"
 
 #include "dsda/configuration.hpp"
 #include "dsda/mapinfo.hpp"
@@ -37,7 +38,6 @@ dboolean dsda_ExCmdDemo()
 	return excmd_enabled;
 }
 
-extern "C" void dsda_ResetAirControl();
 void dsda_EnableCasualExCmdFeatures()
 {
 	casual_excmd_features = true;

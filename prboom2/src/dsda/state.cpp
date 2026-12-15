@@ -8,6 +8,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "doomdef.hpp"
+#include "dsda/state.hpp"
 #include "state.hpp"
 
 state_t* states;
@@ -87,7 +89,6 @@ dsda_deh_state_t dsda_GetDehState(int index)
 void dsda_InitializeStates(state_t* source, int count)
 {
 	int i;
-	extern int raven;
 
 	num_states = count;
 

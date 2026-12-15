@@ -134,6 +134,21 @@ dboolean P_MoveThing(mobj_t* thing, fixed_t x, fixed_t y, fixed_t z, dboolean fo
 int P_SplashDamage(fixed_t dist);
 void P_AdjustZLimits(mobj_t* thing);
 
+// Map format variants: dsda/map_format.cpp picks one of each for the loaded map's format.
+void P_CheckCompatibleImpact(mobj_t* thing);
+void P_CheckHereticImpact(mobj_t* thing);
+void P_CheckZDoomImpact(mobj_t* thing);
+void P_IterateCompatibleSpecHit(mobj_t* thing, fixed_t oldx, fixed_t oldy);
+void P_IterateZDoomSpecHit(mobj_t* thing, fixed_t oldx, fixed_t oldy);
+
+msecnode_t* P_GetSecnode();
+msecnode_t* P_DelSecnode(msecnode_t* node);
+
 #ifdef __cplusplus
 }
 #endif
+
+extern line_t** spechit;
+extern int numspechit;
+extern fixed_t attackrange;
+extern bomb_t bomb;

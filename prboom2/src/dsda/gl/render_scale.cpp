@@ -28,7 +28,6 @@ static int gl_clear_box_height;
 
 void dsda_GLSetRenderViewportParams()
 {
-	extern SDL_Rect viewport_rect;
 	gl_scale_x = (float)viewport_rect.w / (float)SCREENWIDTH;
 	gl_scale_y = (float)viewport_rect.h / (float)SCREENHEIGHT;
 

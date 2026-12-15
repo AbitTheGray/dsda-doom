@@ -8,6 +8,7 @@
 
 #include "doomtype.hpp"
 #include "d_event.hpp"
+#include "umapinfo.hpp"
 
 enum struct FinaleScreen : int32_t
 {
@@ -19,6 +20,15 @@ enum struct FinaleScreen : int32_t
 
 // Which screen the finale shows (f_finale.cpp; Heretic's finale uses it too).
 extern FinaleScreen finalestage;
+
+extern int finalecount;
+extern const char* finaletext;
+extern const char* finaleflat;
+extern const char* finalepatch;
+extern const char* endpic;
+extern const char* endpalette;
+extern UMapinfoFlags endgameflags;
+extern int midstage;
 
 #ifdef __cplusplus
 extern "C"
@@ -40,6 +50,11 @@ void F_StartFinale();
 void F_StartCast(const char* background, const char* music, dboolean loop_music);
 void F_StartScroll(const char* right, const char* left, const char* music, dboolean loop_music);
 void F_StartPostFinale();
+
+float Get_TextSpeed();
+void F_TextWrite();
+void F_BunnyScroll();
+void F_CastDrawer();
 
 #ifdef __cplusplus
 }

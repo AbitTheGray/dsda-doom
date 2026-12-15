@@ -4,6 +4,7 @@
 //	DSDA Big Artifact HUD Component
 
 #include "base.hpp"
+#include "heretic/sb_bar.hpp"
 
 #include "big_artifact.hpp"
 
@@ -27,7 +28,6 @@ void dsda_UpdateBigArtifactHC(void* data)
 	local = (local_component_t*)data;
 }
 
-extern "C" void DrawArtifact(int x, int y, PatchTranslation vpt);
 void dsda_DrawBigArtifactHC(void* data)
 {
 

@@ -128,7 +128,7 @@ int fake_contrast_mode;
 //   a performance penalty.
 //
 
-void R_FixWiggle(sector_t* sec)
+static void R_FixWiggle(sector_t* sec)
 {
 	static int lastheight = 0;
 
@@ -250,7 +250,7 @@ void R_AddContrast(seg_t* seg, int* base_lightlevel)
 	};
 }
 
-const lighttable_t** GetLightTable(int lightlevel)
+static const lighttable_t** GetLightTable(int lightlevel)
 {
 	int lightnum;
 
@@ -720,8 +720,6 @@ void R_StoreWallRange(const int start, const int stop)
 
 	{
 		// killough 1/6/98, 2/1/98: remove limit on openings
-		extern int* openings; // dropoff overflow
-		extern size_t maxopenings;
 		size_t pos = lastopening - openings;
 		size_t need = (rw_stopx - start) * sizeof(*lastopening) + pos;
 		if(need > maxopenings)

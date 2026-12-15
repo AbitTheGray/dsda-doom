@@ -9,6 +9,7 @@
 #include "d_think.hpp"
 #include "p_mobj.hpp"
 #include "r_defs.hpp"
+#include "dsda/utility.hpp"
 
 #ifdef __cplusplus
 extern "C"
@@ -36,6 +37,13 @@ extern int hud_health_green;  // health amount above is blue, below is green
 extern int hud_ammo_red;      // ammo percent less than which status is red
 extern int hud_ammo_yellow;   // ammo percent less is yellow more green
 
+void HU_InitThresholds();
+void HU_InitCrosshair();
+dboolean HU_CrosshairEnabled();
+char* HU_SecretMessage();
+
 #ifdef __cplusplus
 }
 #endif
+
+extern dsda_string_t hud_title;

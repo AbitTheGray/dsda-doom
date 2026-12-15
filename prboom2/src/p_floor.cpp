@@ -17,6 +17,7 @@
 #include "lprintf.hpp"
 #include "g_overflow.hpp"
 #include "e6y.hpp"//e6y
+#include "p_mobj.hpp"
 
 #include "dsda/id_list.hpp"
 #include "dsda/map_format.hpp"
@@ -951,7 +952,7 @@ int EV_BuildStairs
 // Returns whether a thinker was created
 //
 
-int P_SpawnDonut(int secnum, line_t* line, fixed_t pillarspeed, fixed_t slimespeed)
+static int P_SpawnDonut(int secnum, line_t* line, fixed_t pillarspeed, fixed_t slimespeed)
 {
 	int i;
 	int rtn = 0;
@@ -1107,7 +1108,7 @@ int EV_DoZDoomDonut(int tag, line_t* line, fixed_t pillarspeed, fixed_t slimespe
 // jff 2/22/98 new type to move floor and ceiling in parallel
 //
 
-void P_SpawnElevator(sector_t* sec, line_t* line, ElevatorType type, fixed_t speed, fixed_t height)
+static void P_SpawnElevator(sector_t* sec, line_t* line, ElevatorType type, fixed_t speed, fixed_t height)
 {
 	elevator_t* elevator;
 
@@ -2019,7 +2020,7 @@ void T_BuildPillar(pillar_t* pillar)
 	map_format.t_build_pillar(pillar);
 }
 
-void P_SpawnZDoomPillar(sector_t* sec, PillarType type, fixed_t speed,
+static void P_SpawnZDoomPillar(sector_t* sec, PillarType type, fixed_t speed,
 	fixed_t floordist, fixed_t ceilingdist, int crush, dboolean hexencrush)
 {
 	pillar_t* pillar;
@@ -2312,8 +2313,6 @@ int EV_FloorCrushStop(line_t* line, byte* args)
 	}
 	return rtn;
 }
-
-extern fixed_t FloatBobOffsets[64];
 
 static void T_PlaneWaggle(planeWaggle_t* waggle, fixed_t* planeheight, void** planedata)
 {

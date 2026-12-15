@@ -4,6 +4,7 @@
 #include "config.h"
 #endif
 
+#include "MUSIC/vorbisplayer.hpp"
 #include "musicplayer.hpp"
 
 #ifndef HAVE_LIBVORBISFILE
@@ -69,7 +70,7 @@ static const char* vorb_data;
 static size_t vorb_len;
 static size_t vorb_pos;
 
-OggVorbis_File vf;
+static OggVorbis_File vf;
 
 // io callbacks
 
@@ -115,7 +116,7 @@ static long vtell(void* src)
 }
 
 
-ov_callbacks vcallback =
+static ov_callbacks vcallback =
 {
 	vread,
 	vseek,

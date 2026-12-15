@@ -54,7 +54,7 @@ static int numswitches;     // killough
 
 button_t buttonlist[MaxButtons];
 
-const switchlist_t* alphSwitchList; //jff 3/23/98 pointer to switch table
+static const switchlist_t* alphSwitchList; //jff 3/23/98 pointer to switch table
 
 //
 // P_InitSwitchList()

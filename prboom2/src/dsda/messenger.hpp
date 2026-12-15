@@ -24,6 +24,8 @@ void dsda_UpdateMessenger();
 void dsda_InitMessenger();
 void dsda_ReplayMessage();
 
+char* dsda_PlayerMessage();
+
 #ifdef __cplusplus
 }
 #endif

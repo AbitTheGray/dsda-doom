@@ -8,8 +8,11 @@
 #include <time.h>
 #include <string.h>
 
+#include "dsda/settings.hpp"
 #include "i_system.hpp"
+#include "i_video.hpp"
 #include "lprintf.hpp"
+#include "r_fps.hpp"
 
 #include "dsda/args.hpp"
 #include "dsda/configuration.hpp"
@@ -102,9 +105,6 @@ static void dsda_Throttle(DsdaTimer timer, unsigned long long target_time)
 
 void dsda_LimitFPS()
 {
-	extern int movement_smooth;
-	extern int window_focused;
-
 	int allow_limit;
 	int fps_limit;
 
@@ -123,8 +123,6 @@ void dsda_LimitFPS()
 	}
 }
 
-extern "C" int dsda_GameSpeed();
-
 static unsigned long long dsda_RealTime()
 {
 	static dboolean started = false;
@@ -142,8 +140,6 @@ static unsigned long long dsda_ScaledTime()
 {
 	return dsda_RealTime() * dsda_GameSpeed() / 100;
 }
-
-extern int ms_to_next_tick;
 
 // During a fast demo, each call yields a new tick
 static int dsda_GetTickFastDemo()

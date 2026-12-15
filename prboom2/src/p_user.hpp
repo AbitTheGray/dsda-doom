@@ -44,6 +44,18 @@ void P_MorphPlayerThink(player_t* player);
 
 void P_PlayerEndFlight(player_t* player);
 
+// Map format variants: dsda/map_format.cpp picks one of each for the loaded map's format.
+void P_CompatiblePlayerThrust(player_t* player, angle_t angle, fixed_t move);
+void P_HereticPlayerThrust(player_t* player, angle_t angle, fixed_t move);
+void P_HexenPlayerThrust(player_t* player, angle_t angle, fixed_t move);
+
+// Hexen's action functions (hexen/info.cpp)
+void A_SpeedFade(mobj_t* actor);
+
 #ifdef __cplusplus
 }
 #endif
+
+extern dboolean onground;
+extern int newtorch;
+extern int newtorchdelta;

@@ -53,10 +53,10 @@
 
 int gl_preprocessed = false;
 
-int gl_spriteindex;
-int scene_has_overlapped_sprites;
+static int gl_spriteindex;
+static int scene_has_overlapped_sprites;
 
-float gldepthmin, gldepthmax;
+static float gldepthmin, gldepthmax;
 
 dboolean invul_cm;
 float bw_red = 0.3f;
@@ -66,8 +66,6 @@ float bw_blue = 0.11f;
 const int tran_filter_pct = 66;
 
 GLfloat gl_texture_filter_anisotropic;
-
-extern int gld_paletteIndex;
 
 //sprites
 const float gl_spriteclip_threshold_f = 10.f / MAP_COEFF;
@@ -92,7 +90,7 @@ void SetFrameTextureMode()
 
 extern const int gl_colorbuffer_bits = 32;
 extern const int gl_depthbuffer_bits = 24;
-int gl_render_multisampling;
+static int gl_render_multisampling;
 
 void gld_MultisamplingInit()
 {
@@ -117,8 +115,6 @@ void gld_MultisamplingSet()
 {
 	if(gl_render_multisampling)
 	{
-		extern int map_use_multisampling;
-
 		int use_multisampling = map_use_multisampling || !automap_solid;
 
 		gld_EnableMultisample(use_multisampling);
@@ -675,7 +671,7 @@ void gld_FillPatch(int lump, int x, int y, int width, int height, PatchTranslati
 // [XA] some UI functions may run before fullcolormap has
 // been initialized, since that's is done in SetupFrame;
 // use colormaps[0] as a fallback in such a case.
-const lighttable_t* gld_GetActiveColormap()
+static const lighttable_t* gld_GetActiveColormap()
 {
 	if(V_IsUILightmodeIndexed() || V_IsAutomapLightmodeIndexed() || V_IsMenuLightmodeIndexed())
 		return colormaps[0];
@@ -690,7 +686,7 @@ const lighttable_t* gld_GetActiveColormap()
 // [XA] quicky indexed color-lookup function for a couple
 // of things that aren't done in the shader for the indexed
 // lightmode. ideally this will go away in the future.
-color_rgb_t gld_LookupIndexedColor(int index, dboolean usecolormap)
+static color_rgb_t gld_LookupIndexedColor(int index, dboolean usecolormap)
 {
 	color_rgb_t color;
 	const unsigned char* playpal;
@@ -754,7 +750,7 @@ void gld_DrawLine(int x0, int y0, int x1, int y1, int BaseColor)
 }
 
 
-void gld_StartFuzz(int sprite, float ratio)
+static void gld_StartFuzz(int sprite, float ratio)
 {
 	color_rgb_t color;
 
@@ -771,7 +767,7 @@ void gld_StartFuzz(int sprite, float ratio)
 		(float)color.b / 255.0f);
 }
 
-void gld_EndFuzz()
+static void gld_EndFuzz()
 {
 	glsl_PopFuzzShader();
 }
@@ -987,13 +983,13 @@ float roll = 0.0f;
 float yaw = 0.0f;
 float inv_yaw = 0.0f;
 float pitch = 0.0f;
-float cos_inv_yaw, sin_inv_yaw;
-float paperitems_pitch;
-float cos_paperitems_pitch, sin_paperitems_pitch;
+static float cos_inv_yaw, sin_inv_yaw;
+static float paperitems_pitch;
+static float cos_paperitems_pitch, sin_paperitems_pitch;
 
 #define __glPi 3.14159265358979323846
 
-void gld_Clear()
+static void gld_Clear()
 {
 	int clearbits = 0;
 
@@ -1270,8 +1266,6 @@ static void gld_CalculateWallV(GLWall* wall, seg_t* seg, int peg,
 
 void gld_AddWall(seg_t* seg)
 {
-	extern sector_t* poly_frontsector;
-	extern dboolean poly_add_line;
 	GLWall wall;
 	GLTexture* temptex;
 	sector_t* frontsector;
@@ -2427,7 +2421,7 @@ void gld_ProjectSprite(mobj_t* thing, int lightlevel)
  *****************/
 
 //e6y
-void gld_ProcessWall(GLWall* wall)
+static void gld_ProcessWall(GLWall* wall)
 {
 	seg_t* seg = wall->seg;
 
@@ -2527,7 +2521,7 @@ static void gld_DrawItemsSortSprites(GLDrawItemType itemtype)
 //
 // projected walls
 //
-void gld_DrawProjectedWalls(GLDrawItemType itemtype)
+static void gld_DrawProjectedWalls(GLDrawItemType itemtype)
 {
 	int i;
 

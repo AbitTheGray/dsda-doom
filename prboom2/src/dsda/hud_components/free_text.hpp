@@ -14,6 +14,8 @@ void dsda_InitFreeTextHC(int x_offset, int y_offset, PatchTranslation vpt_flags,
 void dsda_UpdateFreeTextHC(void* data);
 void dsda_DrawFreeTextHC(void* data);
 
+void dsda_UpdateFreeText();
+
 #ifdef __cplusplus
 }
 #endif

@@ -105,7 +105,7 @@ void R_InitSpritesRes()
 	cliptop = clipbot + SCREENWIDTH;
 }
 
-void R_UpdateVisSpriteTranMap(vissprite_t* vis, mobj_t* thing)
+static void R_UpdateVisSpriteTranMap(vissprite_t* vis, mobj_t* thing)
 {
 	if(thing && thing->tranmap)
 		vis->tranmap = thing->tranmap;
@@ -429,7 +429,7 @@ int* mfloorclip;   // dropoff overflow
 int* mceilingclip; // dropoff overflow
 fixed_t spryscale;
 int64_t sprtopscreen; // R_WiggleFix
-int colheight;        // Scaled software fuzz
+static int colheight;        // Scaled software fuzz
 
 void R_DrawMaskedColumn(
 	const rpatch_t* patch,

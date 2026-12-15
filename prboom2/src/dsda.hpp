@@ -90,3 +90,9 @@ void dsda_ToggleFrozenMode();
 #ifdef __cplusplus
 }
 #endif
+
+extern int dsda_last_leveltime;
+extern int dsda_last_gamemap;
+extern int dsda_startmap;
+extern int dsda_max_kill_requirement;
+extern int player_damage_last_tic;

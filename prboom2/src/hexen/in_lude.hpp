@@ -16,3 +16,5 @@ void Hexen_IN_Start(wbstartstruct_t* wbstartstruct);
 #ifdef __cplusplus
 }
 #endif
+
+extern char ClusterMessage[MaxIntermissionMessageSize];

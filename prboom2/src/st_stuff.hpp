@@ -79,6 +79,11 @@ extern int st_palette; // cph 2006/04/06 - make palette visible
 extern patchnum_t grnrock;
 extern patchnum_t brdr_b;
 
+void M_ChangeApplyPalette();
+
 #ifdef __cplusplus
 }
 #endif
+
+extern patchnum_t stbarbg;
+extern int sts_traditional_keys;

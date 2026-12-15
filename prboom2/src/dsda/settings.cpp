@@ -19,6 +19,9 @@
 #include "i_capture.hpp"
 #include "i_main.hpp"
 #include "i_video.hpp"
+#include "dsda/mouse.hpp"
+#include "dsda/settings.hpp"
+#include "dsda/sfx.hpp"
 
 #include "dsda/args.hpp"
 #include "dsda/build.hpp"
@@ -31,12 +34,8 @@
 
 #include "settings.hpp"
 
-int dsda_skip_next_wipe;
+static int dsda_skip_next_wipe;
 
-extern "C" void gld_ResetAutomapTransparency();
-extern "C" void dsda_InitQuickstartCache();
-extern "C" void dsda_InitParallelSFXFilter();
-extern "C" void G_UpdateMouseSensitivity();
 void dsda_InitSettings()
 {
 

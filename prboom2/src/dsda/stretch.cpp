@@ -8,6 +8,7 @@
 #include "am_map.hpp"
 #include "doomdef.hpp"
 #include "doomtype.hpp"
+#include "dsda/stretch.hpp"
 #include "hu_stuff.hpp"
 #include "r_main.hpp"
 #include "st_stuff.hpp"

@@ -6,6 +6,7 @@
 
 #include <utility>
 
+#include "MUSIC/flplayer.hpp"
 #include "musicplayer.hpp"
 
 #ifndef HAVE_LIBFLUIDSYNTH

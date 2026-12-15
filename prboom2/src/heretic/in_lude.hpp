@@ -24,3 +24,5 @@ void IN_Start(wbstartstruct_t* wbstartstruct);
 #ifdef __cplusplus
 }
 #endif
+
+extern dboolean finalintermission;

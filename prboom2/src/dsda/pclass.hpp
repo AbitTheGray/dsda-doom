@@ -40,6 +40,8 @@ typedef struct dsda_pclass_s
 
 extern EnumArray<dsda_pclass_t, PClass> pclass;
 
+void dsda_ResetNullPClass();
+
 #ifdef __cplusplus
 }
 #endif

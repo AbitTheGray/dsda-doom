@@ -6,6 +6,8 @@
 #include <utility>
 
 #include "d_ticcmd.hpp"
+#include "dsda.hpp"
+#include "dsda/hud_components/command_display.hpp"
 
 #include "dsda/build.hpp"
 
@@ -36,7 +38,7 @@ typedef struct dsda_command_display_s
 } dsda_command_display_t;
 
 int dsda_command_history_size;
-int dsda_hide_empty_commands;
+static int dsda_hide_empty_commands;
 
 typedef struct
 {

@@ -11,7 +11,7 @@
 
 #define SPAWN_NUMBER_MAX 155
 
-constinit DesignatedArray<MobjType, SPAWN_NUMBER_MAX> doom_spawn_numbers = {
+static constinit DesignatedArray<MobjType, SPAWN_NUMBER_MAX> doom_spawn_numbers = {
 	{At(0), MobjType::Null},
 	{At(1), MobjType::Shotguy},       // shotgun guy
 	{At(2), MobjType::Chainguy},      // chaingun guy

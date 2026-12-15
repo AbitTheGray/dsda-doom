@@ -17,10 +17,10 @@
 #include "i_main.hpp"
 #include "lprintf.hpp"
 
-dboolean gl_use_FBO = false;
+static dboolean gl_use_FBO = false;
 
 GLuint glSceneImageFBOTexID = 0;
-GLuint glDepthBufferFBOTexID = 0;
+static GLuint glDepthBufferFBOTexID = 0;
 GLuint glSceneImageTextureFBOTexID = 0;
 int SceneInTexture = false;
 static dboolean gld_CreateScreenSizeFBO();

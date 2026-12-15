@@ -787,7 +787,7 @@ signed int TXT_GetChar()
 // Searches the desktop screen buffer to determine whether there are any
 // blinking characters.
 
-int TXT_ScreenHasBlinkingChars()
+static int TXT_ScreenHasBlinkingChars()
 {
 	int x, y;
 	unsigned char* p;
