@@ -25,6 +25,10 @@ if(VCPKG_TOOLCHAIN)
     set(ENV{PKG_CONFIG_PATH} "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib/pkgconfig")
 endif()
 
+# No source uses C++ modules. Without this, CMake scans every file for module dependencies and builds the
+# standard library's `std` module for each C++26 target, with our warning flags (GCC then warns inside it).
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+
 set(PROJECT_TARNAME "dsda-doom")
 set(WAD_DATA "dsda-doom.wad")
 set(PROJECT_STRING "${PROJECT_NAME} ${PROJECT_VERSION}")

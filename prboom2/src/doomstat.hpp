@@ -99,8 +99,6 @@ enum struct CompOption : int8_t
 	ReservedLineFlag,
 
 	MbfCompTotal = 32, // limit in MBF format
-
-	End = -1 // terminates a compatibility option list
 };
 
 enum struct CompError : int32_t

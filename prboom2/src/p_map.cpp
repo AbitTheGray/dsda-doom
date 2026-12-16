@@ -5,6 +5,9 @@
  *  Shooting and aiming.
  */
 
+#include <algorithm>
+#include <array>
+#include <functional>
 #include <utility>
 
 #include "doomstat.hpp"
@@ -25,6 +28,7 @@
 #include "g_overflow.hpp"
 #include "am_map.hpp"
 #include "p_user.hpp"
+#include "z_zone.hpp"
 
 #include "e6y.hpp"//e6y
 
@@ -3180,76 +3184,76 @@ dboolean P_CheckSector(sector_t* sector, int crunch)
 }
 
 
-#define USE_BLOCK_MEMORY_ALLOCATOR
-#ifdef USE_BLOCK_MEMORY_ALLOCATOR
-// CPhipps -
-// Use block memory allocator here
+// Sector nodes come from pools in level memory: Z_FreeLevel frees the pools with the level, so P_FreeSecNodeList
+// only forgets them. A node is taken from the first pool with a free one; a new pool is added at the end of the
+// list, and a pool whose last node comes back is freed. A reused node keeps its old contents.
 
-#include "z_bmalloc.hpp"
+static constexpr size_t SecnodesPerPool = 256;
 
-static IMPLEMENT_BLOCK_MEMORY_ALLOC_ZONE(secnodezone, sizeof(msecnode_t), 256, "SecNodes");
+// Whether a node of a pool is in use. Zero (a pool's memory comes zero-filled) is Unused.
+enum struct SecnodeState : uint8_t
+{
+	Unused = 0,
+	Used = 1
+};
 
-//
-// P_FreeSecNodeList
-//
+// A pool is used straight from Z_CallocLevel's memory, so it only holds trivial types.
+struct SecnodePool
+{
+	SecnodePool* next;
+	std::array<SecnodeState, SecnodesPerPool> used;
+	std::array<msecnode_t, SecnodesPerPool> nodes;
+};
+
+static SecnodePool* secnode_pools;
+
 void P_FreeSecNodeList()
 {
-	DECLARE_BLOCK_MEMORY_ALLOC_ZONE(secnodezone);
-	NULL_BLOCK_MEMORY_ALLOC_ZONE(secnodezone);
+	secnode_pools = nullptr;
 }
 
 msecnode_t* P_GetSecnode()
 {
-	return (msecnode_t*)Z_BMalloc(&secnodezone);
+	SecnodePool** pool = &secnode_pools;
+	for(; *pool != nullptr; pool = &(*pool)->next)
+	{
+		const auto unused = std::ranges::find((*pool)->used, SecnodeState::Unused);
+		if(unused != (*pool)->used.end())
+		{
+			*unused = SecnodeState::Used;
+			return &(*pool)->nodes[unused - (*pool)->used.begin()];
+		}
+	}
+
+	// Every pool is full: add one at the end of the list and take its first node.
+	*pool = static_cast<SecnodePool*>(Z_CallocLevel(sizeof(SecnodePool), 1));
+	(*pool)->next = nullptr;
+	(*pool)->used[0] = SecnodeState::Used;
+	return &(*pool)->nodes[0];
 }
 
-// P_PutSecnode() returns a node to the freelist.
-
-inline static void P_PutSecnode(msecnode_t* node)
-{
-	Z_BFree(&secnodezone, node);
-}
-#else // USE_BLOCK_MEMORY_ALLOCATOR
-// phares 3/21/98
-//
-// Maintain a freelist of msecnode_t's to reduce memory allocs and frees.
-
-msecnode_t* headsecnode = nullptr;
-
-//
-// P_FreeSecNodeList
-//
-void P_FreeSecNodeList()
-{
-	headsecnode = nullptr; // this is all thats needed to fix the bug
-}
-
-//
-// P_GetSecnode
-//
-// Retrieves a node from the freelist. The calling routine should make sure it
-// sets all fields properly.
-//
-// killough 11/98: reformatted
-//
-msecnode_t* P_GetSecnode()
-{
-	msecnode_t* node;
-
-	return headsecnode ? node = headsecnode, headsecnode = node->m_snext, node : (msecnode_t*)(Z_MallocLevel(sizeof *node));
-}
-
-//
-// P_PutSecnode
-//
-// Returns a node to the freelist.
-//
+// P_PutSecnode() returns a node to its pool.
 static void P_PutSecnode(msecnode_t* node)
 {
-	node->m_snext = headsecnode;
-	headsecnode = node;
+	const std::less<const msecnode_t*> before; // a total order, also for pointers into different pools
+	for(SecnodePool** pool = &secnode_pools; *pool != nullptr; pool = &(*pool)->next)
+	{
+		const msecnode_t* const first = (*pool)->nodes.data();
+		if(before(node, first) || !before(node, first + SecnodesPerPool))
+			continue;
+
+		(*pool)->used[node - first] = SecnodeState::Unused;
+		if(std::ranges::find((*pool)->used, SecnodeState::Used) == (*pool)->used.end())
+		{
+			SecnodePool* const empty = *pool;
+			*pool = empty->next;
+			Z_Free(empty);
+		}
+		return;
+	}
+
+	Log::Fatal("P_PutSecnode: node {} is not from a pool\n", static_cast<const void*>(node));
 }
-#endif // USE_BLOCK_MEMORY_ALLOCATOR
 
 // phares 3/16/98
 //

@@ -1232,10 +1232,7 @@ static void G_DoLoadLevel()
 		if(allow_incompatibility)
 			G_PlayerReborn(0);
 
-	// initialize the msecnode_t freelist.                     phares 3/25/98
-	// any nodes in the freelist are gone by now, cleared
-	// by Z_FreeTag() when the previous level ended or player
-	// died.
+	// Forget the sector node pools: P_SetupLevel frees the level memory they are in (Z_FreeLevel).
 	P_FreeSecNodeList();
 
 	if(map_format.sndseq)

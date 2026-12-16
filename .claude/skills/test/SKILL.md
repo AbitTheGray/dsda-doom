@@ -38,6 +38,13 @@ Other selections:
 - `-R Sync` - one group by name.
 - no `-L` at all - everything, Heretic included.
 
+The GCC tree (see the `build` skill) has its own copy of the suite, run against the
+GCC-built game. Run it as well when the GCC build was part of the change:
+
+```bash
+ctest --test-dir prboom2/.cmake-build/claude/gcc -L spec --output-on-failure -j"$(nproc)"
+```
+
 ## Notes
 
 - The IWADs live in `spec/support/wads`. A test whose WAD or demo is missing is

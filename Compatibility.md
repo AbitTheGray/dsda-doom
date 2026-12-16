@@ -214,3 +214,24 @@ Upstream could add the six rows.
 
 Code: `deh_strlookup` in `prboom2/src/d_deh.cpp` (rows), the `s_AMSTR_*` variables next to it, and their
 use in `prboom2/src/am_map.cpp`.
+
+## A sound link ignores renames made after the sound table grows
+
+Some sounds play another sound's lump (`sfxinfo_t::link`): the chaingun (`dschgun`) plays the pistol's at its own
+pitch, and eight Heretic sounds link the same way. Upstream's link is a pointer into the game's static sound table.
+DEH/BEX renames (BEX `[SOUNDS]`, old-style `Text` blocks) write into `S_sfx`, which is that static table until the
+table first grows (a DEHEXTRA `Sound` number past the end, a BEX `[SOUNDS]` number past the end, a new ambient
+sound); from then on `S_sfx` is a heap copy, and a rename changes only the copy while the link still reads the
+original. So the result depends on the order in a patch:
+
+| Patch | Pistol plays | Chaingun plays |
+|---|---|---|
+| BEX `PISTOL = SHOTGN` | DSSHOTGN | DSSHOTGN |
+| the rename, then `Sound 700` | DSSHOTGN | DSSHOTGN |
+| `Sound 700`, then the rename | DSSHOTGN | DSPISTOL |
+
+Kept as it is: links are an `SfxId` here, resolved by `dsda_LinkedSFX` through the original table, which reproduces
+the table above. Upstream could resolve links through `S_sfx`, so that a link always follows the current name.
+
+Code: `dsda_LinkedSFX` and `dsda_PrepAllocation` in `prboom2/src/dsda/sfx.cpp`, `I_GetSfxLumpNum` in
+`prboom2/src/SDL/i_sound.cpp`.

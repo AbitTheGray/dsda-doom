@@ -429,8 +429,6 @@ set(COMMON_SRC
     wi_stuff.hpp
     w_wad.cpp
     w_wad.hpp
-    z_bmalloc.cpp
-    z_bmalloc.hpp
     z_zone.cpp
     z_zone.hpp
 )

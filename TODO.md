@@ -35,13 +35,10 @@ Take a proper inventory first (see "Approach notes"); the kinds need different h
 - **Reads outside the array on purpose** (`finecosine = finesine + 2048`, vanilla's out-of-bounds reads that `G_CheckSpot` emulates): keep plain indexing there, never `.at()`, and keep the same memory layout.
 Prove each batch with the stripped-object comparison; an inlined `std::array` index should compile to the same code.
 
-## Tables left on compiler extensions
+## Build with MSVC
 
-These still rely on C extensions that Clang accepts in C++: flexible array members with a static initializer, a zero-size array. They block MSVC.
-
-- **`-Wno-c99-designator`** (`cmake/DsdaTargetFeatures.cmake`) can be dropped: no C array designators are left. It is in the cached `DSDA_ENABLED_WARNINGS`, so existing build trees keep it until the cache entry is cleared.
-- **Flexible array members, initialized statically** (a GNU extension MSVC does not have; `-Wgnu-flexible-array-initializer`): `dsda_compatibility_t::options[]` in `dsda/compatibility.cpp`, 37 per-WAD tables of a checksum string and a list of `CompOption`s. They could become separate `constexpr` arrays referred to by a `std::span<const CompOption>`.
-- **The zero-size array** `bmalpool_s::used[0]` in `z_bmalloc.cpp` (`-Wzero-length-array`): the "struct hack" for a pool allocated with room for its `used` bytes after the header; a runtime layout, so it needs the allocation and its size computed differently (e.g. `used` as a pointer just past the header).
+Not tried yet; there is no MSVC here. Clang and GCC build without the C extensions found so far (array designators, flexible array members, zero-size arrays).
+A `-Wpedantic` scan with Clang and GCC would list any other extension MSVC may reject, before anyone tries a Windows build.
 
 ## Remove undefined behavior
 
@@ -82,17 +79,13 @@ Mind the length types: several take `int`, the span's size is `size_t`.
 ## Enums still written as `#define`
 
 Groups of `#define`s that are really an enum or a set of flags, to become `enum struct`s (see the enum rules in `CLAUDE.md`).
-Done so far: `MTF_*` (now `MapThingFlag`), `UDMF_TF_*` (`UdmfThingFlag`), and `SKILL4`/`SKILL5` (local constants, because `gameskill` is an open index).
 Convert a few groups per batch, then build and run the spec suite.
 
-Candidates found by scanning for 3+ adjacent numeric `#define`s with a shared prefix; check each one, some may turn out to be plain constants:
-- **Flags (blocked):** `RDC_` (`r_draw.cpp`: only used in `#if` inside `r_drawcolumn.inl`/`r_drawflush.inl`, which `r_draw.cpp` includes once per pipeline - it needs those files turned into templates with `if constexpr`, not just an enum, and the demo tests do not check the renderer).
-- **Plain enumerations (blocked):** `PRB_MB_` (`e6y.hpp`; really a packed Windows `MessageBox` type - a button set plus `DEFBUTTON` bits - and only `PRB_MB_OK` is used). The `PRB_ID*` return codes next to it are never read by a caller, and `I_MessageBox` only does something on Windows, so a change there cannot be checked by a Linux build.
+Left, both blocked:
+- **Flags:** `RDC_` (`r_draw.cpp`: only used in `#if` inside `r_drawcolumn.inl`/`r_drawflush.inl`, which `r_draw.cpp` includes once per pipeline - it needs those files turned into templates with `if constexpr`, not just an enum, and the demo tests do not check the renderer).
+- **Plain enumeration:** `PRB_MB_` (`e6y.hpp`; really a packed Windows `MessageBox` type - a button set plus `DEFBUTTON` bits - and only `PRB_MB_OK` is used). The `PRB_ID*` return codes next to it are never read by a caller, and `I_MessageBox` only does something on Windows, so a change there cannot be checked by a Linux build.
 
-The scan misses two-entry groups like the old `SKILL4`/`SKILL5`, so expect a few more.
-
-Found by a later scan that also counts 2-entry groups:
-- **Checked, plain constants:** `USE_*_AMMO_*` (`doomdef.hpp`) and `AMMO_*_WIMPY`/`_HEFTY` (`p_mobj.hpp`) are ammo amounts, the rest of `MENU_MOUSE_` (`m_mouse.inl`), `DM_`/`SP_` coordinates (`wi_stuff.cpp`) and `TALLY_` (`hexen/in_lude.cpp`) are layout sizes, `SORCBALL_`/`SORC_DEFENSE_`/`KORAX_` (`p_enemy.cpp`) are speeds, heights, times and TIDs, `STAIR_` (`p_floor.cpp`) and `LUMP_NOT_FOUND` (`w_wad.hpp`) are a sector type, a queue size and a sentinel index, `OPL_` (`MUSIC/opl.hpp`) are OPL register addresses and sizes, and the `ST_` sizes (`st_stuff.cpp`), `GENMIDI_NUM_` (`MUSIC/oplplayer.cpp`), `SS_` (`hexen/sn_sonix.cpp`), `MAX_ACS_` (`hexen/p_acs.hpp`) and `LIGHTNING_SPECIAL`/`LIGHTNING_SPECIAL2` (`hexen/p_anim.cpp`, line specials) are counts and ids; none of them is an enum.
+The scans looked for groups of 2 or more adjacent numeric `#define`s with a shared prefix; groups that turned out to be plain constants (sizes, coordinates, ids) belong to the next section.
 
 ## Remaining `#define`s
 
@@ -102,24 +95,17 @@ A function-like `#define` becomes an `inline` (or `constexpr`) function.
 Sentinel values that share an `int` with real indices stay integers, e.g. `MOBJ_NULL`/`MOBJ_XX_PLAYER` (`hexen/sv_save.cpp`, written into the savegame's mobj references) and `LUMP_NOT_FOUND` (`w_wad.hpp`).
 Only what really has to be a macro (e.g. build configuration tested in `#if`, or text pasting) stays one.
 
-Inventory (2026-12-13, approximate, before constexpr batch 1): 1,619 `#define`s - 547 plain literals, 369 expressions (some read runtime values, some are aliases), 442 strings (mostly game text, see `d_englsh.hpp`), 191 function-like, 70 that must stay macros (build switches or tested in `#if`).
+769 `#define`s are left (2026-12-16), many of them build switches and other macros that must stay.
 
 Method: add the new constant beside the old macro with a temporary `static_assert(std::is_same_v<decltype(OLD), std::remove_cv_t<decltype(New)>> && OLD == New)`, build, then switch the uses and delete both; the layout constants have no test coverage, so this is the proof that nothing changed.
 The assert cannot see precedence: a body without outer parentheses (e.g. `KORAX_BOLT_HEIGHT 48*FRACUNIT`) can bind differently as a variable, so read every use of such a macro.
-Done so far: `USE_*_AMMO_*` (`doomdef.hpp`, now `<Weapon>AmmoPerShot`/`<Weapon>AmmoPerShotLevel2`), `AMMO_*_WIMPY`/`_HEFTY` (`p_mobj.hpp`, `<Weapon>AmmoWimpy`/`<Weapon>AmmoHefty`), `SORCBALL_`/`SORC_DEFENSE_` (`p_enemy.cpp`), `STAIR_` (`p_floor.cpp`) and `CARRYFACTOR` (`p_spec.cpp`); the Sorcerer and Korax blocks (`p_enemy.cpp`), `TALLY_` (`hexen/in_lude.cpp`) and the stats-screen coordinates (`wi_stuff.cpp`, `NG_STATSX` is now the function `NetgameStatsX()`).
-Batch 3 finished `p_enemy.cpp`, `hexen/in_lude.cpp` and `wi_stuff.cpp` (`WI_LONGER_NOW_ENTERING` is now the function `LongerNowEntering()`, the alias `WI_endStats` a direct call).
-Batch 4 converted `p_spec.hpp`: the generalized linedef masks and shifts are now `Gen<Category><Field>Mask`/`...Shift` (e.g. `GenFloorSpeedMask`), freeing the plain names for the motion constants (`FloorSpeed`, `CeilingSpeed`, ...); `MO_TELEPORTMAN` (unused, the teleport destination's doomednum) was dropped.
-Batch 5 converted `st_stuff.cpp`, `st_stuff.hpp` (`ST_*` -> `Status...`, e.g. `StatusAmmoX`, `StatusBarY`) and the `PLAYPAL` palette layout in `heretic/sb_bar.hpp` (`StartRedPalettes`, ...), which `st_stuff.cpp` had duplicated. Its 12 unused layout constants are kept for now, marked `[[maybe_unused]]`; `ST_TALLNUMWIDTH` (`tallnum[0]->width`, which never compiled since `tallnum` became a `patchnum_t` array) was dropped.
-Batch 6 converted the value constants of `m_menu.cpp` (layout, buffer sizes, the setup pages' columns such as `KB_X` -> `KeyBindingsX`); `KeyboardNavigation` (-1) is a sentinel in `menu_mouse_setup_scroll`, which otherwise holds a scroll position - a candidate for `std::optional<int32_t>` later. Its table-building macros followed: the setup entries are `constexpr` (`SetupTitle(...)`, `SetupNextPage(...)`, `SetupFinalEntry`, ...; no more C designator in `NEXT_PAGE`/`PREV_PAGE`), and the level-table macros are lambdas inside `M_BuildLevelTable` (`forEachMapRow(...)`, `insertColumn(...)`, ...). The `*_template` copies next to them could now use the `constexpr` entries directly.
-Batch 8 converted the values of `doomdef.hpp` (`MaxMaxPlayers`, `OriginalFriction`, `TeleFogHeight`, ...; it now includes `m_fixed.hpp`), and Hexen's weapon pieces became the flags enum `WeaponPiece` (`player_t::pieces` is typed with it, still 4 bytes). The `TXT_ARTIPUZZ*` puzzle item names followed in game texts step 1.
-Batch 9 converted `am_map.cpp`: the map/frame conversions are functions (`FrameToMap`, `MapToFrameX`, ...; the precise ones are templates, so `x - m_x` keeps the argument's type as in the macros), the speed and zoom macros are functions, `DOOUTCODE` is `FrameOutcode`, and the arrow and symbol tables use `PlayerArrowRadius` / `SymbolRadius`. A scratch harness compared the old macros with the new functions bit for bit (30 million results, `-O2` and `-O0`); with the helpers forced inline and `std::size` put back, `am_map.o` matched the baseline except for instruction order in the two speed reads, and deleted template overloads showed every call passes exactly `int32_t`.
-Game texts, step 1: the Heretic and Hexen texts, which DEH cannot replace, are `constexpr const char*` constants named by game (`heretic/dstrings.hpp`: `HereticTextGotBlueKey`, `HereticEpisode1Text`, ...; `p_inter.cpp`: `HexenTextKeySteel`, `HexenTextWeaponFighter2`, ...; `doomdef.hpp`: `HexenTextArtifactPuzzleSkull`, ...). They stay `const char*` until the functions they are passed to take `std::string_view`. All objects matched the baseline; a script compared the 145 texts themselves, since unused ones never reach an object file.
-Game texts, step 2: the Doom texts have one id each, `GameTextId` (`dstrings.hpp`, in the order of DEH's `deh_strlookup`, since an old-style `Text` replacement takes the first matching row), and `English` (`d_englsh.hpp`) is an `EnumArray<const char*, GameTextId>` written with `At(GameTextId::...)` and a `static_assert` that every id has a text. The `s_` variables in `d_deh.cpp` are initialized from `English`. `PRESSKEY`/`PRESSYN` inside other texts, and the 7 messages in `m_menu.cpp` that used the built-in `PRESSKEY`, are written out. `dstrings.hpp` lost the dead `#ifdef FRENCH` / `d_french.h` switch (that file is not in the repo). All objects matched the baseline; a script compared all 295 texts.
-Game texts, step 3: `current_game_text` (`d_deh.hpp`, a `GameText` that starts as `English`) replaces the 291 `s_` variables, and `DehNames` (`d_deh.cpp`, the BEX name of each id, `""` for the 6 automap texts and the 4 unused ones) replaces the text rows of `deh_strlookup`, which keeps only the 12 non-text rows (`BGFLAT*`, `BGCASTCALL`, `SAVEGAMENAME`). DEH replacements are stored in a `std::deque<std::string>` that is never shrunk (upstream orphaned `Z_Strdup` copies). Proof: a temporary dump of every DEH string, the automap texts and the pointer tables (`endmsg`, the map-name tables) after loading test DEH/BEX files (BEX keys in any case, `\n`, continuation, a key given twice, unknown keys, non-text rows, old-style `Text` blocks matching exactly and ignoring case, the same original twice), plus the `-dehout` logs: identical to the previous build, and two deliberate bugs in the new code were caught. A script compared all 297 BEX names with the old table, and re-applied the explicit name mapping to the 191 uses in 9 files; a scratch harness compared the `\n` conversion with upstream's in-place loop (200,009 strings, the dump cannot tell `\n` from a newline). `current_game_text` is `constinit`, so no startup order can read it unfilled; only `d_deh.o` gained a startup initializer (the `std::deque`).
-The 12 non-text rows are a `constexpr std::array` whose original values are named constants (`BackgroundFlatE1Default`, ..., `SaveGameNameDefault`), so two `static_assert`s can guarantee that `deh_procStringSub`'s lookup order (texts first; upstream tried `HUSTR_SECRETFOUND` after the 12) cannot change a result: all DEH names differ, and so do all original values, ignoring case as `stricmp` does.
-Declarations that did not match their definitions were fixed by giving each variable one declaration in its header: `mapnames`/`mapnames2`/`mapnamesp`/`mapnamest` (`d_deh.hpp`; `char**` in `dsda/mapinfo/legacy.cpp`, an unused `char*` in `st_stuff.cpp`), `TextKeyMessages` (`p_inter.hpp`; `char*` in `p_spec.cpp` and `hexen/p_acs.cpp`) and `finalestage` (`f_finale.hpp`; `int` in `heretic/f_finale.cpp`, left from the switch to `FinaleScreen`; Heretic's stage 2, its title screen, keeps the value of `FinaleScreen::Cast`, which `F_ShowCast()` checks). All objects stayed identical.
-Batch 2 also compared the disassembly (`objdump -dr`) of the changed object files before and after: identical, which proves the untested layout constants too.
-`objdump -d` covers only code: a constant used in a static table initializer (as batch 1's `heretic/info.cpp` and `d_items.cpp`) lands in a data section, so for those also compare the data (e.g. `objdump -s -j .data -j .rodata`).
+Compare the disassembly (`objdump -dr`) of the changed objects too; it covers only code, so for a constant used in a static table initializer also compare the data (e.g. `objdump -s -j .data -j .rodata`).
+
+Open points from earlier batches:
+- **The 12 unused status bar layout constants** (`st_stuff.cpp`, marked `[[maybe_unused]]`): keep or delete.
+- **`KeyboardNavigation`** (-1, `m_menu.cpp`) is a sentinel in `menu_mouse_setup_scroll`, which otherwise holds a scroll position: a candidate for `std::optional<int32_t>`.
+- **The `*_template` copies** of the setup entries (`m_menu.cpp`) could use the `constexpr` entries (`SetupTitle(...)`, ...) directly.
+- **The Heretic and Hexen texts** (`heretic/dstrings.hpp`, `p_inter.cpp`, `doomdef.hpp`) stay `const char*` until the functions they are passed to take `std::string_view`.
 
 ## Declarations the warnings do not check
 
@@ -182,7 +168,7 @@ Hard parts: every int <-> fixed crossing needs a named conversion (`FromInt`/`To
 Path: first, while it is still an `int`, replace `* FRACUNIT` / `>> FRACBITS` with named functions (mechanical, behaviour-preserving, demo-checked); then switch the typedef to the struct and let the compiler list the remaining mixing. `ufixed_t` goes along.
 
 `angle_t` (`unsigned`, ~360 uses plus the `ANG*` macros, `tables.hpp`) is the same kind of type at a smaller scale: a binary angle that wraps on purpose, turned into a trig-table index with `>> ANGLETOFINESHIFT`, and often cast to `int` for signed comparisons. Do it after `fixed_t`.
-Done: the `ANG*` constants all have the type `angle_t` (`unsigned`) now; the use sites that relied on the old `int` ones are kept signed with `SignedAngle(...)` (see `Compatibility.md`). They are still macros with upstream's names; converting them to `constexpr angle_t` belongs to the `#define` series.
+The `ANG*` constants are still macros with upstream's names (of type `angle_t`); converting them to `constexpr angle_t` belongs to the `#define` series.
 
 ## Other plain-int types
 
@@ -265,13 +251,7 @@ When the level table moves to C++ containers (see "C arrays"), size the pages to
 ## Replace `__attribute__` with standard attributes
 
 The code must build with Clang, GCC and MSVC with as little compiler-specific code as possible (see `CLAUDE.md`).
-Done:
-- `noreturn` is `[[noreturn]]` (`I_SafeExit`).
-- Packing is `#pragma pack(push, 1)` / `#pragma pack(pop)` on every compiler, with a `static_assert` on each packed struct's size (see `Compatibility.md`).
-  Compilers do not warn about taking the address of a member packed by `#pragma pack` (they only do for `__attribute__((packed))`), so each pack region carries a warning comment instead. Later: keep these structs unpacked in memory and do the packing by hand where files are read and written (field by field, which also handles byte order) - starting with `mapthing_t`, which is packed only because savegames store `mobj_t` as it is.
-- `INLINE` and `finline` are plain `inline`.
-- `const` / `pure` (`CONSTFUNC`, `PUREFUNC`) are comments on the functions (`// const: ...`, `// pure: ...`, and `// pure (intended): ... but ...` for the three that have side effects) plus `[[nodiscard]]`. The small directly called ones (`P_AproxDistance`, `P_BoxOnLineSide`, `P_InterceptVector`, `P_InterceptVector2`, the sector tests `P_*Active`, `P_*Secret`, `P_IsDeathExit`) are `inline` in their headers, so the compiler sees the bodies at every call site; the `m_fixed.hpp` math functions are `constexpr` where the body allows it. A timedemo shows no change in speed.
-Left:
+- **Packed structures:** keep them unpacked in memory and do the packing by hand where files are read and written (field by field, which also handles byte order) - starting with `mapthing_t`, which is packed only because savegames store `mobj_t` as it is. Until then each `#pragma pack` region carries a warning comment, because compilers do not warn about taking the address of a member packed that way.
 - **`format(printf, ...)`** on `dsda_StringCatF` / `dsda_StringPrintF` (`dsda/utility.hpp`): goes away with `std::format`, which checks format strings on all three compilers. Until then, `doomdef.hpp` keeps `#define __attribute__(x)` so MSVC ignores it.
 - **Functions called through pointers** (`P_PointOnLineSide`, `P_PointOnDivlineSide`, `R_PointOnSide`, `R_PointOnSegSide`, chosen per map format) only have the comment; neither the attribute nor `inline` helps an indirect call.
 - **`FixedDiv`** is not `constexpr` because `D_abs` is the C library's `abs`.
