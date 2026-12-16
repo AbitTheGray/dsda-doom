@@ -95,16 +95,18 @@ A function-like `#define` becomes an `inline` (or `constexpr`) function.
 Sentinel values that share an `int` with real indices stay integers, e.g. `MOBJ_NULL`/`MOBJ_XX_PLAYER` (`hexen/sv_save.cpp`, written into the savegame's mobj references) and `LUMP_NOT_FOUND` (`w_wad.hpp`).
 Only what really has to be a macro (e.g. build configuration tested in `#if`, or text pasting) stays one.
 
-699 `#define`s are left (2026-12-16), many of them build switches and other macros that must stay.
+678 `#define`s are left (2026-12-16), many of them build switches and other macros that must stay.
 
 Method: add the new constant beside the old macro with a temporary `static_assert(std::is_same_v<decltype(OLD), std::remove_cv_t<decltype(New)>> && OLD == New)`, build, then switch the uses and delete both; the layout constants have no test coverage, so this is the proof that nothing changed.
 The assert cannot see precedence: a body without outer parentheses (e.g. `KORAX_BOLT_HEIGHT 48*FRACUNIT`) can bind differently as a variable, so read every use of such a macro.
 Compare the disassembly (`objdump -dr`) of the changed objects too; it covers only code, so for a constant used in a static table initializer also compare the data (e.g. `objdump -s -j .data -j .rodata`).
 
 Open points from earlier batches:
+- **Hexen sector specials** have no names of their own: `hexen/p_anim.cpp` names 198-200 (`LightningSpecial`, `LightningSpecial2`, `SkyChangeSpecial`), while `P_PlayerInSpecialSector` (`p_spec.cpp`, its switch on `sector->special`) lists the same numbers as bare `case 198:`, `case 199:`, `case 200:` (the other `case 198`-`200` in `p_spec.cpp` are line specials, a different set) One shared set of names (or an enum, if the field allows it) would cover both.
 - **Unused constants and declarations**, keep or delete:
   - marked `[[maybe_unused]]`: the 12 status bar layout constants (`st_stuff.cpp`) and `ClericFlameRange` (`p_pspr.cpp`);
   - `MapBlockMask` (`p_maputl.hpp`);
+  - `SkyChangeSpecial` (`hexen/p_anim.cpp`, marked `[[maybe_unused]]`);
   - the automap rectangle traces (`p_maputl.hpp`): `amrecttrace_t`, `amrecttraces`, `cur_amrecttrace` and `NumAutomapRectangleTraces` are declared but never defined or used.
 - **`CHECK_WEAPON_CODEPOINTER`** (`p_pspr.cpp`, 30 uses) contains a `return;`, so it becomes a function only together with an `if(...) return;` at each use.
 - **`ANG5`** (`p_user.cpp`) goes with the angle constants of `tables.hpp` (`ANG1`, `ANG90`, ...), so its name matches theirs.

@@ -228,7 +228,7 @@ void dsda_ClearPlaybackStream()
 
 static dboolean dsda_EndOfPlaybackStream()
 {
-	return *playback_p == DEMOMARKER ||
+	return *playback_p == DemoMarker ||
 		playback_p + dsda_BytesPerTic() > playback_origin_p + playback_length;
 }
 

@@ -22,6 +22,11 @@ enum struct ReadDemoHeaderFlag : uint32_t
 };
 ENUM_FLAGS_FUNC(ReadDemoHeaderFlag)
 
+// the byte that ends a demo
+inline constexpr uint8_t DemoMarker = 0x80;
+
+inline constexpr int32_t SaveDescriptionLength = 32;
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -30,8 +35,6 @@ extern "C"
 //
 // GAME
 //
-
-#define DEMOMARKER    0x80
 
 dboolean G_Responder(event_t* ev);
 dboolean G_CheckDemoStatus();
@@ -90,8 +93,7 @@ extern dboolean secretexit;
 extern int pars[5][10]; // hardcoded array size
 extern int cpars[];     // hardcoded array size
 // CPhipps - Make savedesciption visible in wider scope
-#define SAVEDESCLEN 32
-extern char savedescription[SAVEDESCLEN]; // Description to save in savegame
+extern char savedescription[SaveDescriptionLength]; // Description to save in savegame
 
 /* cph - compatibility level strings */
 extern const char* comp_lev_str[];

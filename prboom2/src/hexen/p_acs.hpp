@@ -5,16 +5,16 @@
 #include "r_defs.hpp"
 #include "p_mobj.hpp"
 
+inline constexpr int32_t MaxAcsScriptVariables = 10;
+inline constexpr int32_t MaxAcsMapVariables = 32;
+inline constexpr int32_t MaxAcsWorldVariables = 64;
+inline constexpr int32_t AcsStackDepth = 32;
+inline constexpr int32_t MaxAcsStore = 20;
+
 #ifdef __cplusplus
 extern "C"
 {
 #endif
-
-#define MAX_ACS_SCRIPT_VARS 10
-#define MAX_ACS_MAP_VARS 32
-#define MAX_ACS_WORLD_VARS 64
-#define ACS_STACK_DEPTH 32
-#define MAX_ACS_STORE 20
 
 enum struct AcsState : int32_t
 {
@@ -48,9 +48,9 @@ struct acs_s
 	int number;
 	int infoIndex;
 	int delayCount;
-	int stack[ACS_STACK_DEPTH];
+	int stack[AcsStackDepth];
 	int stackPtr;
-	int vars[MAX_ACS_SCRIPT_VARS];
+	int vars[MaxAcsScriptVariables];
 	int ip;
 };
 
@@ -76,9 +76,9 @@ void CheckACSPresent(int number);
 extern int ACScriptCount;
 extern const byte* ActionCodeBase;
 extern acsInfo_t* ACSInfo;
-extern int MapVars[MAX_ACS_MAP_VARS];
-extern int WorldVars[MAX_ACS_WORLD_VARS];
-extern acsstore_t ACSStore[MAX_ACS_STORE + 1]; // +1 for termination marker
+extern int MapVars[MaxAcsMapVariables];
+extern int WorldVars[MaxAcsWorldVariables];
+extern acsstore_t ACSStore[MaxAcsStore + 1]; // +1 for termination marker
 
 #ifdef __cplusplus
 }

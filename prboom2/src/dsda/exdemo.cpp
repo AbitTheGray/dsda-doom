@@ -546,7 +546,7 @@ static void PartitionDemo(const char* filename)
 
 		if(p)
 		{
-			//skip DEMOMARKER
+			//skip DemoMarker
 			p++;
 
 			exdemo.demo_size = p - exdemo.demo;

@@ -20,16 +20,16 @@
 #include "p_anim.hpp"
 
 #define ANIM_SCRIPT_NAME "ANIMDEFS"
-#define MAX_FRAME_DEFS 96
 #define SCI_FLAT    "flat"
 #define SCI_TEXTURE "texture"
 #define SCI_PIC     "pic"
 #define SCI_TICS    "tics"
 #define SCI_RAND    "rand"
 
-#define LIGHTNING_SPECIAL 	198
-#define LIGHTNING_SPECIAL2 	199
-#define SKYCHANGE_SPECIAL 	200
+static constexpr int32_t MaxFrameDefinitions = 96;
+static constexpr int32_t LightningSpecial = 198;
+static constexpr int32_t LightningSpecial2 = 199;
+[[maybe_unused]] static constexpr int32_t SkyChangeSpecial = 200;
 
 typedef struct
 {
@@ -43,7 +43,7 @@ fixed_t Sky1ScrollDelta;
 fixed_t Sky2ScrollDelta;
 
 animDef_t AnimDefs[MAX_ANIM_DEFS];
-static frameDef_t FrameDefs[MAX_FRAME_DEFS];
+static frameDef_t FrameDefs[MaxFrameDefinitions];
 static int AnimDefCount;
 static dboolean LevelHasLightning;
 int NextLightningFlash;
@@ -187,8 +187,8 @@ static void P_LightningFlash()
 			for(i = 0; i < numsectors; i++, tempSec++)
 			{
 				if(tempSec->ceilingpic == skyflatnum
-					|| tempSec->special == LIGHTNING_SPECIAL
-					|| tempSec->special == LIGHTNING_SPECIAL2)
+					|| tempSec->special == LightningSpecial
+					|| tempSec->special == LightningSpecial2)
 				{
 					if(*tempLight < tempSec->lightlevel - 4)
 					{
@@ -206,8 +206,8 @@ static void P_LightningFlash()
 			for(i = 0; i < numsectors; i++, tempSec++)
 			{
 				if(tempSec->ceilingpic == skyflatnum
-					|| tempSec->special == LIGHTNING_SPECIAL
-					|| tempSec->special == LIGHTNING_SPECIAL2)
+					|| tempSec->special == LightningSpecial
+					|| tempSec->special == LightningSpecial2)
 				{
 					tempSec->lightlevel = *tempLight;
 					tempLight++;
@@ -225,11 +225,11 @@ static void P_LightningFlash()
 	for(i = 0; i < numsectors; i++, tempSec++)
 	{
 		if(tempSec->ceilingpic == skyflatnum
-			|| tempSec->special == LIGHTNING_SPECIAL
-			|| tempSec->special == LIGHTNING_SPECIAL2)
+			|| tempSec->special == LightningSpecial
+			|| tempSec->special == LightningSpecial2)
 		{
 			*tempLight = tempSec->lightlevel;
-			if(tempSec->special == LIGHTNING_SPECIAL)
+			if(tempSec->special == LightningSpecial)
 			{
 				tempSec->lightlevel += 64;
 				if(tempSec->lightlevel > flashLight)
@@ -237,7 +237,7 @@ static void P_LightningFlash()
 					tempSec->lightlevel = flashLight;
 				}
 			}
-			else if(tempSec->special == LIGHTNING_SPECIAL2)
+			else if(tempSec->special == LightningSpecial2)
 			{
 				tempSec->lightlevel += 32;
 				if(tempSec->lightlevel > flashLight)
@@ -305,8 +305,8 @@ void P_InitLightning()
 	for(i = 0; i < numsectors; i++)
 	{
 		if(sectors[i].ceilingpic == skyflatnum
-			|| sectors[i].special == LIGHTNING_SPECIAL
-			|| sectors[i].special == LIGHTNING_SPECIAL2)
+			|| sectors[i].special == LightningSpecial
+			|| sectors[i].special == LightningSpecial2)
 		{
 			secCount++;
 		}
@@ -390,7 +390,7 @@ void P_InitFTAnims()
 			{
 				if(SC_Compare(SCI_PIC))
 				{
-					if(fd == MAX_FRAME_DEFS)
+					if(fd == MaxFrameDefinitions)
 					{
 						Log::Fatal("P_InitFTAnims: too many FrameDefs.");
 					}

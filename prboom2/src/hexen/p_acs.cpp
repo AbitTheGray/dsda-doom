@@ -24,9 +24,9 @@
 
 #include "p_acs.hpp"
 
-#define MAX_SCRIPT_ARGS 3
-#define OPEN_SCRIPTS_BASE 1000
-#define PRINT_BUFFER_SIZE 256
+static constexpr int32_t MaxScriptArguments = 3;
+static constexpr int32_t OpenScriptsBase = 1000;
+static constexpr int32_t PrintBufferSize = 256;
 
 // What the interpreter does after a p-code command.
 enum struct AcsScriptAction : uint8_t
@@ -185,9 +185,9 @@ int ACScriptCount;
 const byte* ActionCodeBase;
 static int ActionCodeSize;
 acsInfo_t* ACSInfo;
-int MapVars[MAX_ACS_MAP_VARS];
-int WorldVars[MAX_ACS_WORLD_VARS];
-acsstore_t ACSStore[MAX_ACS_STORE + 1]; // +1 for termination marker
+int MapVars[MaxAcsMapVariables];
+int WorldVars[MaxAcsWorldVariables];
+acsstore_t ACSStore[MaxAcsStore + 1]; // +1 for termination marker
 
 static char EvalContext[64];
 static acs_t* ACScript;
@@ -195,7 +195,7 @@ static unsigned int PCodeOffset;
 static int SpecArgs[8];
 static int ACStringCount;
 static const char** ACStrings;
-static char PrintBuffer[PRINT_BUFFER_SIZE];
+static char PrintBuffer[PrintBufferSize];
 static acs_t* NewScript;
 
 static AcsScriptAction (*PCodeCmds[])() =
@@ -339,8 +339,8 @@ static int ReadScriptVar()
 {
 	int var = ReadCodeInt();
 	ACSAssert(var >= 0, "negative script variable: %d < 0", var);
-	ACSAssert(var < MAX_ACS_SCRIPT_VARS,
-		"invalid script variable: %d >= %d", var, MAX_ACS_SCRIPT_VARS);
+	ACSAssert(var < MaxAcsScriptVariables,
+		"invalid script variable: %d >= %d", var, MaxAcsScriptVariables);
 	return var;
 }
 
@@ -348,8 +348,8 @@ static int ReadMapVar()
 {
 	int var = ReadCodeInt();
 	ACSAssert(var >= 0, "negative map variable: %d < 0", var);
-	ACSAssert(var < MAX_ACS_MAP_VARS,
-		"invalid map variable: %d >= %d", var, MAX_ACS_MAP_VARS);
+	ACSAssert(var < MaxAcsMapVariables,
+		"invalid map variable: %d >= %d", var, MaxAcsMapVariables);
 	return var;
 }
 
@@ -357,8 +357,8 @@ static int ReadWorldVar()
 {
 	int var = ReadCodeInt();
 	ACSAssert(var >= 0, "negative world variable: %d < 0", var);
-	ACSAssert(var < MAX_ACS_WORLD_VARS,
-		"invalid world variable: %d >= %d", var, MAX_ACS_WORLD_VARS);
+	ACSAssert(var < MaxAcsWorldVariables,
+		"invalid world variable: %d >= %d", var, MaxAcsWorldVariables);
 	return var;
 }
 
@@ -410,20 +410,20 @@ void P_LoadACScripts(int lump)
 		info->offset = ReadOffset();
 		info->argCount = ReadCodeInt();
 
-		if(info->argCount > MAX_SCRIPT_ARGS)
+		if(info->argCount > MaxScriptArguments)
 		{
 			fprintf(stderr, "Warning: ACS script #%i has %i arguments, more "
 				"than the maximum of %i. Enforcing limit.\n"
 				"If you are seeing this message, please report "
 				"the name of the WAD where you saw it.\n",
-				i, info->argCount, MAX_SCRIPT_ARGS);
-			info->argCount = MAX_SCRIPT_ARGS;
+				i, info->argCount, MaxScriptArguments);
+			info->argCount = MaxScriptArguments;
 		}
 
-		if(info->number >= OPEN_SCRIPTS_BASE)
+		if(info->number >= OpenScriptsBase)
 		{
 			// Auto-activate
-			info->number -= OPEN_SCRIPTS_BASE;
+			info->number -= OpenScriptsBase;
 			StartOpenACS(info->number, i, info->offset);
 			info->state = AcsState::Running;
 		}
@@ -528,7 +528,7 @@ dboolean P_StartACS(int number, int map, byte* args, mobj_t* activator,
 	script->side = side;
 	script->ip = ACSInfo[infoIndex].offset;
 	script->thinker.function = reinterpret_cast<think_t>(T_InterpretACS);
-	for(i = 0; i < MAX_SCRIPT_ARGS && i < ACSInfo[infoIndex].argCount; i++)
+	for(i = 0; i < MaxScriptArguments && i < ACSInfo[infoIndex].argCount; i++)
 	{
 		script->vars[i] = args[i];
 	}
@@ -560,17 +560,17 @@ static dboolean AddToACSStore(int map, int number, byte* args)
 	if(index == -1)
 	{
 		// Append required
-		if(i == MAX_ACS_STORE)
+		if(i == MaxAcsStore)
 		{
 			Log::Fatal("AddToACSStore: MAX_ACS_STORE ({}) exceeded.",
-				MAX_ACS_STORE);
+				MaxAcsStore);
 		}
 		index = i;
 		ACSStore[index + 1].map = 0;
 	}
 	ACSStore[index].map = map;
 	ACSStore[index].script = number;
-	memcpy(ACSStore[index].args, args, MAX_SCRIPT_ARGS);
+	memcpy(ACSStore[index].args, args, MaxScriptArguments);
 	return true;
 }
 
@@ -791,9 +791,9 @@ void CheckACSPresent(int number)
 
 static void Push(int value)
 {
-	ACSAssert(ACScript->stackPtr < ACS_STACK_DEPTH,
+	ACSAssert(ACScript->stackPtr < AcsStackDepth,
 		"maximum stack depth exceeded: %d >= %d",
-		ACScript->stackPtr, ACS_STACK_DEPTH);
+		ACScript->stackPtr, AcsStackDepth);
 	ACScript->stack[ACScript->stackPtr++] = value;
 }
 

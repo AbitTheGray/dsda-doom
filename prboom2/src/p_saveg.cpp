@@ -1718,10 +1718,10 @@ void P_ArchiveACS()
 
 	if(!map_format.acs) return;
 
-	size = sizeof(*WorldVars) * MAX_ACS_WORLD_VARS;
+	size = sizeof(*WorldVars) * MaxAcsWorldVariables;
 	P_SAVE_SIZE(WorldVars, size);
 
-	size = sizeof(*ACSStore) * (MAX_ACS_STORE + 1);
+	size = sizeof(*ACSStore) * (MaxAcsStore + 1);
 	P_SAVE_SIZE(ACSStore, size);
 }
 
@@ -1731,10 +1731,10 @@ void P_UnArchiveACS()
 
 	if(!map_format.acs) return;
 
-	size = sizeof(*WorldVars) * MAX_ACS_WORLD_VARS;
+	size = sizeof(*WorldVars) * MaxAcsWorldVariables;
 	P_LOAD_SIZE(WorldVars, size);
 
-	size = sizeof(*ACSStore) * (MAX_ACS_STORE + 1);
+	size = sizeof(*ACSStore) * (MaxAcsStore + 1);
 	P_LOAD_SIZE(ACSStore, size);
 }
 
@@ -1847,7 +1847,7 @@ void P_ArchiveScripts()
 	size = sizeof(*ACSInfo) * ACScriptCount;
 	P_SAVE_SIZE(ACSInfo, size);
 
-	size = sizeof(*MapVars) * MAX_ACS_MAP_VARS;
+	size = sizeof(*MapVars) * MaxAcsMapVariables;
 	P_SAVE_SIZE(MapVars, size);
 }
 
@@ -1860,7 +1860,7 @@ void P_UnArchiveScripts()
 	size = sizeof(*ACSInfo) * ACScriptCount;
 	P_LOAD_SIZE(ACSInfo, size);
 
-	size = sizeof(*MapVars) * MAX_ACS_MAP_VARS;
+	size = sizeof(*MapVars) * MaxAcsMapVariables;
 	P_LOAD_SIZE(MapVars, size);
 }
 

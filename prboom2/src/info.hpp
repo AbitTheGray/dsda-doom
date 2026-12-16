@@ -224,6 +224,11 @@ enum struct ThingVisibility : uint32_t
 };
 ENUM_FLAGS_FUNC(ThingVisibility)
 
+inline constexpr int32_t MaxStateArguments = 8;
+
+// mobjinfo_t::altspeed when the thing has none
+inline constexpr int32_t NoAlternativeSpeed = -1;
+
 // state_t::flags (MBF21 frame bits, also set by DEHACKED)
 enum struct StateFlag : uint32_t
 {
@@ -237,8 +242,6 @@ extern "C"
 #endif
 
 /* Needed for action function pointer handling. */
-
-#define MAXSTATEARGS 8
 
 /********************************************************************
  * Sprite name enumeration - must match info.c                      *
@@ -5964,7 +5967,7 @@ typedef struct
 	actionf_t action;              /* code pointer to function for action if any  */
 	StateId nextstate;          /* linked list pointer to next state or zero   */
 	long misc1, misc2;             /* apparently never used in DOOM               */
-	statearg_t args[MAXSTATEARGS]; // [XA] mbf21 args
+	statearg_t args[MaxStateArguments]; // [XA] mbf21 args
 	StateFlag flags;
 } state_t;
 
@@ -6797,8 +6800,6 @@ typedef struct
 	int bloodcolor;
 	ThingVisibility visibility;
 } mobjinfo_t;
-
-#define NO_ALTSPEED -1
 
 typedef struct
 {

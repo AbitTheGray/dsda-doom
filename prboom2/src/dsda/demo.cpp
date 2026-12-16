@@ -76,9 +76,6 @@ typedef struct
 
 static dsda_demo_header_data_t dsda_demo_header_data;
 
-#define DEMOMARKER 0x80
-
-
 static dboolean join_queued;
 static int dsda_demo_version;
 static int bytes_per_tic;
@@ -507,7 +504,7 @@ void dsda_GetDemoRecordingCheckSum(dsda_cksum_t* cksum)
 static int dsda_ExportDemoToFile(const char* demo_name)
 {
 	int end_marker_location;
-	byte end_marker = DEMOMARKER;
+	byte end_marker = DemoMarker;
 	int length;
 
 	end_marker_location = dsda_demo_write_buffer_p - dsda_demo_write_buffer;
@@ -888,7 +885,7 @@ int dsda_DemoTicsCount(const byte* p, const byte* demobuffer, int demolength)
 		count++;
 		p += bytes_per_tic;
 	}
-	while((p < demobuffer + demolength) && (*p != DEMOMARKER));
+	while((p < demobuffer + demolength) && (*p != DemoMarker));
 
 	return count / demo_playerscount;
 }
@@ -904,17 +901,17 @@ const byte* dsda_DemoMarkerPosition(byte* buffer, size_t file_size)
 	{
 		p = (const byte*)(buffer + dsda_demo_header_data.end_marker_location);
 
-		if(*p != DEMOMARKER)
+		if(*p != DemoMarker)
 			return nullptr;
 
 		return p;
 	}
 
 	// skip demo data
-	while(p < buffer + file_size && *p != DEMOMARKER)
+	while(p < buffer + file_size && *p != DemoMarker)
 		p += bytes_per_tic;
 
-	if(*p != DEMOMARKER)
+	if(*p != DemoMarker)
 		return nullptr;
 
 	return p;

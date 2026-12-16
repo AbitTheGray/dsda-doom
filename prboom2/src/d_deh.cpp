@@ -1188,7 +1188,7 @@ typedef struct
 	const char* lookup;              // mnemonic lookup string to be specified in BEX
 	// CPhipps - const*
 	short argcount;                  // [XA] number of mbf21 args this action uses, if any
-	long default_args[MAXSTATEARGS]; // default values for mbf21 args
+	long default_args[MaxStateArguments]; // default values for mbf21 args
 	ThingIndexArg ti_flags;          // thing index on these args
 } deh_bexptr;
 
@@ -3265,7 +3265,7 @@ void PostProcessDeh()
 
 			// ensure states don't use more mbf21 args than their
 			// action pointer expects, for future-proofing's sake
-			for(j = MAXSTATEARGS - 1; j >= bexptr_match->argcount; j--)
+			for(j = MaxStateArguments - 1; j >= bexptr_match->argcount; j--)
 				if(states[i].args[j] != 0)
 					Log::Fatal("Action {} on state {} expects no more than {} nonzero args ({} found). Check your dehacked.",
 						bexptr_match->lookup, i, bexptr_match->argcount, j + 1);
@@ -3286,7 +3286,7 @@ void PostProcessDeh()
 				if((ti_flags & ThingIndexArg::Misc2) != ThingIndexArg{})
 					states[i].misc2 = dsda_TranslateDehMobjIndex(states[i].misc2);
 
-				for(int32_t args_i = 0; args_i < MAXSTATEARGS; ++args_i)
+				for(int32_t args_i = 0; args_i < MaxStateArguments; ++args_i)
 					if((ti_flags & ThingIndexArgOf(args_i)) != ThingIndexArg{})
 						states[i].args[args_i] = dsda_TranslateDehMobjIndex(states[i].args[args_i]);
 			}

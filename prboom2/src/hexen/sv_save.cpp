@@ -31,10 +31,10 @@
 
 #include "sv_save.hpp"
 
-#define MAX_TARGET_PLAYERS 512
-#define MOBJ_NULL -1
-#define MOBJ_XX_PLAYER -2
-#define MAX_MAPS 99
+static constexpr int32_t MaxTargetPlayers = 512;
+static constexpr int32_t MobjNull = -1;
+static constexpr int32_t MobjPlayer = -2;
+static constexpr int32_t MaxMaps = 99;
 
 enum struct GameArchiveSegment : int32_t
 {
@@ -89,7 +89,7 @@ typedef struct
 	byte* buffer;
 } map_archive_t;
 
-static map_archive_t map_archive[MAX_MAPS];
+static map_archive_t map_archive[MaxMaps];
 static map_archive_t* ma_p;
 static byte* buffer_p;
 
@@ -102,7 +102,7 @@ static void FreeMapArchive()
 {
 	int map;
 
-	for(map = 0; map < MAX_MAPS; ++map)
+	for(map = 0; map < MaxMaps; ++map)
 		if(map_archive[map].buffer)
 		{
 			Z_Free(map_archive[map].buffer);
@@ -115,7 +115,7 @@ void SV_StoreMapArchive()
 {
 	int i;
 
-	for(i = 0; i < MAX_MAPS; ++i)
+	for(i = 0; i < MaxMaps; ++i)
 	{
 		P_SAVE_X(map_archive[i].size);
 
@@ -132,7 +132,7 @@ void SV_RestoreMapArchive()
 
 	FreeMapArchive();
 
-	for(i = 0; i < MAX_MAPS; ++i)
+	for(i = 0; i < MaxMaps; ++i)
 	{
 		P_LOAD_X(map_archive[i].size);
 
@@ -250,24 +250,24 @@ static int GetMobjNum(mobj_t* mobj)
 {
 	if(mobj == nullptr)
 	{
-		return MOBJ_NULL;
+		return MobjNull;
 	}
 	if(mobj->player)
 	{
-		return MOBJ_XX_PLAYER;
+		return MobjPlayer;
 	}
 	return mobj->archiveNum;
 }
 
 static void SetMobjPtr(mobj_t** ptr, unsigned int archiveNum)
 {
-	if(archiveNum == MOBJ_NULL)
+	if(archiveNum == MobjNull)
 	{
 		*ptr = nullptr;
 	}
-	else if(archiveNum == MOBJ_XX_PLAYER)
+	else if(archiveNum == MobjPlayer)
 	{
-		if(TargetPlayerCount == MAX_TARGET_PLAYERS)
+		if(TargetPlayerCount == MaxTargetPlayers)
 		{
 			Log::Fatal("RestoreMobj: exceeded MAX_TARGET_PLAYERS");
 		}
@@ -438,9 +438,9 @@ static void StreamOutMobjSpecials(mobj_t* mobj)
 	corpse = (mobj->flags & MobjFlag::Corpse) != MobjFlag{};
 
 	SV_WriteLong(mobj->type == MobjType::HexenKorax ? 0 : mobj->special1.i);
-	SV_WriteLong(corpse ? MOBJ_NULL : GetMobjNum(mobj->special1.m));
+	SV_WriteLong(corpse ? MobjNull : GetMobjNum(mobj->special1.m));
 	SV_WriteLong(mobj->special2.i);
-	SV_WriteLong(corpse ? MOBJ_NULL : GetMobjNum(mobj->special2.m));
+	SV_WriteLong(corpse ? MobjNull : GetMobjNum(mobj->special2.m));
 }
 
 static void StreamOut_mobj_t(mobj_t* str)
@@ -519,7 +519,7 @@ static void StreamOut_mobj_t(mobj_t* str)
 	// struct mobj_s *target;
 	if((str->flags & MobjFlag::Corpse) != MobjFlag{})
 	{
-		SV_WriteLong(MOBJ_NULL);
+		SV_WriteLong(MobjNull);
 	}
 	else
 	{
@@ -972,8 +972,8 @@ static void StreamIn_acs_t(acs_t* str)
 	// int delayCount;
 	str->delayCount = SV_ReadLong();
 
-	// int stack[ACS_STACK_DEPTH];
-	for(i = 0; i < ACS_STACK_DEPTH; ++i)
+	// int stack[AcsStackDepth];
+	for(i = 0; i < AcsStackDepth; ++i)
 	{
 		str->stack[i] = SV_ReadLong();
 	}
@@ -981,8 +981,8 @@ static void StreamIn_acs_t(acs_t* str)
 	// int stackPtr;
 	str->stackPtr = SV_ReadLong();
 
-	// int vars[MAX_ACS_SCRIPT_VARS];
-	for(i = 0; i < MAX_ACS_SCRIPT_VARS; ++i)
+	// int vars[MaxAcsScriptVariables];
+	for(i = 0; i < MaxAcsScriptVariables; ++i)
 	{
 		str->vars[i] = SV_ReadLong();
 	}
@@ -1020,8 +1020,8 @@ static void StreamOut_acs_t(acs_t* str)
 	// int delayCount;
 	SV_WriteLong(str->delayCount);
 
-	// int stack[ACS_STACK_DEPTH];
-	for(i = 0; i < ACS_STACK_DEPTH; ++i)
+	// int stack[AcsStackDepth];
+	for(i = 0; i < AcsStackDepth; ++i)
 	{
 		SV_WriteLong(str->stack[i]);
 	}
@@ -1029,8 +1029,8 @@ static void StreamOut_acs_t(acs_t* str)
 	// int stackPtr;
 	SV_WriteLong(str->stackPtr);
 
-	// int vars[MAX_ACS_SCRIPT_VARS];
-	for(i = 0; i < MAX_ACS_SCRIPT_VARS; ++i)
+	// int vars[MaxAcsScriptVariables];
+	for(i = 0; i < MaxAcsScriptVariables; ++i)
 	{
 		SV_WriteLong(str->vars[i]);
 	}
@@ -1430,7 +1430,7 @@ static void UnarchiveMobjs()
 	mobj_t* mobj;
 
 	AssertSegment(GameArchiveSegment::Mobjs);
-	TargetPlayerAddrs = static_cast<mobj_t***>(Z_Malloc(MAX_TARGET_PLAYERS * sizeof(mobj_t**)));
+	TargetPlayerAddrs = static_cast<mobj_t***>(Z_Malloc(MaxTargetPlayers * sizeof(mobj_t**)));
 	TargetPlayerCount = 0;
 	MobjCount = SV_ReadLong();
 	MobjList = static_cast<mobj_t**>(Z_Malloc(MobjCount * sizeof(mobj_t*)));
@@ -1681,7 +1681,7 @@ static void ArchiveScripts()
 		SV_WriteWord(ACSInfo[i].waitValue);
 	}
 
-	for(i = 0; i < MAX_ACS_MAP_VARS; ++i)
+	for(i = 0; i < MaxAcsMapVariables; ++i)
 	{
 		SV_WriteLong(MapVars[i]);
 	}
@@ -1698,7 +1698,7 @@ static void UnarchiveScripts()
 		ACSInfo[i].waitValue = SV_ReadWord();
 	}
 
-	for(i = 0; i < MAX_ACS_MAP_VARS; ++i)
+	for(i = 0; i < MaxAcsMapVariables; ++i)
 	{
 		MapVars[i] = SV_ReadLong();
 	}

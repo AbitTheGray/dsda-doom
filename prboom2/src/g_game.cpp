@@ -132,7 +132,7 @@ struct
 #define NEWFORMATSIG "\xff\xff\xff\xff"
 
 static const byte* demobuffer; /* cph - only used for playback */
-static int demolength;         // check for overrun (missing DEMOMARKER)
+static int demolength;         // check for overrun (missing DemoMarker)
 
 GameAction gameaction;
 GameState gamestate;
@@ -257,7 +257,7 @@ static int left_analog_y;
 // Game events info
 static ButtonCode special_event; // Event triggered by local player, to send
 static int savegameslot;           // Slot to load if gameaction == ga_loadgame
-char savedescription[SAVEDESCLEN]; // Description to save in savegame if gameaction == ga_savegame
+char savedescription[SaveDescriptionLength]; // Description to save in savegame if gameaction == ga_savegame
 
 // heretic
 #include "p_user.hpp"
@@ -2935,7 +2935,7 @@ void G_RefreshFastMonsters()
 	{
 		/* only change if necessary */
 		for(i = 0; i < num_mobj_types; ++i)
-			if(mobjinfo[i].altspeed != NO_ALTSPEED)
+			if(mobjinfo[i].altspeed != NoAlternativeSpeed)
 			{
 				int swap = mobjinfo[i].speed;
 				mobjinfo[i].speed = mobjinfo[i].altspeed;
@@ -3781,7 +3781,7 @@ const byte* G_ReadDemoHeaderEx(const byte* demo_p, size_t size, const ReadDemoHe
 			}
 
 			// e6y: detection of more unsupported demo formats
-			if(*(header_p + size - 1) == DEMOMARKER)
+			if(*(header_p + size - 1) == DemoMarker)
 			{
 				// file size test;
 				// DOOM_old and HERETIC don't use maps>9;
