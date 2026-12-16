@@ -20,6 +20,7 @@
 #include <stdio.h>
 #include <time.h>
 
+#include <array>
 #include <optional>
 #include <utility>
 
@@ -3418,13 +3419,14 @@ static const char* render_stretch_list[] = {
 	"Not Adjusted", "Doom Format", "Fit to Width", nullptr
 };
 
-static const char* fake_contrast_list[] =
-{
-	[std::to_underlying(FakeContrastMode::Off)] = "Off",
-	[std::to_underlying(FakeContrastMode::On)] = "Normal",
-	[std::to_underlying(FakeContrastMode::Smooth)] = "Smooth",
-	nullptr
-};
+// The name of each FakeContrastMode at its value's index, then the end of the list.
+static const char* fake_contrast_list[] = {"Off", "Normal", "Smooth", nullptr};
+static_assert(
+	std::to_underlying(FakeContrastMode::Off) == 0
+	&& std::to_underlying(FakeContrastMode::On) == 1
+	&& std::to_underlying(FakeContrastMode::Smooth) == 2,
+	"fake_contrast_list follows FakeContrastMode"
+);
 
 static const char* gl_fade_mode_list[] = {"Normal", "Smooth", "TrueColor", nullptr};
 
@@ -4812,58 +4814,58 @@ static inline int GetButtons(const unsigned int max, int data)
 	return -1;
 }
 
-typedef struct
+// How an input toggles its setting (toggle_input_t::flags).
+enum struct ToggleFlag : uint8_t
+{
+	None = 0,
+	AllowedInStrictMode = Bit<uint8_t>(0u), // the input works in strict mode too
+	Persist = Bit<uint8_t>(1u),             // the new value is saved to the config
+	InvertMessage = Bit<uint8_t>(2u),       // the setting means "off" when set (mute SFX, mute music)
+	PlaySound = Bit<uint8_t>(3u),           // play the movement toggle sound, if enabled
+};
+ENUM_FLAGS_FUNC(ToggleFlag)
+
+struct toggle_input_t
 {
 	InputId input;
 	ConfigId config_id;
-	int allowed_in_strict_mode;
-	dboolean persist;
 	const char* message;
-	dboolean invert_message;
-	dboolean play_sound;
-} toggle_input_t;
-
-static toggle_input_t toggle_inputs[] = {
-	{InputId::StrictMode, ConfigId::StrictMode, true, false, "Strict Mode"},
-	{InputId::Novert, ConfigId::Vertmouse, true, false, "Vertical Mouse Movement", .play_sound = true},
-	{InputId::Mlook, ConfigId::Freelook, true, true, "Free Look", .play_sound = true},
-	{InputId::Autorun, ConfigId::Autorun, true, true, "Auto Run", .play_sound = true},
-	{InputId::Messages, ConfigId::ShowMessages, true, true, "Messages"},
-	{InputId::CommandDisplay, ConfigId::CommandDisplay, false, true, "Command Display"},
-	{InputId::CoordinateDisplay, ConfigId::CoordinateDisplay, false, true, "Coordinate Display"},
-	{InputId::Fps, ConfigId::ShowFps, true, true, "FPS"},
-	{InputId::Exhud, ConfigId::Exhud, true, true, "Extended HUD"},
-	{InputId::MuteSfx, ConfigId::MuteSfx, true, true, "SFX", true},
-	{InputId::MuteMusic, ConfigId::MuteMusic, true, true, "Music", true},
-	{InputId::CheatCodes, ConfigId::CheatCodes, false, true, "Cheat Codes"},
-	{InputId::End}
+	ToggleFlag flags;
 };
+
+static constexpr auto toggle_inputs = std::to_array<toggle_input_t>({
+	{InputId::StrictMode, ConfigId::StrictMode, "Strict Mode", ToggleFlag::AllowedInStrictMode},
+	{InputId::Novert, ConfigId::Vertmouse, "Vertical Mouse Movement", ToggleFlag::AllowedInStrictMode | ToggleFlag::PlaySound},
+	{InputId::Mlook, ConfigId::Freelook, "Free Look", ToggleFlag::AllowedInStrictMode | ToggleFlag::Persist | ToggleFlag::PlaySound},
+	{InputId::Autorun, ConfigId::Autorun, "Auto Run", ToggleFlag::AllowedInStrictMode | ToggleFlag::Persist | ToggleFlag::PlaySound},
+	{InputId::Messages, ConfigId::ShowMessages, "Messages", ToggleFlag::AllowedInStrictMode | ToggleFlag::Persist},
+	{InputId::CommandDisplay, ConfigId::CommandDisplay, "Command Display", ToggleFlag::Persist},
+	{InputId::CoordinateDisplay, ConfigId::CoordinateDisplay, "Coordinate Display", ToggleFlag::Persist},
+	{InputId::Fps, ConfigId::ShowFps, "FPS", ToggleFlag::AllowedInStrictMode | ToggleFlag::Persist},
+	{InputId::Exhud, ConfigId::Exhud, "Extended HUD", ToggleFlag::AllowedInStrictMode | ToggleFlag::Persist},
+	{InputId::MuteSfx, ConfigId::MuteSfx, "SFX", ToggleFlag::AllowedInStrictMode | ToggleFlag::Persist | ToggleFlag::InvertMessage},
+	{InputId::MuteMusic, ConfigId::MuteMusic, "Music", ToggleFlag::AllowedInStrictMode | ToggleFlag::Persist | ToggleFlag::InvertMessage},
+	{InputId::CheatCodes, ConfigId::CheatCodes, "Cheat Codes", ToggleFlag::Persist},
+});
 
 static void M_HandleToggles()
 {
-	toggle_input_t* toggle;
-
-	for(toggle = toggle_inputs; toggle->input != InputId::End; toggle++)
+	for(const toggle_input_t& toggle : toggle_inputs)
 	{
 		if(
-			dsda_InputActivated(toggle->input) &&
-			(toggle->allowed_in_strict_mode || !dsda_StrictMode())
+			dsda_InputActivated(toggle.input) &&
+			((toggle.flags & ToggleFlag::AllowedInStrictMode) != ToggleFlag{} || !dsda_StrictMode())
 		)
 		{
-			int value;
+			const int value = dsda_ToggleConfig(toggle.config_id, (toggle.flags & ToggleFlag::Persist) != ToggleFlag{});
+			const bool inverted = (toggle.flags & ToggleFlag::InvertMessage) != ToggleFlag{};
+			// Whether what the message names is on now ("Messages on", "SFX off" when muted).
+			const bool on = (value != 0) != inverted;
+			Message::Add("{} {}", toggle.message, on ? "on" : "off");
 
-			value = dsda_ToggleConfig(toggle->config_id, toggle->persist);
-			Message::Add("{} {}", toggle->message, value
-				? toggle->invert_message
-				? "off"
-				: "on"
-				: toggle->invert_message
-				? "on"
-				: "off");
-
-			if(toggle->play_sound && dsda_IntConfig(ConfigId::MovementToggleSfx))
+			if((toggle.flags & ToggleFlag::PlaySound) != ToggleFlag{} && dsda_IntConfig(ConfigId::MovementToggleSfx))
 			{
-				if(toggle->invert_message ? !value : value)
+				if(on)
 				{
 					S_StartOptionalSound(g_sfx_console, SfxId::NoFallback, true);
 				}

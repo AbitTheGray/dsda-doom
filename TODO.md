@@ -41,12 +41,14 @@ These still use clang's C99 designator extension (`[x] = ...`), because `EnumArr
 Once they are gone, `-Wno-c99-designator` can be dropped from `cmake/DsdaTargetFeatures.cmake`.
 They also block GCC and MSVC: array designators are a Clang extension in C++ (MSVC rejects them, GCC only supports simple cases).
 
-- **`fake_contrast_list` in `m_menu.cpp`.** The menu takes it as a `nullptr`-terminated `const char**`, and the terminator sits past the enum's range.
 - **`doom_S_sfx` in `sounds.cpp`.** It would be an `EnumArray<sfxinfo_t, SfxId, SfxId::DoomCount>` (its `[500]`...`[699]` are `SfxId::Fre000`...`Fre199`), but `sfxinfo_t::link` is a raw pointer into the table itself (`dschgun` links to the pistol, and every `doom_disambiguated_sfx` entry links into it), which a constant initializer cannot form.
   Plan: make `link` an `SfxId` (`SfxId::None` = no link) and resolve it in `I_GetSfxLumpNum` (its only reader) through the table passed to `dsda_InitializeSFX`, not through `S_sfx`.
   Once DEHEXTRA grows the sound table, `dsda/sfx.cpp` moves `S_sfx` to a heap copy that DEHACKED edits, while the pointers keep reading the original static table; resolving through `S_sfx` would change which name a link reads.
   At the same time, drop the `typedef struct sfxinfo_struct sfxinfo_t;` and declare it as `struct sfxinfo_t`.
-- **`components_template` in `dsda/exhud.cpp`.** Its entries mix positional fields with `.default_vpt = ...`, which is a C extension in C++ as well.
+- **`main_info` and `fuzz_info` in `gl_shader.cpp`.** `UNIF(num, ...)` expands to an array designator, and `shader_info_t` ends in a flexible array member (`shader_uniform_t unifs[];`), whose static initialization is an extension too (MSVC has none).
+  Plan: make `unifs` a fixed `std::array<shader_uniform_t, MAX_UNIFORMS>` whose unused entries have no name (the loops already stop at the first entry without one), and write the entries in enum order with a `static_assert` per list; `fuzz_info` lists `TexD` before `Fuzz` today and relies on the designators. The shaders are not covered by the demo tests.
+
+Done (2026-12-16): `components_template` (`dsda/exhud.cpp`) is a `constinit EnumArray` with every field named (standard C++20); the object only changed the table's section alignment (16 for a C array, 8 for the class), the data and relocations are identical. `fake_contrast_list` (`m_menu.cpp`) is a plain list with a `static_assert` on the enum's values, and `toggle_inputs` became a `constexpr std::array` whose four booleans are one `ToggleFlag` set (`AllowedInStrictMode`, `Persist`, `InvertMessage`, `PlaySound`); a scratch harness compared all 12 rows with the old table and the new on/off logic with the old nested conditions (and caught a planted wrong flag).
 
 ## Remove undefined behavior
 
@@ -79,6 +81,7 @@ Functions that take a buffer as a pointer plus a separate length should take one
   Most callers pass `W_LumpByNum(lump)` with `W_LumpLength(lump)`; a helper returning a lump as a span would cover them.
 - **Text**: `Scanner(const char* data, int length = -1)` (`-1` means "measure it") and the DEHACKED key lookups `dsda_GetDehSFXIndex`, `dsda_GetDehMusicIndex` take `std::string_view`.
 - **Output buffers** (`std::span<char>`, written with `FormatTo` from `cpp/Util.hpp`): the HUD components' `(char* str, size_t max_size)` (`dsda/hud_components/*.hpp`) and `M_getcwd`.
+- **The menu's choice lists** (`std::span<const char* const>`): `setup_menu_t::selectstrings` is a `nullptr`-terminated `const char**`, read until the `nullptr` in `M_IndexInChoices`, the choice stepping and the `~` skipping (`m_menu.cpp`). With spans the 10 `*_list` arrays lose their terminator, and `fake_contrast_list` becomes an `EnumArray<const char*, FakeContrastMode>` (give the enum a `Count`), replacing its `static_assert` on the enum's values. The menu is not covered by the demo tests.
 
 `memio.hpp` mirrors C's `fread`/`fwrite` on purpose and stays as it is.
 Mind the length types: several take `int`, the span's size is `size_t`.
