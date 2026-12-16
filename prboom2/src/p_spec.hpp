@@ -249,6 +249,9 @@ inline constexpr int32_t DoomCrush = 10;
 
 inline constexpr int32_t MaxAmbientSfx = 8;
 
+// heretic
+inline constexpr int32_t MaxLineAnimations = 64 * 256;
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -1874,7 +1877,7 @@ inline dboolean P_RevealedSecret(const sector_t* sec)
 }
 
 extern short numlinespecials;
-extern line_t* linespeciallist[];
+extern line_t* linespeciallist[MaxLineAnimations];
 extern int AmbSndSeqInit[];
 extern mobj_t LavaInflictor;
 extern char LockedBuffer[80];

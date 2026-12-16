@@ -460,7 +460,7 @@ int EV_CompatibleTeleport(short thing_id, int tag, line_t* line, int side, mobj_
 //
 
 // maximum fixed_t units to move object to avoid hiccups
-#define FUDGEFACTOR 10
+static constexpr int32_t FudgeFactor = 10;
 
 int EV_SilentLineTeleport(line_t* line, int side, mobj_t* thing,
 	int tag, dboolean reverse)
@@ -494,7 +494,7 @@ int EV_SilentLineTeleport(line_t* line, int side, mobj_t* thing,
 
 			// Maximum distance thing can be moved away from interpolated
 			// exit, to ensure that it is on the correct side of exit linedef
-			int fudge = FUDGEFACTOR;
+			int fudge = FudgeFactor;
 
 			// Whether this is a player, and if so, a pointer to its player_t.
 			// Voodoo dolls are excluded by making sure thing->player->mo==thing.

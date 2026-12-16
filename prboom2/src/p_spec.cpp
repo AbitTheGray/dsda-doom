@@ -71,7 +71,7 @@ static_assert(sizeof(animdef_t) == 23, "packed layout of animdef_t must not chan
 
 #pragma pack(pop)
 
-#define MAXANIMS 32                   // no longer a strict limit -- killough
+static constexpr int32_t MaxAnimations = 32; // no longer a strict limit -- killough
 
 static anim_t* lastanim;
 static anim_t* anims; // new structure w/o limits -- killough
@@ -98,9 +98,8 @@ static const animdef_t heretic_animdefs[] = {
 };
 
 // heretic
-#define MAXLINEANIMS 64*256
 short numlinespecials;
-line_t* linespeciallist[MAXLINEANIMS];
+line_t* linespeciallist[MaxLineAnimations];
 
 //e6y
 static void MarkAnimatedTextures()
@@ -187,7 +186,7 @@ void P_InitPicAnims()
 		// 1/11/98 killough -- removed limit by array-doubling
 		if(lastanim >= anims + maxanims)
 		{
-			size_t newmax = maxanims ? maxanims * 2 : MAXANIMS;
+			size_t newmax = maxanims ? maxanims * 2 : MaxAnimations;
 			anims = static_cast<anim_t*>(Z_Realloc(anims, newmax * sizeof(*anims))); // killough
 			lastanim = anims + maxanims;
 			maxanims = newmax;
@@ -4207,7 +4206,7 @@ static void P_SpawnFriction()
 // types 1 & 2 is the sector containing the MT_PUSH/MT_PULL Thing.
 
 
-#define PUSH_FACTOR 7
+static constexpr int32_t PushFactor = 7;
 
 /////////////////////////////
 //
@@ -4259,7 +4258,7 @@ static dboolean PIT_PushThing(mobj_t* thing)
 
 		speed = (tmpusher->magnitude -
 			((P_AproxDistance(thing->x - sx, thing->y - sy)
-				>> FRACBITS) >> 1)) << (FRACBITS - PUSH_FACTOR - 1);
+				>> FRACBITS) >> 1)) << (FRACBITS - PushFactor - 1);
 
 		// killough 10/98: make magnitude decrease with square
 		// of distance, making it more in line with real nature,
@@ -4414,8 +4413,8 @@ void T_Pusher(pusher_t* p)
 					yspeed = p->y_mag;
 				}
 		}
-		thing->momx += xspeed << (FRACBITS - PUSH_FACTOR);
-		thing->momy += yspeed << (FRACBITS - PUSH_FACTOR);
+		thing->momx += xspeed << (FRACBITS - PushFactor);
+		thing->momy += yspeed << (FRACBITS - PushFactor);
 		thing->intflags |= MobjIntFlag::Scrolling;
 	}
 }
@@ -5221,13 +5220,13 @@ void P_SpawnLineSpecials()
 
 // hexen
 
-#define MAX_TAGGED_LINES 64
+static constexpr int32_t MaxTaggedLines = 64;
 
 static struct
 {
 	line_t* line;
 	int lineTag;
-} TaggedLines[MAX_TAGGED_LINES];
+} TaggedLines[MaxTaggedLines];
 
 static int TaggedLineCount;
 
@@ -8023,10 +8022,10 @@ static void Hexen_P_SpawnSpecials()
 			case 121: // Line_SetIdentification
 				if(lines[i].special_args[0])
 				{
-					if(TaggedLineCount == MAX_TAGGED_LINES)
+					if(TaggedLineCount == MaxTaggedLines)
 					{
 						Log::Fatal("P_SpawnSpecials: MAX_TAGGED_LINES "
-							"({}) exceeded.", MAX_TAGGED_LINES);
+							"({}) exceeded.", MaxTaggedLines);
 					}
 					TaggedLines[TaggedLineCount].line = &lines[i];
 					TaggedLines[TaggedLineCount++].lineTag = lines[i].special_args[0];

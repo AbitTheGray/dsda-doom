@@ -182,11 +182,20 @@ int shorttics;
 // controls (have defaults)
 //
 
-#define MAXPLMOVE   (forwardmove[1])
-#define SLOWTURNTICS  6
-#define QUICKREVERSE (short)32768 // 180 degree reverse                    // phares
+static constexpr int32_t SlowTurnTics = 6;
+// phares: 180 degree reverse. A turn of 180 degrees is 32768 of the 65536 angleturn units; that does not fit in
+// 16 bits, so it is stored as -32768, which is the same angle.
+static constexpr int16_t QuickReverse = -32768;
 
 static fixed_t forwardmove[2] = {0x19, 0x32};
+
+// the largest forward or side move of a player: the running speed
+[[nodiscard]]
+static fixed_t MaxPlayerMove()
+{
+	return forwardmove[1];
+}
+
 static fixed_t sidemove[2] = {0x18, 0x28};
 static fixed_t angleturn[3] = {640, 1280, 320}; // + slow turn
 static fixed_t flyspeed[2] = {1 * 256, 3 * 256};
@@ -527,7 +536,7 @@ void G_BuildTiccmd(ticcmd_t* cmd)
 	else
 		turnheld = 0;
 
-	if(turnheld < SLOWTURNTICS)
+	if(turnheld < SlowTurnTics)
 		tspeed = 2; // slow turn
 	else
 		tspeed = speed;
@@ -540,7 +549,7 @@ void G_BuildTiccmd(ticcmd_t* cmd)
 			if(strict_input)
 				Message::Add("180 key disabled by strict mode");
 			else
-				cmd->angleturn += QUICKREVERSE;
+				cmd->angleturn += QuickReverse;
 		}
 	}
 
@@ -586,7 +595,7 @@ void G_BuildTiccmd(ticcmd_t* cmd)
 		{
 			lookheld = 0;
 		}
-		if(lookheld < SLOWTURNTICS)
+		if(lookheld < SlowTurnTics)
 		{
 			lspeed = 1;
 		}
@@ -1045,15 +1054,15 @@ void G_BuildTiccmd(ticcmd_t* cmd)
 	if(!walkcamera.type || menuactive != MenuActive::Inactive) //e6y
 		G_ResetMotion();
 
-	if(forward > MAXPLMOVE)
-		forward = MAXPLMOVE;
-	else if(forward < -MAXPLMOVE)
-		forward = -MAXPLMOVE;
+	if(forward > MaxPlayerMove())
+		forward = MaxPlayerMove();
+	else if(forward < -MaxPlayerMove())
+		forward = -MaxPlayerMove();
 
-	if(side > MAXPLMOVE)
-		side = MAXPLMOVE;
-	else if(side < -MAXPLMOVE)
-		side = -MAXPLMOVE;
+	if(side > MaxPlayerMove())
+		side = MaxPlayerMove();
+	else if(side < -MaxPlayerMove())
+		side = -MaxPlayerMove();
 
 	//e6y
 	if(dsda_AlwaysSR50())
@@ -4142,7 +4151,7 @@ void P_WalkTicker()
 	else
 		turnheld = 0;
 
-	if(turnheld < SLOWTURNTICS)
+	if(turnheld < SlowTurnTics)
 		tspeed = 0; // slow turn
 	else
 		tspeed = speed; // phares
@@ -4198,14 +4207,14 @@ void P_WalkTicker()
 		walkcamera.pitch = dsda_PlayerPitch(&players[0]);
 	}
 
-	if(forward > MAXPLMOVE)
-		forward = MAXPLMOVE;
-	else if(forward < -MAXPLMOVE)
-		forward = -MAXPLMOVE;
-	if(side > MAXPLMOVE)
-		side = MAXPLMOVE;
-	else if(side < -MAXPLMOVE)
-		side = -MAXPLMOVE;
+	if(forward > MaxPlayerMove())
+		forward = MaxPlayerMove();
+	else if(forward < -MaxPlayerMove())
+		forward = -MaxPlayerMove();
+	if(side > MaxPlayerMove())
+		side = MaxPlayerMove();
+	else if(side < -MaxPlayerMove())
+		side = -MaxPlayerMove();
 
 	// moving forward
 	walkcamera.x += FixedMul((OriginalFriction / 4) * forward,

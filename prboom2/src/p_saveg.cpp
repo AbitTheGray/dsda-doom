@@ -36,9 +36,10 @@
 #include "dsda/tranmap.hpp"
 #include "dsda/utility.hpp"
 
-#define MARKED_FOR_DELETION -2
+static constexpr int32_t MarkedForDeletion = -2;
 
-#define SAVEGAMESIZE 0x20000
+// starting size of the savegame buffer, in bytes; CheckSaveGame doubles it when it is full
+static constexpr int32_t SaveGameSize = 128 * 1024;
 
 byte* save_p;
 byte* savebuffer;
@@ -65,7 +66,7 @@ void CheckSaveGame(size_t size)
 
 void P_InitSaveBuffer()
 {
-	savegamesize = SAVEGAMESIZE;
+	savegamesize = SaveGameSize;
 	save_p = savebuffer = static_cast<byte*>(Z_Malloc(savegamesize));
 }
 
@@ -1056,7 +1057,7 @@ void P_ArchiveThinkers()
 			// - The archvile will still attack the spot where the lost soul was
 			// - We need to save such objects and remember they are marked for deletion
 			if(mobj->thinker.function == reinterpret_cast<think_t>(P_RemoveThinkerDelayed))
-				mobj->index = MARKED_FOR_DELETION;
+				mobj->index = MarkedForDeletion;
 
 			// killough 2/14/98: convert pointers into indices.
 			// Fixes many savegame problems, by properly saving
@@ -1570,7 +1571,7 @@ void P_UnArchiveThinkers()
 				mobj->info = &mobjinfo[std::to_underlying(mobj->type)];
 
 				// Don't place objects marked for deletion
-				if(mobj->index == MARKED_FOR_DELETION)
+				if(mobj->index == MarkedForDeletion)
 				{
 					mobj->thinker.function = reinterpret_cast<think_t>(P_RemoveThinkerDelayed);
 					P_AddThinker(&mobj->thinker);
@@ -1654,7 +1655,7 @@ void P_UnArchiveThinkers()
 			}
 
 			// restore references now that targets are set
-			if(((mobj_t*)th)->index == MARKED_FOR_DELETION)
+			if(((mobj_t*)th)->index == MarkedForDeletion)
 			{
 				((mobj_t*)th)->index = -1;
 				th->references--;

@@ -3588,10 +3588,10 @@ void P_RipperBlood(mobj_t* mo, mobj_t* bleeder)
 
 // hexen
 
-#define MAX_TID_COUNT 200
+static constexpr int32_t MaxThingIdCount = 200;
 
-static int TIDList[MAX_TID_COUNT + 1]; // +1 for termination marker
-static mobj_t* TIDMobj[MAX_TID_COUNT];
+static int TIDList[MaxThingIdCount + 1]; // +1 for termination marker
+static mobj_t* TIDMobj[MaxThingIdCount];
 
 mobj_t* P_SpawnMissileAngleSpeed(mobj_t* source, MobjType type,
 	angle_t angle, fixed_t momz, fixed_t speed)
@@ -3685,10 +3685,10 @@ void P_CreateTIDList()
 		if(mobj->tid != 0)
 		{
 			// Add to list
-			if(i == MAX_TID_COUNT)
+			if(i == MaxThingIdCount)
 			{
 				Log::Fatal("P_CreateTIDList: MAX_TID_COUNT ({}) exceeded.",
-					MAX_TID_COUNT);
+					MaxThingIdCount);
 			}
 			TIDList[i] = mobj->tid;
 			TIDMobj[i++] = mobj;
@@ -3716,10 +3716,10 @@ void P_InsertMobjIntoTIDList(mobj_t* mobj, short tid)
 	if(index == -1)
 	{
 		// Append required
-		if(i == MAX_TID_COUNT)
+		if(i == MaxThingIdCount)
 		{
 			Log::Fatal("P_InsertMobjIntoTIDList: MAX_TID_COUNT ({})"
-				"exceeded.", MAX_TID_COUNT);
+				"exceeded.", MaxThingIdCount);
 		}
 		index = i;
 		TIDList[index + 1] = 0;
@@ -3774,7 +3774,7 @@ void P_BloodSplatter2(fixed_t x, fixed_t y, fixed_t z, mobj_t* originator)
 	P_SetTarget(&mo->target, originator);
 }
 
-#define SMALLSPLASHCLIP 12<<FRACBITS;
+static constexpr fixed_t SmallSplashClip = 12 * FRACUNIT;
 
 static FloorType Hexen_P_HitFloor(mobj_t* thing)
 {
@@ -3810,7 +3810,7 @@ static FloorType Hexen_P_HitFloor(mobj_t* thing)
 			{
 				mo = P_SpawnMobj(thing->x, thing->y, OnFloorZ, MobjType::HexenSplashbase);
 				if(mo)
-					mo->floorclip += SMALLSPLASHCLIP;
+					mo->floorclip += SmallSplashClip;
 				S_StartMobjSound(mo, SfxId::HexenAmbient10); // small drip
 			}
 			else
@@ -3831,7 +3831,7 @@ static FloorType Hexen_P_HitFloor(mobj_t* thing)
 			{
 				mo = P_SpawnMobj(thing->x, thing->y, OnFloorZ, MobjType::HexenLavasplash);
 				if(mo)
-					mo->floorclip += SMALLSPLASHCLIP;
+					mo->floorclip += SmallSplashClip;
 			}
 			else
 			{
@@ -3853,7 +3853,7 @@ static FloorType Hexen_P_HitFloor(mobj_t* thing)
 				mo = P_SpawnMobj(thing->x, thing->y, OnFloorZ,
 					MobjType::HexenSludgesplash);
 				if(mo)
-					mo->floorclip += SMALLSPLASHCLIP;
+					mo->floorclip += SmallSplashClip;
 			}
 			else
 			{

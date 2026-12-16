@@ -37,7 +37,7 @@ typedef struct
 	ExCmdAction actions;
 	byte save_slot;
 	byte load_slot;
-	signed short look;
+	int16_t look;
 } excmd_t;
 
 /* The data sampled per tick (single player)
@@ -48,9 +48,9 @@ typedef struct
  */
 typedef struct
 {
-	signed char forwardmove; /* *2048 for move       */
-	signed char sidemove;    /* *2048 for move       */
-	signed short angleturn;  /* <<16 for angle delta */
+	int8_t forwardmove;  /* *2048 for move       */
+	int8_t sidemove;     /* *2048 for move       */
+	int16_t angleturn;   /* <<16 for angle delta */
 	ButtonCode buttons;
 
 	// heretic
