@@ -22,7 +22,7 @@ static int vorb_init(int samplerate)
 	return 0;
 }
 
-extern const music_player_t vorb_player =
+const music_player_t vorb_player =
 {
 	vorb_name,
 	vorb_init,
@@ -423,7 +423,7 @@ static void vorb_render(void* dest, unsigned nsamp)
 }
 
 
-extern const music_player_t vorb_player =
+const music_player_t vorb_player =
 {
 	vorb_name,
 	vorb_init,

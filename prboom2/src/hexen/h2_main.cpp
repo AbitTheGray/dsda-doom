@@ -20,7 +20,7 @@ static void Hexen_D_DrawCredits(const char* _x)
 	D_SetPage("CREDIT", 200, MusicId::None);
 }
 
-extern const demostate_t hexen_demostates[][4] =
+const demostate_t hexen_demostates[][4] =
 {
 	{
 		{Hexen_D_DrawTitle, nullptr},

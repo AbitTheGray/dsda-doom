@@ -109,11 +109,14 @@ Open points from earlier batches:
 
 ## Declarations the warnings do not check
 
-`-Wmissing-variable-declarations` and `-Wmissing-prototypes` (`dsda_target_set_warnings`) only look at the file that defines a global.
-- **A check for `extern` in `.cpp` files:** a new `extern` declaration written in another `.cpp` file, or one in the defining file above the definition, still compiles unchecked. A grep for `extern` in `.cpp` files (outside the menu pages below and the two `extern const` definitions in `gl_main.cpp`) would catch them.
+`-Wmissing-variable-declarations` and `-Wmissing-prototypes` (`dsda_target_set_warnings`) only look at the file that defines a global; the build skill's section 4 (an `extern` grep and a GCC LTO build) covers the rest.
+- **Types defined twice under one name** (the LTO build's `-Wodr`; undefined behaviour, though nothing visible comes of it today):
+  - `local_component_t`: 34 HUD component files (`dsda/hud_components/`) each define a different struct of that name. Each belongs in an unnamed namespace, written as `struct local_component_t { ... };`.
+  - `AnimType`: `wi_stuff.cpp` defines its own, unrelated to the one in `hexen/p_anim.hpp`. Give it an intermission-specific name; an unnamed namespace would make the name ambiguous if `wi_stuff.cpp` ever includes `p_anim.hpp`.
+  - `GameType`: `heretic/in_lude.cpp` and `hexen/in_lude.cpp` define it identically, which is allowed, but it breaks as soon as one changes. A shared header, or an unnamed namespace in both.
+  - In general, a type used by only one `.cpp` file belongs in an unnamed namespace.
 - **The menu pages' forward declarations** in `m_menu.cpp` (`extern setup_menu_t keys_movement_settings[];` and 27 more): the tables refer to each other before their definitions, and C++ cannot forward-declare a `static` variable (an unnamed namespace could).
 - `linespeciallist` is declared without its bound (`p_spec.hpp`), because the bound is the macro `MAXLINEANIMS` private to `p_spec.cpp`; it belongs to the `#define` series.
-- GCC's LTO build (`-Wlto-type-mismatch`) can check declarations across files too, once GCC builds the project.
 
 ## Review keypad digits in typed input
 

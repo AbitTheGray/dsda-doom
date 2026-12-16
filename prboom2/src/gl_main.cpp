@@ -86,8 +86,8 @@ void SetFrameTextureMode()
 	glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND0_ALPHA, GL_SRC_ALPHA);
 }
 
-extern const int gl_colorbuffer_bits = 32;
-extern const int gl_depthbuffer_bits = 24;
+const int gl_colorbuffer_bits = 32;
+const int gl_depthbuffer_bits = 24;
 static int gl_render_multisampling;
 
 void gld_MultisamplingInit()

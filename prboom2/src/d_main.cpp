@@ -768,7 +768,7 @@ static void D_DrawTitle2(const char* name)
 /* killough 11/98: tabulate demo sequences
  */
 
-extern const demostate_t doom_demostates[][4] =
+const demostate_t doom_demostates[][4] =
 {
 	{
 		{D_DrawTitle1, "TITLEPIC"},

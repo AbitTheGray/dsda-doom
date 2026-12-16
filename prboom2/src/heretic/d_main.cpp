@@ -28,7 +28,7 @@ static void Heretic_D_DrawOrder(const char* _x)
 	D_SetPage("ORDER", 200, MusicId::None);
 }
 
-extern const demostate_t heretic_demostates[][4] =
+const demostate_t heretic_demostates[][4] =
 {
 	{
 		{Heretic_D_DrawTitle, nullptr},

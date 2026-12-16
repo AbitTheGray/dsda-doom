@@ -26,7 +26,7 @@ static int pm_init(int samplerate)
 	return 0;
 }
 
-extern const music_player_t pm_player =
+const music_player_t pm_player =
 {
 	pm_name,
 	pm_init,
@@ -668,7 +668,7 @@ static void pm_render(void* vdest, unsigned bufflen)
 	}
 }
 
-extern const music_player_t pm_player =
+const music_player_t pm_player =
 {
 	pm_name,
 	pm_init,

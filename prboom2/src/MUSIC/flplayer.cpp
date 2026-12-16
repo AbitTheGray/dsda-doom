@@ -24,7 +24,7 @@ static int fl_init(int samplerate)
 	return 0;
 }
 
-extern const music_player_t fl_player =
+const music_player_t fl_player =
 {
 	fl_name,
 	fl_init,
@@ -566,7 +566,7 @@ static void fl_render(void* vdest, unsigned length)
 }
 
 
-extern const music_player_t fl_player =
+const music_player_t fl_player =
 {
 	fl_name,
 	fl_init,

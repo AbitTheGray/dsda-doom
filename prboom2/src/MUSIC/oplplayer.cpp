@@ -1740,7 +1740,7 @@ static void I_OPL_RenderSamples(void* dest, unsigned nsamp)
 	OPL_Render_Samples(dest, nsamp);
 }
 
-extern const music_player_t opl_synth_player =
+const music_player_t opl_synth_player =
 {
 	I_OPL_SynthName,
 	I_OPL_InitMusic,

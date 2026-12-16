@@ -21,7 +21,7 @@ static int xmp_init(int samplerate)
 	return 0;
 }
 
-extern const music_player_t xmp_player =
+const music_player_t xmp_player =
 {
 	xmp_name,
 	xmp_init,
@@ -159,7 +159,7 @@ static void xmp_render(void* dest, unsigned nsamp)
 	}
 }
 
-extern const music_player_t xmp_player =
+const music_player_t xmp_player =
 {
 	xmp_name,
 	xmp_init,

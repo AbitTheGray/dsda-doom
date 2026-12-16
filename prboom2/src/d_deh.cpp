@@ -605,7 +605,7 @@ static const char* deh_newlevel = "NEWLEVEL"; // CPhipps - const
 
 // DOOM shareware/registered/retail (Ultimate) names.
 // CPhipps - const**const
-extern const char** const mapnames[] =
+const char** const mapnames[] =
 {
 	&current_game_text[GameTextId::HudStringE1M1],
 	&current_game_text[GameTextId::HudStringE1M2],
@@ -669,7 +669,7 @@ extern const char** const mapnames[] =
 };
 
 // CPhipps - const**const
-extern const char** const mapnames2[] = // DOOM 2 map names.
+const char** const mapnames2[] = // DOOM 2 map names.
 {
 	&current_game_text[GameTextId::HudString1],
 	&current_game_text[GameTextId::HudString2],
@@ -709,7 +709,7 @@ extern const char** const mapnames2[] = // DOOM 2 map names.
 };
 
 // CPhipps - const**const
-extern const char** const mapnamesp[] = // Plutonia WAD map names.
+const char** const mapnamesp[] = // Plutonia WAD map names.
 {
 	&current_game_text[GameTextId::PlutoniaHudString1],
 	&current_game_text[GameTextId::PlutoniaHudString2],
@@ -748,7 +748,7 @@ extern const char** const mapnamesp[] = // Plutonia WAD map names.
 };
 
 // CPhipps - const**const
-extern const char** const mapnamest[] = // TNT WAD map names.
+const char** const mapnamest[] = // TNT WAD map names.
 {
 	&current_game_text[GameTextId::TntHudString1],
 	&current_game_text[GameTextId::TntHudString2],
