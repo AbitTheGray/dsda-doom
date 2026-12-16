@@ -26,16 +26,15 @@
 #include "doomdef.hpp"
 #include "dsda/configuration.hpp"
 
+#include "cpp/Designated.hpp"
 #include "dsda/utility/string_view.hpp"
 
-#define MAX_TEXTURES 3
-#define MAX_UNIFORMS 10
-#define MAX_STACK 10
+static constexpr int32_t MaxTextures = 3;
+static constexpr int32_t MaxUniforms = 10; // per shader
+static constexpr int32_t MaxStack = 10;    // shader frames pushed at once
 
-#define UNIF_VAL_END (-1)
-
-#define UNIF(num, name, type) [num] = {(name), (type)}
-#define UNIF_END {NULL, ShaderUniformType::Count}
+// Ends the uniform list given to glsl_ShaderPush (which reads ints until a negative one).
+static constexpr int32_t UniformValuesEnd = -1;
 
 enum struct ShaderUniformType : int32_t
 {
@@ -60,7 +59,9 @@ typedef struct
 typedef struct
 {
 	const char* name;
-	shader_uniform_t unifs[];
+	// At the index of the shader's uniform enum (MainShaderUniform, FuzzShaderUniform); the list ends at the first entry
+	// without a name.
+	DesignatedArray<shader_uniform_t, MaxUniforms> unifs;
 } shader_info_t;
 
 typedef struct
@@ -69,8 +70,8 @@ typedef struct
 	GLhandleARB hShader;
 	GLhandleARB hVertProg;
 	GLhandleARB hFragProg;
-	int indices[MAX_UNIFORMS];
-	int texds[MAX_TEXTURES];
+	int indices[MaxUniforms];
+	int texds[MaxTextures];
 } shader_t;
 
 typedef struct
@@ -96,7 +97,7 @@ typedef union
 typedef struct
 {
 	shader_t* shader;
-	shader_uniform_value_t unifs[MAX_UNIFORMS];
+	shader_uniform_value_t unifs[MaxUniforms];
 } shader_frame_t;
 
 static void glsl_ShaderSrcInit(shader_source_t* src)
@@ -266,7 +267,7 @@ static shader_t* glsl_ShaderLoad(const shader_info_t* info,
 	shader = static_cast<shader_t*>(Z_Malloc(sizeof(*shader)));
 	shader->info = info;
 
-	for(i = 0; i < MAX_TEXTURES; ++i)
+	for(i = 0; i < MaxTextures; ++i)
 		shader->texds[i] = -1;
 
 	shader->hVertProg = GLEXT_glCreateShaderObjectARB(GL_VERTEX_SHADER_ARB);
@@ -318,13 +319,14 @@ static shader_t* glsl_ShaderLoad(const shader_info_t* info,
 
 	GLEXT_glUseProgramObjectARB(shader->hShader);
 
-	for(unif = info->unifs, i = 0; unif->name; ++unif, ++i)
+	for(i = 0; i < info->unifs.size() && info->unifs[i].name; ++i)
 	{
 		int idx;
 
-		if(i >= MAX_UNIFORMS)
+		if(i >= MaxUniforms)
 			Log::Fatal("ShaderLoad: Too many uniforms in shader \"{}\"\n", info->name);
 
+		unif = &info->unifs[i];
 		idx = GLEXT_glGetUniformLocationARB(shader->hShader, unif->name);
 		if(idx == -1)
 			Log::Fatal("ShaderLoad: No such uniform \"{}\" in shader \"{}\"\n",
@@ -360,13 +362,13 @@ static shader_t* glsl_ShaderLoad(const shader_info_t* info,
 	return shader;
 }
 
-static unsigned int texds[MAX_TEXTURES][2];
-static shader_frame_t stack[MAX_STACK];
+static unsigned int texds[MaxTextures][2];
+static shader_frame_t stack[MaxStack];
 static unsigned int sp = 0;
 
 static shader_frame_t* glsl_ShaderFramePush()
 {
-	if(sp == MAX_STACK - 1)
+	if(sp == MaxStack - 1)
 		Log::Fatal("ShaderFramePush: Max shader stack depth exceeded\n");
 
 	return &stack[sp++];
@@ -383,9 +385,11 @@ static void glsl_ShaderFrameActivate(const shader_frame_t* frame)
 	if(!frame->shader)
 		return;
 
-	for(unif = frame->shader->info->unifs, i = 0; unif->name; ++unif, ++i)
+	for(i = 0; i < frame->shader->info->unifs.size() && frame->shader->info->unifs[i].name; ++i)
 	{
 		const shader_uniform_value_t* val = &frame->unifs[i];
+
+		unif = &frame->shader->info->unifs[i];
 		int idx = frame->shader->indices[i];
 
 		switch(unif->type)
@@ -404,7 +408,7 @@ static void glsl_ShaderFrameActivate(const shader_frame_t* frame)
 		}
 	}
 
-	for(i = 0; i < MAX_TEXTURES; ++i)
+	for(i = 0; i < MaxTextures; ++i)
 	{
 		int idx = shader->texds[i];
 		if(idx != -1)
@@ -515,7 +519,7 @@ void glsl_SetTextureDims(int unit, unsigned int width, unsigned int height)
 	shader_t* shader;
 	int idx;
 
-	assert(unit < MAX_TEXTURES);
+	assert(unit < MaxTextures);
 
 	texds[unit][0] = width;
 	texds[unit][1] = height;
@@ -549,31 +553,29 @@ enum struct FuzzShaderUniform : int32_t
 static shader_t* sh_main = nullptr;
 static shader_t* sh_fuzz = nullptr;
 
-static const shader_info_t main_info =
+static constinit const shader_info_t main_info =
 {
 	.name = "gls_main",
 	.unifs =
 	{
-		UNIF(std::to_underlying(MainShaderUniform::Tex), "tex", ShaderUniformType::Tex0),
-		UNIF(std::to_underlying(MainShaderUniform::ColorMap), "colormap", ShaderUniformType::Tex2),
-		UNIF(std::to_underlying(MainShaderUniform::LightLevel), "lightlevel", ShaderUniformType::Float1),
-		UNIF(std::to_underlying(MainShaderUniform::FadeMode), "fade_mode", ShaderUniformType::Int1),
-		UNIF_END
+		{At(std::to_underlying(MainShaderUniform::Tex)), {"tex", ShaderUniformType::Tex0}},
+		{At(std::to_underlying(MainShaderUniform::ColorMap)), {"colormap", ShaderUniformType::Tex2}},
+		{At(std::to_underlying(MainShaderUniform::LightLevel)), {"lightlevel", ShaderUniformType::Float1}},
+		{At(std::to_underlying(MainShaderUniform::FadeMode)), {"fade_mode", ShaderUniformType::Int1}},
 	}
 };
 
-static const shader_info_t fuzz_info =
+static constinit const shader_info_t fuzz_info =
 {
 	.name = "gls_fuzz",
 	.unifs =
 	{
-		UNIF(std::to_underlying(FuzzShaderUniform::Tex), "tex", ShaderUniformType::Tex0),
-		UNIF(std::to_underlying(FuzzShaderUniform::TexD), "tex_d", ShaderUniformType::Tex0D),
-		UNIF(std::to_underlying(FuzzShaderUniform::Fuzz), "fuzz", ShaderUniformType::Tex1),
-		UNIF(std::to_underlying(FuzzShaderUniform::FuzzD), "fuzz_d", ShaderUniformType::Tex1D),
-		UNIF(std::to_underlying(FuzzShaderUniform::Ratio), "ratio", ShaderUniformType::Float1),
-		UNIF(std::to_underlying(FuzzShaderUniform::Seed), "seed", ShaderUniformType::Float1),
-		UNIF_END
+		{At(std::to_underlying(FuzzShaderUniform::Tex)), {"tex", ShaderUniformType::Tex0}},
+		{At(std::to_underlying(FuzzShaderUniform::TexD)), {"tex_d", ShaderUniformType::Tex0D}},
+		{At(std::to_underlying(FuzzShaderUniform::Fuzz)), {"fuzz", ShaderUniformType::Tex1}},
+		{At(std::to_underlying(FuzzShaderUniform::FuzzD)), {"fuzz_d", ShaderUniformType::Tex1D}},
+		{At(std::to_underlying(FuzzShaderUniform::Ratio)), {"ratio", ShaderUniformType::Float1}},
+		{At(std::to_underlying(FuzzShaderUniform::Seed)), {"seed", ShaderUniformType::Float1}},
 	}
 };
 
@@ -599,7 +601,7 @@ void glsl_PushMainShader()
 
 	glsl_ShaderPush(sh_main,
 		std::to_underlying(MainShaderUniform::FadeMode), mode,
-		UNIF_VAL_END);
+		UniformValuesEnd);
 }
 
 void glsl_PopMainShader()
@@ -628,7 +630,7 @@ void glsl_PushFuzzShader(int tic, int sprite, float ratio)
 	glsl_ShaderPush(sh_fuzz,
 		std::to_underlying(FuzzShaderUniform::Ratio), ratio,
 		std::to_underlying(FuzzShaderUniform::Seed), (double)seed / INT_MAX,
-		UNIF_VAL_END);
+		UniformValuesEnd);
 }
 
 void glsl_PopFuzzShader()

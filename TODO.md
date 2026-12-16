@@ -35,20 +35,20 @@ Take a proper inventory first (see "Approach notes"); the kinds need different h
 - **Reads outside the array on purpose** (`finecosine = finesine + 2048`, vanilla's out-of-bounds reads that `G_CheckSpot` emulates): keep plain indexing there, never `.at()`, and keep the same memory layout.
 Prove each batch with the stripped-object comparison; an inlined `std::array` index should compile to the same code.
 
-## Tables left on C designators
+## Tables left on compiler extensions
 
-These still use clang's C99 designator extension (`[x] = ...`), because `EnumArray` / `DesignatedArray` do not fit them yet.
-Once they are gone, `-Wno-c99-designator` can be dropped from `cmake/DsdaTargetFeatures.cmake`.
-They also block GCC and MSVC: array designators are a Clang extension in C++ (MSVC rejects them, GCC only supports simple cases).
+These still rely on C extensions that Clang accepts in C++: array designators (`[x] = ...`, the last one is `doom_S_sfx`), flexible array members with a static initializer, a zero-size array.
+Once the designators are gone, `-Wno-c99-designator` can be dropped from `cmake/DsdaTargetFeatures.cmake`.
+They block MSVC (none of them is accepted there), and the designators also GCC (it only supports simple cases).
 
 - **`doom_S_sfx` in `sounds.cpp`.** It would be an `EnumArray<sfxinfo_t, SfxId, SfxId::DoomCount>` (its `[500]`...`[699]` are `SfxId::Fre000`...`Fre199`), but `sfxinfo_t::link` is a raw pointer into the table itself (`dschgun` links to the pistol, and every `doom_disambiguated_sfx` entry links into it), which a constant initializer cannot form.
   Plan: make `link` an `SfxId` (`SfxId::None` = no link) and resolve it in `I_GetSfxLumpNum` (its only reader) through the table passed to `dsda_InitializeSFX`, not through `S_sfx`.
   Once DEHEXTRA grows the sound table, `dsda/sfx.cpp` moves `S_sfx` to a heap copy that DEHACKED edits, while the pointers keep reading the original static table; resolving through `S_sfx` would change which name a link reads.
   At the same time, drop the `typedef struct sfxinfo_struct sfxinfo_t;` and declare it as `struct sfxinfo_t`.
-- **`main_info` and `fuzz_info` in `gl_shader.cpp`.** `UNIF(num, ...)` expands to an array designator, and `shader_info_t` ends in a flexible array member (`shader_uniform_t unifs[];`), whose static initialization is an extension too (MSVC has none).
-  Plan: make `unifs` a fixed `std::array<shader_uniform_t, MAX_UNIFORMS>` whose unused entries have no name (the loops already stop at the first entry without one), and write the entries in enum order with a `static_assert` per list; `fuzz_info` lists `TexD` before `Fuzz` today and relies on the designators. The shaders are not covered by the demo tests.
+- **Flexible array members, initialized statically** (a GNU extension MSVC does not have; `-Wgnu-flexible-array-initializer`): `dsda_compatibility_t::options[]` in `dsda/compatibility.cpp`, 37 per-WAD tables of a checksum string and a list of `CompOption`s. They could become separate `constexpr` arrays referred to by a `std::span<const CompOption>`.
+- **The zero-size array** `bmalpool_s::used[0]` in `z_bmalloc.cpp` (`-Wzero-length-array`): the "struct hack" for a pool allocated with room for its `used` bytes after the header; a runtime layout, so it needs the allocation and its size computed differently (e.g. `used` as a pointer just past the header).
 
-Done (2026-12-16): `components_template` (`dsda/exhud.cpp`) is a `constinit EnumArray` with every field named (standard C++20); the object only changed the table's section alignment (16 for a C array, 8 for the class), the data and relocations are identical. `fake_contrast_list` (`m_menu.cpp`) is a plain list with a `static_assert` on the enum's values, and `toggle_inputs` became a `constexpr std::array` whose four booleans are one `ToggleFlag` set (`AllowedInStrictMode`, `Persist`, `InvertMessage`, `PlaySound`); a scratch harness compared all 12 rows with the old table and the new on/off logic with the old nested conditions (and caught a planted wrong flag).
+Done (2026-12-16): `main_info`/`fuzz_info` (`gl_shader.cpp`) hold their uniforms in a `DesignatedArray<shader_uniform_t, MAX_UNIFORMS>` filled with `{At(...), ...}` (no more flexible array member or `UNIF`/`UNIF_END` macros; an eleventh uniform does not compile, and the "Too many uniforms" check stays, guarding `shader->indices` if the sizes ever diverge); its `MAX_TEXTURES`/`MAX_UNIFORMS`/`MAX_STACK`/`UNIF_VAL_END` are `constexpr` (`MaxTextures`, `MaxUniforms`, `MaxStack`, `UniformValuesEnd`; objects identical); a scratch harness compared both tables, walked like the old and new loops, and caught a misplaced entry. `components_template` (`dsda/exhud.cpp`) is a `constinit EnumArray` with every field named (standard C++20); the object only changed the table's section alignment (16 for a C array, 8 for the class), the data and relocations are identical. `fake_contrast_list` (`m_menu.cpp`) is a plain list with a `static_assert` on the enum's values, and `toggle_inputs` became a `constexpr std::array` whose four booleans are one `ToggleFlag` set (`AllowedInStrictMode`, `Persist`, `InvertMessage`, `PlaySound`); a scratch harness compared all 12 rows with the old table and the new on/off logic with the old nested conditions (and caught a planted wrong flag).
 
 ## Remove undefined behavior
 
