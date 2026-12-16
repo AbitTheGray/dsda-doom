@@ -13,6 +13,9 @@
 
 #include "cpp/EnumArray.hpp"
 
+// declared below; the fixed underlying type makes this enough
+enum struct SfxId : int32_t;
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -43,11 +46,7 @@ typedef struct
 // SoundFX struct.
 //
 
-struct sfxinfo_struct;
-
-typedef struct sfxinfo_struct sfxinfo_t;
-
-struct sfxinfo_struct
+struct sfxinfo_t
 {
 	// up to 6-character name
 	const char* name; // CPhipps - const
@@ -55,8 +54,8 @@ struct sfxinfo_struct
 	// Sfx priority
 	int priority;
 
-	// referenced sound if a link
-	sfxinfo_t* link;
+	// the sound whose lump this one plays (SfxId::None: its own); see dsda_LinkedSFX
+	SfxId link;
 
 	// pitch if a link
 	int pitch;
@@ -1065,7 +1064,7 @@ extern EnumArray<musicinfo_t, MusicId, MusicId::HexenCount> hexen_S_music;
 extern sfxinfo_t heretic_S_sfx[];
 extern musicinfo_t heretic_S_music[];
 
-extern sfxinfo_t doom_S_sfx[];
+extern EnumArray<sfxinfo_t, SfxId, SfxId::DoomCount> doom_S_sfx;
 extern musicinfo_t doom_S_music[];
 
 extern sfxinfo_t* S_sfx;

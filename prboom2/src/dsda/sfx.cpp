@@ -3,6 +3,8 @@
 // DESCRIPTION:
 //	DSDA SFX
 
+#include <utility>
+
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -18,6 +20,10 @@
 
 sfxinfo_t* S_sfx;
 int num_sfx;
+
+// The table dsda_InitializeSFX was given: the game's static table (doom_S_sfx, ...). S_sfx starts as this table and
+// becomes a heap copy the first time the table grows (dsda_PrepAllocation).
+static sfxinfo_t* original_sfx;
 static int deh_soundnames_size;
 static char** deh_soundnames;
 static byte* sfx_state;
@@ -122,6 +128,16 @@ static sfxinfo_t* dsda_SFXAtIndex(int index)
 	return &S_sfx[index];
 }
 
+// The entry a link (sfxinfo_t::link) names, in the original table, not in S_sfx.
+// Upstream's links were pointers into the original table, and stayed so when S_sfx became a heap copy. A DEH/BEX
+// change made before the copy (while S_sfx is the original table) is seen through a link; one made after it changes
+// only the copy and is not. E.g. with BEX "PISTOL = SHOTGN" before a DEHEXTRA "Sound 700" block the chaingun plays
+// DSSHOTGN like the pistol; after it the pistol plays DSSHOTGN but the chaingun still DSPISTOL.
+sfxinfo_t* dsda_LinkedSFX(const SfxId id)
+{
+	return &original_sfx[std::to_underlying(id)];
+}
+
 sfxinfo_t* dsda_GetDehSFX(int index)
 {
 	return dsda_SFXAtIndex(index);
@@ -143,6 +159,7 @@ void dsda_InitializeSFX(sfxinfo_t* source, int count)
 	deh_soundnames_size = num_sfx + 1;
 
 	S_sfx = source;
+	original_sfx = source;
 
 	if(raven) return;
 

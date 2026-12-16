@@ -154,7 +154,7 @@ static void dsda_InitDoom()
 	dsda_InitializeMobjInfo(std::to_underlying(MobjType::DoomZero), std::to_underlying(MobjType::DoomCount), std::to_underlying(MobjType::DoomCount));
 	dsda_InitializeStates(doom_states, std::to_underlying(StateId::DoomCount));
 	dsda_InitializeSprites(doom_sprnames, std::to_underlying(SpriteId::DoomNumsprites));
-	dsda_InitializeSFX(doom_S_sfx, std::to_underlying(SfxId::DoomCount));
+	dsda_InitializeSFX(doom_S_sfx.data(), std::to_underlying(SfxId::DoomCount));
 	dsda_InitializeMusic(doom_S_music, std::to_underlying(MusicId::DoomNummusic));
 
 	demostates = doom_demostates;

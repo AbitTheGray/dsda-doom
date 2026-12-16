@@ -48,6 +48,7 @@
 
 #include "dsda/ambient.hpp"
 #include "dsda/settings.hpp"
+#include "dsda/sfx.hpp"
 
 static dboolean registered_non_rw = false;
 
@@ -517,8 +518,8 @@ void I_SetChannels()
 //
 int I_GetSfxLumpNum(sfxinfo_t* sfx)
 {
-	if(sfx->link)
-		sfx = sfx->link;
+	if(sfx->link != SfxId::None)
+		sfx = dsda_LinkedSFX(sfx->link);
 
 	if(!sfx->name)
 		return LUMP_NOT_FOUND;

@@ -15,6 +15,8 @@ extern "C"
 int dsda_GetDehSFXIndex(const char* key, size_t length);
 int dsda_GetOriginalSFXIndex(const char* key);
 sfxinfo_t* dsda_GetDehSFX(int index);
+[[nodiscard]]
+sfxinfo_t* dsda_LinkedSFX(SfxId id);
 sfxinfo_t* dsda_NewSFX(int* index);
 void dsda_InitializeSFX(sfxinfo_t* source, int count);
 int dsda_TranslateDehSFXIndex(int index);
