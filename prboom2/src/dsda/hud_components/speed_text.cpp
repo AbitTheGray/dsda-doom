@@ -7,13 +7,13 @@
 
 #include "speed_text.hpp"
 
-typedef struct
+struct SpeedTextComponent
 {
 	dsda_text_t component;
 	char label[9];
-} local_component_t;
+};
 
-static local_component_t* local;
+static SpeedTextComponent* local;
 
 static void dsda_UpdateComponentText(char* str, size_t max_size)
 {
@@ -37,7 +37,7 @@ static void dsda_UpdateComponentText(char* str, size_t max_size)
 
 void dsda_InitSpeedTextHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(SpeedTextComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	if(arg_count < 1 || args[0])
@@ -50,7 +50,7 @@ void dsda_InitSpeedTextHC(int x_offset, int y_offset, PatchTranslation vpt, int*
 
 void dsda_UpdateSpeedTextHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<SpeedTextComponent*>(data);
 
 	dsda_UpdateComponentText(local->component.msg, sizeof(local->component.msg));
 	dsda_RefreshHudText(&local->component);
@@ -58,7 +58,7 @@ void dsda_UpdateSpeedTextHC(void* data)
 
 void dsda_DrawSpeedTextHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<SpeedTextComponent*>(data);
 
 	dsda_DrawBasicText(&local->component);
 }

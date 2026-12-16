@@ -13,12 +13,12 @@
 #define PATCH_SPACING 2
 #define PATCH_VERTICAL_SPACING 2
 
-typedef struct
+struct BigHealthComponent
 {
 	dsda_patch_component_t component;
-} local_component_t;
+};
 
-static local_component_t* local;
+static BigHealthComponent* local;
 
 static int health_lump;
 static int strength_lump;
@@ -54,7 +54,7 @@ static void dsda_DrawComponent()
 
 void dsda_InitBigHealthHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(BigHealthComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	if(heretic)
@@ -87,12 +87,12 @@ void dsda_InitBigHealthHC(int x_offset, int y_offset, PatchTranslation vpt, int*
 
 void dsda_UpdateBigHealthHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<BigHealthComponent*>(data);
 }
 
 void dsda_DrawBigHealthHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<BigHealthComponent*>(data);
 
 	dsda_DrawComponent();
 }

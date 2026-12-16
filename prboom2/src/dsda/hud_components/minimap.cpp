@@ -8,7 +8,7 @@
 
 #include "minimap.hpp"
 
-typedef struct
+struct MinimapComponent
 {
 	int x, y, width, height, scale;
 
@@ -17,9 +17,9 @@ typedef struct
 	int xx, yy, ww, hh;
 	int yy_offset;
 	PatchTranslation flags;
-} local_component_t;
+};
 
-static local_component_t* local;
+static MinimapComponent* local;
 
 static void dsda_UpdateMinimapCoordinates()
 {
@@ -55,7 +55,7 @@ static void dsda_UpdateMinimapCoordinates()
 
 void dsda_InitMinimapHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(MinimapComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	// Varables
@@ -81,12 +81,12 @@ void dsda_InitMinimapHC(int x_offset, int y_offset, PatchTranslation vpt, int* a
 
 void dsda_UpdateMinimapHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<MinimapComponent*>(data);
 }
 
 void dsda_DrawMinimapHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<MinimapComponent*>(data);
 
 	AM_Drawer(true);
 }

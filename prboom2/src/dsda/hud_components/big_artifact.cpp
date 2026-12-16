@@ -8,16 +8,16 @@
 
 #include "big_artifact.hpp"
 
-typedef struct
+struct BigArtifactComponent
 {
 	dsda_patch_component_t component;
-} local_component_t;
+};
 
-static local_component_t* local;
+static BigArtifactComponent* local;
 
 void dsda_InitBigArtifactHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(BigArtifactComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	dsda_InitPatchHC(&local->component, x_offset, y_offset, vpt);
@@ -25,13 +25,13 @@ void dsda_InitBigArtifactHC(int x_offset, int y_offset, PatchTranslation vpt, in
 
 void dsda_UpdateBigArtifactHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<BigArtifactComponent*>(data);
 }
 
 void dsda_DrawBigArtifactHC(void* data)
 {
 
-	local = (local_component_t*)data;
+	local = static_cast<BigArtifactComponent*>(data);
 
 	DrawArtifact(local->component.x, local->component.y, local->component.vpt);
 }

@@ -146,3 +146,7 @@ A parameter passed by value that the function does not change is `const` (`Hexen
 
 ## Make what we can `constexpr`
 Functions, constants and lookup tables that can be evaluated at compile time are `constexpr` (`static constexpr std::array` for a table of constants).
+
+## Give every type a name of its own
+Two files must not define different types under the same name, even types used in one file only: that breaks the one-definition rule (undefined behaviour).
+Name the type after what it is (`AmmoTextComponent`, not `local_component_t`) rather than hiding it in an unnamed namespace.

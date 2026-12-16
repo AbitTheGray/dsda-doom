@@ -9,12 +9,12 @@
 
 #include "ready_ammo_text.hpp"
 
-typedef struct
+struct ReadyAmmoTextComponent
 {
 	dsda_text_t component;
-} local_component_t;
+};
 
-static local_component_t* local;
+static ReadyAmmoTextComponent* local;
 
 static TextColorIndex dsda_AmmoColor(player_t* player)
 {
@@ -70,7 +70,7 @@ static void dsda_UpdateComponentText(char* str, size_t max_size)
 
 void dsda_InitReadyAmmoTextHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(ReadyAmmoTextComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	dsda_InitTextHC(&local->component, x_offset, y_offset, vpt);
@@ -78,7 +78,7 @@ void dsda_InitReadyAmmoTextHC(int x_offset, int y_offset, PatchTranslation vpt, 
 
 void dsda_UpdateReadyAmmoTextHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<ReadyAmmoTextComponent*>(data);
 
 	dsda_UpdateComponentText(local->component.msg, sizeof(local->component.msg));
 	dsda_RefreshHudText(&local->component);
@@ -86,7 +86,7 @@ void dsda_UpdateReadyAmmoTextHC(void* data)
 
 void dsda_DrawReadyAmmoTextHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<ReadyAmmoTextComponent*>(data);
 
 	dsda_DrawBasicText(&local->component);
 }

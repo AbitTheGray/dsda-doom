@@ -8,13 +8,13 @@
 
 #include "message.hpp"
 
-typedef struct
+struct MessageComponent
 {
 	dsda_text_t component;
 	dboolean center;
-} local_component_t;
+};
 
-static local_component_t* local;
+static MessageComponent* local;
 
 static void dsda_UpdateComponentText(char* str, size_t max_size)
 {
@@ -37,7 +37,7 @@ static void dsda_UpdateComponentText(char* str, size_t max_size)
 
 void dsda_InitMessageHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(MessageComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	local->center = arg_count > 0 ? !!args[0] : false;
@@ -47,7 +47,7 @@ void dsda_InitMessageHC(int x_offset, int y_offset, PatchTranslation vpt, int* a
 
 void dsda_UpdateMessageHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<MessageComponent*>(data);
 
 	dsda_UpdateComponentText(local->component.msg, sizeof(local->component.msg));
 	dsda_RefreshHudText(&local->component);
@@ -58,7 +58,7 @@ void dsda_UpdateMessageHC(void* data)
 
 void dsda_DrawMessageHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<MessageComponent*>(data);
 
 	dsda_DrawBasicText(&local->component);
 }

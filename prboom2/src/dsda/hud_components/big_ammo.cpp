@@ -11,12 +11,12 @@
 
 #define PATCH_DELTA_X 14
 
-typedef struct
+struct BigAmmoComponent
 {
 	dsda_patch_component_t component;
-} local_component_t;
+};
 
-static local_component_t* local;
+static BigAmmoComponent* local;
 
 static TextColorIndex dsda_AmmoColorBig(player_t* player)
 {
@@ -57,7 +57,7 @@ static void dsda_DrawComponent()
 
 void dsda_InitBigAmmoHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(BigAmmoComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	dsda_InitPatchHC(&local->component, x_offset, y_offset, vpt);
@@ -65,12 +65,12 @@ void dsda_InitBigAmmoHC(int x_offset, int y_offset, PatchTranslation vpt, int* a
 
 void dsda_UpdateBigAmmoHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<BigAmmoComponent*>(data);
 }
 
 void dsda_DrawBigAmmoHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<BigAmmoComponent*>(data);
 
 	dsda_DrawComponent();
 }

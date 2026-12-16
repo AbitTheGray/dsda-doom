@@ -10,13 +10,13 @@
 
 #include "level_splits.hpp"
 
-typedef struct
+struct LevelSplitsComponent
 {
 	dsda_text_t time_component;
 	dsda_text_t total_component;
-} local_component_t;
+};
 
-static local_component_t* local;
+static LevelSplitsComponent* local;
 
 static int dsda_SplitComparisonDelta(dsda_split_time_t* split_time)
 {
@@ -123,7 +123,7 @@ static void dsda_UpdateIntermissionTotal(dsda_split_t* split)
 
 void dsda_InitLevelSplitsHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(LevelSplitsComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	dsda_InitTextHC(&local->time_component, x_offset, y_offset, vpt);
@@ -132,14 +132,14 @@ void dsda_InitLevelSplitsHC(int x_offset, int y_offset, PatchTranslation vpt, in
 
 void dsda_UpdateLevelSplitsHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<LevelSplitsComponent*>(data);
 }
 
 void dsda_DrawLevelSplitsHC(void* data)
 {
 	dsda_split_t* split;
 
-	local = (local_component_t*)data;
+	local = static_cast<LevelSplitsComponent*>(data);
 
 	split = dsda_CurrentSplit();
 

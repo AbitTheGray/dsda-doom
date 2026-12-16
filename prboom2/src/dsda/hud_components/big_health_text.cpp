@@ -7,12 +7,12 @@
 
 #include "big_health_text.hpp"
 
-typedef struct
+struct BigHealthTextComponent
 {
 	dsda_patch_component_t component;
-} local_component_t;
+};
 
-static local_component_t* local;
+static BigHealthTextComponent* local;
 
 static int patch_delta_x;
 
@@ -31,7 +31,7 @@ static void dsda_DrawComponent()
 
 void dsda_InitBigHealthTextHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(BigHealthTextComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	if(heretic)
@@ -46,12 +46,12 @@ void dsda_InitBigHealthTextHC(int x_offset, int y_offset, PatchTranslation vpt, 
 
 void dsda_UpdateBigHealthTextHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<BigHealthTextComponent*>(data);
 }
 
 void dsda_DrawBigHealthTextHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<BigHealthTextComponent*>(data);
 
 	dsda_DrawComponent();
 }

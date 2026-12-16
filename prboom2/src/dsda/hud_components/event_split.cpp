@@ -24,18 +24,18 @@ static constinit EnumArray<dsda_split_state_t, SplitClass> dsda_split_state = {
 	{At(SplitClass::Secret), {"Secret", 0, 0}},
 };
 
-typedef struct
+struct EventSplitComponent
 {
 	dsda_text_t component;
-} local_component_t;
+};
 
-static local_component_t* local;
+static EventSplitComponent* local;
 
 static int ticks;
 
 void dsda_InitEventSplitHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(EventSplitComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	dsda_InitTextHC(&local->component, x_offset, y_offset, vpt);
@@ -76,7 +76,7 @@ void dsda_AddSplit(SplitClass split_class, int lifetime)
 
 void dsda_UpdateEventSplitHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<EventSplitComponent*>(data);
 
 	if(ticks > 0)
 		--ticks;
@@ -88,7 +88,7 @@ void dsda_UpdateEventSplitHC(void* data)
 
 void dsda_DrawEventSplitHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<EventSplitComponent*>(data);
 
 	if(ticks > 0)
 		dsda_DrawBasicText(&local->component);

@@ -9,12 +9,12 @@
 
 #include "attempts.hpp"
 
-typedef struct
+struct AttemptsComponent
 {
 	dsda_text_t component;
-} local_component_t;
+};
 
-static local_component_t* local;
+static AttemptsComponent* local;
 
 static void dsda_UpdateComponentText(char* str, size_t max_size)
 {
@@ -33,7 +33,7 @@ static void dsda_UpdateComponentText(char* str, size_t max_size)
 
 void dsda_InitAttemptsHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(AttemptsComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	dsda_InitTextHC(&local->component, x_offset, y_offset, vpt);
@@ -41,7 +41,7 @@ void dsda_InitAttemptsHC(int x_offset, int y_offset, PatchTranslation vpt, int* 
 
 void dsda_UpdateAttemptsHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<AttemptsComponent*>(data);
 
 	dsda_UpdateComponentText(local->component.msg, sizeof(local->component.msg));
 	dsda_RefreshHudText(&local->component);
@@ -49,7 +49,7 @@ void dsda_UpdateAttemptsHC(void* data)
 
 void dsda_DrawAttemptsHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<AttemptsComponent*>(data);
 
 	dsda_DrawBasicText(&local->component);
 }

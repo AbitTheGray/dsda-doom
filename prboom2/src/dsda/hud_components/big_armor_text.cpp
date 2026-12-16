@@ -9,12 +9,12 @@
 
 #include "big_armor_text.hpp"
 
-typedef struct
+struct BigArmorTextComponent
 {
 	dsda_patch_component_t component;
-} local_component_t;
+};
 
-static local_component_t* local;
+static BigArmorTextComponent* local;
 
 static int patch_delta_x;
 
@@ -48,7 +48,7 @@ static void dsda_DrawComponent()
 
 void dsda_InitBigArmorTextHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(BigArmorTextComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	if(heretic)
@@ -63,12 +63,12 @@ void dsda_InitBigArmorTextHC(int x_offset, int y_offset, PatchTranslation vpt, i
 
 void dsda_UpdateBigArmorTextHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<BigArmorTextComponent*>(data);
 }
 
 void dsda_DrawBigArmorTextHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<BigArmorTextComponent*>(data);
 
 	dsda_DrawComponent();
 }

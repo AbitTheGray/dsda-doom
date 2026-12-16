@@ -38,7 +38,7 @@
 
 #include "in_lude.hpp"
 
-enum struct GameType : int32_t
+enum struct HereticIntermissionGameType : int32_t
 {
 	Single,
 	Cooperative,
@@ -82,7 +82,7 @@ static InterState interstate = InterState::Stats;
 
 static int intertime = -1;
 static int oldintertime = 0;
-static GameType gametype;
+static HereticIntermissionGameType gametype;
 
 static int cnt;
 
@@ -327,7 +327,7 @@ void IN_InitStats()
 
 	if(!netgame)
 	{
-		gametype = GameType::Single;
+		gametype = HereticIntermissionGameType::Single;
 		count = leveltime / TicRate;
 		hours = count / 3600;
 		count -= hours * 3600;
@@ -355,7 +355,7 @@ void IN_InitStats()
 	}
 	else if(netgame && !deathmatch)
 	{
-		gametype = GameType::Cooperative;
+		gametype = HereticIntermissionGameType::Cooperative;
 		memset(killPercent, 0, MaxMaxPlayers * sizeof(int));
 		memset(bonusPercent, 0, MaxMaxPlayers * sizeof(int));
 		memset(secretPercent, 0, MaxMaxPlayers * sizeof(int));
@@ -381,7 +381,7 @@ void IN_InitStats()
 	}
 	else
 	{
-		gametype = GameType::Deathmatch;
+		gametype = HereticIntermissionGameType::Deathmatch;
 		slaughterboy = 0;
 		slaughterfrags = -9999;
 		posnum = 0;
@@ -587,13 +587,13 @@ void IN_Drawer()
 			IN_DrawStatBack();
 			switch(gametype)
 			{
-				case GameType::Single:
+				case HereticIntermissionGameType::Single:
 					IN_DrawSingleStats();
 					break;
-				case GameType::Cooperative:
+				case HereticIntermissionGameType::Cooperative:
 					IN_DrawCoopStats();
 					break;
-				case GameType::Deathmatch:
+				case HereticIntermissionGameType::Deathmatch:
 					IN_DrawDMStats();
 					break;
 			}

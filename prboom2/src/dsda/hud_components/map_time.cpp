@@ -7,12 +7,12 @@
 
 #include "map_time.hpp"
 
-typedef struct
+struct MapTimeComponent
 {
 	dsda_text_t component;
-} local_component_t;
+};
 
-static local_component_t* local;
+static MapTimeComponent* local;
 
 static void dsda_UpdateComponentText(char* str, size_t max_size)
 {
@@ -50,7 +50,7 @@ static void dsda_UpdateComponentText(char* str, size_t max_size)
 
 void dsda_InitMapTimeHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(MapTimeComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	dsda_InitBlockyHC(&local->component, x_offset, y_offset, vpt);
@@ -58,7 +58,7 @@ void dsda_InitMapTimeHC(int x_offset, int y_offset, PatchTranslation vpt, int* a
 
 void dsda_UpdateMapTimeHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<MapTimeComponent*>(data);
 
 	dsda_UpdateComponentText(local->component.msg, sizeof(local->component.msg));
 	dsda_RefreshHudText(&local->component);
@@ -66,7 +66,7 @@ void dsda_UpdateMapTimeHC(void* data)
 
 void dsda_DrawMapTimeHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<MapTimeComponent*>(data);
 
 	dsda_DrawBasicText(&local->component);
 }

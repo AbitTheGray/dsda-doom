@@ -9,12 +9,12 @@
 
 #include "local_time.hpp"
 
-typedef struct
+struct LocalTimeComponent
 {
 	dsda_text_t component;
-} local_component_t;
+};
 
-static local_component_t* local;
+static LocalTimeComponent* local;
 
 static void dsda_UpdateComponentText(char* str, size_t max_size)
 {
@@ -32,7 +32,7 @@ static void dsda_UpdateComponentText(char* str, size_t max_size)
 
 void dsda_InitLocalTimeHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(LocalTimeComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	dsda_InitTextHC(&local->component, x_offset, y_offset, vpt);
@@ -40,7 +40,7 @@ void dsda_InitLocalTimeHC(int x_offset, int y_offset, PatchTranslation vpt, int*
 
 void dsda_UpdateLocalTimeHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<LocalTimeComponent*>(data);
 
 	dsda_UpdateComponentText(local->component.msg, sizeof(local->component.msg));
 	dsda_RefreshHudText(&local->component);
@@ -48,7 +48,7 @@ void dsda_UpdateLocalTimeHC(void* data)
 
 void dsda_DrawLocalTimeHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<LocalTimeComponent*>(data);
 
 	dsda_DrawBasicText(&local->component);
 }

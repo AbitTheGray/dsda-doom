@@ -9,14 +9,14 @@
 
 #include "map_totals.hpp"
 
-typedef struct
+struct MapTotalsComponent
 {
 	dsda_text_t component;
 	dboolean include_kills, include_items, include_secrets;
 	dboolean hide_totals;
-} local_component_t;
+};
 
-static local_component_t* local;
+static MapTotalsComponent* local;
 
 static void dsda_UpdateComponentText(char* str, size_t max_size)
 {
@@ -120,7 +120,7 @@ static void dsda_UpdateComponentText(char* str, size_t max_size)
 
 void dsda_InitMapTotalsHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(MapTotalsComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	local->include_kills = args[0];
@@ -137,7 +137,7 @@ void dsda_InitMapTotalsHC(int x_offset, int y_offset, PatchTranslation vpt, int*
 
 void dsda_UpdateMapTotalsHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<MapTotalsComponent*>(data);
 
 	dsda_UpdateComponentText(local->component.msg, sizeof(local->component.msg));
 	dsda_RefreshHudText(&local->component);
@@ -145,7 +145,7 @@ void dsda_UpdateMapTotalsHC(void* data)
 
 void dsda_DrawMapTotalsHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<MapTotalsComponent*>(data);
 
 	dsda_DrawBasicText(&local->component);
 }

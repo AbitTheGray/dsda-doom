@@ -9,7 +9,7 @@
 
 #include "stat_totals.hpp"
 
-typedef struct
+struct StatTotalsComponent
 {
 	dsda_text_t component;
 	dboolean include_kills, include_items, include_secrets;
@@ -18,9 +18,9 @@ typedef struct
 	const char* label_i;
 	const char* label_s;
 	const char* stat_separator;
-} local_component_t;
+};
 
-static local_component_t* local;
+static StatTotalsComponent* local;
 
 static void dsda_UpdateComponentText(char* str, size_t max_size)
 {
@@ -134,7 +134,7 @@ static void dsda_UpdateComponentText(char* str, size_t max_size)
 
 void dsda_InitStatTotalsHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(StatTotalsComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	local->include_kills = args[0];
@@ -169,7 +169,7 @@ void dsda_InitStatTotalsHC(int x_offset, int y_offset, PatchTranslation vpt, int
 
 void dsda_UpdateStatTotalsHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<StatTotalsComponent*>(data);
 
 	dsda_UpdateComponentText(local->component.msg, sizeof(local->component.msg));
 	dsda_RefreshHudText(&local->component);
@@ -177,7 +177,7 @@ void dsda_UpdateStatTotalsHC(void* data)
 
 void dsda_DrawStatTotalsHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<StatTotalsComponent*>(data);
 
 	dsda_DrawBasicText(&local->component);
 }

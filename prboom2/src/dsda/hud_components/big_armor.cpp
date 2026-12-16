@@ -9,12 +9,12 @@
 
 #include "big_armor.hpp"
 
-typedef struct
+struct BigArmorComponent
 {
 	dsda_patch_component_t component;
-} local_component_t;
+};
 
-static local_component_t* local;
+static BigArmorComponent* local;
 
 static int armor_lump_green;
 static int armor_lump_blue;
@@ -71,7 +71,7 @@ static void dsda_DrawComponent()
 
 void dsda_InitBigArmorHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(BigArmorComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	if(heretic)
@@ -104,12 +104,12 @@ void dsda_InitBigArmorHC(int x_offset, int y_offset, PatchTranslation vpt, int* 
 
 void dsda_UpdateBigArmorHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<BigArmorComponent*>(data);
 }
 
 void dsda_DrawBigArmorHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<BigArmorComponent*>(data);
 
 	dsda_DrawComponent();
 }

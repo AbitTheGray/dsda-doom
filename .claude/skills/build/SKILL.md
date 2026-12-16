@@ -91,9 +91,9 @@ cmake -S prboom2 -B prboom2/.cmake-build/claude/gcc-lto -G Ninja \
 cmake --build prboom2/.cmake-build/claude/gcc-lto --parallel --target dsda-doom
 ```
 
-Every warning it prints is a real mismatch between files. The ones still open
-are listed in `TODO.md`; report any other. It checks only the `#if` branches
-this configuration compiles.
+It is expected to finish without warnings; any warning is a real mismatch
+between files, so report it. It checks only the `#if` branches this
+configuration compiles.
 
 ## Notes
 

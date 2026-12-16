@@ -7,18 +7,18 @@
 
 #include "line_display.hpp"
 
-typedef struct
+struct LineDisplayComponent
 {
 	dsda_text_t line_display[LINE_ACTIVATION_INDEX_MAX];
-} local_component_t;
+};
 
-static local_component_t* local;
+static LineDisplayComponent* local;
 
 void dsda_InitLineDisplayHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
 	int i;
 
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(LineDisplayComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	for(i = 0; i < LINE_ACTIVATION_INDEX_MAX; ++i)
@@ -30,7 +30,7 @@ void dsda_UpdateLineDisplayHC(void* data)
 	int* line_ids;
 	int i;
 
-	local = (local_component_t*)data;
+	local = static_cast<LineDisplayComponent*>(data);
 
 	line_ids = dsda_PlayerActivatedLines();
 
@@ -52,7 +52,7 @@ void dsda_DrawLineDisplayHC(void* data)
 {
 	int i;
 
-	local = (local_component_t*)data;
+	local = static_cast<LineDisplayComponent*>(data);
 
 	for(i = 0; i < LINE_ACTIVATION_INDEX_MAX; ++i)
 	{

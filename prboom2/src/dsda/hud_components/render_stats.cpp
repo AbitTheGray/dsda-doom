@@ -9,12 +9,12 @@
 
 #include "render_stats.hpp"
 
-typedef struct
+struct RenderStatsComponent
 {
 	dsda_text_t component[2];
-} local_component_t;
+};
 
-static local_component_t* local;
+static RenderStatsComponent* local;
 
 static void dsda_UpdateCurrentComponentText(char* str, size_t max_size)
 {
@@ -55,7 +55,7 @@ static void dsda_UpdateMaxComponentText(char* str, size_t max_size)
 
 void dsda_InitRenderStatsHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(RenderStatsComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	dsda_InitTextHC(&local->component[0], x_offset, y_offset, vpt);
@@ -64,7 +64,7 @@ void dsda_InitRenderStatsHC(int x_offset, int y_offset, PatchTranslation vpt, in
 
 void dsda_UpdateRenderStatsHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<RenderStatsComponent*>(data);
 
 	dsda_UpdateCurrentComponentText(local->component[0].msg, sizeof(local->component[0].msg));
 	dsda_UpdateMaxComponentText(local->component[1].msg, sizeof(local->component[1].msg));
@@ -74,7 +74,7 @@ void dsda_UpdateRenderStatsHC(void* data)
 
 void dsda_DrawRenderStatsHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<RenderStatsComponent*>(data);
 
 	dsda_DrawBasicText(&local->component[0]);
 	dsda_DrawBasicText(&local->component[1]);

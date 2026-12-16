@@ -7,13 +7,13 @@
 
 #include "color_test.hpp"
 
-typedef struct
+struct ColorTestComponent
 {
 	dsda_text_t component;
 	dsda_text_t component_blocky;
-} local_component_t;
+};
 
-static local_component_t* local;
+static ColorTestComponent* local;
 
 static void dsda_UpdateComponentText(char* str, size_t max_size)
 {
@@ -55,7 +55,7 @@ static void dsda_UpdateComponentText(char* str, size_t max_size)
 
 void dsda_InitColorTestHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(ColorTestComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	dsda_InitTextHC(&local->component, x_offset, y_offset, vpt);
@@ -75,7 +75,7 @@ void dsda_UpdateColorTestHC(void* data)
 
 void dsda_DrawColorTestHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<ColorTestComponent*>(data);
 
 	dsda_DrawBasicText(&local->component);
 	dsda_DrawBasicText(&local->component_blocky);

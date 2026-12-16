@@ -30,7 +30,7 @@
 static constexpr int32_t TextSpeed = 3;
 static constexpr int32_t TextWait = 140;
 
-enum struct GameType : int32_t
+enum struct HexenIntermissionGameType : int32_t
 {
 	Single,
 	Cooperative,
@@ -53,7 +53,7 @@ char ClusterMessage[MaxIntermissionMessageSize];
 static dboolean skipintermission;
 static int interstate = 0;
 static int intertime = -1;
-static GameType gametype;
+static HexenIntermissionGameType gametype;
 static int cnt;
 static int slaughterboy; // in DM, the player with the most kills
 static int FontABaseLump;
@@ -114,7 +114,7 @@ static void InitStats()
 
 	if(!deathmatch)
 	{
-		gametype = GameType::Single;
+		gametype = HexenIntermissionGameType::Single;
 		HubCount = 0;
 		oldCluster = dsda_MapCluster(gamemap);
 		if(oldCluster != dsda_MapCluster(leave_data.map))
@@ -138,7 +138,7 @@ static void InitStats()
 	}
 	else
 	{
-		gametype = GameType::Deathmatch;
+		gametype = HexenIntermissionGameType::Deathmatch;
 		slaughterboy = 0;
 		slaughterfrags = -9999;
 		playercount = 0;
@@ -180,7 +180,7 @@ static void InitStats()
 
 static void LoadPics()
 {
-	if(HubCount || gametype == GameType::Deathmatch)
+	if(HubCount || gametype == HexenIntermissionGameType::Deathmatch)
 	{
 		FontABaseLump = W_GetNumForName("FONTA_S") + 1;
 	}
@@ -200,7 +200,7 @@ void Hexen_IN_Ticker()
 	skipintermission = false;
 	CheckForSkip();
 	intertime++;
-	if(skipintermission || (gametype == GameType::Single && !HubCount))
+	if(skipintermission || (gametype == HexenIntermissionGameType::Single && !HubCount))
 	{
 		interstate = 1;
 		cnt = 10;
@@ -276,7 +276,7 @@ void Hexen_IN_Drawer()
 
 	V_DrawRawScreen("INTERPIC");
 
-	if(gametype == GameType::Single)
+	if(gametype == HexenIntermissionGameType::Single)
 	{
 		if(HubCount)
 		{

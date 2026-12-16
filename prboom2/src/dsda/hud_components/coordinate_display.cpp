@@ -15,7 +15,7 @@
 #define THRESHOLD_2D 21.35
 #define THRESHOLD_3D 23.58
 
-typedef struct
+struct CoordinateDisplayComponent
 {
 	dsda_text_t dsda_x_display;
 	dsda_text_t dsda_y_display;
@@ -27,9 +27,9 @@ typedef struct
 	dsda_text_t dsda_d_display;
 	dsda_text_t dsda_dx_display;
 	dsda_text_t dsda_dy_display;
-} local_component_t;
+};
 
-static local_component_t* local;
+static CoordinateDisplayComponent* local;
 
 static const char* dsda_coordinate_color;
 static const char* dsda_velocity_color;
@@ -142,7 +142,7 @@ static void dsda_WriteDistance(dsda_text_t* text)
 
 void dsda_InitCoordinateDisplayHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(CoordinateDisplayComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	dsda_coordinate_color = dsda_TextColor(TextColorIndex::ExhudCoordsBase);
@@ -163,7 +163,7 @@ void dsda_UpdateCoordinateDisplayHC(void* data)
 {
 	mobj_t* mo;
 
-	local = (local_component_t*)data;
+	local = static_cast<CoordinateDisplayComponent*>(data);
 
 	mo = players[displayplayer].mo;
 
@@ -192,7 +192,7 @@ void dsda_UpdateCoordinateDisplayHC(void* data)
 
 void dsda_DrawCoordinateDisplayHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<CoordinateDisplayComponent*>(data);
 
 	dsda_DrawBasicText(&local->dsda_x_display);
 	dsda_DrawBasicText(&local->dsda_y_display);

@@ -40,14 +40,14 @@ typedef struct dsda_command_display_s
 int dsda_command_history_size;
 static int dsda_hide_empty_commands;
 
-typedef struct
+struct CommandDisplayComponent
 {
 	dsda_text_t component[MAX_HISTORY];
 	dsda_text_t next_command_component;
 	int base_y;
-} local_component_t;
+};
 
-static local_component_t* local;
+static CommandDisplayComponent* local;
 
 static dsda_command_display_t command_history[MAX_HISTORY];
 static dsda_command_display_t* current_command = command_history;
@@ -132,7 +132,7 @@ void dsda_InitCommandDisplayHC(int x_offset, int y_offset, PatchTranslation vpt,
 {
 	int i;
 
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(CommandDisplayComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	for(i = 0; i < MAX_HISTORY; ++i)
@@ -231,7 +231,7 @@ static void dsda_UpdateLocal(void* data)
 
 	if(local != data)
 	{
-		local = (local_component_t*)data;
+		local = static_cast<CommandDisplayComponent*>(data);
 
 		for(i = 0; i < MAX_HISTORY; ++i)
 		{

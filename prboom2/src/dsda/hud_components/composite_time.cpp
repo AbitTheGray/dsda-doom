@@ -9,13 +9,13 @@
 
 #include "composite_time.hpp"
 
-typedef struct
+struct CompositeTimeComponent
 {
 	dsda_text_t component;
 	char label[8];
-} local_component_t;
+};
 
-static local_component_t* local;
+static CompositeTimeComponent* local;
 
 static void dsda_UpdateComponentText(char* str, size_t max_size)
 {
@@ -65,7 +65,7 @@ static void dsda_UpdateComponentText(char* str, size_t max_size)
 
 void dsda_InitCompositeTimeHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(CompositeTimeComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	if(arg_count < 1 || args[0])
@@ -78,7 +78,7 @@ void dsda_InitCompositeTimeHC(int x_offset, int y_offset, PatchTranslation vpt, 
 
 void dsda_UpdateCompositeTimeHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<CompositeTimeComponent*>(data);
 
 	dsda_UpdateComponentText(local->component.msg, sizeof(local->component.msg));
 	dsda_RefreshHudText(&local->component);
@@ -86,7 +86,7 @@ void dsda_UpdateCompositeTimeHC(void* data)
 
 void dsda_DrawCompositeTimeHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<CompositeTimeComponent*>(data);
 
 	dsda_DrawBasicText(&local->component);
 }

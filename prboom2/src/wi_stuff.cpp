@@ -83,7 +83,7 @@ static constexpr int32_t DeathmatchVictimsY = 50;
 // These animation variables, structures, etc. are used for the
 // DOOM/Ultimate DOOM intermission screen animations.  This is
 // totally different from any sprite or texture/flat animations
-enum struct AnimType : int32_t
+enum struct IntermissionAnimationType : int32_t
 {
 	Always, // determined by patch entry
 	Random, // occasional
@@ -102,7 +102,7 @@ typedef struct
 //
 typedef struct
 {
-	AnimType type;
+	IntermissionAnimationType type;
 
 	// period in tics between animations
 	int period;
@@ -194,39 +194,39 @@ static point_t lnodes[NumEpisodes][NumMaps] =
 //
 static wi_anim_t epsd0animinfo[] =
 {
-	{AnimType::Always, TicRate / 3, 3, {224, 104}},
-	{AnimType::Always, TicRate / 3, 3, {184, 160}},
-	{AnimType::Always, TicRate / 3, 3, {112, 136}},
-	{AnimType::Always, TicRate / 3, 3, {72, 112}},
-	{AnimType::Always, TicRate / 3, 3, {88, 96}},
-	{AnimType::Always, TicRate / 3, 3, {64, 48}},
-	{AnimType::Always, TicRate / 3, 3, {192, 40}},
-	{AnimType::Always, TicRate / 3, 3, {136, 16}},
-	{AnimType::Always, TicRate / 3, 3, {80, 16}},
-	{AnimType::Always, TicRate / 3, 3, {64, 24}}
+	{IntermissionAnimationType::Always, TicRate / 3, 3, {224, 104}},
+	{IntermissionAnimationType::Always, TicRate / 3, 3, {184, 160}},
+	{IntermissionAnimationType::Always, TicRate / 3, 3, {112, 136}},
+	{IntermissionAnimationType::Always, TicRate / 3, 3, {72, 112}},
+	{IntermissionAnimationType::Always, TicRate / 3, 3, {88, 96}},
+	{IntermissionAnimationType::Always, TicRate / 3, 3, {64, 48}},
+	{IntermissionAnimationType::Always, TicRate / 3, 3, {192, 40}},
+	{IntermissionAnimationType::Always, TicRate / 3, 3, {136, 16}},
+	{IntermissionAnimationType::Always, TicRate / 3, 3, {80, 16}},
+	{IntermissionAnimationType::Always, TicRate / 3, 3, {64, 24}}
 };
 
 static wi_anim_t epsd1animinfo[] =
 {
-	{AnimType::Level, TicRate / 3, 1, {128, 136}, 1},
-	{AnimType::Level, TicRate / 3, 1, {128, 136}, 2},
-	{AnimType::Level, TicRate / 3, 1, {128, 136}, 3},
-	{AnimType::Level, TicRate / 3, 1, {128, 136}, 4},
-	{AnimType::Level, TicRate / 3, 1, {128, 136}, 5},
-	{AnimType::Level, TicRate / 3, 1, {128, 136}, 6},
-	{AnimType::Level, TicRate / 3, 1, {128, 136}, 7},
-	{AnimType::Level, TicRate / 3, 3, {192, 144}, 8},
-	{AnimType::Level, TicRate / 3, 1, {128, 136}, 8}
+	{IntermissionAnimationType::Level, TicRate / 3, 1, {128, 136}, 1},
+	{IntermissionAnimationType::Level, TicRate / 3, 1, {128, 136}, 2},
+	{IntermissionAnimationType::Level, TicRate / 3, 1, {128, 136}, 3},
+	{IntermissionAnimationType::Level, TicRate / 3, 1, {128, 136}, 4},
+	{IntermissionAnimationType::Level, TicRate / 3, 1, {128, 136}, 5},
+	{IntermissionAnimationType::Level, TicRate / 3, 1, {128, 136}, 6},
+	{IntermissionAnimationType::Level, TicRate / 3, 1, {128, 136}, 7},
+	{IntermissionAnimationType::Level, TicRate / 3, 3, {192, 144}, 8},
+	{IntermissionAnimationType::Level, TicRate / 3, 1, {128, 136}, 8}
 };
 
 static wi_anim_t epsd2animinfo[] =
 {
-	{AnimType::Always, TicRate / 3, 3, {104, 168}},
-	{AnimType::Always, TicRate / 3, 3, {40, 136}},
-	{AnimType::Always, TicRate / 3, 3, {160, 96}},
-	{AnimType::Always, TicRate / 3, 3, {104, 80}},
-	{AnimType::Always, TicRate / 3, 3, {120, 32}},
-	{AnimType::Always, TicRate / 4, 3, {40, 0}}
+	{IntermissionAnimationType::Always, TicRate / 3, 3, {104, 168}},
+	{IntermissionAnimationType::Always, TicRate / 3, 3, {40, 136}},
+	{IntermissionAnimationType::Always, TicRate / 3, 3, {160, 96}},
+	{IntermissionAnimationType::Always, TicRate / 3, 3, {104, 80}},
+	{IntermissionAnimationType::Always, TicRate / 3, 3, {120, 32}},
+	{IntermissionAnimationType::Always, TicRate / 4, 3, {40, 0}}
 };
 
 static int NUMANIMS[NumEpisodes] =
@@ -741,11 +741,11 @@ static void WI_initAnimatedBack(int entering)
 			a->ctr = -1;
 
 		// specify the next time to draw it
-		if(a->type == AnimType::Always)
+		if(a->type == IntermissionAnimationType::Always)
 			a->nexttic = bcnt + 1 + (M_Random() % a->period);
-		else if(a->type == AnimType::Random)
+		else if(a->type == IntermissionAnimationType::Random)
 			a->nexttic = bcnt + 1 + a->data2 + (M_Random() % a->data1);
-		else if(a->type == AnimType::Level)
+		else if(a->type == IntermissionAnimationType::Level)
 			a->nexttic = bcnt + 1;
 	}
 }
@@ -779,12 +779,12 @@ static void WI_updateAnimatedBack()
 		{
 			switch(a->type)
 			{
-				case AnimType::Always:
+				case IntermissionAnimationType::Always:
 					if(++a->ctr >= a->nanims) a->ctr = 0;
 					a->nexttic = bcnt + a->period;
 					break;
 
-				case AnimType::Random:
+				case IntermissionAnimationType::Random:
 					a->ctr++;
 					if(a->ctr == a->nanims)
 					{
@@ -795,7 +795,7 @@ static void WI_updateAnimatedBack()
 						a->nexttic = bcnt + a->period;
 					break;
 
-				case AnimType::Level:
+				case IntermissionAnimationType::Level:
 					// gawd-awful hack for level anims
 					if(!(state == WiState::StatCount && i == 7)
 						&& wbs->next == a->data1)

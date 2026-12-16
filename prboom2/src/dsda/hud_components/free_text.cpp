@@ -10,12 +10,12 @@
 
 #include "free_text.hpp"
 
-typedef struct
+struct FreeTextComponent
 {
 	dsda_text_t component;
-} local_component_t;
+};
 
-static local_component_t* local;
+static FreeTextComponent* local;
 
 static char* free_text;
 
@@ -106,7 +106,7 @@ static void dsda_UpdateComponentText(char* str, size_t max_size)
 
 void dsda_InitFreeTextHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(FreeTextComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	dsda_InitTextHC(&local->component, x_offset, y_offset, vpt);
@@ -116,7 +116,7 @@ void dsda_InitFreeTextHC(int x_offset, int y_offset, PatchTranslation vpt, int* 
 
 void dsda_UpdateFreeTextHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<FreeTextComponent*>(data);
 
 	dsda_UpdateComponentText(local->component.msg, sizeof(local->component.msg));
 	dsda_RefreshHudText(&local->component);
@@ -124,7 +124,7 @@ void dsda_UpdateFreeTextHC(void* data)
 
 void dsda_DrawFreeTextHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<FreeTextComponent*>(data);
 
 	dsda_DrawBasicText(&local->component);
 }

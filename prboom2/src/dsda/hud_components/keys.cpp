@@ -11,13 +11,13 @@
 
 #define PATCH_DELTA 10
 
-typedef struct
+struct KeysComponent
 {
 	dsda_patch_component_t component;
 	dboolean horizontal;
-} local_component_t;
+};
 
-static local_component_t* local;
+static KeysComponent* local;
 
 static int key_patch_num[std::to_underlying(Card::Count)];
 
@@ -127,7 +127,7 @@ static void dsda_DrawComponent()
 
 void dsda_InitKeysHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(KeysComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	local->horizontal = arg_count > 0 ? !!args[0] : false;
@@ -145,12 +145,12 @@ void dsda_InitKeysHC(int x_offset, int y_offset, PatchTranslation vpt, int* args
 
 void dsda_UpdateKeysHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<KeysComponent*>(data);
 }
 
 void dsda_DrawKeysHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<KeysComponent*>(data);
 
 	dsda_DrawComponent();
 }

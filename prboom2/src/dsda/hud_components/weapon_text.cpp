@@ -9,7 +9,7 @@
 
 #include "weapon_text.hpp"
 
-typedef struct
+struct WeaponTextComponent
 {
 	dsda_text_t component;
 	dboolean grid;
@@ -17,9 +17,9 @@ typedef struct
 	const char* label_p;
 	const char* label_n;
 	const char* label_wpn;
-} local_component_t;
+};
 
-static local_component_t* local;
+static WeaponTextComponent* local;
 
 static void dsda_UpdateComponentText(char* str, size_t max_size)
 {
@@ -77,7 +77,7 @@ static void dsda_UpdateComponentText(char* str, size_t max_size)
 
 void dsda_InitWeaponTextHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(WeaponTextComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	local->grid = args[0];
@@ -102,7 +102,7 @@ void dsda_InitWeaponTextHC(int x_offset, int y_offset, PatchTranslation vpt, int
 
 void dsda_UpdateWeaponTextHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<WeaponTextComponent*>(data);
 
 	dsda_UpdateComponentText(local->component.msg, sizeof(local->component.msg));
 	dsda_RefreshHudText(&local->component);
@@ -110,7 +110,7 @@ void dsda_UpdateWeaponTextHC(void* data)
 
 void dsda_DrawWeaponTextHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<WeaponTextComponent*>(data);
 
 	dsda_DrawBasicText(&local->component);
 }

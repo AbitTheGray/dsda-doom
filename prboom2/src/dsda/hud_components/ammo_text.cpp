@@ -9,13 +9,13 @@
 
 #include "ammo_text.hpp"
 
-typedef struct
+struct AmmoTextComponent
 {
 	dsda_text_t component[6];
 	dboolean show_names;
-} local_component_t;
+};
 
-static local_component_t* local;
+static AmmoTextComponent* local;
 
 typedef struct
 {
@@ -96,7 +96,7 @@ void dsda_InitAmmoTextHC(int x_offset, int y_offset, PatchTranslation vpt, int* 
 	int i;
 	int y_delta;
 
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(AmmoTextComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	if(arg_count > 0)
@@ -121,7 +121,7 @@ void dsda_UpdateAmmoTextHC(void* data)
 {
 	int i;
 
-	local = (local_component_t*)data;
+	local = static_cast<AmmoTextComponent*>(data);
 
 	for(i = 0; i < component_config->count; ++i)
 	{
@@ -134,7 +134,7 @@ void dsda_DrawAmmoTextHC(void* data)
 {
 	int i;
 
-	local = (local_component_t*)data;
+	local = static_cast<AmmoTextComponent*>(data);
 
 	for(i = 0; i < component_config->count; ++i)
 		dsda_DrawBasicText(&local->component[i]);

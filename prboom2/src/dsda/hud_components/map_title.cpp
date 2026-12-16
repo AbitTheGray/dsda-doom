@@ -8,12 +8,12 @@
 
 #include "map_title.hpp"
 
-typedef struct
+struct MapTitleComponent
 {
 	dsda_text_t component;
-} local_component_t;
+};
 
-static local_component_t* local;
+static MapTitleComponent* local;
 
 static void dsda_UpdateComponentText(char* str, size_t max_size)
 {
@@ -28,7 +28,7 @@ static void dsda_UpdateComponentText(char* str, size_t max_size)
 
 void dsda_InitMapTitleHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(MapTitleComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	dsda_InitBlockyHC(&local->component, x_offset, y_offset, vpt);
@@ -36,7 +36,7 @@ void dsda_InitMapTitleHC(int x_offset, int y_offset, PatchTranslation vpt, int* 
 
 void dsda_UpdateMapTitleHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<MapTitleComponent*>(data);
 
 	dsda_UpdateComponentText(local->component.msg, sizeof(local->component.msg));
 	dsda_RefreshHudText(&local->component);
@@ -44,7 +44,7 @@ void dsda_UpdateMapTitleHC(void* data)
 
 void dsda_DrawMapTitleHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<MapTitleComponent*>(data);
 
 	dsda_DrawBasicText(&local->component);
 }

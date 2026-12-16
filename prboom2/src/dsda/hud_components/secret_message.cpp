@@ -8,13 +8,13 @@
 
 #include "secret_message.hpp"
 
-typedef struct
+struct SecretMessageComponent
 {
 	dsda_text_t component;
 	dboolean center;
-} local_component_t;
+};
 
-static local_component_t* local;
+static SecretMessageComponent* local;
 
 static void dsda_UpdateComponentText(char* str, size_t max_size)
 {
@@ -37,7 +37,7 @@ static void dsda_UpdateComponentText(char* str, size_t max_size)
 
 void dsda_InitSecretMessageHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
 {
-	*data = Z_Calloc(1, sizeof(local_component_t));
+	*data = Z_Calloc(1, sizeof(SecretMessageComponent));
 	local = static_cast<decltype(local)>(*data);
 
 	local->center = arg_count > 0 ? !!args[0] : true;
@@ -47,7 +47,7 @@ void dsda_InitSecretMessageHC(int x_offset, int y_offset, PatchTranslation vpt, 
 
 void dsda_UpdateSecretMessageHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<SecretMessageComponent*>(data);
 
 	dsda_UpdateComponentText(local->component.msg, sizeof(local->component.msg));
 	dsda_RefreshHudText(&local->component);
@@ -58,7 +58,7 @@ void dsda_UpdateSecretMessageHC(void* data)
 
 void dsda_DrawSecretMessageHC(void* data)
 {
-	local = (local_component_t*)data;
+	local = static_cast<SecretMessageComponent*>(data);
 
 	dsda_DrawBasicText(&local->component);
 }
