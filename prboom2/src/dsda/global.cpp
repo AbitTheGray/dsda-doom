@@ -300,7 +300,7 @@ static void dsda_InitDoom()
 	mobjinfo[std::to_underlying(MobjType::Troopshot)].altspeed = 20 * FRACUNIT;
 
 	for(i = std::to_underlying(StateId::SargRun1); i <= std::to_underlying(StateId::SargPain2); ++i)
-		states[i].flags |= STATEF_SKILL5FAST;
+		states[i].flags |= StateFlag::Skill5Fast;
 }
 
 static void dsda_InitHeretic()

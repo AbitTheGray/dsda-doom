@@ -81,12 +81,9 @@ Mind the length types: several take `int`, the span's size is `size_t`.
 Groups of `#define`s that are really an enum or a set of flags, to become `enum struct`s (see the enum rules in `CLAUDE.md`).
 Convert a few groups per batch, then build and run the spec suite.
 
-Left:
-- **Flags, not yet done:** `RDH_SAFE`/`RDH_SKIP_HEADER` (`g_game.hpp`) and `STATEF_SKILL5FAST` (`info.hpp`).
-- **Flag plus packed field:** `FF_FULLBRIGHT`/`FF_FRAMEMASK` (`p_pspr.hpp`) share the frame number; they need named extractor functions (see `CLAUDE.md`).
-- **Blocked:**
-  - **Flags:** `RDC_` (`r_draw.cpp`: only used in `#if` inside `r_drawcolumn.inl`/`r_drawflush.inl`, which `r_draw.cpp` includes once per pipeline - it needs those files turned into templates with `if constexpr`, not just an enum, and the demo tests do not check the renderer).
-  - **Plain enumeration:** `PRB_MB_` (`e6y.hpp`; really a packed Windows `MessageBox` type - a button set plus `DEFBUTTON` bits - and only `PRB_MB_OK` is used). The `PRB_ID*` return codes next to it are never read by a caller, and `I_MessageBox` only does something on Windows, so a change there cannot be checked by a Linux build.
+Left, both blocked:
+- **Flags:** `RDC_` (`r_draw.cpp`: only used in `#if` inside `r_drawcolumn.inl`/`r_drawflush.inl`, which `r_draw.cpp` includes once per pipeline - it needs those files turned into templates with `if constexpr`, not just an enum, and the demo tests do not check the renderer).
+- **Plain enumeration:** `PRB_MB_` (`e6y.hpp`; really a packed Windows `MessageBox` type - a button set plus `DEFBUTTON` bits - and only `PRB_MB_OK` is used). The `PRB_ID*` return codes next to it are never read by a caller, and `I_MessageBox` only does something on Windows, so a change there cannot be checked by a Linux build.
 
 The scans looked for groups of 2 or more adjacent numeric `#define`s with a shared prefix; groups that turned out to be plain constants (sizes, coordinates, ids) belong to the next section.
 
@@ -98,7 +95,7 @@ A function-like `#define` becomes an `inline` (or `constexpr`) function.
 Sentinel values that share an `int` with real indices stay integers, e.g. `MOBJ_NULL`/`MOBJ_XX_PLAYER` (`hexen/sv_save.cpp`, written into the savegame's mobj references) and `LUMP_NOT_FOUND` (`w_wad.hpp`).
 Only what really has to be a macro (e.g. build configuration tested in `#if`, or text pasting) stays one.
 
-704 `#define`s are left (2026-12-16), many of them build switches and other macros that must stay.
+699 `#define`s are left (2026-12-16), many of them build switches and other macros that must stay.
 
 Method: add the new constant beside the old macro with a temporary `static_assert(std::is_same_v<decltype(OLD), std::remove_cv_t<decltype(New)>> && OLD == New)`, build, then switch the uses and delete both; the layout constants have no test coverage, so this is the proof that nothing changed.
 The assert cannot see precedence: a body without outer parentheses (e.g. `KORAX_BOLT_HEIGHT 48*FRACUNIT`) can bind differently as a variable, so read every use of such a macro.
@@ -182,6 +179,7 @@ For later.
 
 - **`dboolean`** (`int` used as a bool, ~1,820 uses): switching to `bool` changes the size of fields in structs the savegame copies byte for byte (`player_t` has 8, `mobj_t` 9), and some `dboolean`s hold values other than 0/1. Needs a field-by-field review.
 - **`byte`** -> `uint8_t` (`lighttable_t` too): a plain rename.
+- **`long` fields** in `state_t` (`frame`, `tics`, `misc1`, `misc2`, `info.hpp`): 64-bit on Linux, 32-bit with MSVC, so their range differs between platforms; give them a fixed-width type (DEHACKED writes them, and `FrameNumber`/`IsFullBright` take either type).
 - **The `signed`/`unsigned` keywords** (~800 lines, 2026-12-16: `unsigned int` variables, `signed char` fields, casts such as `(signed short)` in `g_game.cpp`): replace with the fixed-width type that is the same type (`int8_t`, `int16_t`, `uint32_t`, ...), so nothing changes but the spelling; `angle_t` itself goes with "`fixed_t` and `angle_t` as real types".
 - **Indices without their own type today**: tic counts (`gametic`, `leveltime`), lump numbers (`int` with the `LUMP_NOT_FOUND` sentinel), sector/line/side indices, trig-table indices made from `angle_t`. All `int`, so mixing them compiles; distinct types (`Tic`, `LumpId`, `SectorIndex`) would catch it, which matters more once gameplay is a library.
 

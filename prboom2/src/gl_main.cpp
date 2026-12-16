@@ -2230,14 +2230,14 @@ void gld_ProjectSprite(mobj_t* thing, int lightlevel)
 	sprdef = &sprites[std::to_underlying(thing->sprite)];
 
 #ifdef RANGECHECK
-	if((thing->frame & FF_FRAMEMASK) >= sprdef->numframes)
+	if(FrameNumber(thing->frame) >= sprdef->numframes)
 		Log::Fatal("R_ProjectSprite: Invalid sprite frame {} : {}", std::to_underlying(thing->sprite), thing->frame);
 #endif
 
 	if(!sprdef->spriteframes)
 		Log::Fatal("R_ProjectSprite: Missing spriteframes {} : {}", std::to_underlying(thing->sprite), thing->frame);
 
-	sprframe = &sprdef->spriteframes[thing->frame & FF_FRAMEMASK];
+	sprframe = &sprdef->spriteframes[FrameNumber(thing->frame)];
 
 	if(sprframe->rotate)
 	{
@@ -2345,7 +2345,7 @@ void gld_ProjectSprite(mobj_t* thing, int lightlevel)
 	}
 
 	sprite.scale = FixedDiv(projectiony, tz);;
-	if((thing->frame & FF_FULLBRIGHT) || dsda_ShowAliveMonsters())
+	if(IsFullBright(thing->frame) || dsda_ShowAliveMonsters())
 	{
 		sprite.light = 1.0f;
 	}

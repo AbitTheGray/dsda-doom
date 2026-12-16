@@ -2945,13 +2945,13 @@ void G_RefreshFastMonsters()
 		if((fast = fast_pending))
 		{
 			for(i = 0; i < num_states; i++)
-				if(states[i].flags & STATEF_SKILL5FAST && (states[i].tics != 1 || demo_compatibility))
+				if((states[i].flags & StateFlag::Skill5Fast) != StateFlag{} && (states[i].tics != 1 || demo_compatibility))
 					states[i].tics >>= 1; // don't change 1->0 since it causes cycles
 		}
 		else
 		{
 			for(i = 0; i < num_states; i++)
-				if(states[i].flags & STATEF_SKILL5FAST)
+				if((states[i].flags & StateFlag::Skill5Fast) != StateFlag{})
 					states[i].tics <<= 1;
 		}
 	}
@@ -3627,7 +3627,7 @@ static dboolean CheckForOverrun(const byte* start_p, const byte* current_p, size
 	return false;
 }
 
-const byte* G_ReadDemoHeaderEx(const byte* demo_p, size_t size, unsigned int params)
+const byte* G_ReadDemoHeaderEx(const byte* demo_p, size_t size, const ReadDemoHeaderFlag params)
 {
 	int skill;
 	int i, episode = 1, map = 0;
@@ -3637,7 +3637,7 @@ const byte* G_ReadDemoHeaderEx(const byte* demo_p, size_t size, unsigned int par
 	// because demobuffer can be uninitialized
 	const byte* header_p = demo_p;
 
-	dboolean failonerror = (params & RDH_SAFE);
+	dboolean failonerror = (params & ReadDemoHeaderFlag::Safe) != ReadDemoHeaderFlag{};
 
 	boom_basetic = gametic; // killough 9/29/98
 	true_basetic = gametic;
@@ -3941,7 +3941,7 @@ const byte* G_ReadDemoHeaderEx(const byte* demo_p, size_t size, unsigned int par
 		netgame = true;
 	}
 
-	if(!(params & RDH_SKIP_HEADER) && gameaction != GameAction::LoadGame)
+	if((params & ReadDemoHeaderFlag::SkipHeader) == ReadDemoHeaderFlag{} && gameaction != GameAction::LoadGame)
 	{
 		G_InitNew(skill, episode, map, true);
 		demo_p = dsda_EvaluateDemoStartPoint(demo_p);
@@ -3987,7 +3987,7 @@ void G_StartDemoPlayback(const byte* buffer, int length, const PlaybackBehaviour
 	const byte* demo_p;
 
 	dsda_InitDemoPlayback();
-	demo_p = G_ReadDemoHeaderEx(demobuffer, demolength, RDH_SAFE);
+	demo_p = G_ReadDemoHeaderEx(demobuffer, demolength, ReadDemoHeaderFlag::Safe);
 	dsda_AttachPlaybackStream(demo_p, demolength, behaviour);
 
 	dsda_InitAutoKeyFrames();

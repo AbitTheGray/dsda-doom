@@ -6,12 +6,34 @@
 
 #pragma once
 
+#include <type_traits>
 #include <utility>
 
 #include "p_mobj.hpp"
 #include "m_fixed.hpp"
 #include "tables.hpp"
 #include "info.hpp"
+
+// The frame of a state or a thing: the frame number, ORed with FrameFullBright for maximum brightness
+// (torches, muzzle flare, light sources).
+inline constexpr int32_t FrameFullBright = 0x8000;
+inline constexpr int32_t FrameNumberMask = 0x7fff;
+
+template<typename T>
+requires std::is_integral_v<T>
+[[nodiscard]]
+inline constexpr T FrameNumber(const T frame) noexcept
+{
+	return frame & FrameNumberMask;
+}
+
+template<typename T>
+requires std::is_integral_v<T>
+[[nodiscard]]
+inline constexpr bool IsFullBright(const T frame) noexcept
+{
+	return (frame & FrameFullBright) != 0;
+}
 
 #ifdef __cplusplus
 extern "C"
@@ -28,13 +50,6 @@ extern "C"
  * i.e. the Thing Atrributes table and the Frame Sequence table.
  */
 
-/*
- * Frame flags:
- * handles maximum brightness (torches, muzzle flare, light sources)
- */
-
-#define FF_FULLBRIGHT   0x8000  /* flag in thing->frame */
-#define FF_FRAMEMASK    0x7fff
 
 /*
  * Overlay psprites are scaled shapes

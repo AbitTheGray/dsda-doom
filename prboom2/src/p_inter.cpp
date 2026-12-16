@@ -1747,7 +1747,7 @@ void P_DamageMobj(mobj_t* target, mobj_t* inflictor, mobj_t* source, int damage)
 			else
 			{
 				// "electrocute" the target
-				target->frame |= FF_FULLBRIGHT;
+				target->frame |= FrameFullBright;
 				if((target->flags & MobjFlag::CountKill) != MobjFlag{} && P_Random(RandomClass::Hexen) < 128
 					&& !S_GetSoundPlayingInfo(target, SfxId::HexenPuppybeat))
 				{

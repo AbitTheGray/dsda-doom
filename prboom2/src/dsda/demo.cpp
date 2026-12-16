@@ -898,7 +898,7 @@ const byte* dsda_DemoMarkerPosition(byte* buffer, size_t file_size)
 	const byte* p;
 
 	// read demo header
-	p = G_ReadDemoHeaderEx(buffer, file_size, RDH_SKIP_HEADER);
+	p = G_ReadDemoHeaderEx(buffer, file_size, ReadDemoHeaderFlag::SkipHeader);
 
 	if(dsda_demo_version)
 	{

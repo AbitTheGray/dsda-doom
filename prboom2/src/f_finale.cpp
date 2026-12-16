@@ -729,7 +729,7 @@ void F_CastDrawer()
 
 	// draw the current frame in the middle of the screen
 	sprdef = &sprites[std::to_underlying(caststate->sprite)];
-	sprframe = &sprdef->spriteframes[caststate->frame & FF_FRAMEMASK];
+	sprframe = &sprdef->spriteframes[FrameNumber(caststate->frame)];
 	lump = sprframe->lump[0];
 	flip = (dboolean)(sprframe->flip & 1);
 

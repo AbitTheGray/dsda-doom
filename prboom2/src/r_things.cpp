@@ -714,7 +714,7 @@ static void R_ProjectSprite(mobj_t* thing, int lightlevel)
 	sprdef = &sprites[std::to_underlying(thing->sprite)];
 
 #ifdef RANGECHECK
-	if((thing->frame & FF_FRAMEMASK) >= sprdef->numframes)
+	if(FrameNumber(thing->frame) >= sprdef->numframes)
 		Log::Fatal("R_ProjectSprite: Invalid sprite frame {} : {}", std::to_underlying(thing->sprite),
 			thing->frame);
 #endif
@@ -723,7 +723,7 @@ static void R_ProjectSprite(mobj_t* thing, int lightlevel)
 		Log::Fatal("R_ProjectSprite: Missing spriteframes {} : {}", std::to_underlying(thing->sprite),
 			thing->frame);
 
-	sprframe = &sprdef->spriteframes[thing->frame & FF_FRAMEMASK];
+	sprframe = &sprdef->spriteframes[FrameNumber(thing->frame)];
 
 	if(sprframe->rotate)
 	{
@@ -889,7 +889,7 @@ static void R_ProjectSprite(mobj_t* thing, int lightlevel)
 		vis->colormap = nullptr; // shadow draw
 	else if(fixedcolormap)
 		vis->colormap = fixedcolormap; // fixed map
-	else if(LevelUseFullBright && thing->frame & FF_FULLBRIGHT)
+	else if(LevelUseFullBright && IsFullBright(thing->frame))
 		vis->colormap = fullcolormap; // full bright  // killough 3/20/98
 	else
 	{
@@ -1038,12 +1038,12 @@ static void R_DrawPSprite(pspdef_t* psp)
 	sprdef = &sprites[std::to_underlying(psp->state->sprite)];
 
 #ifdef RANGECHECK
-	if((psp->state->frame & FF_FRAMEMASK) >= sprdef->numframes)
+	if(FrameNumber(psp->state->frame) >= sprdef->numframes)
 		Log::Fatal("R_ProjectSprite: Invalid sprite frame {} : {}",
 			std::to_underlying(psp->state->sprite), psp->state->frame);
 #endif
 
-	sprframe = &sprdef->spriteframes[psp->state->frame & FF_FRAMEMASK];
+	sprframe = &sprdef->spriteframes[FrameNumber(psp->state->frame)];
 
 	lump = sprframe->lump[0];
 	flip = (dboolean)(sprframe->flip & 1);
@@ -1198,7 +1198,7 @@ static void R_DrawPSprite(pspdef_t* psp)
 	}
 	else if(fixedcolormap)
 		vis->colormap = fixedcolormap; // fixed color
-	else if(psp->state->frame & FF_FULLBRIGHT)
+	else if(IsFullBright(psp->state->frame))
 		vis->colormap = fullcolormap; // full bright // killough 3/20/98
 	else
 		// e6y: original code is restored

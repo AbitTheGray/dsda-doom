@@ -190,7 +190,7 @@ typedef struct mobj_s
 	//More drawing info: to determine current sprite.
 	angle_t angle;      // orientation
 	SpriteId sprite; // used to find patch_t and flip value
-	int frame;          // might be ORed with FF_FULLBRIGHT
+	int frame;          // might be ORed with FrameFullBright
 
 	// Interaction info, by BLOCKMAP.
 	// Links in blocks (if needed).

@@ -1089,7 +1089,7 @@ static const char* deh_state_fields[] = // CPhipps - static const*
 };
 
 static const struct deh_flag_s deh_stateflags_mbf21[] = {
-	{"SKILL5FAST", STATEF_SKILL5FAST}, // tics halve on nightmare skill
+	{"SKILL5FAST", std::to_underlying(StateFlag::Skill5Fast)}, // tics halve on nightmare skill
 	{nullptr}
 };
 
@@ -2119,7 +2119,7 @@ static void deh_procFrame(DEHFILE* fpin, char* line)
 				}
 			}
 
-			deh_state.state->flags = value;
+			deh_state.state->flags = static_cast<StateFlag>(value);
 		}
 		else
 			deh_log("Invalid frame string index for '%s'\n", key);

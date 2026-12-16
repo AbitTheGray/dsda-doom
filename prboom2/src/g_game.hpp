@@ -10,7 +10,17 @@
 #include "d_ticcmd.hpp"
 #include "tables.hpp"
 
+#include "cpp/Util.hpp"
+
 enum struct PlaybackBehaviour : uint8_t;
+
+// e6y: how G_ReadDemoHeaderEx reads a demo header.
+enum struct ReadDemoHeaderFlag : uint32_t
+{
+	Safe = Bit<uint32_t>(0u),       // a broken header is a fatal error; without it, G_ReadDemoHeaderEx returns nullptr
+	SkipHeader = Bit<uint32_t>(1u), // do not start the game the header describes (no G_InitNew, no demo start point)
+};
+ENUM_FLAGS_FUNC(ReadDemoHeaderFlag)
 
 #ifdef __cplusplus
 extern "C"
@@ -64,9 +74,7 @@ void G_ContinueDemo(const char* playback_name);
 void G_SetSpeed(dboolean force);
 
 //e6y
-#define RDH_SAFE 0x00000001
-#define RDH_SKIP_HEADER 0x00000002
-const byte* G_ReadDemoHeaderEx(const byte* demo_p, size_t size, unsigned int params);
+const byte* G_ReadDemoHeaderEx(const byte* demo_p, size_t size, const ReadDemoHeaderFlag params);
 void G_CalculateDemoParams(const byte* demo_p);
 
 // killough 5/2/98: moved from m_misc.c:

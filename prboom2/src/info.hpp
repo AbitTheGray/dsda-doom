@@ -224,6 +224,13 @@ enum struct ThingVisibility : uint32_t
 };
 ENUM_FLAGS_FUNC(ThingVisibility)
 
+// state_t::flags (MBF21 frame bits, also set by DEHACKED)
+enum struct StateFlag : uint32_t
+{
+	Skill5Fast = Bit<uint32_t>(0u), // tics halve on nightmare skill
+};
+ENUM_FLAGS_FUNC(StateFlag)
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -5958,11 +5965,9 @@ typedef struct
 	StateId nextstate;          /* linked list pointer to next state or zero   */
 	long misc1, misc2;             /* apparently never used in DOOM               */
 	statearg_t args[MAXSTATEARGS]; // [XA] mbf21 args
-	int flags;
+	StateFlag flags;
 } state_t;
 
-// state flags
-#define STATEF_SKILL5FAST 0x00000001 // tics halve on nightmare skill
 
 /********************************************************************
  * Thing enumeration -- must match info.c                           *
