@@ -336,7 +336,7 @@ static void DemoEx_AddParams(wadtbl_t* wadtbl)
 	// add complevel for formats which do not have it in header
 	if(demo_compatibility)
 	{
-		snprintf(buf, sizeof(buf), "-complevel %d ", compatibility_level);
+		snprintf(buf, sizeof(buf), "-complevel %d ", std::to_underlying(compatibility_level));
 		dsda_StringCat(&files, buf);
 	}
 

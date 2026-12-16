@@ -120,6 +120,15 @@ Upstream could add the same check.
 
 Code: `LoadInstrumentTable` in `prboom2/src/MUSIC/oplplayer.cpp`.
 
+## Lump and texture names use a plain hash
+
+The lookup tables for lumps and textures put each name in a bucket by `W_LumpNameHash`. Upstream uses Lee Killough's hash (the first character, then the second times 3, the others times 2, the eighth taken whenever the seventh is not NUL); ours is a plain `hash * 31 + toupper(c)` over the name, stopping at the first NUL or after 8 characters.
+The hash values differ, but nothing stores them, and every lookup finds the same lump or texture: the lookups compare names with `strncasecmp(..., 8)`, both hashes fold case and stop where that comparison stops, so all lumps of one name share a bucket in either case, in the same order (the latest one first). A test built the tables of all four IWADs with both hashes and compared every lookup (each name, lower case, longer than 8 characters, random names, in three namespaces): no difference.
+The new hash also passes each character to `toupper` as `unsigned char`; upstream passes a `char`, which is undefined for bytes above 127 (glibc accepts it, MSVC's debug runtime asserts).
+Upstream's hash is kept, commented out, next to ours as the fully compatible variant.
+
+Code: `W_LumpNameHash` in `prboom2/src/w_wad.cpp`; used by `W_HashLumps`, `W_FindNumFromName2` and the texture table in `prboom2/src/r_data.cpp`.
+
 # To report upstream
 
 Behaviour that looks like an upstream bug, kept as it is here for compatibility.

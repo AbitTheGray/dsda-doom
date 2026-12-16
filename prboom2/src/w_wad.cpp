@@ -295,23 +295,28 @@ static int W_CoalesceMarkedResource(const char* start_marker,
 	return result;
 }
 
-// Hash function used for lump names.
-// Must be mod'ed with table size.
-// Can be used for any 8-character names.
-// by Lee Killough
-
-unsigned W_LumpNameHash(const char* s)
+// Hash of a lump or texture name for the lookup tables (take it modulo the table size).
+// The lookups compare names with strncasecmp(..., 8), so the hash folds case and stops at the first NUL or after
+// 8 characters, like the comparison; then every lookup finds what it found with upstream's hash (see Compatibility.md).
+//
+// Upstream's hash (Lee Killough's), with the same values, kept here as the fully compatible variant:
+//
+//	uint32_t W_LumpNameHash(const char* s)
+//	{
+//		uint32_t hash = 0;
+//		for(int32_t i = 0; i < 8; ++i)
+//		{
+//			if(s[i] == '\0' && i != 0 && i != 7) // killough's hash always takes the first and the eighth character
+//				break;
+//			hash = hash * (i == 1 ? 3 : 2) + toupper(s[i]);
+//		}
+//		return hash;
+//	}
+uint32_t W_LumpNameHash(const char* s)
 {
-	unsigned hash;
-	(void)((hash = toupper(s[0]), s[1]) &&
-		(hash = hash * 3 + toupper(s[1]), s[2]) &&
-		(hash = hash * 2 + toupper(s[2]), s[3]) &&
-		(hash = hash * 2 + toupper(s[3]), s[4]) &&
-		(hash = hash * 2 + toupper(s[4]), s[5]) &&
-		(hash = hash * 2 + toupper(s[5]), s[6]) &&
-		(hash = hash * 2 + toupper(s[6]),
-			hash = hash * 2 + toupper(s[7]))
-	);
+	uint32_t hash = 0;
+	for(int32_t i = 0; i < 8 && s[i] != '\0'; ++i)
+		hash = hash * 31 + toupper(static_cast<unsigned char>(s[i]));
 	return hash;
 }
 
