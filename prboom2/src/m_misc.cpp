@@ -10,6 +10,7 @@
 #include "config.h"
 #endif
 
+#include <cinttypes>
 #include <utility>
 
 #include <stdio.h>
@@ -727,7 +728,11 @@ void M_LoadDefaults()
 				else if((strparm[0] == '0') && (strparm[1] == 'x'))
 				{
 					// CPhipps - allow ints to be specified in hex
-					sscanf(strparm + 2, "%x", &parm);
+					// Read as unsigned, as `%x` needs; the cast keeps the bits, so 0xFFFFFFFF is -1.
+					// A failed read leaves 0, as `parm` was before.
+					uint32_t hex = 0;
+					sscanf(strparm + 2, "%" SCNx32, &hex);
+					parm = static_cast<int32_t>(hex);
 				}
 				else
 				{
@@ -958,12 +963,17 @@ dboolean M_StringConcat(char* dest, const char* src, size_t dest_size)
 
 int M_StrToInt(const char* s, int* l)
 {
-	return (
-		(sscanf(s, " 0x%x", l) == 1) ||
-		(sscanf(s, " 0X%x", l) == 1) ||
-		(sscanf(s, " 0%o", l) == 1) ||
-		(sscanf(s, " %d", l) == 1)
-	);
+	// Hex and octal are read as unsigned, as `%x` and `%o` need; the cast keeps the bits, so 0xFFFFFFFF is -1.
+	// `*l` is only written by a successful read, as before.
+	uint32_t value = 0;
+	if((sscanf(s, " 0x%" SCNx32, &value) == 1) ||
+		(sscanf(s, " 0X%" SCNx32, &value) == 1) ||
+		(sscanf(s, " 0%" SCNo32, &value) == 1))
+	{
+		*l = static_cast<int32_t>(value);
+		return 1;
+	}
+	return sscanf(s, " %d", l) == 1;
 }
 
 int M_StrToFloat(const char* s, float* f)

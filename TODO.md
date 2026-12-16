@@ -37,8 +37,8 @@ Prove each batch with the stripped-object comparison; an inlined `std::array` in
 
 ## Build with MSVC
 
-Not tried yet; there is no MSVC here. Clang and GCC build without the C extensions found so far (array designators, flexible array members, zero-size arrays).
-A `-Wpedantic` scan with Clang and GCC would list any other extension MSVC may reject, before anyone tries a Windows build.
+Not tried yet; there is no MSVC here. Clang and GCC both find the game's code standard (`-Wpedantic` is clean on both).
+What only a real MSVC build can show: C++26 features MSVC has not implemented yet, headers it lacks, and its own warnings.
 
 ## Remove undefined behavior
 
