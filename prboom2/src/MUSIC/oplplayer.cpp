@@ -92,6 +92,10 @@ typedef struct
 #pragma pack(pop)
 static_assert(sizeof(genmidi_instr_t) == 36, "packed layout of genmidi_instr_t must not change");
 
+// The bytes of a GENMIDI lump that are read: the header and every instrument (the instrument names after them are not).
+static constexpr int32_t GenmidiReadSize = static_cast<int32_t>(sizeof(GENMIDI_HEADER) - 1 + (GENMIDI_NUM_INSTRS + GENMIDI_NUM_PERCUSSION) * sizeof(genmidi_instr_t));
+static_assert(GenmidiReadSize == 6308);
+
 typedef struct
 {
 	// The instrument currently used for this track.
@@ -339,8 +343,6 @@ static int current_music_volume;
 
 static const genmidi_instr_t* main_instrs;
 static const genmidi_instr_t* percussion_instrs;
-static char (*main_instr_names)[32];
-static char (*percussion_names)[32];
 
 // Voices:
 
@@ -377,9 +379,16 @@ static dboolean opl_stereo_correct = false;
 
 static dboolean LoadInstrumentTable()
 {
-	const byte* lump;
+	const int32_t lumpnum = W_GetNumForName("GENMIDI");
 
-	lump = (const byte*)W_LumpByName("GENMIDI");
+	// A lump too short for the header and all instruments (from a broken PWAD) is refused like a wrong header;
+	// upstream reads past its end (see Compatibility.md).
+	if(W_LumpLength(lumpnum) < GenmidiReadSize)
+	{
+		return false;
+	}
+
+	const byte* lump = static_cast<const byte*>(W_LumpByNum(lumpnum));
 
 	// Check header
 
@@ -390,14 +399,6 @@ static dboolean LoadInstrumentTable()
 
 	main_instrs = (const genmidi_instr_t*)(lump + strlen(GENMIDI_HEADER));
 	percussion_instrs = main_instrs + GENMIDI_NUM_INSTRS;
-
-	// There's no way for c to define a const array
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wcast-qual"
-	main_instr_names =
-		(char (*)[32])(percussion_instrs + GENMIDI_NUM_PERCUSSION);
-	percussion_names = main_instr_names + GENMIDI_NUM_INSTRS;
-#pragma GCC diagnostic pop
 
 	return true;
 }

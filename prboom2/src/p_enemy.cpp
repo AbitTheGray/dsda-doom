@@ -1830,7 +1830,6 @@ void A_SkelFist(mobj_t* actor)
 //
 
 static mobj_t* corpsehit;
-static mobj_t* vileobj;
 static fixed_t viletryx;
 static fixed_t viletryy;
 static int viletryradius;
@@ -1985,7 +1984,6 @@ static dboolean P_HealCorpse(mobj_t* actor, int radius, StateId healstate, SfxId
 		yl = P_GetSafeBlockY(viletryy - bmaporgy - MAXRADIUS * 2);
 		yh = P_GetSafeBlockY(viletryy - bmaporgy + MAXRADIUS * 2);
 
-		vileobj = actor;
 		viletryradius = radius;
 		for(bx = xl; bx <= xh; bx++)
 		{

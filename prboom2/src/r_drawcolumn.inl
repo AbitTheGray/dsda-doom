@@ -93,8 +93,6 @@ static void R_DRAWCOLUMN_FUNCNAME(draw_column_vars_t* dcvars)
 			temptype = COLTYPE;
 #if (R_DRAWCOLUMN_PIPELINE & RDC_TRANSLUCENT)
 			temptranmap = tranmap;
-#elif (R_DRAWCOLUMN_PIPELINE & RDC_FUZZ)
-			tempfuzzmap = fullcolormap; // SoM 7-28-04: Fix the fuzz problem.
 #endif
 			R_FlushWholeColumns = R_FLUSHWHOLE_FUNCNAME;
 			R_FlushHTColumns = R_FLUSHHEADTAIL_FUNCNAME;

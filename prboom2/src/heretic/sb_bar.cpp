@@ -174,16 +174,6 @@ static int sb_inv_arti_count_y;
 static int sb_inv_select_y;
 static int sb_inv_gem_x;
 static int sb_inv_gem_y;
-static int sb_full_arti_x;
-static int sb_full_arti_y;
-static int sb_full_arti_count_x;
-static int sb_full_inv_arti_x;
-static int sb_full_inv_arti_y;
-static int sb_full_inv_arti_count_x;
-static int sb_full_inv_arti_count_y;
-static int sb_full_inv_select_y;
-static int sb_full_inv_gem_xl;
-static int sb_full_inv_gem_xr;
 
 void SB_Start()
 {
@@ -214,16 +204,6 @@ void SB_Init()
 	sb_inv_select_y = 189;
 	sb_inv_gem_x = 38;
 	sb_inv_gem_y = 159;
-	sb_full_arti_x = 286;
-	sb_full_arti_y = 170;
-	sb_full_arti_count_x = 307;
-	sb_full_inv_arti_x = 50;
-	sb_full_inv_arti_y = 168;
-	sb_full_inv_arti_count_x = 69;
-	sb_full_inv_arti_count_y = 190;
-	sb_full_inv_select_y = 197;
-	sb_full_inv_gem_xl = 38;
-	sb_full_inv_gem_xr = 269;
 
 	// magic globals that ends up in the background
 	R_SetPatchNum(&brdr_b, "bordb");
@@ -921,16 +901,6 @@ static void Hexen_SB_Init()
 	sb_inv_select_y = 163;
 	sb_inv_gem_x = 42;
 	sb_inv_gem_y = 163;
-	sb_full_arti_x = 284;
-	sb_full_arti_y = 169;
-	sb_full_arti_count_x = 302;
-	sb_full_inv_arti_x = 49;
-	sb_full_inv_arti_y = 167;
-	sb_full_inv_arti_count_x = 66;
-	sb_full_inv_arti_count_y = 188;
-	sb_full_inv_select_y = 167;
-	sb_full_inv_gem_xl = 40;
-	sb_full_inv_gem_xr = 268;
 
 	// magic globals that ends up in the background
 	R_SetPatchNum(&brdr_b, "bordb");

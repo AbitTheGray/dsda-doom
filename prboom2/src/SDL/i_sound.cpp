@@ -51,11 +51,6 @@
 
 static dboolean registered_non_rw = false;
 
-// The number of internal mixing channels,
-//  the samples calculated for each mixing step,
-//  the size of the 16bit, 2 hardware channel (stereo)
-//  mixing buffer, and the samplerate of the raw data.
-
 typedef struct
 {
 	// SFX id of the playing sound effect.

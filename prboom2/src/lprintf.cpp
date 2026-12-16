@@ -37,7 +37,8 @@
 
 #include "dsda/args.hpp"
 
-static dboolean disable_message_box;
+// Read only on Windows (ShowErrorBox), so other platforms see it only set.
+[[maybe_unused]] static dboolean disable_message_box;
 
 static int cons_stdout_mask = std::to_underlying(OutputLevels::Info);
 static int cons_stderr_mask = std::to_underlying(OutputLevels::Warn) | std::to_underlying(OutputLevels::Error);

@@ -172,19 +172,10 @@ static player_t* plyr;
 // ST_Start() has just been called
 static dboolean st_firsttime;
 
-// used to execute ST_Init() only once
-static int veryfirsttime = 1;
-
 // CPhipps - no longer do direct PLAYPAL handling here
-
-// used for timing
-static unsigned int st_clock;
 
 // whether left-side main status bar is active
 static dboolean st_statusbaron;
-
-// !deathmatch
-static dboolean st_notdeathmatch;
 
 // !deathmatch && st_statusbaron
 static dboolean st_armson;
@@ -631,9 +622,6 @@ static void ST_updateWidgets()
 	// refresh everything if this is him coming back to life
 	ST_updateFaceWidget();
 
-	// used by the w_armsbg widget
-	st_notdeathmatch = !deathmatch;
-
 	// used by w_arms[] widgets
 	st_armson = st_statusbaron && !deathmatch;
 
@@ -654,7 +642,6 @@ void ST_Ticker()
 {
 	if(raven) return SB_Ticker();
 
-	st_clock++;
 	st_randomnumber = M_Random();
 	ST_updateWidgets();
 	st_oldhealth = plyr->health;
@@ -941,8 +928,6 @@ static void ST_initData()
 	st_firsttime = true;
 	plyr = &players[displayplayer]; // killough 3/7/98
 
-	st_clock = 0;
-
 	st_statusbaron = true;
 
 	faceindex = 0; // [crispy] fix status bar face hysteresis across level changes
@@ -1134,6 +1119,5 @@ void ST_Init()
 {
 	if(raven) return SB_Init();
 
-	veryfirsttime = 0;
 	ST_loadGraphics();
 }

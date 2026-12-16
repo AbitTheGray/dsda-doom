@@ -161,7 +161,6 @@ static const char skullName[2][/*8*/9] = {"M_SKULL1", "M_SKULL2"};
 menu_t* currentMenu; // current menudef
 
 static int current_page;
-static int previous_page;
 
 //
 // PROTOTYPES
@@ -5558,7 +5557,6 @@ static dboolean M_SetupNavigationResponder(const std::optional<KeyCode> ch, cons
 				M_SetSetupMenuItemOn(set_menu_itemon);
 				M_UpdateSetupMenu(ptr2->menu);
 				S_StartOptionalSound(g_sfx_mnumov, g_sfx_menu, true);
-				previous_page = current_page;
 				current_page--;
 				return true;
 			}
@@ -5578,7 +5576,6 @@ static dboolean M_SetupNavigationResponder(const std::optional<KeyCode> ch, cons
 				M_SetSetupMenuItemOn(set_menu_itemon);
 				M_UpdateSetupMenu(ptr2->menu);
 				S_StartOptionalSound(g_sfx_mnumov, g_sfx_menu, true);
-				previous_page = current_page;
 				current_page++;
 				return true;
 			}
@@ -6681,7 +6678,6 @@ void M_SetupNextMenu(menu_t* menudef)
 	BorderNeedRefresh = true;
 
 	current_page = 0;
-	previous_page = 0;
 	M_MouseClearTabHover();
 }
 

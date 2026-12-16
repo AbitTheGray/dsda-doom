@@ -70,8 +70,6 @@ static int startx = 0;
 static ColumnType temptype = ColumnType::None;
 static int commontop, commonbot;
 static const byte* temptranmap = nullptr;
-// SoM 7-28-04: Fix the fuzz problem.
-static const byte* tempfuzzmap;
 
 //
 // Spectre/Invisibility.

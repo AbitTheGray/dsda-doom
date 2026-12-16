@@ -110,6 +110,16 @@ Apart from `mapthing_t` below, Clang builds are unchanged (identical object file
 
 Code: `prboom2/src/doomdata.hpp` and the files above.
 
+## A GENMIDI lump too short for its instruments is refused
+
+The OPL music player reads the GENMIDI lump as an 8-byte header and 175 instruments of 36 bytes (6,308 bytes), without checking the lump's length.
+Upstream reads past the end of a shorter lump (a broken PWAD); even a lump under 8 bytes has its header compared.
+Such a lump is now refused, as a lump with a wrong header already was: the OPL player does not start, the other music players are unaffected.
+The GENMIDI of the IWADs (11,908 bytes, with the instrument names) and any complete one load as before.
+Upstream could add the same check.
+
+Code: `LoadInstrumentTable` in `prboom2/src/MUSIC/oplplayer.cpp`.
+
 # To report upstream
 
 Behaviour that looks like an upstream bug, kept as it is here for compatibility.

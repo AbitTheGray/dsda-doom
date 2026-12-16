@@ -1582,9 +1582,7 @@ static int StepDelta;
 static int Direction;
 static int Speed;
 static int Texture;
-static int StartDelay;
 static int StartDelayDelta;
-static int TextureChange;
 static int StartHeight;
 
 static void QueueStairSector(sector_t* sec, int type, int height)
@@ -1912,7 +1910,6 @@ int Hexen_EV_BuildStairs(line_t* line, byte* args, int direction, StairsMode sta
 	int type;
 
 	// Set global stairs variables
-	TextureChange = 0;
 	Direction = direction;
 	StepDelta = Direction * (args[2] * FRACUNIT);
 	Speed = args[1] * (FRACUNIT / 8);
@@ -1921,10 +1918,8 @@ int Hexen_EV_BuildStairs(line_t* line, byte* args, int direction, StairsMode sta
 	if(stairsType == StairsMode::Phased)
 	{
 		StartDelayDelta = args[3];
-		StartDelay = StartDelayDelta;
 		resetDelay = StartDelayDelta;
 		delay = 0;
-		TextureChange = args[4];
 	}
 
 	validcount++;

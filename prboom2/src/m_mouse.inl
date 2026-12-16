@@ -822,7 +822,6 @@ static dboolean M_MouseSwitchSetupPage(setup_menu_t** pages, int target_page)
 	current_setup_menu[set_menu_itemon].m_flags -= (SetupFlag::Highlight | SetupFlag::Select);
 	M_SetSetupMenuItemOn(set_menu_itemon);
 
-	previous_page = current_page;
 	current_page = target_page;
 	M_UpdateSetupMenu(pages[target_page]);
 	M_MouseBeginSetupNavigation();
