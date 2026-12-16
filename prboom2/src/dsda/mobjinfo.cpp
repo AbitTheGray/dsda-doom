@@ -33,7 +33,7 @@ static void dsda_ResetMobjInfo(int from, int to)
 		mobjinfo[i].projectile_group = std::to_underlying(ProjectileGroup::Default);
 		mobjinfo[i].splash_group = std::to_underlying(SplashGroup::Default);
 		mobjinfo[i].altspeed = NO_ALTSPEED;
-		mobjinfo[i].meleerange = MELEERANGE;
+		mobjinfo[i].meleerange = MeleeRange;
 		mobjinfo[i].visibility = ThingVisibility::Doom;
 	}
 }
@@ -147,7 +147,7 @@ static mobjinfo_t zmt_mapspot_info = {
 	.splash_group = std::to_underlying(SplashGroup::Default),
 	.ripsound = SfxId::None,
 	.altspeed = NO_ALTSPEED,
-	.meleerange = MELEERANGE,
+	.meleerange = MeleeRange,
 	.bloodcolor = 0,
 	.visibility = ThingVisibility::ZDoom,
 };
@@ -184,7 +184,7 @@ static mobjinfo_t zmt_mapspot_gravity_info = {
 	.splash_group = std::to_underlying(SplashGroup::Default),
 	.ripsound = SfxId::None,
 	.altspeed = NO_ALTSPEED,
-	.meleerange = MELEERANGE,
+	.meleerange = MeleeRange,
 	.bloodcolor = 0,
 	.visibility = ThingVisibility::ZDoom,
 };
@@ -221,7 +221,7 @@ static mobjinfo_t zmt_teleportdest2_info = {
 	.splash_group = std::to_underlying(SplashGroup::Default),
 	.ripsound = SfxId::None,
 	.altspeed = NO_ALTSPEED,
-	.meleerange = MELEERANGE,
+	.meleerange = MeleeRange,
 	.bloodcolor = 0,
 	.visibility = ThingVisibility::ZDoom,
 };
@@ -258,7 +258,7 @@ static mobjinfo_t zmt_teleportdest3_info = {
 	.splash_group = std::to_underlying(SplashGroup::Default),
 	.ripsound = SfxId::None,
 	.altspeed = NO_ALTSPEED,
-	.meleerange = MELEERANGE,
+	.meleerange = MeleeRange,
 	.bloodcolor = 0,
 	.visibility = ThingVisibility::ZDoom,
 };
@@ -295,7 +295,7 @@ static mobjinfo_t zmt_ambient_sound = {
 	.splash_group = std::to_underlying(SplashGroup::Default),
 	.ripsound = SfxId::None,
 	.altspeed = NO_ALTSPEED,
-	.meleerange = MELEERANGE,
+	.meleerange = MeleeRange,
 	.bloodcolor = 0,
 	.visibility = ThingVisibility::Doom,
 };

@@ -1146,7 +1146,7 @@ static const char* deh_misc[] = // CPhipps - static const*
 	"IDFA Armor Class",  // idfa_armor_class
 	"IDKFA Armor",       // idkfa_armor
 	"IDKFA Armor Class", // idkfa_armor_class
-	"BFG Cells/Shot",    // BFGCELLS
+	"BFG Cells/Shot",    // bfgcells
 	"Monsters Infight"   // Unknown--not a specific number it seems, but
 	// the logic has to be here somewhere or
 	// it'd happen always

@@ -33,12 +33,10 @@
 #include "dsda/aim.hpp"
 #include "dsda/excmd.hpp"
 
-#define LOWERSPEED   (FRACUNIT*6)
-#define RAISESPEED   (FRACUNIT*6)
-#define WEAPONBOTTOM (FRACUNIT*128)
-#define WEAPONTOP    (FRACUNIT*32)
-
-#define BFGCELLS bfgcells        /* Ty 03/09/98 externalized in p_inter.c */
+static constexpr fixed_t LowerSpeed = FRACUNIT * 6;
+static constexpr fixed_t RaiseSpeed = FRACUNIT * 6;
+static constexpr fixed_t WeaponBottom = FRACUNIT * 128;
+static constexpr fixed_t WeaponTop = FRACUNIT * 32;
 
 // Checking correctness of input parameters for weapon codepointers
 // for avoiding crashes when they are used with player/monster states.
@@ -173,7 +171,7 @@ static void P_BringUpWeapon(player_t* player)
 	player->pendingweapon = WeaponType::Nochange;
 	// killough 12/98: prevent pistol from starting visibly at bottom of screen:
 	player->psprites[std::to_underlying(PspNum::Weapon)].sy =
-		mbf_features ? WEAPONBOTTOM + FRACUNIT * 2 : WEAPONBOTTOM;
+		mbf_features ? WeaponBottom + FRACUNIT * 2 : WeaponBottom;
 
 	P_SetPsprite(player, PspNum::Weapon, static_cast<StateId>(newstate));
 }
@@ -389,7 +387,7 @@ dboolean P_CheckAmmo(player_t* player)
 	if(mbf21)
 		count = weaponinfo[std::to_underlying(player->readyweapon)].ammopershot;
 	else if(player->readyweapon == WeaponType::Bfg) // Minimal amount for one shot varies.
-		count = BFGCELLS;
+		count = bfgcells;
 	else if(player->readyweapon == WeaponType::Supershotgun) // Double barrel.
 		count = 2;
 	else
@@ -616,7 +614,7 @@ void A_WeaponReady(player_t* player, pspdef_t* psp)
 		int angle = (128 * leveltime) & FINEMASK;
 		psp->sx = FRACUNIT + FixedMul(player->bob, finecosine[angle]);
 		angle &= FINEANGLES / 2 - 1;
-		psp->sy = WEAPONTOP + FixedMul(player->bob, finesine[angle]);
+		psp->sy = WeaponTop + FixedMul(player->bob, finesine[angle]);
 	}
 }
 
@@ -676,21 +674,21 @@ void A_Lower(player_t* player, pspdef_t* psp)
 
 	if(player->chickenTics || player->morphTics)
 	{
-		psp->sy = WEAPONBOTTOM;
+		psp->sy = WeaponBottom;
 	}
 	else
 	{
-		psp->sy += LOWERSPEED;
+		psp->sy += LowerSpeed;
 	}
 
 	// Is already down.
-	if(psp->sy < WEAPONBOTTOM)
+	if(psp->sy < WeaponBottom)
 		return;
 
 	// Player is dead.
 	if(player->playerstate == PlayerState::Dead)
 	{
-		psp->sy = WEAPONBOTTOM;
+		psp->sy = WeaponBottom;
 		return; // don't bring weapon back up
 	}
 
@@ -722,12 +720,12 @@ void A_Raise(player_t* player, pspdef_t* psp)
 
 	CHECK_WEAPON_CODEPOINTER("A_Raise", player);
 
-	psp->sy -= RAISESPEED;
+	psp->sy -= RaiseSpeed;
 
-	if(psp->sy > WEAPONTOP)
+	if(psp->sy > WeaponTop)
 		return;
 
-	psp->sy = WEAPONTOP;
+	psp->sy = WeaponTop;
 
 	// The weapon has been raised all the way,
 	//  so change to the ready state.
@@ -811,7 +809,7 @@ void A_Punch(player_t* player, pspdef_t* psp)
 	t = P_Random(RandomClass::Punchangle);
 	angle += (t - P_Random(RandomClass::Punchangle)) << 18;
 
-	range = (mbf21 ? player->mo->info->meleerange : MELEERANGE);
+	range = (mbf21 ? player->mo->info->meleerange : MeleeRange);
 
 	/* killough 8/2/98: make autoaiming prefer enemies */
 	if(!mbf_features ||
@@ -852,7 +850,7 @@ void A_Saw(player_t* player, pspdef_t* psp)
 	angle += (t - P_Random(RandomClass::Saw)) << 18;
 
 	// Use meleerange + 1 so that the puff doesn't skip the flash
-	range = (mbf21 ? player->mo->info->meleerange : MELEERANGE) + 1;
+	range = (mbf21 ? player->mo->info->meleerange : MeleeRange) + 1;
 
 	/* killough 8/2/98: make autoaiming prefer enemies */
 	if(!mbf_features ||
@@ -913,7 +911,7 @@ void A_FireBFG(player_t* player, pspdef_t* psp)
 {
 	CHECK_WEAPON_CODEPOINTER("A_FireBFG", player);
 
-	P_SubtractAmmo(player, BFGCELLS);
+	P_SubtractAmmo(player, bfgcells);
 	P_SpawnPlayerMissile(player->mo, MobjType::Bfg);
 }
 
@@ -1030,7 +1028,7 @@ static void P_GunShot(mobj_t* mo, dboolean accurate)
 		angle += (t - P_Random(RandomClass::Misfire)) << 18;
 	}
 
-	P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
+	P_LineAttack(mo, angle, MissileRange, bulletslope, damage);
 }
 
 //
@@ -1100,7 +1098,7 @@ void A_FireShotgun2(player_t* player, pspdef_t* psp)
 		int t = P_Random(RandomClass::Shotgun);
 		angle += (t - P_Random(RandomClass::Shotgun)) << 19;
 		t = P_Random(RandomClass::Shotgun);
-		P_LineAttack(player->mo, angle, MISSILERANGE, bulletslope +
+		P_LineAttack(player->mo, angle, MissileRange, bulletslope +
 			((t - P_Random(RandomClass::Shotgun)) << 5), damage);
 	}
 }
@@ -1290,7 +1288,7 @@ void A_WeaponBulletAttack(player_t* player, pspdef_t* psp)
 		angle = player->mo->angle + static_cast<angle_t>(P_RandomHitscanAngle(RandomClass::Mbf21, hspread));
 		slope = bulletslope + P_RandomHitscanSlope(RandomClass::Mbf21, vspread);
 
-		P_LineAttack(player->mo, angle, MISSILERANGE, slope, damage);
+		P_LineAttack(player->mo, angle, MissileRange, slope, damage);
 	}
 }
 
@@ -1549,10 +1547,10 @@ void P_MovePsprites(player_t* player)
 #include "p_user.hpp"
 #include "p_maputl.hpp"
 
-#define MAGIC_JUNK 1234
-#define FLAME_THROWER_TICS (10*TicRate)
+static constexpr int32_t MagicJunk = 1234;
+static constexpr int32_t FlameThrowerTics = 10 * TicRate;
 
-#define MAX_MACE_SPOTS 8
+static constexpr int32_t MaxMaceSpots = 8;
 
 static int MaceSpotCount;
 
@@ -1560,7 +1558,7 @@ static struct
 {
 	fixed_t x;
 	fixed_t y;
-} MaceSpots[MAX_MACE_SPOTS];
+} MaceSpots[MaxMaceSpots];
 
 void A_BeakReady(player_t* player, pspdef_t* psp)
 {
@@ -1592,7 +1590,7 @@ void A_BeakReady(player_t* player, pspdef_t* psp)
 
 void A_BeakRaise(player_t* player, pspdef_t* psp)
 {
-	psp->sy = WEAPONTOP;
+	psp->sy = WeaponTop;
 	P_SetPsprite(player, PspNum::Weapon,
 		static_cast<StateId>(wpnlev1info[std::to_underlying(player->readyweapon)].readystate));
 }
@@ -1605,9 +1603,9 @@ void A_BeakAttackPL1(player_t* player, pspdef_t* psp)
 
 	damage = 1 + (P_Random(RandomClass::Heretic) & 3);
 	angle = player->mo->angle;
-	slope = P_AimLineAttack(player->mo, angle, MELEERANGE, MobjFlag{});
+	slope = P_AimLineAttack(player->mo, angle, MeleeRange, MobjFlag{});
 	PuffType = MobjType::HereticBeakpuff;
-	P_LineAttack(player->mo, angle, MELEERANGE, slope, damage);
+	P_LineAttack(player->mo, angle, MeleeRange, slope, damage);
 	if(linetarget)
 	{
 		player->mo->angle = R_PointToAngle2(player->mo->x,
@@ -1627,9 +1625,9 @@ void A_BeakAttackPL2(player_t* player, pspdef_t* psp)
 
 	damage = HITDICE(4);
 	angle = player->mo->angle;
-	slope = P_AimLineAttack(player->mo, angle, MELEERANGE, MobjFlag{});
+	slope = P_AimLineAttack(player->mo, angle, MeleeRange, MobjFlag{});
 	PuffType = MobjType::HereticBeakpuff;
-	P_LineAttack(player->mo, angle, MELEERANGE, slope, damage);
+	P_LineAttack(player->mo, angle, MeleeRange, slope, damage);
 	if(linetarget)
 	{
 		player->mo->angle = R_PointToAngle2(player->mo->x,
@@ -1650,9 +1648,9 @@ void A_StaffAttackPL1(player_t* player, pspdef_t* psp)
 	damage = 5 + (P_Random(RandomClass::Heretic) & 15);
 	angle = player->mo->angle;
 	angle += P_SubRandom() << 18;
-	slope = P_AimLineAttack(player->mo, angle, MELEERANGE, MobjFlag{});
+	slope = P_AimLineAttack(player->mo, angle, MeleeRange, MobjFlag{});
 	PuffType = MobjType::HereticStaffpuff;
-	P_LineAttack(player->mo, angle, MELEERANGE, slope, damage);
+	P_LineAttack(player->mo, angle, MeleeRange, slope, damage);
 	if(linetarget)
 	{
 		//S_StartMobjSound(player->mo, sfx_stfhit);
@@ -1674,9 +1672,9 @@ void A_StaffAttackPL2(player_t* player, pspdef_t* psp)
 	damage = 18 + (P_Random(RandomClass::Heretic) & 63);
 	angle = player->mo->angle;
 	angle += P_SubRandom() << 18;
-	slope = P_AimLineAttack(player->mo, angle, MELEERANGE, MobjFlag{});
+	slope = P_AimLineAttack(player->mo, angle, MeleeRange, MobjFlag{});
 	PuffType = MobjType::HereticStaffpuff2;
-	P_LineAttack(player->mo, angle, MELEERANGE, slope, damage);
+	P_LineAttack(player->mo, angle, MeleeRange, slope, damage);
 	if(linetarget)
 	{
 		//S_StartMobjSound(player->mo, sfx_stfpow);
@@ -1705,7 +1703,7 @@ void A_FireBlasterPL1(player_t* player, pspdef_t* psp)
 		angle += P_SubRandom() << 18;
 	}
 	PuffType = MobjType::HereticBlasterpuff1;
-	P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
+	P_LineAttack(mo, angle, MissileRange, bulletslope, damage);
 	S_StartMobjSound(player->mo, SfxId::HereticBlssht);
 }
 
@@ -1739,7 +1737,7 @@ void A_FireGoldWandPL1(player_t* player, pspdef_t* psp)
 		angle += P_SubRandom() << 18;
 	}
 	PuffType = MobjType::HereticGoldwandpuff1;
-	P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
+	P_LineAttack(mo, angle, MissileRange, bulletslope, damage);
 	S_StartMobjSound(player->mo, SfxId::HereticGldhit);
 }
 
@@ -1763,7 +1761,7 @@ void A_FireGoldWandPL2(player_t* player, pspdef_t* psp)
 	for(i = 0; i < 5; i++)
 	{
 		damage = 1 + (P_Random(RandomClass::Heretic) & 7);
-		P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
+		P_LineAttack(mo, angle, MissileRange, bulletslope, damage);
 		angle += ((ANG45 / 8) * 2) / 4;
 	}
 	S_StartMobjSound(player->mo, SfxId::HereticGldhit);
@@ -1822,7 +1820,7 @@ void A_FireMacePL1(player_t* player, pspdef_t* psp)
 	}
 	player->ammo[std::to_underlying(AmmoType::Mace)] -= MaceAmmoPerShot;
 	psp->sx = ((P_Random(RandomClass::Heretic) & 3) - 2) * FRACUNIT;
-	psp->sy = WEAPONTOP + (P_Random(RandomClass::Heretic) & 3) * FRACUNIT;
+	psp->sy = WeaponTop + (P_Random(RandomClass::Heretic) & 3) * FRACUNIT;
 	ball = P_SPMAngle(player->mo, MobjType::HereticMacefx1, player->mo->angle
 		+ (((P_Random(RandomClass::Heretic) & 7) - 4) << 24));
 	if(ball)
@@ -1860,11 +1858,11 @@ void A_MaceBallImpact(mobj_t* ball)
 		P_RemoveMobj(ball);
 		return;
 	}
-	if((ball->health != MAGIC_JUNK) && (ball->z <= ball->floorz)
+	if((ball->health != MagicJunk) && (ball->z <= ball->floorz)
 		&& ball->momz)
 	{
 		// Bounce
-		ball->health = MAGIC_JUNK;
+		ball->health = MagicJunk;
 		ball->momz = (ball->momz * 192) >> 8;
 		ball->flags2 -= MobjFlag2::FloorBounce;
 		P_SetMobjState(ball, ball->info->spawnstate);
@@ -2284,7 +2282,7 @@ void A_RemovedPhoenixFunc(mobj_t* actor)
 
 void A_InitPhoenixPL2(player_t* player, pspdef_t* psp)
 {
-	player->flamecount = FLAME_THROWER_TICS;
+	player->flamecount = FlameThrowerTics;
 }
 
 void A_FirePhoenixPL2(player_t* player, pspdef_t* psp)
@@ -2351,19 +2349,19 @@ void A_GauntletAttack(player_t* player, pspdef_t* psp)
 	fixed_t dist;
 
 	psp->sx = ((P_Random(RandomClass::Heretic) & 3) - 2) * FRACUNIT;
-	psp->sy = WEAPONTOP + (P_Random(RandomClass::Heretic) & 3) * FRACUNIT;
+	psp->sy = WeaponTop + (P_Random(RandomClass::Heretic) & 3) * FRACUNIT;
 	angle = player->mo->angle;
 	if(player->powers[std::to_underlying(PowerType::WeaponLevel2)])
 	{
 		damage = HITDICE(2);
-		dist = 4 * MELEERANGE;
+		dist = 4 * MeleeRange;
 		angle += P_SubRandom() << 17;
 		PuffType = MobjType::HereticGauntletpuff2;
 	}
 	else
 	{
 		damage = HITDICE(2);
-		dist = MELEERANGE + 1;
+		dist = MeleeRange + 1;
 		angle += P_SubRandom() << 18;
 		PuffType = MobjType::HereticGauntletpuff1;
 	}
@@ -2440,7 +2438,7 @@ void P_ActivateBeak(player_t* player)
 {
 	player->pendingweapon = WeaponType::Nochange;
 	player->readyweapon = WeaponType::Beak;
-	player->psprites[std::to_underlying(PspNum::Weapon)].sy = WEAPONTOP;
+	player->psprites[std::to_underlying(PspNum::Weapon)].sy = WeaponTop;
 	P_SetPsprite(player, PspNum::Weapon, StateId::HereticBeakready);
 }
 
@@ -2453,13 +2451,13 @@ void P_PostChickenWeapon(player_t* player, WeaponType weapon)
 	}
 	player->pendingweapon = WeaponType::Nochange;
 	player->readyweapon = weapon;
-	player->psprites[std::to_underlying(PspNum::Weapon)].sy = WEAPONBOTTOM;
+	player->psprites[std::to_underlying(PspNum::Weapon)].sy = WeaponBottom;
 	P_SetPsprite(player, PspNum::Weapon, static_cast<StateId>(wpnlev1info[std::to_underlying(weapon)].upstate));
 }
 
 void P_UpdateBeak(player_t* player, pspdef_t* psp)
 {
-	psp->sy = WEAPONTOP + (player->chickenPeck << (FRACBITS - 1));
+	psp->sy = WeaponTop + (player->chickenPeck << (FRACBITS - 1));
 }
 
 static dboolean Heretic_P_CheckAmmo(player_t* player)
@@ -2544,7 +2542,7 @@ void P_OpenWeapons()
 
 void P_AddMaceSpot(const mapthing_t* mthing)
 {
-	if(MaceSpotCount == MAX_MACE_SPOTS)
+	if(MaceSpotCount == MaxMaceSpots)
 	{
 		Log::Fatal("Too many mace spots.");
 	}
@@ -2616,7 +2614,7 @@ void P_SetPspriteNF(player_t* player, PspNum position, StateId stnum)
 void P_ActivateMorphWeapon(player_t* player)
 {
 	player->pendingweapon = WeaponType::Nochange;
-	player->psprites[std::to_underlying(PspNum::Weapon)].sy = WEAPONTOP;
+	player->psprites[std::to_underlying(PspNum::Weapon)].sy = WeaponTop;
 	player->readyweapon = WeaponType::First; // Snout is the first weapon
 	P_SetPsprite(player, PspNum::Weapon, StateId::HexenSnoutready);
 }
@@ -2625,7 +2623,7 @@ void P_PostMorphWeapon(player_t* player, WeaponType weapon)
 {
 	player->pendingweapon = WeaponType::Nochange;
 	player->readyweapon = weapon;
-	player->psprites[std::to_underlying(PspNum::Weapon)].sy = WEAPONBOTTOM;
+	player->psprites[std::to_underlying(PspNum::Weapon)].sy = WeaponBottom;
 	P_SetPsprite(player, PspNum::Weapon,
 		static_cast<StateId>(hexen_weaponinfo[weapon][player->pclass].upstate));
 }
@@ -2679,7 +2677,7 @@ static dboolean P_CheckMana(player_t* player)
 	return (false);
 }
 
-#define MAX_ANGADJUST SignedAngle(5 * ANG1)
+static constexpr int32_t MaxAngleAdjust = SignedAngle(5 * ANG1);
 
 static void AdjustPlayerAngle(mobj_t* pmo)
 {
@@ -2688,9 +2686,9 @@ static void AdjustPlayerAngle(mobj_t* pmo)
 
 	angle = R_PointToAngle2(pmo->x, pmo->y, linetarget->x, linetarget->y);
 	difference = AngleDifference(angle, pmo->angle);
-	if(AngleAbs(difference) > MAX_ANGADJUST)
+	if(AngleAbs(difference) > MaxAngleAdjust)
 	{
-		pmo->angle += difference > 0 ? MAX_ANGADJUST : -MAX_ANGADJUST;
+		pmo->angle += difference > 0 ? MaxAngleAdjust : -MaxAngleAdjust;
 	}
 	else
 	{
@@ -2709,10 +2707,10 @@ void A_SnoutAttack(player_t* player, pspdef_t* psp)
 
 	damage = 3 + (P_Random(RandomClass::Hexen) & 3);
 	angle = player->mo->angle;
-	slope = P_AimLineAttack(player->mo, angle, MELEERANGE, MobjFlag{});
+	slope = P_AimLineAttack(player->mo, angle, MeleeRange, MobjFlag{});
 	PuffType = MobjType::HexenSnoutpuff;
 	PuffSpawned = nullptr;
-	P_LineAttack(player->mo, angle, MELEERANGE, slope, damage);
+	P_LineAttack(player->mo, angle, MeleeRange, slope, damage);
 	S_StartMobjSound(player->mo, SfxVariant(SfxId::HexenPigActive1, P_Random(RandomClass::Hexen) & 1));
 	if(linetarget)
 	{
@@ -2725,7 +2723,7 @@ void A_SnoutAttack(player_t* player, pspdef_t* psp)
 	}
 }
 
-#define HAMMER_RANGE (MELEERANGE+MELEERANGE/2)
+static constexpr fixed_t HammerRange = MeleeRange + MeleeRange / 2;
 
 void A_FHammerAttack(player_t* player, pspdef_t* psp)
 {
@@ -2742,10 +2740,10 @@ void A_FHammerAttack(player_t* player, pspdef_t* psp)
 	for(i = 0; i < 16; i++)
 	{
 		angle = pmo->angle + i * (ANG45 / 32);
-		slope = P_AimLineAttack(pmo, angle, HAMMER_RANGE, MobjFlag{});
+		slope = P_AimLineAttack(pmo, angle, HammerRange, MobjFlag{});
 		if(linetarget)
 		{
-			P_LineAttack(pmo, angle, HAMMER_RANGE, slope, damage);
+			P_LineAttack(pmo, angle, HammerRange, slope, damage);
 			AdjustPlayerAngle(pmo);
 			if((linetarget->flags & MobjFlag::CountKill) != MobjFlag{} || linetarget->player)
 			{
@@ -2755,10 +2753,10 @@ void A_FHammerAttack(player_t* player, pspdef_t* psp)
 			goto hammerdone;
 		}
 		angle = pmo->angle - i * (ANG45 / 32);
-		slope = P_AimLineAttack(pmo, angle, HAMMER_RANGE, MobjFlag{});
+		slope = P_AimLineAttack(pmo, angle, HammerRange, MobjFlag{});
 		if(linetarget)
 		{
-			P_LineAttack(pmo, angle, HAMMER_RANGE, slope, damage);
+			P_LineAttack(pmo, angle, HammerRange, slope, damage);
 			AdjustPlayerAngle(pmo);
 			if((linetarget->flags & MobjFlag::CountKill) != MobjFlag{} || linetarget->player)
 			{
@@ -2771,8 +2769,8 @@ void A_FHammerAttack(player_t* player, pspdef_t* psp)
 	// didn't find any targets in meleerange, so set to throw out a hammer
 	PuffSpawned = nullptr;
 	angle = pmo->angle;
-	slope = P_AimLineAttack(pmo, angle, HAMMER_RANGE, MobjFlag{});
-	P_LineAttack(pmo, angle, HAMMER_RANGE, slope, damage);
+	slope = P_AimLineAttack(pmo, angle, HammerRange, MobjFlag{});
+	P_LineAttack(pmo, angle, HammerRange, slope, damage);
 	if(PuffSpawned)
 	{
 		pmo->special1.i = false;
@@ -2874,7 +2872,7 @@ void A_LightningReady(player_t* player, pspdef_t* psp)
 	}
 }
 
-#define ZAGSPEED FRACUNIT
+static constexpr fixed_t ZagSpeed = FRACUNIT;
 
 void A_LightningClip(mobj_t* actor)
 {
@@ -2899,19 +2897,19 @@ void A_LightningClip(mobj_t* actor)
 		zigZag = P_Random(RandomClass::Hexen);
 		if((zigZag > 128 && actor->special1.i < 2) || actor->special1.i < -2)
 		{
-			P_ThrustMobj(actor, actor->angle + ANG90, ZAGSPEED);
+			P_ThrustMobj(actor, actor->angle + ANG90, ZagSpeed);
 			if(cMo)
 			{
-				P_ThrustMobj(cMo, actor->angle + ANG90, ZAGSPEED);
+				P_ThrustMobj(cMo, actor->angle + ANG90, ZagSpeed);
 			}
 			actor->special1.i++;
 		}
 		else
 		{
-			P_ThrustMobj(actor, actor->angle - ANG90, ZAGSPEED);
+			P_ThrustMobj(actor, actor->angle - ANG90, ZagSpeed);
 			if(cMo)
 			{
-				P_ThrustMobj(cMo, cMo->angle - ANG90, ZAGSPEED);
+				P_ThrustMobj(cMo, cMo->angle - ANG90, ZagSpeed);
 			}
 			actor->special1.i--;
 		}
@@ -3178,7 +3176,7 @@ void A_FPunchAttack(player_t* player, pspdef_t* psp)
 	for(i = 0; i < 16; i++)
 	{
 		angle = pmo->angle + i * (ANG45 / 16);
-		slope = P_AimLineAttack(pmo, angle, 2 * MELEERANGE, MobjFlag{});
+		slope = P_AimLineAttack(pmo, angle, 2 * MeleeRange, MobjFlag{});
 		if(linetarget)
 		{
 			player->mo->special1.i++;
@@ -3188,7 +3186,7 @@ void A_FPunchAttack(player_t* player, pspdef_t* psp)
 				power = 6 * FRACUNIT;
 				PuffType = MobjType::HexenHammerpuff;
 			}
-			P_LineAttack(pmo, angle, 2 * MELEERANGE, slope, damage);
+			P_LineAttack(pmo, angle, 2 * MeleeRange, slope, damage);
 			if((linetarget->flags & MobjFlag::CountKill) != MobjFlag{} || linetarget->player)
 			{
 				P_ThrustMobj(linetarget, angle, power);
@@ -3197,7 +3195,7 @@ void A_FPunchAttack(player_t* player, pspdef_t* psp)
 			goto punchdone;
 		}
 		angle = pmo->angle - i * (ANG45 / 16);
-		slope = P_AimLineAttack(pmo, angle, 2 * MELEERANGE, MobjFlag{});
+		slope = P_AimLineAttack(pmo, angle, 2 * MeleeRange, MobjFlag{});
 		if(linetarget)
 		{
 			pmo->special1.i++;
@@ -3207,7 +3205,7 @@ void A_FPunchAttack(player_t* player, pspdef_t* psp)
 				power = 6 * FRACUNIT;
 				PuffType = MobjType::HexenHammerpuff;
 			}
-			P_LineAttack(pmo, angle, 2 * MELEERANGE, slope, damage);
+			P_LineAttack(pmo, angle, 2 * MeleeRange, slope, damage);
 			if((linetarget->flags & MobjFlag::CountKill) != MobjFlag{} || linetarget->player)
 			{
 				P_ThrustMobj(linetarget, angle, power);
@@ -3220,8 +3218,8 @@ void A_FPunchAttack(player_t* player, pspdef_t* psp)
 	pmo->special1.i = 0;
 
 	angle = pmo->angle;
-	slope = P_AimLineAttack(pmo, angle, MELEERANGE, MobjFlag{});
-	P_LineAttack(pmo, angle, MELEERANGE, slope, damage);
+	slope = P_AimLineAttack(pmo, angle, MeleeRange, MobjFlag{});
+	P_LineAttack(pmo, angle, MeleeRange, slope, damage);
 
 punchdone:
 	if(pmo->special1.i == 3)
@@ -3233,7 +3231,7 @@ punchdone:
 	return;
 }
 
-#define AXERANGE 2.25*MELEERANGE
+static constexpr fixed_t AxeRange = static_cast<fixed_t>(2.25 * MeleeRange);
 
 void A_FAxeAttack(player_t* player, pspdef_t* psp)
 {
@@ -3264,10 +3262,10 @@ void A_FAxeAttack(player_t* player, pspdef_t* psp)
 	for(i = 0; i < 16; i++)
 	{
 		angle = pmo->angle + i * (ANG45 / 16);
-		slope = P_AimLineAttack(pmo, angle, AXERANGE, MobjFlag{});
+		slope = P_AimLineAttack(pmo, angle, AxeRange, MobjFlag{});
 		if(linetarget)
 		{
-			P_LineAttack(pmo, angle, AXERANGE, slope, damage);
+			P_LineAttack(pmo, angle, AxeRange, slope, damage);
 			if((linetarget->flags & MobjFlag::CountKill) != MobjFlag{} || linetarget->player)
 			{
 				P_ThrustMobj(linetarget, angle, power);
@@ -3277,10 +3275,10 @@ void A_FAxeAttack(player_t* player, pspdef_t* psp)
 			goto axedone;
 		}
 		angle = pmo->angle - i * (ANG45 / 16);
-		slope = P_AimLineAttack(pmo, angle, AXERANGE, MobjFlag{});
+		slope = P_AimLineAttack(pmo, angle, AxeRange, MobjFlag{});
 		if(linetarget)
 		{
-			P_LineAttack(pmo, angle, AXERANGE, slope, damage);
+			P_LineAttack(pmo, angle, AxeRange, slope, damage);
 			if((linetarget->flags & MobjFlag::CountKill) != MobjFlag{})
 			{
 				P_ThrustMobj(linetarget, angle, power);
@@ -3294,8 +3292,8 @@ void A_FAxeAttack(player_t* player, pspdef_t* psp)
 	pmo->special1.i = 0;
 
 	angle = pmo->angle;
-	slope = P_AimLineAttack(pmo, angle, MELEERANGE, MobjFlag{});
-	P_LineAttack(pmo, angle, MELEERANGE, slope, damage);
+	slope = P_AimLineAttack(pmo, angle, MeleeRange, MobjFlag{});
+	P_LineAttack(pmo, angle, MeleeRange, slope, damage);
 
 axedone:
 	if(useMana == 2)
@@ -3322,19 +3320,19 @@ void A_CMaceAttack(player_t* player, pspdef_t* psp)
 	for(i = 0; i < 16; i++)
 	{
 		angle = player->mo->angle + i * (ANG45 / 16);
-		slope = P_AimLineAttack(player->mo, angle, 2 * MELEERANGE, MobjFlag{});
+		slope = P_AimLineAttack(player->mo, angle, 2 * MeleeRange, MobjFlag{});
 		if(linetarget)
 		{
-			P_LineAttack(player->mo, angle, 2 * MELEERANGE, slope, damage);
+			P_LineAttack(player->mo, angle, 2 * MeleeRange, slope, damage);
 			AdjustPlayerAngle(player->mo);
 
 			goto macedone;
 		}
 		angle = player->mo->angle - i * (ANG45 / 16);
-		slope = P_AimLineAttack(player->mo, angle, 2 * MELEERANGE, MobjFlag{});
+		slope = P_AimLineAttack(player->mo, angle, 2 * MeleeRange, MobjFlag{});
 		if(linetarget)
 		{
-			P_LineAttack(player->mo, angle, 2 * MELEERANGE, slope, damage);
+			P_LineAttack(player->mo, angle, 2 * MeleeRange, slope, damage);
 			AdjustPlayerAngle(player->mo);
 
 			goto macedone;
@@ -3344,8 +3342,8 @@ void A_CMaceAttack(player_t* player, pspdef_t* psp)
 	player->mo->special1.i = 0;
 
 	angle = player->mo->angle;
-	slope = P_AimLineAttack(player->mo, angle, MELEERANGE, MobjFlag{});
-	P_LineAttack(player->mo, angle, MELEERANGE, slope, damage);
+	slope = P_AimLineAttack(player->mo, angle, MeleeRange, MobjFlag{});
+	P_LineAttack(player->mo, angle, MeleeRange, slope, damage);
 macedone:
 	return;
 }
@@ -3365,10 +3363,10 @@ void A_CStaffCheck(player_t* player, pspdef_t* psp)
 	for(i = 0; i < 3; i++)
 	{
 		angle = pmo->angle + i * (ANG45 / 16);
-		slope = P_AimLineAttack(pmo, angle, 1.5 * MELEERANGE, MobjFlag{});
+		slope = P_AimLineAttack(pmo, angle, 1.5 * MeleeRange, MobjFlag{});
 		if(linetarget)
 		{
-			P_LineAttack(pmo, angle, 1.5 * MELEERANGE, slope, damage);
+			P_LineAttack(pmo, angle, 1.5 * MeleeRange, slope, damage);
 			pmo->angle = R_PointToAngle2(pmo->x, pmo->y,
 				linetarget->x, linetarget->y);
 			if((linetarget->player || (linetarget->flags & MobjFlag::CountKill) != MobjFlag{})
@@ -3384,10 +3382,10 @@ void A_CStaffCheck(player_t* player, pspdef_t* psp)
 			break;
 		}
 		angle = pmo->angle - i * (ANG45 / 16);
-		slope = P_AimLineAttack(player->mo, angle, 1.5 * MELEERANGE, MobjFlag{});
+		slope = P_AimLineAttack(player->mo, angle, 1.5 * MeleeRange, MobjFlag{});
 		if(linetarget)
 		{
-			P_LineAttack(pmo, angle, 1.5 * MELEERANGE, slope, damage);
+			P_LineAttack(pmo, angle, 1.5 * MeleeRange, slope, damage);
 			pmo->angle = R_PointToAngle2(pmo->x, pmo->y,
 				linetarget->x, linetarget->y);
 			if(linetarget->player || (linetarget->flags & MobjFlag::CountKill) != MobjFlag{})
@@ -3456,8 +3454,8 @@ void A_CStaffCheckBlink(player_t* player, pspdef_t* psp)
 	}
 }
 
-#define FLAMESPEED  (0.45*FRACUNIT)
-#define CFLAMERANGE (12*64*FRACUNIT)
+static constexpr fixed_t FlameSpeed = static_cast<fixed_t>(0.45 * FRACUNIT);
+[[maybe_unused]] static constexpr fixed_t ClericFlameRange = 12 * 64 * FRACUNIT;
 
 void A_CFlameAttack(player_t* player, pspdef_t* psp)
 {
@@ -3507,8 +3505,8 @@ void A_CFlameMissile(mobj_t* actor)
 				mo->angle = an << ANGLETOFINESHIFT;
 				P_SetTarget(&mo->target, actor->target);
 				mo->momx = mo->special1.i =
-					FixedMul(FLAMESPEED, finecosine[an]);
-				mo->momy = mo->special2.i = FixedMul(FLAMESPEED, finesine[an]);
+					FixedMul(FlameSpeed, finecosine[an]);
+				mo->momy = mo->special2.i = FixedMul(FlameSpeed, finesine[an]);
 				mo->tics -= P_Random(RandomClass::Hexen) & 3;
 			}
 			mo = P_SpawnMobj(BlockingMobj->x - FixedMul(dist, finecosine[an]),
@@ -3518,9 +3516,9 @@ void A_CFlameMissile(mobj_t* actor)
 			{
 				mo->angle = ANG180 + (an << ANGLETOFINESHIFT);
 				P_SetTarget(&mo->target, actor->target);
-				mo->momx = mo->special1.i = FixedMul(-FLAMESPEED,
+				mo->momx = mo->special1.i = FixedMul(-FlameSpeed,
 					finecosine[an]);
-				mo->momy = mo->special2.i = FixedMul(-FLAMESPEED, finesine[an]);
+				mo->momy = mo->special2.i = FixedMul(-FlameSpeed, finesine[an]);
 				mo->tics -= P_Random(RandomClass::Hexen) & 3;
 			}
 		}
@@ -3528,15 +3526,15 @@ void A_CFlameMissile(mobj_t* actor)
 	}
 }
 
-#define FLAMEROTSPEED 2*FRACUNIT
+static constexpr fixed_t FlameRotationSpeed = 2 * FRACUNIT;
 
 void A_CFlameRotate(mobj_t* actor)
 {
 	int an;
 
 	an = (actor->angle + ANG90) >> ANGLETOFINESHIFT;
-	actor->momx = actor->special1.i + FixedMul(FLAMEROTSPEED, finecosine[an]);
-	actor->momy = actor->special2.i + FixedMul(FLAMEROTSPEED, finesine[an]);
+	actor->momx = actor->special1.i + FixedMul(FlameRotationSpeed, finecosine[an]);
+	actor->momy = actor->special2.i + FixedMul(FlameRotationSpeed, finesine[an]);
 	actor->angle += ANG90 / 15;
 }
 
@@ -3908,7 +3906,7 @@ void A_FireConePL1(player_t* player, pspdef_t* psp)
 	for(i = 0; i < 16; i++)
 	{
 		angle = pmo->angle + i * (ANG45 / 16);
-		P_AimLineAttack(pmo, angle, MELEERANGE, MobjFlag{});
+		P_AimLineAttack(pmo, angle, MeleeRange, MobjFlag{});
 		if(linetarget)
 		{
 			pmo->flags2 |= MobjFlag2::IceDamage;

@@ -981,7 +981,7 @@ static void R_ApplyWeaponBob(fixed_t* sx, dboolean bobx, fixed_t* sy, dboolean b
 
 	if(sy)
 	{
-		*sy = 32 * FRACUNIT; // [crispy] WEAPONTOP
+		*sy = 32 * FRACUNIT; // [crispy] WeaponTop
 
 		if(boby)
 		{

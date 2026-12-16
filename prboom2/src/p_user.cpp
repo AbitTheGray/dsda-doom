@@ -44,12 +44,11 @@
 //
 
 // 16 pixels of bob
-
-#define MAXBOB  0x100000
+static constexpr fixed_t MaxBob = 16 * FRACUNIT;
 
 dboolean onground; // whether player is on ground or in air
 static int offgroundtics; // how many tics player has been in air
-#define AIRBOBFADETICS 4 // num tics to scale bobbing to 0 in midair
+static constexpr int32_t AirBobFadeTics = 4; // num tics to scale bobbing to 0 in midair
 
 // heretic
 int newtorch; // used in the torch flicker effect.
@@ -215,13 +214,13 @@ void P_CalcHeight(player_t* player)
 		compatibility_level <= CompLevel::Lxdoom1 &&
 		player->mo->friction > OriginalFriction) // ice?
 	{
-		if(player->bob > (MAXBOB >> 2))
-			player->bob = MAXBOB >> 2;
+		if(player->bob > (MaxBob >> 2))
+			player->bob = MaxBob >> 2;
 	}
 	else
 	{
-		if(player->bob > MAXBOB)
-			player->bob = MAXBOB;
+		if(player->bob > MaxBob)
+			player->bob = MaxBob;
 	}
 
 	if((player->mo->flags2 & MobjFlag2::Fly) != MobjFlag2{} && !onground)
@@ -231,7 +230,7 @@ void P_CalcHeight(player_t* player)
 
 	offgroundtics = onground ? 0 : offgroundtics + 1;
 
-	if(!onground && !raven && (offgroundtics > AIRBOBFADETICS || !dsda_FixViewBobFloorJolt()))
+	if(!onground && !raven && (offgroundtics > AirBobFadeTics || !dsda_FixViewBobFloorJolt()))
 	{
 		player->viewz = player->mo->z + g_viewheight;
 
@@ -281,7 +280,7 @@ void P_CalcHeight(player_t* player)
 		totalviewoffset = player->viewheight + bob - g_viewheight;
 
 		if(!onground && !raven)
-			totalviewoffset = totalviewoffset * (AIRBOBFADETICS + 1 - offgroundtics) / AIRBOBFADETICS;
+			totalviewoffset = totalviewoffset * (AirBobFadeTics + 1 - offgroundtics) / AirBobFadeTics;
 
 		player->viewz = player->mo->z + g_viewheight + totalviewoffset;
 	}
@@ -1632,9 +1631,9 @@ void P_ChickenPlayerThink(player_t* player)
 
 // hexen
 
-#define BLAST_RADIUS_DIST	255*FRACUNIT
-#define BLAST_SPEED			20*FRACUNIT
-#define BLAST_FULLSTRENGTH	255
+static constexpr fixed_t BlastRadiusDistance = 255 * FRACUNIT;
+static constexpr fixed_t BlastSpeed = 20 * FRACUNIT;
+static constexpr int32_t BlastFullStrength = 255;
 
 void ResetBlasted(mobj_t* mo)
 {
@@ -1653,7 +1652,7 @@ static void P_BlastMobj(mobj_t* source, mobj_t* victim, fixed_t strength)
 
 	angle = R_PointToAngle2(source->x, source->y, victim->x, victim->y);
 	angle >>= ANGLETOFINESHIFT;
-	if(strength < BLAST_FULLSTRENGTH)
+	if(strength < BlastFullStrength)
 	{
 		victim->momx = FixedMul(strength, finecosine[angle]);
 		victim->momy = FixedMul(strength, finesine[angle]);
@@ -1694,8 +1693,8 @@ static void P_BlastMobj(mobj_t* source, mobj_t* victim, fixed_t strength)
 				P_SetTarget(&victim->target, source);
 			}
 		}
-		victim->momx = FixedMul(BLAST_SPEED, finecosine[angle]);
-		victim->momy = FixedMul(BLAST_SPEED, finesine[angle]);
+		victim->momx = FixedMul(BlastSpeed, finecosine[angle]);
+		victim->momy = FixedMul(BlastSpeed, finesine[angle]);
 
 		// Spawn blast puff
 		ang = R_PointToAngle2(victim->x, victim->y, source->x, source->y);
@@ -1788,12 +1787,12 @@ static void P_BlastRadius(player_t* player)
 			continue;
 		}
 		dist = P_AproxDistance(pmo->x - mo->x, pmo->y - mo->y);
-		if(dist > BLAST_RADIUS_DIST)
+		if(dist > BlastRadiusDistance)
 		{
 			// Out of range
 			continue;
 		}
-		P_BlastMobj(pmo, mo, BLAST_FULLSTRENGTH);
+		P_BlastMobj(pmo, mo, BlastFullStrength);
 	}
 }
 
@@ -2003,7 +2002,7 @@ void P_TeleportOther(mobj_t* victim)
 	}
 }
 
-#define HEAL_RADIUS_DIST	255*FRACUNIT
+static constexpr fixed_t HealRadiusDistance = 255 * FRACUNIT;
 
 // Do class specific effect for everyone in radius
 static dboolean P_HealRadius(player_t* player)
@@ -2029,7 +2028,7 @@ static dboolean P_HealRadius(player_t* player)
 		if(mo->health <= 0)
 			continue;
 		dist = P_AproxDistance(pmo->x - mo->x, pmo->y - mo->y);
-		if(dist > HEAL_RADIUS_DIST)
+		if(dist > HealRadiusDistance)
 		{
 			// Out of range
 			continue;

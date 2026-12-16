@@ -4346,10 +4346,10 @@ void T_Pusher(pusher_t* p)
 		tmbbox[std::to_underlying(BoxEdge::Right)] = p->x + radius;
 		tmbbox[std::to_underlying(BoxEdge::Left)] = p->x - radius;
 
-		xl = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Left)] - bmaporgx - MAXRADIUS);
-		xh = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Right)] - bmaporgx + MAXRADIUS);
-		yl = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy - MAXRADIUS);
-		yh = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Top)] - bmaporgy + MAXRADIUS);
+		xl = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Left)] - bmaporgx - MaxRadius);
+		xh = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Right)] - bmaporgx + MaxRadius);
+		yl = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy - MaxRadius);
+		yh = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Top)] - bmaporgy + MaxRadius);
 		for(bx = xl; bx <= xh; bx++)
 			for(by = yl; by <= yh; by++)
 				P_BlockThingsIterator(bx, by, PIT_PushThing);

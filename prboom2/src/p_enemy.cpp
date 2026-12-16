@@ -805,7 +805,7 @@ static dboolean P_IsVisible(mobj_t* actor, mobj_t* mo, dboolean allaround)
 		angle_t an = R_PointToAngle2(actor->x, actor->y,
 			mo->x, mo->y) - actor->angle;
 		if(an > ANG90 && an < ANG270 &&
-			P_AproxDistance(mo->x - actor->x, mo->y - actor->y) > WAKEUPRANGE)
+			P_AproxDistance(mo->x - actor->x, mo->y - actor->y) > WakeUpRange)
 			return false;
 	}
 	return P_CheckSight(actor, mo);
@@ -1449,14 +1449,14 @@ void A_PosAttack(mobj_t* actor)
 		return;
 	A_FaceTarget(actor);
 	angle = actor->angle;
-	slope = P_AimLineAttack(actor, angle, MISSILERANGE, MobjFlag{}); /* killough 8/2/98 */
+	slope = P_AimLineAttack(actor, angle, MissileRange, MobjFlag{}); /* killough 8/2/98 */
 	S_StartMobjSound(actor, SfxId::Pistol);
 
 	// killough 5/5/98: remove dependence on order of evaluation:
 	t = P_Random(RandomClass::Posattack);
 	angle += (t - P_Random(RandomClass::Posattack)) << 20;
 	damage = (P_Random(RandomClass::Posattack) % 5 + 1) * 3;
-	P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
+	P_LineAttack(actor, angle, MissileRange, slope, damage);
 }
 
 void A_SPosAttack(mobj_t* actor)
@@ -1468,14 +1468,14 @@ void A_SPosAttack(mobj_t* actor)
 	S_StartMobjSound(actor, SfxId::Shotgn);
 	A_FaceTarget(actor);
 	bangle = actor->angle;
-	slope = P_AimLineAttack(actor, bangle, MISSILERANGE, MobjFlag{}); /* killough 8/2/98 */
+	slope = P_AimLineAttack(actor, bangle, MissileRange, MobjFlag{}); /* killough 8/2/98 */
 	for(i = 0; i < 3; i++)
 	{
 		// killough 5/5/98: remove dependence on order of evaluation:
 		int t = P_Random(RandomClass::Sposattack);
 		int angle = bangle + ((t - P_Random(RandomClass::Sposattack)) << 20);
 		int damage = ((P_Random(RandomClass::Sposattack) % 5) + 1) * 3;
-		P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
+		P_LineAttack(actor, angle, MissileRange, slope, damage);
 	}
 }
 
@@ -1488,13 +1488,13 @@ void A_CPosAttack(mobj_t* actor)
 	S_StartMobjSound(actor, SfxId::Shotgn);
 	A_FaceTarget(actor);
 	bangle = actor->angle;
-	slope = P_AimLineAttack(actor, bangle, MISSILERANGE, MobjFlag{}); /* killough 8/2/98 */
+	slope = P_AimLineAttack(actor, bangle, MissileRange, MobjFlag{}); /* killough 8/2/98 */
 
 	// killough 5/5/98: remove dependence on order of evaluation:
 	t = P_Random(RandomClass::Cposattack);
 	angle = bangle + ((t - P_Random(RandomClass::Cposattack)) << 20);
 	damage = ((P_Random(RandomClass::Cposattack) % 5) + 1) * 3;
-	P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
+	P_LineAttack(actor, angle, MissileRange, slope, damage);
 }
 
 void A_CPosRefire(mobj_t* actor)
@@ -1577,7 +1577,7 @@ void A_SargAttack(mobj_t* actor)
 	if(compatibility_level == CompLevel::Doom12)
 	{
 		int damage = ((P_Random(RandomClass::Sargattack) % 10) + 1) * 4;
-		P_LineAttack(actor, actor->angle, MELEERANGE, 0, damage);
+		P_LineAttack(actor, actor->angle, MeleeRange, 0, damage);
 	}
 	else
 	{
@@ -1979,10 +1979,10 @@ static dboolean P_HealCorpse(mobj_t* actor, int radius, StateId healstate, SfxId
 		viletryy =
 			actor->y + actor->info->speed * yspeed[actor->movedir];
 
-		xl = P_GetSafeBlockX(viletryx - bmaporgx - MAXRADIUS * 2);
-		xh = P_GetSafeBlockX(viletryx - bmaporgx + MAXRADIUS * 2);
-		yl = P_GetSafeBlockY(viletryy - bmaporgy - MAXRADIUS * 2);
-		yh = P_GetSafeBlockY(viletryy - bmaporgy + MAXRADIUS * 2);
+		xl = P_GetSafeBlockX(viletryx - bmaporgx - MaxRadius * 2);
+		xh = P_GetSafeBlockX(viletryx - bmaporgx + MaxRadius * 2);
+		yl = P_GetSafeBlockY(viletryy - bmaporgy - MaxRadius * 2);
+		yh = P_GetSafeBlockY(viletryy - bmaporgy + MaxRadius * 2);
 
 		viletryradius = radius;
 		for(bx = xl; bx <= xh; bx++)
@@ -3367,7 +3367,7 @@ void A_MonsterBulletAttack(mobj_t* actor)
 	A_FaceTarget(actor);
 	S_StartMobjSound(actor, actor->info->attacksound);
 
-	aimslope = P_AimLineAttack(actor, actor->angle, MISSILERANGE, MobjFlag{});
+	aimslope = P_AimLineAttack(actor, actor->angle, MissileRange, MobjFlag{});
 
 	for(i = 0; i < numbullets; i++)
 	{
@@ -3375,7 +3375,7 @@ void A_MonsterBulletAttack(mobj_t* actor)
 		angle = actor->angle + static_cast<angle_t>(P_RandomHitscanAngle(RandomClass::Mbf21, hspread));
 		slope = aimslope + P_RandomHitscanSlope(RandomClass::Mbf21, vspread);
 
-		P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
+		P_LineAttack(actor, angle, MissileRange, slope, damage);
 	}
 }
 
@@ -5220,7 +5220,7 @@ dboolean Raven_P_LookForPlayers(mobj_t* actor, dboolean allaround)
 				dist = P_AproxDistance(player->mo->x - actor->x,
 					player->mo->y - actor->y);
 				// if real close, react anyway
-				if(dist > WAKEUPRANGE)
+				if(dist > WakeUpRange)
 					continue; // behind back
 			}
 		}
@@ -5228,7 +5228,7 @@ dboolean Raven_P_LookForPlayers(mobj_t* actor, dboolean allaround)
 		{
 			// Player is invisible
 			if((P_AproxDistance(player->mo->x - actor->x,
-					player->mo->y - actor->y) > SNEAKRANGE)
+					player->mo->y - actor->y) > SneakRange)
 				&& P_AproxDistance(player->mo->momx, player->mo->momy)
 				< 5 * FRACUNIT)
 			{
@@ -5364,7 +5364,7 @@ static dboolean P_CheckMeleeRange2(mobj_t* actor)
 	}
 	mo = actor->target;
 	dist = P_AproxDistance(mo->x - actor->x, mo->y - actor->y);
-	if(dist >= MELEERANGE * 2 || dist < MELEERANGE)
+	if(dist >= MeleeRange * 2 || dist < MeleeRange)
 	{
 		return (false);
 	}

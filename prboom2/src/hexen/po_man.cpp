@@ -1095,10 +1095,10 @@ static dboolean CheckMobjBlocking(seg_t* seg, polyobj_t* po)
 
 	ld = seg->linedef;
 
-	top = (ld->bbox[std::to_underlying(BoxEdge::Top)] - bmaporgy + MAXRADIUS) >> MAPBLOCKSHIFT;
-	bottom = (ld->bbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy - MAXRADIUS) >> MAPBLOCKSHIFT;
-	left = (ld->bbox[std::to_underlying(BoxEdge::Left)] - bmaporgx - MAXRADIUS) >> MAPBLOCKSHIFT;
-	right = (ld->bbox[std::to_underlying(BoxEdge::Right)] - bmaporgx + MAXRADIUS) >> MAPBLOCKSHIFT;
+	top = (ld->bbox[std::to_underlying(BoxEdge::Top)] - bmaporgy + MaxRadius) >> MAPBLOCKSHIFT;
+	bottom = (ld->bbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy - MaxRadius) >> MAPBLOCKSHIFT;
+	left = (ld->bbox[std::to_underlying(BoxEdge::Left)] - bmaporgx - MaxRadius) >> MAPBLOCKSHIFT;
+	right = (ld->bbox[std::to_underlying(BoxEdge::Right)] - bmaporgx + MaxRadius) >> MAPBLOCKSHIFT;
 
 	blocked = false;
 

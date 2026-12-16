@@ -3183,19 +3183,19 @@ static int P_GroupLines()
 		}
 
 		// adjust bounding box to map blocks
-		block = P_GetSafeBlockY(bbox[std::to_underlying(BoxEdge::Top)] - bmaporgy + MAXRADIUS);
+		block = P_GetSafeBlockY(bbox[std::to_underlying(BoxEdge::Top)] - bmaporgy + MaxRadius);
 		block = block >= bmapheight ? bmapheight - 1 : block;
 		sector->blockbox[std::to_underlying(BoxEdge::Top)] = block;
 
-		block = P_GetSafeBlockY(bbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy - MAXRADIUS);
+		block = P_GetSafeBlockY(bbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy - MaxRadius);
 		block = block < 0 ? 0 : block;
 		sector->blockbox[std::to_underlying(BoxEdge::Bottom)] = block;
 
-		block = P_GetSafeBlockX(bbox[std::to_underlying(BoxEdge::Right)] - bmaporgx + MAXRADIUS);
+		block = P_GetSafeBlockX(bbox[std::to_underlying(BoxEdge::Right)] - bmaporgx + MaxRadius);
 		block = block >= bmapwidth ? bmapwidth - 1 : block;
 		sector->blockbox[std::to_underlying(BoxEdge::Right)] = block;
 
-		block = P_GetSafeBlockX(bbox[std::to_underlying(BoxEdge::Left)] - bmaporgx - MAXRADIUS);
+		block = P_GetSafeBlockX(bbox[std::to_underlying(BoxEdge::Left)] - bmaporgx - MaxRadius);
 		block = block < 0 ? 0 : block;
 		sector->blockbox[std::to_underlying(BoxEdge::Left)] = block;
 	}

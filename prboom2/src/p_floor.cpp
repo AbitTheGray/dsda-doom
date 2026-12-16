@@ -125,7 +125,7 @@ MoveResult T_MoveFloorPlane
 					if(!hexencrush && comp[std::to_underlying(CompOption::Floors)])
 					{
 						//e6y: warning about potential desynch
-						if(crush == STAIRS_UNINITIALIZED_CRUSH_FIELD_VALUE)
+						if(crush == StairsUninitializedCrushFieldValue)
 						{
 							Log::Warn("T_MoveFloorPlane: Stairs which can potentially crush may lead to desynch in compatibility mode.\n");
 							Log::Warn(" gametic: {}, sector: {}, complevel: {}\n", gametic, sector->iSectorID, std::to_underlying(compatibility_level));
@@ -801,7 +801,7 @@ int EV_BuildStairs
 					else
 					{
 						if(!prboom_comp[std::to_underlying(PrboomComp::UninitializeCrushFieldForStairs)].state)
-							crush = STAIRS_UNINITIALIZED_CRUSH_FIELD_VALUE;
+							crush = StairsUninitializedCrushFieldValue;
 					}
 
 					break;
@@ -816,20 +816,20 @@ int EV_BuildStairs
 					else
 					{
 						if(!prboom_comp[std::to_underlying(PrboomComp::UninitializeCrushFieldForStairs)].state)
-							crush = STAIRS_UNINITIALIZED_CRUSH_FIELD_VALUE;
+							crush = StairsUninitializedCrushFieldValue;
 					}
 
 					break;
 				case StairType::HereticBuild8:
 					speed = FloorSpeed;
 					stairsize = 8 * FRACUNIT;
-					crush = STAIRS_UNINITIALIZED_CRUSH_FIELD_VALUE; // heretic_note: I guess
+					crush = StairsUninitializedCrushFieldValue; // heretic_note: I guess
 
 					break;
 				case StairType::HereticTurbo16:
 					speed = FloorSpeed;
 					stairsize = 16 * FRACUNIT;
-					crush = STAIRS_UNINITIALIZED_CRUSH_FIELD_VALUE; // heretic_note: I guess
+					crush = StairsUninitializedCrushFieldValue; // heretic_note: I guess
 
 					break;
 			}

@@ -2763,7 +2763,7 @@ void P_SpawnPuff(fixed_t x, fixed_t y, fixed_t z)
 
 	// don't make punches spark on the wall
 
-	if(attackrange == MELEERANGE)
+	if(attackrange == MeleeRange)
 		P_SetMobjState(th, StateId::Puff3);
 }
 

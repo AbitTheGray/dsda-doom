@@ -268,7 +268,7 @@ static void dsda_InitDoom()
 		mobjinfo[i].splash_group = std::to_underlying(SplashGroup::Default);
 		mobjinfo[i].ripsound = SfxId::None;
 		mobjinfo[i].altspeed = NO_ALTSPEED;
-		mobjinfo[i].meleerange = MELEERANGE;
+		mobjinfo[i].meleerange = MeleeRange;
 
 		// misc
 		mobjinfo[i].bloodcolor = 0; // default
@@ -459,7 +459,7 @@ static void dsda_InitHeretic()
 		mobjinfo[j].splash_group = std::to_underlying(SplashGroup::Default);
 		mobjinfo[j].ripsound = SfxId::None;
 		mobjinfo[j].altspeed = NO_ALTSPEED;
-		mobjinfo[j].meleerange = MELEERANGE;
+		mobjinfo[j].meleerange = MeleeRange;
 
 		// misc
 		mobjinfo[j].bloodcolor = 0; // default
@@ -626,7 +626,7 @@ static void dsda_InitHexen()
 		mobjinfo[j].splash_group = std::to_underlying(SplashGroup::Default);
 		mobjinfo[j].ripsound = SfxId::None;
 		mobjinfo[j].altspeed = NO_ALTSPEED;
-		mobjinfo[j].meleerange = MELEERANGE;
+		mobjinfo[j].meleerange = MeleeRange;
 
 		// misc
 		mobjinfo[j].bloodcolor = 0; // default

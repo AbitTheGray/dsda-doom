@@ -28,7 +28,7 @@ A rough scan (2026-12-14) finds about 980 C array declarations: ~440 at file lev
 Take a proper inventory first (see "Approach notes"); the kinds need different handling:
 - **Fields of structs the savegame copies byte for byte** (`player_t`, `mobj_t`, the thinkers): `std::array` has the same layout in practice; pin each with a `static_assert` on the struct's size.
 - **`extern T x[];` without a size:** the declaration must carry the size.
-- **A fixed array plus a "used" count** (e.g. `BossSpots` + `BossSpotCount` in `p_enemy.cpp`): `std::inplace_vector`.
+- **A fixed array plus a "used" count** (e.g. `BossSpots` + `BossSpotCount` in `p_enemy.cpp`, `MaceSpots` + `MaceSpotCount` in `p_pspr.cpp`): `std::inplace_vector`.
 - **Arrays indexed by an enum:** `EnumArray` (`cpp/Util.hpp`); tables that still need C designators are listed below.
 - **Array parameters:** `std::span` (see "Buffers as `std::span`").
 - **`char` buffers:** part of the string work - `std::string`, or `std::array<char, N>` where a C API writes into it.
@@ -95,14 +95,16 @@ A function-like `#define` becomes an `inline` (or `constexpr`) function.
 Sentinel values that share an `int` with real indices stay integers, e.g. `MOBJ_NULL`/`MOBJ_XX_PLAYER` (`hexen/sv_save.cpp`, written into the savegame's mobj references) and `LUMP_NOT_FOUND` (`w_wad.hpp`).
 Only what really has to be a macro (e.g. build configuration tested in `#if`, or text pasting) stays one.
 
-769 `#define`s are left (2026-12-16), many of them build switches and other macros that must stay.
+737 `#define`s are left (2026-12-16), many of them build switches and other macros that must stay.
 
 Method: add the new constant beside the old macro with a temporary `static_assert(std::is_same_v<decltype(OLD), std::remove_cv_t<decltype(New)>> && OLD == New)`, build, then switch the uses and delete both; the layout constants have no test coverage, so this is the proof that nothing changed.
 The assert cannot see precedence: a body without outer parentheses (e.g. `KORAX_BOLT_HEIGHT 48*FRACUNIT`) can bind differently as a variable, so read every use of such a macro.
 Compare the disassembly (`objdump -dr`) of the changed objects too; it covers only code, so for a constant used in a static table initializer also compare the data (e.g. `objdump -s -j .data -j .rodata`).
 
 Open points from earlier batches:
-- **The 12 unused status bar layout constants** (`st_stuff.cpp`, marked `[[maybe_unused]]`): keep or delete.
+- **Unused constants** marked `[[maybe_unused]]`: the 12 status bar layout constants (`st_stuff.cpp`) and `ClericFlameRange` (`p_pspr.cpp`): keep or delete.
+- **`CHECK_WEAPON_CODEPOINTER`** (`p_pspr.cpp`, 30 uses) contains a `return;`, so it becomes a function only together with an `if(...) return;` at each use.
+- **`ANG5`** (`p_user.cpp`) goes with the angle constants of `tables.hpp` (`ANG1`, `ANG90`, ...), so its name matches theirs.
 - **`KeyboardNavigation`** (-1, `m_menu.cpp`) is a sentinel in `menu_mouse_setup_scroll`, which otherwise holds a scroll position: a candidate for `std::optional<int32_t>`.
 - **The `*_template` copies** of the setup entries (`m_menu.cpp`) could use the `constexpr` entries (`SetupTitle(...)`, ...) directly.
 - **The Heretic and Hexen texts** (`heretic/dstrings.hpp`, `p_inter.cpp`, `doomdef.hpp`) stay `const char*` until the functions they are passed to take `std::string_view`.

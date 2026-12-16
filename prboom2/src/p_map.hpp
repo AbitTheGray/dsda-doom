@@ -19,25 +19,25 @@ enum struct BombFlag : uint8_t
 };
 ENUM_FLAGS_FUNC(BombFlag)
 
+inline constexpr fixed_t UseRange = 64 * FRACUNIT;
+inline constexpr fixed_t MeleeRange = 64 * FRACUNIT;
+inline constexpr fixed_t MissileRange = 32 * 64 * FRACUNIT;
+
+// a couple of explicit constants for non-melee things that used to use MeleeRange
+inline constexpr fixed_t WakeUpRange = 64 * FRACUNIT;
+inline constexpr fixed_t SneakRange = 128 * FRACUNIT;
+
+// MaxRadius is for precalculated sector block boxes the spider demon
+// is larger, but we do not have any moving sectors nearby
+inline constexpr fixed_t MaxRadius = 32 * FRACUNIT;
+
+//e6y
+inline constexpr int32_t StairsUninitializedCrushFieldValue = -2;
+
 #ifdef __cplusplus
 extern "C"
 {
 #endif
-
-#define USERANGE        (64*FRACUNIT)
-#define MELEERANGE      (64*FRACUNIT)
-#define MISSILERANGE    (32*64*FRACUNIT)
-
-// a couple of explicit constants for non-melee things that used to use MELEERANGE
-#define WAKEUPRANGE     (64*FRACUNIT)
-#define SNEAKRANGE      (128*FRACUNIT)
-
-// MAXRADIUS is for precalculated sector block boxes the spider demon
-// is larger, but we do not have any moving sectors nearby
-#define MAXRADIUS       (32*FRACUNIT)
-
-//e6y
-#define STAIRS_UNINITIALIZED_CRUSH_FIELD_VALUE -2
 
 typedef struct
 {

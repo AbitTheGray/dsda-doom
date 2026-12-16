@@ -412,10 +412,10 @@ dboolean P_TeleportMove(mobj_t* thing, fixed_t x, fixed_t y, dboolean boss)
 
 	// stomp on any things contacted
 
-	xl = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Left)] - bmaporgx - MAXRADIUS);
-	xh = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Right)] - bmaporgx + MAXRADIUS);
-	yl = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy - MAXRADIUS);
-	yh = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Top)] - bmaporgy + MAXRADIUS);
+	xl = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Left)] - bmaporgx - MaxRadius);
+	xh = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Right)] - bmaporgx + MaxRadius);
+	yl = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy - MaxRadius);
+	yh = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Top)] - bmaporgy + MaxRadius);
 
 	for(bx = xl; bx <= xh; bx++)
 		for(by = yl; by <= yh; by++)
@@ -1296,15 +1296,15 @@ dboolean P_CheckPosition(mobj_t* thing, fixed_t x, fixed_t y)
 		return true;
 
 	// Check things first, possibly picking things up.
-	// The bounding box is extended by MAXRADIUS
+	// The bounding box is extended by MaxRadius
 	// because mobj_ts are grouped into mapblocks
 	// based on their origin point, and can overlap
-	// into adjacent blocks by up to MAXRADIUS units.
+	// into adjacent blocks by up to MaxRadius units.
 
-	xl = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Left)] - bmaporgx - MAXRADIUS);
-	xh = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Right)] - bmaporgx + MAXRADIUS);
-	yl = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy - MAXRADIUS);
-	yh = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Top)] - bmaporgy + MAXRADIUS);
+	xl = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Left)] - bmaporgx - MaxRadius);
+	xh = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Right)] - bmaporgx + MaxRadius);
+	yl = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy - MaxRadius);
+	yh = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Top)] - bmaporgy + MaxRadius);
 
 	BlockingMobj = nullptr;
 
@@ -2758,8 +2758,8 @@ void P_UseLines(player_t* player)
 
 	x1 = player->mo->x;
 	y1 = player->mo->y;
-	x2 = x1 + (USERANGE >> FRACBITS) * finecosine[angle];
-	y2 = y1 + (USERANGE >> FRACBITS) * finesine[angle];
+	x2 = x1 + (UseRange >> FRACBITS) * finecosine[angle];
+	y2 = y1 + (UseRange >> FRACBITS) * finesine[angle];
 
 	// old code:
 	//
@@ -2943,7 +2943,7 @@ void P_RadiusAttack(mobj_t* spot, mobj_t* source, int damage, int distance, cons
 
 	fixed_t dist;
 
-	dist = (distance + MAXRADIUS) << FRACBITS;
+	dist = (distance + MaxRadius) << FRACBITS;
 	yh = P_GetSafeBlockY(spot->y + dist - bmaporgy);
 	yl = P_GetSafeBlockY(spot->y - dist - bmaporgy);
 	xh = P_GetSafeBlockX(spot->x + dist - bmaporgx);
@@ -3095,7 +3095,7 @@ dboolean P_ChangeSector(sector_t* sector, int crunch)
 	nofit = false;
 	crushchange = crunch;
 
-	if(crushchange == STAIRS_UNINITIALIZED_CRUSH_FIELD_VALUE)
+	if(crushchange == StairsUninitializedCrushFieldValue)
 		crushchange = DoomCrush;
 
 	// ARRGGHHH!!!!
@@ -3153,7 +3153,7 @@ dboolean P_CheckSector(sector_t* sector, int crunch)
 	nofit = false;
 	crushchange = crunch;
 
-	if(crushchange == STAIRS_UNINITIALIZED_CRUSH_FIELD_VALUE)
+	if(crushchange == StairsUninitializedCrushFieldValue)
 		crushchange = DoomCrush;
 
 	// killough 4/4/98: scan list front-to-back until empty or exhausted,
@@ -3617,14 +3617,14 @@ mobj_t* P_CheckOnmobj(mobj_t* thing)
 
 	//
 	// check things first, possibly picking things up
-	// the bounding box is extended by MAXRADIUS because mobj_ts are grouped
+	// the bounding box is extended by MaxRadius because mobj_ts are grouped
 	// into mapblocks based on their origin point, and can overlap into adjacent
-	// blocks by up to MAXRADIUS units
+	// blocks by up to MaxRadius units
 	//
-	xl = (tmbbox[std::to_underlying(BoxEdge::Left)] - bmaporgx - MAXRADIUS) >> MAPBLOCKSHIFT;
-	xh = (tmbbox[std::to_underlying(BoxEdge::Right)] - bmaporgx + MAXRADIUS) >> MAPBLOCKSHIFT;
-	yl = (tmbbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy - MAXRADIUS) >> MAPBLOCKSHIFT;
-	yh = (tmbbox[std::to_underlying(BoxEdge::Top)] - bmaporgy + MAXRADIUS) >> MAPBLOCKSHIFT;
+	xl = (tmbbox[std::to_underlying(BoxEdge::Left)] - bmaporgx - MaxRadius) >> MAPBLOCKSHIFT;
+	xh = (tmbbox[std::to_underlying(BoxEdge::Right)] - bmaporgx + MaxRadius) >> MAPBLOCKSHIFT;
+	yl = (tmbbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy - MaxRadius) >> MAPBLOCKSHIFT;
+	yh = (tmbbox[std::to_underlying(BoxEdge::Top)] - bmaporgy + MaxRadius) >> MAPBLOCKSHIFT;
 
 	for(bx = xl; bx <= xh; bx++)
 		for(by = yl; by <= yh; by++)
@@ -3872,10 +3872,10 @@ void PIT_ThrustSpike(mobj_t* actor)
 	y0 = actor->y - actor->info->radius;
 	y2 = actor->y + actor->info->radius;
 
-	xl = (x0 - bmaporgx - MAXRADIUS) >> MAPBLOCKSHIFT;
-	xh = (x2 - bmaporgx + MAXRADIUS) >> MAPBLOCKSHIFT;
-	yl = (y0 - bmaporgy - MAXRADIUS) >> MAPBLOCKSHIFT;
-	yh = (y2 - bmaporgy + MAXRADIUS) >> MAPBLOCKSHIFT;
+	xl = (x0 - bmaporgx - MaxRadius) >> MAPBLOCKSHIFT;
+	xh = (x2 - bmaporgx + MaxRadius) >> MAPBLOCKSHIFT;
+	yl = (y0 - bmaporgy - MaxRadius) >> MAPBLOCKSHIFT;
+	yh = (y2 - bmaporgy + MaxRadius) >> MAPBLOCKSHIFT;
 
 	// stomp on any things contacted
 	for(bx = xl; bx <= xh; bx++)
@@ -4162,8 +4162,8 @@ dboolean P_UsePuzzleItem(player_t* player, int itemType)
 	angle = player->mo->angle >> ANGLETOFINESHIFT;
 	x1 = player->mo->x;
 	y1 = player->mo->y;
-	x2 = x1 + (USERANGE >> FRACBITS) * finecosine[angle];
-	y2 = y1 + (USERANGE >> FRACBITS) * finesine[angle];
+	x2 = x1 + (UseRange >> FRACBITS) * finecosine[angle];
+	y2 = y1 + (UseRange >> FRACBITS) * finesine[angle];
 	P_PathTraverse(x1, y1, x2, y2, PathTraverseFlag::AddLines | PathTraverseFlag::AddThings,
 		PTR_PuzzleItemTraverse);
 	return PuzzleActivated;
