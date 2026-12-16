@@ -1189,7 +1189,7 @@ dboolean P_UndoPlayerChicken(player_t* player)
 	}
 	player->chickenTics = 0;
 	player->powers[std::to_underlying(PowerType::WeaponLevel2)] = 0;
-	player->health = mo->health = MAXHEALTH;
+	player->health = mo->health = maxhealth;
 	player->mo = mo;
 	angle >>= ANGLETOFINESHIFT;
 	fog = P_SpawnMobj(x + 20 * finecosine[angle],
@@ -1915,7 +1915,7 @@ dboolean P_UndoPlayerMorph(player_t* player)
 		mo->flags |= MobjFlag::NoGravity;
 	}
 	player->morphTics = 0;
-	player->health = mo->health = MAXHEALTH;
+	player->health = mo->health = maxhealth;
 	player->mo = mo;
 	player->pclass = PlayerClass[playerNum];
 	angle >>= ANGLETOFINESHIFT;

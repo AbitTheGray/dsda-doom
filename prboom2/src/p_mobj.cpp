@@ -256,15 +256,15 @@ static void P_XYMovement(mobj_t* mo)
 
 	player = mo->player;
 
-	if(mo->momx > MAXMOVE)
-		mo->momx = MAXMOVE;
-	else if(mo->momx < -MAXMOVE)
-		mo->momx = -MAXMOVE;
+	if(mo->momx > MaxMove)
+		mo->momx = MaxMove;
+	else if(mo->momx < -MaxMove)
+		mo->momx = -MaxMove;
 
-	if(mo->momy > MAXMOVE)
-		mo->momy = MAXMOVE;
-	else if(mo->momy < -MAXMOVE)
-		mo->momy = -MAXMOVE;
+	if(mo->momy > MaxMove)
+		mo->momy = MaxMove;
+	else if(mo->momy < -MaxMove)
+		mo->momy = -MaxMove;
 
 	xmove = mo->momx;
 	ymove = mo->momy;
@@ -284,9 +284,9 @@ static void P_XYMovement(mobj_t* mo)
 		// to pass through walls.
 		// CPhipps - compatibility optioned
 
-		if(xmove > MAXMOVE / 2 ||
-			ymove > MAXMOVE / 2 ||
-			(!comp[std::to_underlying(CompOption::MoveBlock)] && (xmove < -MAXMOVE / 2 || ymove < -MAXMOVE / 2)))
+		if(xmove > MaxMove / 2 ||
+			ymove > MaxMove / 2 ||
+			(!comp[std::to_underlying(CompOption::MoveBlock)] && (xmove < -MaxMove / 2 || ymove < -MaxMove / 2)))
 		{
 			ptryx = mo->x + xmove / 2;
 			ptryy = mo->y + ymove / 2;
@@ -563,8 +563,8 @@ static void P_XYMovement(mobj_t* mo)
 	// moving corresponding player, except in old demos:
 
 	if(
-		mo->momx > -STOPSPEED && mo->momx < STOPSPEED &&
-		mo->momy > -STOPSPEED && mo->momy < STOPSPEED &&
+		mo->momx > -StopSpeed && mo->momx < StopSpeed &&
+		mo->momy > -StopSpeed && mo->momy < StopSpeed &&
 		!(map_format.zdoom && (mo->intflags & MobjIntFlag::Scrolling) != MobjIntFlag{}) &&
 		(
 			!player ||
@@ -834,7 +834,7 @@ floater:
 			fixed_t delta;
 			if(P_AproxDistance(mo->x - mo->target->x, mo->y - mo->target->y) <
 				D_abs(delta = mo->target->z + (mo->height >> 1) - mo->z) * 3)
-				mo->z += delta < 0 ? -FLOATSPEED : FLOATSPEED;
+				mo->z += delta < 0 ? -FloatSpeed : FloatSpeed;
 		}
 
 	if(mo->player && (mo->flags & MobjFlag::Fly) != MobjFlag{} && (mo->z > mo->floorz))
@@ -1190,9 +1190,9 @@ static void P_NightmareRespawn(mobj_t* mobj)
 
 	mthing = &mobj->spawnpoint;
 	if((mobj->info->flags & MobjFlag::SpawnCeiling) != MobjFlag{})
-		z = ONCEILINGZ;
+		z = OnCeilingZ;
 	else
-		z = ONFLOORZ;
+		z = OnFloorZ;
 
 	// inherit attributes from deceased one
 
@@ -1777,15 +1777,15 @@ mobj_t* P_SpawnMobj(fixed_t x, fixed_t y, fixed_t z, MobjType type)
 		mobj->floorz = mobj->subsector->sector->floorheight;
 	mobj->ceilingz = mobj->subsector->sector->ceilingheight;
 
-	if(z == ONFLOORZ)
+	if(z == OnFloorZ)
 	{
 		mobj->z = mobj->floorz;
 	}
-	else if(z == ONCEILINGZ)
+	else if(z == OnCeilingZ)
 	{
 		mobj->z = mobj->ceilingz - mobj->height;
 	}
-	else if(raven && z == FLOATRANDZ)
+	else if(raven && z == FloatRandZ)
 	{
 		fixed_t space;
 
@@ -1863,8 +1863,8 @@ mobj_t* P_SpawnMobj(fixed_t x, fixed_t y, fixed_t z, MobjType type)
 }
 
 
-static mapthing_t itemrespawnque[ITEMQUESIZE];
-static int itemrespawntime[ITEMQUESIZE];
+static mapthing_t itemrespawnque[ItemQueueSize];
+static int itemrespawntime[ItemQueueSize];
 int iquehead;
 int iquetail;
 
@@ -1909,12 +1909,12 @@ void P_RemoveMobj(mobj_t* mobj)
 	{
 		itemrespawnque[iquehead] = mobj->spawnpoint;
 		itemrespawntime[iquehead] = leveltime;
-		iquehead = (iquehead + 1) & (ITEMQUESIZE - 1);
+		iquehead = (iquehead + 1) & (ItemQueueSize - 1);
 
 		// lose one off the end?
 
 		if(iquehead == iquetail)
-			iquetail = (iquetail + 1) & (ITEMQUESIZE - 1);
+			iquetail = (iquetail + 1) & (ItemQueueSize - 1);
 	}
 
 	if(map_format.thing_id && mobj->tid)
@@ -2036,9 +2036,9 @@ void P_RespawnSpecials()
 	// spawn it
 
 	if((mobjinfo[std::to_underlying(i)].flags & MobjFlag::SpawnCeiling) != MobjFlag{})
-		z = ONCEILINGZ;
+		z = OnCeilingZ;
 	else
-		z = ONFLOORZ;
+		z = OnFloorZ;
 
 	mo = P_SpawnMobj(x, y, z, static_cast<MobjType>(i));
 	mo->spawnpoint = *mthing;
@@ -2046,7 +2046,7 @@ void P_RespawnSpecials()
 
 	// pull it from the queue
 
-	iquetail = (iquetail + 1) & (ITEMQUESIZE - 1);
+	iquetail = (iquetail + 1) & (ItemQueueSize - 1);
 }
 
 //
@@ -2090,7 +2090,7 @@ void P_SpawnPlayer(int n, const mapthing_t* mthing)
 
 	x = mthing->x;
 	y = mthing->y;
-	z = ONFLOORZ;
+	z = OnFloorZ;
 
 	if(hexen)
 	{
@@ -2592,16 +2592,16 @@ spawnit:
 	y = mthing->y;
 
 	if((mobjinfo[std::to_underlying(i)].flags & MobjFlag::SpawnCeiling) != MobjFlag{})
-		z = ONCEILINGZ;
+		z = OnCeilingZ;
 	else if((mobjinfo[std::to_underlying(i)].flags2 & MobjFlag2::SpawnFloat) != MobjFlag2{})
-		z = FLOATRANDZ;
+		z = FloatRandZ;
 	else if(hexen && (mobjinfo[std::to_underlying(i)].flags2 & MobjFlag2::FloatBob) != MobjFlag2{})
 		z = mthing->height;
 	else
-		z = ONFLOORZ;
+		z = OnFloorZ;
 
 	if(hexen && i == MobjType::HexenZlynchedNoheart)
-		P_SpawnMobj(x, y, ONFLOORZ, MobjType::HexenBloodpool);
+		P_SpawnMobj(x, y, OnFloorZ, MobjType::HexenBloodpool);
 
 	mobj = P_SpawnMobj(x, y, z, static_cast<MobjType>(i));
 
@@ -2644,11 +2644,11 @@ spawnit:
 
 	if(map_format.hexen)
 	{
-		if(z == ONFLOORZ)
+		if(z == OnFloorZ)
 		{
 			mobj->z += mthing->height;
 		}
-		else if(z == ONCEILINGZ)
+		else if(z == OnCeilingZ)
 		{
 			mobj->z -= mthing->height;
 		}
@@ -2866,10 +2866,10 @@ mobj_t* P_SpawnMissile(mobj_t* source, mobj_t* dest, MobjType type)
 				z = source->z + 40 * FRACUNIT;
 				break;
 			case MobjType::HereticMntrfx2: // Minotaur floor fire missile
-				z = ONFLOORZ;
+				z = OnFloorZ;
 				break;
 			case MobjType::HexenMntrfx2: // Minotaur floor fire missile
-				z = ONFLOORZ + source->floorclip;
+				z = OnFloorZ + source->floorclip;
 				break;
 			case MobjType::HereticSrcrfx1: // Sorcerer Demon fireball
 				z = source->z + 48 * FRACUNIT;
@@ -2956,12 +2956,12 @@ mobj_t* P_SpawnPlayerMissile(mobj_t* source, MobjType type)
 	{
 		if(type == MobjType::HexenLightningFloor)
 		{
-			z = ONFLOORZ;
+			z = OnFloorZ;
 			aim.slope = 0;
 		}
 		else if(type == MobjType::HexenLightningCeiling)
 		{
-			z = ONCEILINGZ;
+			z = OnCeilingZ;
 			aim.slope = 0;
 		}
 		else
@@ -3178,10 +3178,10 @@ mobj_t* P_SpawnMissileAngle(mobj_t* source, MobjType type, angle_t angle, fixed_
 			z = source->z + 40 * FRACUNIT;
 			break;
 		case MobjType::HexenMntrfx2: // Minotaur floor fire missile
-			z = ONFLOORZ + source->floorclip;
+			z = OnFloorZ + source->floorclip;
 			break;
 		case MobjType::HereticMntrfx2: // Minotaur floor fire missile
-			z = ONFLOORZ;
+			z = OnFloorZ;
 			break;
 		case MobjType::HereticSrcrfx1: // Sorcerer Demon fireball
 			z = source->z + 48 * FRACUNIT;
@@ -3354,8 +3354,8 @@ FloorType P_HitFloor(mobj_t* thing)
 	switch(P_GetThingFloorType(thing))
 	{
 		case FloorType::Water:
-			P_SpawnMobj(thing->x, thing->y, ONFLOORZ, MobjType::HereticSplashbase);
-			mo = P_SpawnMobj(thing->x, thing->y, ONFLOORZ, MobjType::HereticSplash);
+			P_SpawnMobj(thing->x, thing->y, OnFloorZ, MobjType::HereticSplashbase);
+			mo = P_SpawnMobj(thing->x, thing->y, OnFloorZ, MobjType::HereticSplash);
 			P_SetTarget(&mo->target, thing);
 			mo->momx = P_SubRandom() << 8;
 			mo->momy = P_SubRandom() << 8;
@@ -3363,14 +3363,14 @@ FloorType P_HitFloor(mobj_t* thing)
 			S_StartMobjSound(mo, SfxId::HereticGloop);
 			return (FloorType::Water);
 		case FloorType::Lava:
-			P_SpawnMobj(thing->x, thing->y, ONFLOORZ, MobjType::HereticLavasplash);
-			mo = P_SpawnMobj(thing->x, thing->y, ONFLOORZ, MobjType::HereticLavasmoke);
+			P_SpawnMobj(thing->x, thing->y, OnFloorZ, MobjType::HereticLavasplash);
+			mo = P_SpawnMobj(thing->x, thing->y, OnFloorZ, MobjType::HereticLavasmoke);
 			mo->momz = FRACUNIT + (P_Random(RandomClass::Heretic) << 7);
 			S_StartMobjSound(mo, SfxId::HereticBurn);
 			return (FloorType::Lava);
 		case FloorType::Sludge:
-			P_SpawnMobj(thing->x, thing->y, ONFLOORZ, MobjType::HereticSludgesplash);
-			mo = P_SpawnMobj(thing->x, thing->y, ONFLOORZ, MobjType::HereticSludgechunk);
+			P_SpawnMobj(thing->x, thing->y, OnFloorZ, MobjType::HereticSludgesplash);
+			mo = P_SpawnMobj(thing->x, thing->y, OnFloorZ, MobjType::HereticSludgechunk);
 			P_SetTarget(&mo->target, thing);
 			mo->momx = P_SubRandom() << 8;
 			mo->momy = P_SubRandom() << 8;
@@ -3808,19 +3808,19 @@ static FloorType Hexen_P_HitFloor(mobj_t* thing)
 		case FloorType::Water:
 			if(smallsplash)
 			{
-				mo = P_SpawnMobj(thing->x, thing->y, ONFLOORZ, MobjType::HexenSplashbase);
+				mo = P_SpawnMobj(thing->x, thing->y, OnFloorZ, MobjType::HexenSplashbase);
 				if(mo)
 					mo->floorclip += SMALLSPLASHCLIP;
 				S_StartMobjSound(mo, SfxId::HexenAmbient10); // small drip
 			}
 			else
 			{
-				mo = P_SpawnMobj(thing->x, thing->y, ONFLOORZ, MobjType::HexenSplash);
+				mo = P_SpawnMobj(thing->x, thing->y, OnFloorZ, MobjType::HexenSplash);
 				P_SetTarget(&mo->target, thing);
 				mo->momx = P_SubRandom() << 8;
 				mo->momy = P_SubRandom() << 8;
 				mo->momz = 2 * FRACUNIT + (P_Random(RandomClass::Hexen) << 8);
-				mo = P_SpawnMobj(thing->x, thing->y, ONFLOORZ, MobjType::HexenSplashbase);
+				mo = P_SpawnMobj(thing->x, thing->y, OnFloorZ, MobjType::HexenSplashbase);
 				if(thing->player)
 					P_NoiseAlert(thing, thing);
 				S_StartMobjSound(mo, SfxId::HexenWaterSplash);
@@ -3829,15 +3829,15 @@ static FloorType Hexen_P_HitFloor(mobj_t* thing)
 		case FloorType::Lava:
 			if(smallsplash)
 			{
-				mo = P_SpawnMobj(thing->x, thing->y, ONFLOORZ, MobjType::HexenLavasplash);
+				mo = P_SpawnMobj(thing->x, thing->y, OnFloorZ, MobjType::HexenLavasplash);
 				if(mo)
 					mo->floorclip += SMALLSPLASHCLIP;
 			}
 			else
 			{
-				mo = P_SpawnMobj(thing->x, thing->y, ONFLOORZ, MobjType::HexenLavasmoke);
+				mo = P_SpawnMobj(thing->x, thing->y, OnFloorZ, MobjType::HexenLavasmoke);
 				mo->momz = FRACUNIT + (P_Random(RandomClass::Hexen) << 7);
-				mo = P_SpawnMobj(thing->x, thing->y, ONFLOORZ, MobjType::HexenLavasplash);
+				mo = P_SpawnMobj(thing->x, thing->y, OnFloorZ, MobjType::HexenLavasplash);
 				if(thing->player)
 					P_NoiseAlert(thing, thing);
 			}
@@ -3850,20 +3850,20 @@ static FloorType Hexen_P_HitFloor(mobj_t* thing)
 		case FloorType::Sludge:
 			if(smallsplash)
 			{
-				mo = P_SpawnMobj(thing->x, thing->y, ONFLOORZ,
+				mo = P_SpawnMobj(thing->x, thing->y, OnFloorZ,
 					MobjType::HexenSludgesplash);
 				if(mo)
 					mo->floorclip += SMALLSPLASHCLIP;
 			}
 			else
 			{
-				mo = P_SpawnMobj(thing->x, thing->y, ONFLOORZ,
+				mo = P_SpawnMobj(thing->x, thing->y, OnFloorZ,
 					MobjType::HexenSludgechunk);
 				P_SetTarget(&mo->target, thing);
 				mo->momx = P_SubRandom() << 8;
 				mo->momy = P_SubRandom() << 8;
 				mo->momz = FRACUNIT + (P_Random(RandomClass::Hexen) << 8);
-				mo = P_SpawnMobj(thing->x, thing->y, ONFLOORZ,
+				mo = P_SpawnMobj(thing->x, thing->y, OnFloorZ,
 					MobjType::HexenSludgesplash);
 				if(thing->player)
 					P_NoiseAlert(thing, thing);

@@ -432,9 +432,9 @@ static dboolean P_Move(mobj_t* actor, dboolean dropoff) /* killough 9/12/98 */
 		if((actor->flags & MobjFlag::Float) != MobjFlag{} && floatok)
 		{
 			if(actor->z < tmfloorz) // must adjust height
-				actor->z += FLOATSPEED;
+				actor->z += FloatSpeed;
 			else
-				actor->z -= FLOATSPEED;
+				actor->z -= FloatSpeed;
 
 			actor->flags |= MobjFlag::InFloat;
 
@@ -1102,7 +1102,7 @@ static dboolean P_HelpFriend(mobj_t* actor)
 			!PIT_FindTarget(((mobj_t*)th)->target))
 		{
 			// Ignore any attacking monsters, while searching for friend
-			actor->threshold = BASETHRESHOLD;
+			actor->threshold = BaseThreshold;
 			return true;
 		}
 
@@ -1344,7 +1344,7 @@ void A_Chase(mobj_t* actor)
 		{
 			/* Our pursuit time has expired. We're going to think about
 			* changing targets */
-			actor->pursuecount = BASETHRESHOLD;
+			actor->pursuecount = BaseThreshold;
 
 			// look for new target, unless conditions are met
 			if(
@@ -4505,7 +4505,7 @@ void A_MntrFloorFire(mobj_t* actor)
 
 	actor->z = actor->floorz;
 	mo = P_SpawnMobj(actor->x + (r2 << 10),
-		actor->y + (r1 << 10), ONFLOORZ,
+		actor->y + (r1 << 10), OnFloorZ,
 		static_cast<MobjType>(g_mntr_fire));
 	P_SetTarget(&mo->target, actor->target);
 	mo->momx = 1; // Force block checking
@@ -4781,7 +4781,7 @@ void A_MakePod(mobj_t* actor)
 	}
 	x = actor->x;
 	y = actor->y;
-	mo = P_SpawnMobj(x, y, ONFLOORZ, MobjType::HereticPod);
+	mo = P_SpawnMobj(x, y, OnFloorZ, MobjType::HereticPod);
 	if(P_CheckPosition(mo, x, y) == false)
 	{
 		// Didn't fit

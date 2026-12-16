@@ -2207,7 +2207,7 @@ void A_SkullRodStorm(mobj_t* actor)
 	}
 	x = actor->x + ((P_Random(RandomClass::Heretic) & 127) - 64) * FRACUNIT;
 	y = actor->y + ((P_Random(RandomClass::Heretic) & 127) - 64) * FRACUNIT;
-	mo = P_SpawnMobj(x, y, ONCEILINGZ, MobjVariant(MobjType::HereticRainplr1, actor->special2.i));
+	mo = P_SpawnMobj(x, y, OnCeilingZ, MobjVariant(MobjType::HereticRainplr1, actor->special2.i));
 	P_SetTarget(&mo->target, actor->target);
 	mo->momx = 1; // Force collision detection
 	mo->momz = -mo->info->speed;
@@ -2566,7 +2566,7 @@ void P_CloseWeapons()
 		return;
 	}
 	spot = P_Random(RandomClass::Heretic) % MaceSpotCount;
-	P_SpawnMobj(MaceSpots[spot].x, MaceSpots[spot].y, ONFLOORZ, MobjType::HereticWmace);
+	P_SpawnMobj(MaceSpots[spot].x, MaceSpots[spot].y, OnFloorZ, MobjType::HereticWmace);
 }
 
 // hexen

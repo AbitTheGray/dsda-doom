@@ -661,7 +661,7 @@ void G_BuildTiccmd(ticcmd_t* cmd)
 				}
 				else if(dsda_InputTickActivated(InputId::ArtiQuartz) &&
 					players[consoleplayer].mo &&
-					players[consoleplayer].mo->health < MAXHEALTH)
+					players[consoleplayer].mo->health < maxhealth)
 				{
 					cmd->arti = std::to_underlying(ArtiType::HexenHealth);
 				}
@@ -728,7 +728,7 @@ void G_BuildTiccmd(ticcmd_t* cmd)
 			}
 			else if(dsda_InputTickActivated(InputId::ArtiQuartz) && !cmd->arti &&
 				players[consoleplayer].mo &&
-				players[consoleplayer].mo->health < MAXHEALTH)
+				players[consoleplayer].mo->health < maxhealth)
 			{
 				cmd->arti = std::to_underlying(ArtiType::Health);
 			}

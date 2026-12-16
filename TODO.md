@@ -95,14 +95,17 @@ A function-like `#define` becomes an `inline` (or `constexpr`) function.
 Sentinel values that share an `int` with real indices stay integers, e.g. `MOBJ_NULL`/`MOBJ_XX_PLAYER` (`hexen/sv_save.cpp`, written into the savegame's mobj references) and `LUMP_NOT_FOUND` (`w_wad.hpp`).
 Only what really has to be a macro (e.g. build configuration tested in `#if`, or text pasting) stays one.
 
-737 `#define`s are left (2026-12-16), many of them build switches and other macros that must stay.
+716 `#define`s are left (2026-12-16), many of them build switches and other macros that must stay.
 
 Method: add the new constant beside the old macro with a temporary `static_assert(std::is_same_v<decltype(OLD), std::remove_cv_t<decltype(New)>> && OLD == New)`, build, then switch the uses and delete both; the layout constants have no test coverage, so this is the proof that nothing changed.
 The assert cannot see precedence: a body without outer parentheses (e.g. `KORAX_BOLT_HEIGHT 48*FRACUNIT`) can bind differently as a variable, so read every use of such a macro.
 Compare the disassembly (`objdump -dr`) of the changed objects too; it covers only code, so for a constant used in a static table initializer also compare the data (e.g. `objdump -s -j .data -j .rodata`).
 
 Open points from earlier batches:
-- **Unused constants** marked `[[maybe_unused]]`: the 12 status bar layout constants (`st_stuff.cpp`) and `ClericFlameRange` (`p_pspr.cpp`): keep or delete.
+- **Unused constants and declarations**, keep or delete:
+  - marked `[[maybe_unused]]`: the 12 status bar layout constants (`st_stuff.cpp`) and `ClericFlameRange` (`p_pspr.cpp`);
+  - `MapBlockMask` (`p_maputl.hpp`);
+  - the automap rectangle traces (`p_maputl.hpp`): `amrecttrace_t`, `amrecttraces`, `cur_amrecttrace` and `NumAutomapRectangleTraces` are declared but never defined or used.
 - **`CHECK_WEAPON_CODEPOINTER`** (`p_pspr.cpp`, 30 uses) contains a `return;`, so it becomes a function only together with an `if(...) return;` at each use.
 - **`ANG5`** (`p_user.cpp`) goes with the angle constants of `tables.hpp` (`ANG1`, `ANG90`, ...), so its name matches theirs.
 - **`KeyboardNavigation`** (-1, `m_menu.cpp`) is a sentinel in `menu_mouse_setup_scroll`, which otherwise holds a scroll position: a candidate for `std::optional<int32_t>`.

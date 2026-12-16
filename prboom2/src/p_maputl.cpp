@@ -730,7 +730,7 @@ static dboolean P_TraverseIntercepts(traverser_t func, fixed_t maxfrac)
 	return true; // everything was traversed
 }
 
-amlinetrace_t amlinetraces[NUMAMLINETRACES] = {};
+amlinetrace_t amlinetraces[NumAutomapLineTraces] = {};
 unsigned int cur_amlinetrace = 0;
 
 //
@@ -762,16 +762,16 @@ dboolean P_PathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2,
 		amlinetraces[cur_amlinetrace].y1 = y1;
 		amlinetraces[cur_amlinetrace].y2 = y2;
 		amlinetraces[cur_amlinetrace].when = leveltime;
-		cur_amlinetrace = (cur_amlinetrace + 1) % NUMAMLINETRACES;
+		cur_amlinetrace = (cur_amlinetrace + 1) % NumAutomapLineTraces;
 	}
 
 	validcount++;
 	intercept_p = intercepts;
 
-	if(!((x1 - bmaporgx) & (MAPBLOCKSIZE - 1)))
+	if(!((x1 - bmaporgx) & (MapBlockSize - 1)))
 		x1 += FRACUNIT; // don't side exactly on a line
 
-	if(!((y1 - bmaporgy) & (MAPBLOCKSIZE - 1)))
+	if(!((y1 - bmaporgy) & (MapBlockSize - 1)))
 		y1 += FRACUNIT; // don't side exactly on a line
 
 	trace.x = x1;
@@ -785,16 +785,16 @@ dboolean P_PathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2,
 
 		_x1 = (int64_t)x1 - bmaporgx;
 		_y1 = (int64_t)y1 - bmaporgy;
-		xt1 = (int)(_x1 >> MAPBLOCKSHIFT);
-		yt1 = (int)(_y1 >> MAPBLOCKSHIFT);
+		xt1 = (int)(_x1 >> MapBlockShift);
+		yt1 = (int)(_y1 >> MapBlockShift);
 
-		mapx1 = (int)(_x1 >> MAPBTOFRAC);
-		mapy1 = (int)(_y1 >> MAPBTOFRAC);
+		mapx1 = (int)(_x1 >> MapBlockToFrac);
+		mapy1 = (int)(_y1 >> MapBlockToFrac);
 
 		_x2 = (int64_t)x2 - bmaporgx;
 		_y2 = (int64_t)y2 - bmaporgy;
-		xt2 = (int)(_x2 >> MAPBLOCKSHIFT);
-		yt2 = (int)(_y2 >> MAPBLOCKSHIFT);
+		xt2 = (int)(_x2 >> MapBlockShift);
+		yt2 = (int)(_y2 >> MapBlockShift);
 
 		x1 -= bmaporgx;
 		y1 -= bmaporgy;
@@ -805,16 +805,16 @@ dboolean P_PathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2,
 	{
 		x1 -= bmaporgx;
 		y1 -= bmaporgy;
-		xt1 = x1 >> MAPBLOCKSHIFT;
-		yt1 = y1 >> MAPBLOCKSHIFT;
+		xt1 = x1 >> MapBlockShift;
+		yt1 = y1 >> MapBlockShift;
 
-		mapx1 = x1 >> MAPBTOFRAC;
-		mapy1 = y1 >> MAPBTOFRAC;
+		mapx1 = x1 >> MapBlockToFrac;
+		mapy1 = y1 >> MapBlockToFrac;
 
 		x2 -= bmaporgx;
 		y2 -= bmaporgy;
-		xt2 = x2 >> MAPBLOCKSHIFT;
-		yt2 = y2 >> MAPBLOCKSHIFT;
+		xt2 = x2 >> MapBlockShift;
+		yt2 = y2 >> MapBlockShift;
 	}
 
 	if(xt2 > xt1)
@@ -969,7 +969,7 @@ static mobj_t* RoughBlockCheck(mobj_t* mo, int index, angle_t fov)
 // Searches though the surrounding mapblocks for monsters/players
 // based on Hexen's P_RoughMonsterSearch
 //
-// distance is in MAPBLOCKUNITS
+// distance is in MapBlockUnits
 
 mobj_t* P_RoughTargetSearch(mobj_t* mo, angle_t fov, int distance)
 {
@@ -984,8 +984,8 @@ mobj_t* P_RoughTargetSearch(mobj_t* mo, angle_t fov, int distance)
 	int count;
 	mobj_t* target;
 
-	startX = (mo->x - bmaporgx) >> MAPBLOCKSHIFT;
-	startY = (mo->y - bmaporgy) >> MAPBLOCKSHIFT;
+	startX = (mo->x - bmaporgx) >> MapBlockShift;
+	startY = (mo->y - bmaporgy) >> MapBlockShift;
 
 	if(startX >= 0 && startX < bmapwidth && startY >= 0 && startY < bmapheight)
 	{
@@ -1079,7 +1079,7 @@ mobj_t* P_RoughTargetSearch(mobj_t* mo, angle_t fov, int distance)
 // MAES: support 512x512 blockmaps.
 int P_GetSafeBlockX(int coord)
 {
-	coord >>= MAPBLOCKSHIFT;
+	coord >>= MapBlockShift;
 
 	// If x is LE than those special values, interpret as positive.
 	// Otherwise, leave it as it is.
@@ -1092,7 +1092,7 @@ int P_GetSafeBlockX(int coord)
 // MAES: support 512x512 blockmaps.
 int P_GetSafeBlockY(int coord)
 {
-	coord >>= MAPBLOCKSHIFT;
+	coord >>= MapBlockShift;
 
 	// If y is LE than those special values, interpret as positive.
 	// Otherwise, leave it as it is.

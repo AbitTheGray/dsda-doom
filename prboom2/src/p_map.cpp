@@ -1749,12 +1749,12 @@ static dboolean PIT_ApplyTorque(line_t* ld)
 			/* Momentum is proportional to distance between the
 			* object's center of mass and the pivot linedef.
 			*
-			* It is scaled by 2^(OVERDRIVE - gear). When gear is
+			* It is scaled by 2^(Overdrive - gear). When gear is
 			* increased, the momentum gradually decreases to 0 for
 			* the same amount of pseudotorque, so that oscillations
 			* are prevented, yet it has a chance to reach equilibrium.
 			*/
-			dist = FixedDiv(FixedMul(dist, (mo->gear < OVERDRIVE) ? y << -(mo->gear - OVERDRIVE) : y >> +(mo->gear - OVERDRIVE)), x);
+			dist = FixedDiv(FixedMul(dist, (mo->gear < Overdrive) ? y << -(mo->gear - Overdrive) : y >> +(mo->gear - Overdrive)), x);
 
 			/* Apply momentum away from the pivot linedef. */
 
@@ -1765,7 +1765,7 @@ static dboolean PIT_ApplyTorque(line_t* ld)
 
 			dist = FixedMul(x, x) + FixedMul(y, y);
 
-			while(dist > FRACUNIT * 4 && mo->gear < MAXGEAR)
+			while(dist > FRACUNIT * 4 && mo->gear < MaxGear)
 				++mo->gear, x >>= 1, y >>= 1, dist >>= 1;
 
 			mo->momx -= x;
@@ -1817,7 +1817,7 @@ void P_ApplyTorque(mobj_t* mo)
 
 	if(((mo->intflags | flags) & MobjIntFlag::Falling) == MobjIntFlag{}) // If not falling for a while,
 		mo->gear = 0;                           // Reset it to full strength
-	else if(mo->gear < MAXGEAR)                 // Else if not at max gear,
+	else if(mo->gear < MaxGear)                 // Else if not at max gear,
 		mo->gear++;                             // move up a gear
 }
 
@@ -1862,7 +1862,7 @@ static dboolean P_ThingHeightClip(mobj_t* thing)
 			thing->z = thing->floorz;
 
 		/* killough 11/98: Possibly upset balance of objects hanging off ledges */
-		if((thing->intflags & MobjIntFlag::Falling) != MobjIntFlag{} && thing->gear >= MAXGEAR)
+		if((thing->intflags & MobjIntFlag::Falling) != MobjIntFlag{} && thing->gear >= MaxGear)
 			thing->gear = 0;
 	}
 	else
@@ -3621,10 +3621,10 @@ mobj_t* P_CheckOnmobj(mobj_t* thing)
 	// into mapblocks based on their origin point, and can overlap into adjacent
 	// blocks by up to MaxRadius units
 	//
-	xl = (tmbbox[std::to_underlying(BoxEdge::Left)] - bmaporgx - MaxRadius) >> MAPBLOCKSHIFT;
-	xh = (tmbbox[std::to_underlying(BoxEdge::Right)] - bmaporgx + MaxRadius) >> MAPBLOCKSHIFT;
-	yl = (tmbbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy - MaxRadius) >> MAPBLOCKSHIFT;
-	yh = (tmbbox[std::to_underlying(BoxEdge::Top)] - bmaporgy + MaxRadius) >> MAPBLOCKSHIFT;
+	xl = (tmbbox[std::to_underlying(BoxEdge::Left)] - bmaporgx - MaxRadius) >> MapBlockShift;
+	xh = (tmbbox[std::to_underlying(BoxEdge::Right)] - bmaporgx + MaxRadius) >> MapBlockShift;
+	yl = (tmbbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy - MaxRadius) >> MapBlockShift;
+	yh = (tmbbox[std::to_underlying(BoxEdge::Top)] - bmaporgy + MaxRadius) >> MapBlockShift;
 
 	for(bx = xl; bx <= xh; bx++)
 		for(by = yl; by <= yh; by++)
@@ -3654,9 +3654,9 @@ void P_FakeZMovement(mobj_t* mo)
 				P_AproxDistance(mo->x - mo->target->x, mo->y - mo->target->y);
 			delta = (mo->target->z + (mo->height >> 1)) - mo->z;
 			if(delta < 0 && dist < -(delta * 3))
-				mo->z -= FLOATSPEED;
+				mo->z -= FloatSpeed;
 			else if(delta > 0 && dist < (delta * 3))
-				mo->z += FLOATSPEED;
+				mo->z += FloatSpeed;
 		}
 	}
 	if(mo->player && (mo->flags2 & MobjFlag2::Fly) != MobjFlag2{} && !(mo->z <= mo->floorz)
@@ -3872,10 +3872,10 @@ void PIT_ThrustSpike(mobj_t* actor)
 	y0 = actor->y - actor->info->radius;
 	y2 = actor->y + actor->info->radius;
 
-	xl = (x0 - bmaporgx - MaxRadius) >> MAPBLOCKSHIFT;
-	xh = (x2 - bmaporgx + MaxRadius) >> MAPBLOCKSHIFT;
-	yl = (y0 - bmaporgy - MaxRadius) >> MAPBLOCKSHIFT;
-	yh = (y2 - bmaporgy + MaxRadius) >> MAPBLOCKSHIFT;
+	xl = (x0 - bmaporgx - MaxRadius) >> MapBlockShift;
+	xh = (x2 - bmaporgx + MaxRadius) >> MapBlockShift;
+	yl = (y0 - bmaporgy - MaxRadius) >> MapBlockShift;
+	yh = (y2 - bmaporgy + MaxRadius) >> MapBlockShift;
 
 	// stomp on any things contacted
 	for(bx = xl; bx <= xh; bx++)

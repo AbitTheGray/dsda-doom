@@ -1651,7 +1651,7 @@ static void AM_drawGrid(int color)
 	miny = m_y;
 
 	// Fix vanilla automap grid bug: losing grid lines near the map boundary
-	// due to unnecessary addition of MAPBLOCKUNITS to start
+	// due to unnecessary addition of MapBlockUnits to start
 	// Proper math is to just subtract the remainder; AM_drawMLine will take care
 	// of clipping if an extra line is offscreen.
 
@@ -2865,9 +2865,9 @@ static void AM_drawCrosshair(int color)
 
 static void AM_drawLineTraces()
 {
-	for(unsigned short i = 0; i < NUMAMLINETRACES; i++)
+	for(unsigned short i = 0; i < NumAutomapLineTraces; i++)
 	{
-		amlinetrace_t* p = &amlinetraces[(cur_amlinetrace + i) % NUMAMLINETRACES];
+		amlinetrace_t* p = &amlinetraces[(cur_amlinetrace + i) % NumAutomapLineTraces];
 		int fade = (leveltime - p->when) << 1;
 		if(fade < 24 && (p->x1 != p->x2 || p->y1 != p->y2))
 		{

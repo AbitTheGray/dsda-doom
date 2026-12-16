@@ -1034,10 +1034,10 @@ void LinkPolyobj(polyobj_t* po)
 			bottomY = (*tempSeg)->v1->y;
 		}
 	}
-	po->bbox[std::to_underlying(BoxEdge::Right)] = (rightX - bmaporgx) >> MAPBLOCKSHIFT;
-	po->bbox[std::to_underlying(BoxEdge::Left)] = (leftX - bmaporgx) >> MAPBLOCKSHIFT;
-	po->bbox[std::to_underlying(BoxEdge::Top)] = (topY - bmaporgy) >> MAPBLOCKSHIFT;
-	po->bbox[std::to_underlying(BoxEdge::Bottom)] = (bottomY - bmaporgy) >> MAPBLOCKSHIFT;
+	po->bbox[std::to_underlying(BoxEdge::Right)] = (rightX - bmaporgx) >> MapBlockShift;
+	po->bbox[std::to_underlying(BoxEdge::Left)] = (leftX - bmaporgx) >> MapBlockShift;
+	po->bbox[std::to_underlying(BoxEdge::Top)] = (topY - bmaporgy) >> MapBlockShift;
+	po->bbox[std::to_underlying(BoxEdge::Bottom)] = (bottomY - bmaporgy) >> MapBlockShift;
 	// add the polyobj to each blockmap section
 	for(j = po->bbox[std::to_underlying(BoxEdge::Bottom)] * bmapwidth;
 		j <= po->bbox[std::to_underlying(BoxEdge::Top)] * bmapwidth; j += bmapwidth)
@@ -1095,10 +1095,10 @@ static dboolean CheckMobjBlocking(seg_t* seg, polyobj_t* po)
 
 	ld = seg->linedef;
 
-	top = (ld->bbox[std::to_underlying(BoxEdge::Top)] - bmaporgy + MaxRadius) >> MAPBLOCKSHIFT;
-	bottom = (ld->bbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy - MaxRadius) >> MAPBLOCKSHIFT;
-	left = (ld->bbox[std::to_underlying(BoxEdge::Left)] - bmaporgx - MaxRadius) >> MAPBLOCKSHIFT;
-	right = (ld->bbox[std::to_underlying(BoxEdge::Right)] - bmaporgx + MaxRadius) >> MAPBLOCKSHIFT;
+	top = (ld->bbox[std::to_underlying(BoxEdge::Top)] - bmaporgy + MaxRadius) >> MapBlockShift;
+	bottom = (ld->bbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy - MaxRadius) >> MapBlockShift;
+	left = (ld->bbox[std::to_underlying(BoxEdge::Left)] - bmaporgx - MaxRadius) >> MapBlockShift;
+	right = (ld->bbox[std::to_underlying(BoxEdge::Right)] - bmaporgx + MaxRadius) >> MapBlockShift;
 
 	blocked = false;
 

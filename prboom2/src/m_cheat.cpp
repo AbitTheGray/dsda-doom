@@ -1142,15 +1142,15 @@ static void cheat_reset_health()
 {
 	if(heretic && plyr->chickenTics)
 	{
-		plyr->health = plyr->mo->health = MAXCHICKENHEALTH;
+		plyr->health = plyr->mo->health = MaxChickenHealth;
 	}
 	else if(hexen && plyr->morphTics)
 	{
-		plyr->health = plyr->mo->health = MAXMORPHHEALTH;
+		plyr->health = plyr->mo->health = MaxMorphHealth;
 	}
 	else
 	{
-		plyr->health = plyr->mo->health = MAXHEALTH;
+		plyr->health = plyr->mo->health = maxhealth;
 	}
 	dsda_AddMessage("FULL HEALTH");
 }

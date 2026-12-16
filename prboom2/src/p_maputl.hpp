@@ -21,17 +21,20 @@ enum struct PathTraverseFlag : uint8_t
 };
 ENUM_FLAGS_FUNC(PathTraverseFlag)
 
+/* mapblocks are used to check movement against lines and things */
+inline constexpr int32_t MapBlockUnits = 128;
+inline constexpr fixed_t MapBlockSize = MapBlockUnits * FRACUNIT;
+inline constexpr int32_t MapBlockShift = FRACBITS + 7;
+inline constexpr fixed_t MapBlockMask = MapBlockSize - 1;
+inline constexpr int32_t MapBlockToFrac = MapBlockShift - FRACBITS;
+
+inline constexpr int32_t NumAutomapLineTraces = 64;
+inline constexpr int32_t NumAutomapRectangleTraces = 64;
+
 #ifdef __cplusplus
 extern "C"
 {
 #endif
-
-/* mapblocks are used to check movement against lines and things */
-#define MAPBLOCKUNITS   128
-#define MAPBLOCKSIZE    (MAPBLOCKUNITS*FRACUNIT)
-#define MAPBLOCKSHIFT   (FRACBITS+7)
-#define MAPBMASK        (MAPBLOCKSIZE-1)
-#define MAPBTOFRAC      (MAPBLOCKSHIFT-FRACBITS)
 
 typedef struct
 {
@@ -121,8 +124,7 @@ typedef struct
 void P_ResetTeleptFromSector(int i);
 void P_ResetTeleptList();
 
-#define NUMAMLINETRACES 64
-extern amlinetrace_t amlinetraces[NUMAMLINETRACES];
+extern amlinetrace_t amlinetraces[NumAutomapLineTraces];
 extern unsigned int cur_amlinetrace;
 
 // bes 02/28/24: automap rectangle traces for blocks (itc ovf blockmap tiles)
@@ -132,8 +134,7 @@ typedef struct
 	int when;
 } amrecttrace_t;
 
-#define NUMAMRECTTRACES 64
-extern amrecttrace_t amrecttraces[NUMAMRECTTRACES];
+extern amrecttrace_t amrecttraces[NumAutomapRectangleTraces];
 extern unsigned int cur_amrecttrace;
 
 #ifdef __cplusplus

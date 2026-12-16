@@ -1441,7 +1441,7 @@ static dboolean console_SetTarget(mobj_t* mobj, mobj_t* target)
 		return false;
 
 	P_SetTarget(&mobj->target, target);
-	mobj->threshold = BASETHRESHOLD;
+	mobj->threshold = BaseThreshold;
 
 	return true;
 }

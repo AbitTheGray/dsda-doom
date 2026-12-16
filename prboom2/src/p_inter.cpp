@@ -238,7 +238,7 @@ dboolean P_GiveWeapon(player_t* player, WeaponType weapon, dboolean dropped)
 		if(player->weaponowned[std::to_underlying(weapon)])
 			return false;
 
-		player->bonuscount += BONUSADD;
+		player->bonuscount += BonusAdd;
 		player->weaponowned[std::to_underlying(weapon)] = true;
 
 		P_GiveAmmo(player, static_cast<AmmoType>(weaponinfo[std::to_underlying(weapon)].ammo), deathmatch ? 5 : 2);
@@ -301,11 +301,11 @@ dboolean P_GiveBody(player_t* player, int num)
 	max = maxhealth;
 	if(player->chickenTics)
 	{
-		max = MAXCHICKENHEALTH;
+		max = MaxChickenHealth;
 	}
 	if(player->morphTics)
 	{
-		max = MAXMORPHHEALTH;
+		max = MaxMorphHealth;
 	}
 	if(player->health >= max)
 	{
@@ -366,7 +366,7 @@ static void P_GiveCard(player_t* player, Card card)
 {
 	if(player->cards[std::to_underlying(card)])
 		return;
-	player->bonuscount = BONUSADD;
+	player->bonuscount = BonusAdd;
 	player->cards[std::to_underlying(card)] = 1;
 
 	if(player == &players[consoleplayer])
@@ -795,7 +795,7 @@ void P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 		P_PlayerCollectSecret(player);
 
 	P_RemoveMobj(special);
-	player->bonuscount += BONUSADD;
+	player->bonuscount += BonusAdd;
 
 	/* cph 20028/10 - for old-school DM addicts, allow old behavior
 	* where only consoleplayer's pickup sounds are heard */
@@ -1178,7 +1178,7 @@ static void P_KillMobj(mobj_t* source, mobj_t* target)
 	}
 	else return;
 
-	mo = P_SpawnMobj(target->x, target->y,ONFLOORZ, static_cast<MobjType>(item));
+	mo = P_SpawnMobj(target->x, target->y,OnFloorZ, static_cast<MobjType>(item));
 	mo->flags |= MobjFlag::Dropped; // special versions of items
 
 	if(target->momx == 0 && target->momy == 0)
@@ -1525,7 +1525,7 @@ void P_DamageMobj(mobj_t* target, mobj_t* inflictor, mobj_t* source, int damage)
 		}
 
 		/* killough 11/98: thrust objects hanging off ledges */
-		if((target->intflags & MobjIntFlag::Falling) != MobjIntFlag{} && target->gear >= MAXGEAR)
+		if((target->intflags & MobjIntFlag::Falling) != MobjIntFlag{} && target->gear >= MaxGear)
 			target->gear = 0;
 	}
 
@@ -1825,7 +1825,7 @@ void P_DamageMobj(mobj_t* target, mobj_t* inflictor, mobj_t* source, int damage)
 			P_SetTarget(&target->lastenemy, target->target);
 
 		P_SetTarget(&target->target, source); // killough 11/98
-		target->threshold = BASETHRESHOLD;
+		target->threshold = BaseThreshold;
 		if(target->state == &states[std::to_underlying(target->info->spawnstate)]
 			&& target->info->seestate != g_s_null)
 			P_SetMobjState(target, target->info->seestate);
@@ -2206,7 +2206,7 @@ static void Heretic_P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 	{
 		P_RemoveMobj(special);
 	}
-	player->bonuscount += BONUSADD;
+	player->bonuscount += BonusAdd;
 	if(player == &players[consoleplayer])
 	{
 		S_StartVoidSound(sound);
@@ -2338,7 +2338,7 @@ dboolean Heretic_P_GiveWeapon(player_t* player, WeaponType weapon)
 		{
 			return (false);
 		}
-		player->bonuscount += BONUSADD;
+		player->bonuscount += BonusAdd;
 		player->weaponowned[std::to_underlying(weapon)] = true;
 		P_GiveAmmo(player, static_cast<AmmoType>(wpnlev1info[std::to_underlying(weapon)].ammo), GetWeaponAmmo[std::to_underlying(weapon)]);
 		P_AutoSwitchWeapon(player, static_cast<WeaponType>(weapon));
@@ -2466,7 +2466,7 @@ dboolean P_ChickenMorphPlayer(player_t* player)
 	chicken->special1.i = std::to_underlying(player->readyweapon);
 	chicken->angle = angle;
 	chicken->player = player;
-	player->health = chicken->health = MAXCHICKENHEALTH;
+	player->health = chicken->health = MaxChickenHealth;
 	player->mo = chicken;
 	player->armorpoints[std::to_underlying(ArmorType::Armor)] = player->armortype = 0;
 	player->powers[std::to_underlying(PowerType::Invisibility)] = 0;
@@ -2955,7 +2955,7 @@ void TryPickupWeapon(player_t* player, PClass weaponClass,
 		}
 	}
 
-	player->bonuscount += BONUSADD;
+	player->bonuscount += BonusAdd;
 	if(player == &players[consoleplayer])
 	{
 		S_StartVoidSound(SfxId::HexenPickupWeapon);
@@ -3058,7 +3058,7 @@ static void TryPickupWeaponPiece(player_t* player, PClass matchClass,
 			P_RemoveMobj(pieceMobj);
 		}
 	}
-	player->bonuscount += BONUSADD;
+	player->bonuscount += BonusAdd;
 	if(player == &players[consoleplayer])
 	{
 		SB_PaletteFlash(false);
@@ -3098,7 +3098,7 @@ static int P_GiveKey(player_t* player, Card key)
 	{
 		return false;
 	}
-	player->bonuscount += BONUSADD;
+	player->bonuscount += BonusAdd;
 	player->cards[std::to_underlying(key)] = true;
 
 	if(player == &players[consoleplayer])
@@ -3183,7 +3183,7 @@ static void TryPickupArtifact(player_t* player, ArtiType artifactType, mobj_t* a
 			map_format.execute_line_special(artifact->special, artifact->special_args, nullptr, 0, nullptr);
 			artifact->special = 0;
 		}
-		player->bonuscount += BONUSADD;
+		player->bonuscount += BonusAdd;
 		if(artifactType < ArtiType::HexenFirstpuzzitem)
 		{
 			SetDormantArtifact(artifact);
@@ -3297,7 +3297,7 @@ static void Hexen_P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 				// Only remove keys in single player game
 				break;
 			}
-			player->bonuscount += BONUSADD;
+			player->bonuscount += BonusAdd;
 			if(player == &players[consoleplayer])
 			{
 				S_StartVoidSound(sound);
@@ -3510,7 +3510,7 @@ static void Hexen_P_TouchSpecialThing(mobj_t* special, mobj_t* toucher)
 	{
 		P_RemoveMobj(special);
 	}
-	player->bonuscount += BONUSADD;
+	player->bonuscount += BonusAdd;
 	if(player == &players[consoleplayer])
 	{
 		S_StartVoidSound(sound);
@@ -3587,7 +3587,7 @@ dboolean P_MorphPlayer(player_t* player)
 	beastMo->special1.i = std::to_underlying(player->readyweapon);
 	beastMo->angle = angle;
 	beastMo->player = player;
-	player->health = beastMo->health = MAXMORPHHEALTH;
+	player->health = beastMo->health = MaxMorphHealth;
 	player->mo = beastMo;
 	memset(&player->armorpoints[0], 0, std::to_underlying(ArmorType::Count) * sizeof(int));
 	player->pclass = PClass::Pig;

@@ -242,9 +242,9 @@ static dboolean P_SightPathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t 
 	validcount++;
 	intercept_p = intercepts;
 
-	if(((x1 - bmaporgx) & (MAPBLOCKSIZE - 1)) == 0)
+	if(((x1 - bmaporgx) & (MapBlockSize - 1)) == 0)
 		x1 += FRACUNIT; // don't side exactly on a line
-	if(((y1 - bmaporgy) & (MAPBLOCKSIZE - 1)) == 0)
+	if(((y1 - bmaporgy) & (MapBlockSize - 1)) == 0)
 		y1 += FRACUNIT; // don't side exactly on a line
 	trace.x = x1;
 	trace.y = y1;
@@ -270,13 +270,13 @@ static dboolean P_SightPathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t 
 	if(xt2 > xt1)
 	{
 		mapxstep = 1;
-		partial = FRACUNIT - ((x1 >> MAPBTOFRAC) & (FRACUNIT - 1));
+		partial = FRACUNIT - ((x1 >> MapBlockToFrac) & (FRACUNIT - 1));
 		ystep = FixedDiv(y2 - y1, abs(x2 - x1));
 	}
 	else if(xt2 < xt1)
 	{
 		mapxstep = -1;
-		partial = (x1 >> MAPBTOFRAC) & (FRACUNIT - 1);
+		partial = (x1 >> MapBlockToFrac) & (FRACUNIT - 1);
 		ystep = FixedDiv(y2 - y1, abs(x2 - x1));
 	}
 	else
@@ -285,19 +285,19 @@ static dboolean P_SightPathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t 
 		partial = FRACUNIT;
 		ystep = 256 * FRACUNIT;
 	}
-	yintercept = (y1 >> MAPBTOFRAC) + FixedMul(partial, ystep);
+	yintercept = (y1 >> MapBlockToFrac) + FixedMul(partial, ystep);
 
 
 	if(yt2 > yt1)
 	{
 		mapystep = 1;
-		partial = FRACUNIT - ((y1 >> MAPBTOFRAC) & (FRACUNIT - 1));
+		partial = FRACUNIT - ((y1 >> MapBlockToFrac) & (FRACUNIT - 1));
 		xstep = FixedDiv(x2 - x1, abs(y2 - y1));
 	}
 	else if(yt2 < yt1)
 	{
 		mapystep = -1;
-		partial = (y1 >> MAPBTOFRAC) & (FRACUNIT - 1);
+		partial = (y1 >> MapBlockToFrac) & (FRACUNIT - 1);
 		xstep = FixedDiv(x2 - x1, abs(y2 - y1));
 	}
 	else
@@ -306,7 +306,7 @@ static dboolean P_SightPathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t 
 		partial = FRACUNIT;
 		xstep = 256 * FRACUNIT;
 	}
-	xintercept = (x1 >> MAPBTOFRAC) + FixedMul(partial, xstep);
+	xintercept = (x1 >> MapBlockToFrac) + FixedMul(partial, xstep);
 
 
 	//

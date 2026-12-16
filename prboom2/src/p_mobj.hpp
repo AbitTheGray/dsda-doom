@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <limits>
 #include <stdint.h>
 
 // declared in doomdef.hpp; the fixed underlying type makes this enough
@@ -43,6 +44,23 @@ inline constexpr int32_t PhoenixRodAmmoWimpy = 1;
 inline constexpr int32_t PhoenixRodAmmoHefty = 10;
 inline constexpr int32_t MaceAmmoWimpy = 20;
 inline constexpr int32_t MaceAmmoHefty = 100;
+
+inline constexpr fixed_t MaxMove = 30 * FRACUNIT;
+
+inline constexpr fixed_t OnFloorZ = std::numeric_limits<fixed_t>::min();
+inline constexpr fixed_t OnCeilingZ = std::numeric_limits<fixed_t>::max();
+inline constexpr fixed_t FloatRandZ = std::numeric_limits<fixed_t>::max() - 1;
+
+// Time interval for item respawning.
+inline constexpr int32_t ItemQueueSize = 128;
+
+inline constexpr fixed_t FloatSpeed = 4 * FRACUNIT;
+inline constexpr fixed_t StopSpeed = FRACUNIT / 16;
+
+// killough 11/98:
+// For torque simulation:
+inline constexpr int32_t Overdrive = 6;
+inline constexpr int32_t MaxGear = Overdrive + 16;
 
 #ifdef __cplusplus
 extern "C"
@@ -294,24 +312,6 @@ typedef struct mobj_s
 } mobj_t;
 
 // External declarations (fomerly in p_local.h) -- killough 5/2/98
-
-#define MAXMOVE         (30*FRACUNIT)
-
-#define ONFLOORZ        INT_MIN
-#define ONCEILINGZ      INT_MAX
-#define FLOATRANDZ     (INT_MAX-1)
-
-// Time interval for item respawning.
-#define ITEMQUESIZE     128
-
-#define FLOATSPEED      (FRACUNIT*4)
-#define STOPSPEED       (FRACUNIT/16)
-
-// killough 11/98:
-// For torque simulation:
-
-#define OVERDRIVE 6
-#define MAXGEAR (OVERDRIVE+16)
 
 // killough 11/98:
 // Whether an object is "sentient" or not. Used for environmental influences.

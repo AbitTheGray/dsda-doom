@@ -14,18 +14,21 @@
 // hexen: the names of the keys, for the "YOU NEED THE ..." messages (p_inter.cpp).
 extern const char* TextKeyMessages[];
 
+inline constexpr int32_t BonusAdd = 6;
+
+/* follow a player exlusively for 3 seconds */
+inline constexpr int32_t BaseThreshold = 100;
+
+// heretic
+inline constexpr int32_t MaxChickenHealth = 30;
+
+// hexen
+inline constexpr int32_t MaxMorphHealth = 30;
+
 #ifdef __cplusplus
 extern "C"
 {
 #endif
-
-/* Ty 03/09/98 Moved to an int in p_inter.c for deh and externalization */
-#define MAXHEALTH maxhealth
-
-#define BONUSADD        6
-
-/* follow a player exlusively for 3 seconds */
-#define BASETHRESHOLD   (100)
 
 dboolean P_GivePower(player_t*, PowerType);
 void P_TouchSpecialThing(mobj_t* special, mobj_t* toucher);
@@ -57,8 +60,6 @@ extern int maxammo[], clipammo[];
 
 // heretic
 
-#define MAXCHICKENHEALTH 30
-
 extern int GetWeaponAmmo[std::to_underlying(WeaponType::Count)];
 
 dboolean P_GiveBody(player_t* player, int num);
@@ -75,8 +76,6 @@ dboolean P_AutoUseChaosDevice(player_t* player);
 void P_AutoUseHealth(player_t* player, int saveHealth);
 
 // hexen
-
-#define MAXMORPHHEALTH 30
 
 void P_SetYellowMessage(player_t* player, const char* message, dboolean ultmsg);
 void P_FallingDamage(player_t* player);
