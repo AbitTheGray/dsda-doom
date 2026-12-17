@@ -118,11 +118,11 @@ void P_HexenPlayerThrust(player_t* player, angle_t angle, fixed_t move)
 // Need to differentiate the two because of the flight cheat
 void P_ForwardThrust(player_t* player, angle_t angle, fixed_t move)
 {
-	angle >>= ANGLETOFINESHIFT;
+	angle >>= AngleToFineShift;
 
 	if((player->mo->flags & MobjFlag::Fly) != MobjFlag{} && player->mo->pitch != 0)
 	{
-		angle_t pitch = player->mo->pitch >> ANGLETOFINESHIFT;
+		angle_t pitch = player->mo->pitch >> AngleToFineShift;
 		fixed_t zpush = FixedMul(move, finesine[pitch]);
 		player->mo->momz -= zpush;
 		move = FixedMul(move, finecosine[pitch]);
@@ -133,7 +133,7 @@ void P_ForwardThrust(player_t* player, angle_t angle, fixed_t move)
 
 void P_Thrust(player_t* player, angle_t angle, fixed_t move)
 {
-	angle >>= ANGLETOFINESHIFT;
+	angle >>= AngleToFineShift;
 
 	map_format.player_thrust(player, angle, move);
 }
@@ -155,7 +155,7 @@ static void P_Bob(player_t* player, angle_t angle, fixed_t move)
 	if(!mbf_features && !prboom_comp[std::to_underlying(PrboomComp::PrboomFriction)].state)
 		return;
 
-	player->momx += FixedMul(move, finecosine[angle >>= ANGLETOFINESHIFT]);
+	player->momx += FixedMul(move, finecosine[angle >>= AngleToFineShift]);
 	player->momy += FixedMul(move, finesine[angle]);
 }
 
@@ -240,7 +240,7 @@ void P_CalcHeight(player_t* player)
 		return;
 	}
 
-	angle = (FINEANGLES / 20 * leveltime) & FINEMASK;
+	angle = (FineAngles / 20 * leveltime) & FineMask;
 	bob = player->bob * dsda_ViewBob() / 4;
 	bob = FixedMul(bob / 2, finesine[angle]);
 
@@ -384,8 +384,8 @@ void P_MovePlayer(player_t* player)
 
 			if(cmd->sidemove)
 			{
-				P_Bob(player, mo->angle - ANG90, cmd->sidemove * bobfactor);
-				P_Thrust(player, mo->angle - ANG90, cmd->sidemove * movefactor);
+				P_Bob(player, mo->angle - Angle90, cmd->sidemove * bobfactor);
+				P_Thrust(player, mo->angle - Angle90, cmd->sidemove * movefactor);
 			}
 		}
 		else if(map_aircontrol)
@@ -402,8 +402,8 @@ void P_MovePlayer(player_t* player)
 
 			if(cmd->sidemove)
 			{
-				P_Bob(player, mo->angle - ANG90, cmd->sidemove * movefactor);
-				P_Thrust(player, player->mo->angle - ANG90, cmd->sidemove * movefactor);
+				P_Bob(player, mo->angle - Angle90, cmd->sidemove * movefactor);
+				P_Thrust(player, player->mo->angle - Angle90, cmd->sidemove * movefactor);
 			}
 		}
 		if(mo->state == states + std::to_underlying(StateId::Play))
@@ -411,7 +411,8 @@ void P_MovePlayer(player_t* player)
 	}
 }
 
-#define ANG5 (ANG90/18)
+// Five degrees, rounded down: the full circle is not a multiple of 360 units.
+static constexpr angle_t Angle5 = Angle90 / 18;
 
 //
 // P_DeathThink
@@ -454,9 +455,9 @@ void P_DeathThink(player_t* player)
 					player->lookdir += lookDelta;
 				}
 			}
-			else if((int)player->mo->pitch > -(int)ANG1 * 19)
+			else if((int)player->mo->pitch > -(int)Angle1 * 19)
 			{
-				player->mo->pitch -= ((int)ANG1 * 19 - player->mo->pitch) / 8;
+				player->mo->pitch -= ((int)Angle1 * 19 - player->mo->pitch) / 8;
 			}
 		}
 	}
@@ -512,7 +513,7 @@ void P_DeathThink(player_t* player)
 		if(hexen)
 		{
 			int dir = P_FaceMobj(player->mo, player->attacker, &delta);
-			if(delta < ANG1 * 10)
+			if(delta < Angle1 * 10)
 			{
 				// Looking at killer, so fade damage and poison counters
 				if(player->damagecount)
@@ -525,9 +526,9 @@ void P_DeathThink(player_t* player)
 				}
 			}
 			delta = delta / 8;
-			if(delta > ANG1 * 5)
+			if(delta > Angle1 * 5)
 			{
-				delta = ANG1 * 5;
+				delta = Angle1 * 5;
 			}
 			if(dir)
 			{
@@ -549,7 +550,7 @@ void P_DeathThink(player_t* player)
 
 			delta = angle - player->mo->angle;
 
-			if(delta < ANG5 || delta > (unsigned)-ANG5)
+			if(delta < Angle5 || delta > (unsigned)-Angle5)
 			{
 				// Looking at killer,
 				//  so fade damage flash down.
@@ -559,10 +560,10 @@ void P_DeathThink(player_t* player)
 				if(player->damagecount)
 					player->damagecount--;
 			}
-			else if(delta < ANG180)
-				player->mo->angle += ANG5;
+			else if(delta < Angle180)
+				player->mo->angle += Angle5;
 			else
-				player->mo->angle -= ANG5;
+				player->mo->angle -= Angle5;
 		}
 	}
 	else if(player->damagecount || player->poisoncount)
@@ -1191,7 +1192,7 @@ dboolean P_UndoPlayerChicken(player_t* player)
 	player->powers[std::to_underlying(PowerType::WeaponLevel2)] = 0;
 	player->health = mo->health = maxhealth;
 	player->mo = mo;
-	angle >>= ANGLETOFINESHIFT;
+	angle >>= AngleToFineShift;
 	fog = P_SpawnMobj(x + 20 * finecosine[angle],
 		y + 20 * finesine[angle], z + TeleFogHeight, MobjType::HereticTfog);
 	S_StartMobjSound(fog, SfxId::HereticTelept);
@@ -1213,13 +1214,13 @@ static void P_ArtiTele(player_t* player)
 		i = P_Random(RandomClass::Heretic) % selections;
 		destX = deathmatchstarts[i].x;
 		destY = deathmatchstarts[i].y;
-		destAngle = ANG45 * (deathmatchstarts[i].angle / 45);
+		destAngle = Angle45 * (deathmatchstarts[i].angle / 45);
 	}
 	else
 	{
 		destX = playerstarts[0][0].x;
 		destY = playerstarts[0][0].y;
-		destAngle = ANG45 * (playerstarts[0][0].angle / 45);
+		destAngle = Angle45 * (playerstarts[0][0].angle / 45);
 	}
 	P_Teleport(player->mo, destX, destY, destAngle, true);
 	if(player->morphTics)
@@ -1416,7 +1417,7 @@ dboolean P_UseArtifact(player_t* player, ArtiType arti)
 			}
 			break;
 		case ArtiType::Firebomb:
-			angle = player->mo->angle >> ANGLETOFINESHIFT;
+			angle = player->mo->angle >> AngleToFineShift;
 
 			// Vanilla bug here:
 			// Original code here looks like:
@@ -1436,10 +1437,10 @@ dboolean P_UseArtifact(player_t* player, ArtiType arti)
 		case ArtiType::Egg:
 			mo = player->mo;
 			P_SpawnPlayerMissile(mo, MobjType::HereticEggfx);
-			P_SPMAngle(mo, MobjType::HereticEggfx, mo->angle - (ANG45 / 6));
-			P_SPMAngle(mo, MobjType::HereticEggfx, mo->angle + (ANG45 / 6));
-			P_SPMAngle(mo, MobjType::HereticEggfx, mo->angle - (ANG45 / 3));
-			P_SPMAngle(mo, MobjType::HereticEggfx, mo->angle + (ANG45 / 3));
+			P_SPMAngle(mo, MobjType::HereticEggfx, mo->angle - (Angle45 / 6));
+			P_SPMAngle(mo, MobjType::HereticEggfx, mo->angle + (Angle45 / 6));
+			P_SPMAngle(mo, MobjType::HereticEggfx, mo->angle - (Angle45 / 3));
+			P_SPMAngle(mo, MobjType::HereticEggfx, mo->angle + (Angle45 / 3));
 			break;
 		case ArtiType::Fly:
 			if(!P_GivePower(player, PowerType::Flight))
@@ -1479,7 +1480,7 @@ void Raven_P_MovePlayer(player_t* player)
 		if(cmd->forwardmove && (onground || (player->mo->flags2 & MobjFlag2::Fly) != MobjFlag2{}))
 			P_ForwardThrust(player, player->mo->angle, cmd->forwardmove * 2500);
 		if(cmd->sidemove && (onground || (player->mo->flags2 & MobjFlag2::Fly) != MobjFlag2{}))
-			P_Thrust(player, player->mo->angle - ANG90, cmd->sidemove * 2500);
+			P_Thrust(player, player->mo->angle - Angle90, cmd->sidemove * 2500);
 	}
 	else
 	{
@@ -1495,7 +1496,7 @@ void Raven_P_MovePlayer(player_t* player)
 		if(cmd->sidemove)
 		{
 			if(onground || (player->mo->flags2 & MobjFlag2::Fly) != MobjFlag2{})
-				P_Thrust(player, player->mo->angle - ANG90, cmd->sidemove * 2048);
+				P_Thrust(player, player->mo->angle - Angle90, cmd->sidemove * 2048);
 			else if(hexen)
 				P_Thrust(player, player->mo->angle, map_aircontrol);
 		}
@@ -1651,7 +1652,7 @@ static void P_BlastMobj(mobj_t* source, mobj_t* victim, fixed_t strength)
 	fixed_t x, y, z;
 
 	angle = R_PointToAngle2(source->x, source->y, victim->x, victim->y);
-	angle >>= ANGLETOFINESHIFT;
+	angle >>= AngleToFineShift;
 	if(strength < BlastFullStrength)
 	{
 		victim->momx = FixedMul(strength, finecosine[angle]);
@@ -1698,7 +1699,7 @@ static void P_BlastMobj(mobj_t* source, mobj_t* victim, fixed_t strength)
 
 		// Spawn blast puff
 		ang = R_PointToAngle2(victim->x, victim->y, source->x, source->y);
-		ang >>= ANGLETOFINESHIFT;
+		ang >>= AngleToFineShift;
 		x = victim->x + FixedMul(victim->radius + FRACUNIT, finecosine[ang]);
 		y = victim->y + FixedMul(victim->radius + FRACUNIT, finesine[ang]);
 		z = victim->z - victim->floorclip + (victim->height >> 1);
@@ -1918,7 +1919,7 @@ dboolean P_UndoPlayerMorph(player_t* player)
 	player->health = mo->health = maxhealth;
 	player->mo = mo;
 	player->pclass = PlayerClass[playerNum];
-	angle >>= ANGLETOFINESHIFT;
+	angle >>= AngleToFineShift;
 	fog = P_SpawnMobj(x + 20 * finecosine[angle],
 		y + 20 * finesine[angle], z + TeleFogHeight, MobjType::HexenTfog);
 	S_StartMobjSound(fog, SfxId::HexenTeleport);
@@ -1953,7 +1954,7 @@ static void P_TeleportToPlayerStarts(mobj_t* victim)
 	i = P_Random(RandomClass::Hexen) % selections;
 	destX = playerstarts[0][i].x;
 	destY = playerstarts[0][i].y;
-	destAngle = ANG45 * (playerstarts[0][i].angle / 45);
+	destAngle = Angle45 * (playerstarts[0][i].angle / 45);
 	P_Teleport(victim, destX, destY, destAngle, true);
 }
 
@@ -1969,7 +1970,7 @@ static void P_TeleportToDeathmatchStarts(mobj_t* victim)
 		i = P_Random(RandomClass::Hexen) % selections;
 		destX = deathmatchstarts[i].x;
 		destY = deathmatchstarts[i].y;
-		destAngle = ANG45 * (deathmatchstarts[i].angle / 45);
+		destAngle = Angle45 * (deathmatchstarts[i].angle / 45);
 		P_Teleport(victim, destX, destY, destAngle, true);
 	}
 	else
@@ -2113,10 +2114,10 @@ static dboolean Hexen_P_UseArtifact(player_t* player, ArtiType arti)
 		case ArtiType::HexenEgg:
 			mo = player->mo;
 			P_SpawnPlayerMissile(mo, MobjType::HexenEggfx);
-			P_SPMAngle(mo, MobjType::HexenEggfx, mo->angle - (ANG45 / 6));
-			P_SPMAngle(mo, MobjType::HexenEggfx, mo->angle + (ANG45 / 6));
-			P_SPMAngle(mo, MobjType::HexenEggfx, mo->angle - (ANG45 / 3));
-			P_SPMAngle(mo, MobjType::HexenEggfx, mo->angle + (ANG45 / 3));
+			P_SPMAngle(mo, MobjType::HexenEggfx, mo->angle - (Angle45 / 6));
+			P_SPMAngle(mo, MobjType::HexenEggfx, mo->angle + (Angle45 / 6));
+			P_SPMAngle(mo, MobjType::HexenEggfx, mo->angle - (Angle45 / 3));
+			P_SPMAngle(mo, MobjType::HexenEggfx, mo->angle + (Angle45 / 3));
 			break;
 		case ArtiType::HexenFly:
 			if(!P_GivePower(player, PowerType::Flight))
@@ -2145,7 +2146,7 @@ static dboolean Hexen_P_UseArtifact(player_t* player, ArtiType arti)
 			P_ArtiTeleportOther(player);
 			break;
 		case ArtiType::HexenPoisonbag:
-			angle = player->mo->angle >> ANGLETOFINESHIFT;
+			angle = player->mo->angle >> AngleToFineShift;
 			if(player->pclass == PClass::Cleric)
 			{
 				mo = P_SpawnMobj(player->mo->x + 16 * finecosine[angle],

@@ -11,6 +11,7 @@
 #include "config.h"
 #endif
 
+#include <numbers>
 #include <utility>
 
 #include <math.h>
@@ -184,11 +185,11 @@ static void R_FixWiggle(sector_t* sec)
 
 static fixed_t R_ScaleFromGlobalAngle(angle_t visangle)
 {
-	angle_t anglea = ANG90 + (visangle - viewangle);
-	angle_t angleb = ANG90 + (visangle - rw_normalangle);
-	int den = FixedMul(rw_distance, finesine[anglea >> ANGLETOFINESHIFT]);
+	angle_t anglea = Angle90 + (visangle - viewangle);
+	angle_t angleb = Angle90 + (visangle - rw_normalangle);
+	int den = FixedMul(rw_distance, finesine[anglea >> AngleToFineShift]);
 	// proff 11/06/98: Changed for high-res
-	fixed_t num = FixedMul(projectiony, finesine[angleb >> ANGLETOFINESHIFT]);
+	fixed_t num = FixedMul(projectiony, finesine[angleb >> AngleToFineShift]);
 	fixed_t scale;
 
 	if(den > (num >> 16))
@@ -245,7 +246,7 @@ void R_AddContrast(seg_t* seg, int* base_lightlevel)
 			dy = (double)seg->linedef->dy / FRACUNIT;
 
 			*base_lightlevel +=
-				lround(fabs(atan(dy / dx) * 2 / M_PI) * (2 * fake_contrast_value) - fake_contrast_value);
+				lround(fabs(atan(dy / dx) * 2 / std::numbers::pi) * (2 * fake_contrast_value) - fake_contrast_value);
 		}
 	};
 }
@@ -528,7 +529,7 @@ static void R_RenderSegLoop()
 		if(segtextured)
 		{
 			// calculate texture offset
-			angle_t angle = (rw_centerangle + xtoviewangle[rw_x]) >> ANGLETOFINESHIFT;
+			angle_t angle = (rw_centerangle + xtoviewangle[rw_x]) >> AngleToFineShift;
 
 			texturecolumn = rw_offset - FixedMul(finetangent[angle], rw_distance);
 			texturecolumn >>= FRACBITS;
@@ -700,7 +701,7 @@ void R_StoreWallRange(const int start, const int stop)
 	linedef->flags |= LineFlag::Mapped;
 
 	// calculate rw_distance for scale calculation
-	rw_normalangle = curline->pangle + ANG90; // [crispy] use re-calculated angle
+	rw_normalangle = curline->pangle + Angle90; // [crispy] use re-calculated angle
 
 	// [Linguica] Fix long wall error
 	// shift right to avoid possibility of int64 overflow in rw_distance calculation
@@ -922,7 +923,7 @@ void R_StoreWallRange(const int start, const int stop)
 
 		rw_offset += sidedef->textureoffset + curline->offset;
 
-		rw_centerangle = ANG90 + viewangle - rw_normalangle;
+		rw_centerangle = Angle90 + viewangle - rw_normalangle;
 
 		rw_lightlevel = frontsector->lightlevel;
 	}

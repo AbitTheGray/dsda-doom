@@ -9,6 +9,7 @@
 #endif
 
 #include <iterator>
+#include <numbers>
 #include <utility>
 
 #include <math.h>
@@ -602,7 +603,7 @@ static void AM_changeWindowLoc()
 
 	if(automap_rotate)
 	{
-		AM_rotate(&incx, &incy, viewangle - ANG90);
+		AM_rotate(&incx, &incy, viewangle - Angle90);
 	}
 
 	m_x = prev_m_x + incx;
@@ -1304,11 +1305,11 @@ static void AM_rotate(fixed_t* x, fixed_t* y, angle_t a)
 {
 	fixed_t tmpx;
 
-	tmpx = FixedMul(*x, finecosine[a >> ANGLETOFINESHIFT]) -
-		FixedMul(*y, finesine[a >> ANGLETOFINESHIFT]);
+	tmpx = FixedMul(*x, finecosine[a >> AngleToFineShift]) -
+		FixedMul(*y, finesine[a >> AngleToFineShift]);
 
-	*y = FixedMul(*x, finesine[a >> ANGLETOFINESHIFT]) +
-		FixedMul(*y, finecosine[a >> ANGLETOFINESHIFT]);
+	*y = FixedMul(*x, finesine[a >> AngleToFineShift]) +
+		FixedMul(*y, finecosine[a >> AngleToFineShift]);
 
 	*x = tmpx;
 }
@@ -2034,7 +2035,7 @@ static void AM_drawLineCharacter
 	int i;
 	mline_t l;
 
-	if(automap_rotate) angle -= viewangle - ANG90; // cph
+	if(automap_rotate) angle -= viewangle - Angle90; // cph
 
 	for(i = 0; i < lineguylines; i++)
 	{
@@ -2328,8 +2329,8 @@ static void AM_ProcessNiceThing(mobj_t* mobj, angle_t angle, fixed_t x, fixed_t 
 		return;
 	}
 
-	ang = (rotate ? angle : 0) + (automap_rotate ? ANG90 - viewangle : 0);
-	rot = -(float)ang / (float)(1u << 31) * (float)M_PI;
+	ang = (rotate ? angle : 0) + (automap_rotate ? Angle90 - viewangle : 0);
+	rot = -(float)ang / (float)(1u << 31) * std::numbers::pi_v<float>;
 
 	gld_AddNiceThing(type, fx, fy, fradius, rot, r, g, b, a);
 	if(need_shadow)
@@ -2932,11 +2933,11 @@ static void AM_setFrameVariables()
 {
 	float angle;
 
-	angle = (float)(ANG90 - viewangle) / (float)(1u << 31) * (float)M_PI;
+	angle = (float)(Angle90 - viewangle) / (float)(1u << 31) * std::numbers::pi_v<float>;
 	am_frame.sin_f = (float)sin(angle);
 	am_frame.cos_f = (float)cos(angle);
-	am_frame.sin = finesine[(ANG90 - viewangle) >> ANGLETOFINESHIFT];
-	am_frame.cos = finecosine[(ANG90 - viewangle) >> ANGLETOFINESHIFT];
+	am_frame.sin = finesine[(Angle90 - viewangle) >> AngleToFineShift];
+	am_frame.cos = finecosine[(Angle90 - viewangle) >> AngleToFineShift];
 
 	am_frame.centerx = m_x + m_w / 2;
 	am_frame.centery = m_y + m_h / 2;

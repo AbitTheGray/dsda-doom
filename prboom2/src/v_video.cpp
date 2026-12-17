@@ -1096,7 +1096,7 @@ static void WRAP_V_DrawLine(fline_t* fl, int color)
 }
 
 // Given 65536, we need 2048; 65536 / 2048 == 32 == 2^5
-// Why 2048? ANG90 == 0x40000000 which >> 19 == 0x800 == 2048.
+// Why 2048? Angle90 == 0x40000000 which >> 19 == 0x800 == 2048.
 // The trigonometric correction is based on an angle from 0 to 90.
 #define wu_fineshift 5
 

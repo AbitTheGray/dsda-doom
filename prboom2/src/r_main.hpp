@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <numbers>
+
 #include "d_player.hpp"
 #include "r_data.hpp"
 
@@ -141,9 +143,10 @@ dboolean R_FullView();
 dboolean R_PartialView();
 dboolean R_StatusBarVisible();
 
-#define Pi 3.14159265358979323846f
-#define DEG2RAD(a) ((a * Pi) / 180.0f)
-#define RAD2DEG(a) ((a / Pi) * 180.0f)
+// The same value as the old `Pi` define.
+static_assert(std::numbers::pi_v<float> == 3.14159265358979323846f);
+#define DEG2RAD(a) ((a * std::numbers::pi_v<float>) / 180.0f)
+#define RAD2DEG(a) ((a / std::numbers::pi_v<float>) * 180.0f)
 #define MAP_COEFF 128.0f
 #define MAP_SCALE (MAP_COEFF*(float)FRACUNIT)
 

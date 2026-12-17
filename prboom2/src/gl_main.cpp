@@ -4,6 +4,7 @@
 #include "config.h"
 #endif
 
+#include <numbers>
 #include <utility>
 
 #include <array>
@@ -315,7 +316,7 @@ void gld_MapDrawSubsectors(player_t* plr, int fx, int fy, fixed_t mx, fixed_t my
 		float pivotx = (float)(fx + fw / 2);
 		float pivoty = (float)(fy + fh / 2);
 
-		float rot = (float)(ANG90 - viewangle) / (float)(1u << 31) * 180.0f;
+		float rot = (float)(Angle90 - viewangle) / (float)(1u << 31) * 180.0f;
 
 		// Apply the automap's rotation to the vertexes.
 		glTranslatef(pivotx, 0.0f, pivoty);
@@ -385,7 +386,7 @@ void gld_MapDrawSubsectors(player_t* plr, int fx, int fy, fixed_t mx, fixed_t my
 
 				uoffs = (float)sec->floor_xoffs / (64 * FRACUNIT);
 				voffs = (float)sec->floor_yoffs / (64 * FRACUNIT);
-				rotation = ((float)sec->floor_rotation / ANG45) * 45;
+				rotation = ((float)sec->floor_rotation / Angle45) * 45;
 				xscale = (float)sec->floor_xscale / FRACUNIT;
 				yscale = (float)sec->floor_yscale / FRACUNIT;
 
@@ -1021,26 +1022,26 @@ void gld_StartDrawScene()
 	yCamera = (float)viewy / MAP_SCALE;
 	zCamera = (float)viewz / MAP_SCALE;
 
-	yaw = 270.0f - (float)(viewangle >> ANGLETOFINESHIFT) * 360.0f / FINEANGLES;
+	yaw = 270.0f - (float)(viewangle >> AngleToFineShift) * 360.0f / FineAngles;
 	inv_yaw = 180.0f - yaw;
-	cos_inv_yaw = (float)cos(inv_yaw * M_PI / 180.f);
-	sin_inv_yaw = (float)sin(inv_yaw * M_PI / 180.f);
+	cos_inv_yaw = (float)cos(inv_yaw * std::numbers::pi / 180.f);
+	sin_inv_yaw = (float)sin(inv_yaw * std::numbers::pi / 180.f);
 
 	gl_spriteindex = 0;
 
-	pitch = ANGLE_T_TO_PITCH_F(viewpitch);
+	pitch = AngleToPitchFloat(viewpitch);
 	viewPitch = (pitch > 180 ? pitch - 360 : pitch);
 	paperitems_pitch = ((pitch > 87.0f && pitch <= 90.0f) ? 87.0f : pitch);
 
-	skyXShift = (double)viewangle / (double)ANGLE_MAX;
+	skyXShift = (double)viewangle / (double)AngleMax;
 
 	if(skystretch)
 		skyYShift = BETWEEN(-25 / skyscale, 180, viewPitch) / 360.0;
 	else
 		skyYShift = viewPitch / 360.0;
 
-	cos_paperitems_pitch = (float)cos(paperitems_pitch * M_PI / 180.f);
-	sin_paperitems_pitch = (float)sin(paperitems_pitch * M_PI / 180.f);
+	cos_paperitems_pitch = (float)cos(paperitems_pitch * std::numbers::pi / 180.f);
+	sin_paperitems_pitch = (float)sin(paperitems_pitch * std::numbers::pi / 180.f);
 
 	gld_InitFrameSky();
 
@@ -1929,7 +1930,7 @@ static void gld_AddFlat(int sectornum, dboolean ceiling, visplane_t* plane)
 	if(plane->rotation)
 	{
 		flat.flags |= GLFlatFlag::HaveTransform;
-		flat.rotation = ((float)plane->rotation / ANG45) * 45;
+		flat.rotation = ((float)plane->rotation / Angle45) * 45;
 	}
 	else
 	{
@@ -2246,12 +2247,12 @@ void gld_ProjectSprite(mobj_t* thing, int lightlevel)
 		angle_t ang = R_PointToAngle2(viewx, viewy, fx, fy);
 		if(sprframe->lump[0] == sprframe->lump[1])
 		{
-			rot = (ang - thing->angle + (angle_t)(ANG45 / 2) * 9) >> 28;
+			rot = (ang - thing->angle + (angle_t)(Angle45 / 2) * 9) >> 28;
 		}
 		else
 		{
-			rot = (ang - thing->angle + (angle_t)(ANG45 / 2) * 9 -
-				(angle_t)(ANG180 / 16)) >> 28;
+			rot = (ang - thing->angle + (angle_t)(Angle45 / 2) * 9 -
+				(angle_t)(Angle180 / 16)) >> 28;
 		}
 		lump = sprframe->lump[rot];
 		flip = (dboolean)(sprframe->flip & (1 << rot));

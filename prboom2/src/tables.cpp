@@ -32,9 +32,9 @@ int SlopeDiv(unsigned int num, unsigned int den)
 	unsigned ans;
 
 	if(den < 512)
-		return SLOPERANGE;
+		return SlopeRange;
 	ans = (num << 3) / (den >> 8);
-	return ans <= SLOPERANGE ? ans : SLOPERANGE;
+	return ans <= SlopeRange ? ans : SlopeRange;
 }
 
 // [crispy] catch SlopeDiv overflows, only used in rendering
@@ -42,14 +42,14 @@ int SlopeDivEx(unsigned int num, unsigned int den)
 {
 	uint64_t ans;
 	if(den < 512)
-		return SLOPERANGE;
+		return SlopeRange;
 	ans = ((uint64_t)num << 3) / (den >> 8);
-	return ans <= SLOPERANGE ? (int)ans : SLOPERANGE;
+	return ans <= SlopeRange ? (int)ans : SlopeRange;
 }
 
 fixed_t finetangent[4096];
 
-//const fixed_t *const finecosine = &finesine[FINEANGLES/4];
+//const fixed_t *const finecosine = &finesine[FineAngles/4];
 
 fixed_t finesine[10240];
 

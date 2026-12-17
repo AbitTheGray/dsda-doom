@@ -95,7 +95,7 @@ A function-like `#define` becomes an `inline` (or `constexpr`) function.
 Sentinel values that share an `int` with real indices stay integers, e.g. `MOBJ_NULL`/`MOBJ_XX_PLAYER` (`hexen/sv_save.cpp`, written into the savegame's mobj references) and `LUMP_NOT_FOUND` (`w_wad.hpp`).
 Only what really has to be a macro (e.g. build configuration tested in `#if`, or text pasting) stays one.
 
-650 `#define`s are left (2026-12-17), many of them build switches and other macros that must stay.
+628 `#define`s are left (2026-12-17), many of them build switches and other macros that must stay.
 
 Method: add the new constant beside the old macro with a temporary `static_assert(std::is_same_v<decltype(OLD), std::remove_cv_t<decltype(New)>> && OLD == New)`, build, then switch the uses and delete both; the layout constants have no test coverage, so this is the proof that nothing changed.
 The assert cannot see precedence: a body without outer parentheses (e.g. `KORAX_BOLT_HEIGHT 48*FRACUNIT`) can bind differently as a variable, so read every use of such a macro.
@@ -109,7 +109,7 @@ Open points from earlier batches:
   - `SkyChangeSpecial` (`hexen/p_anim.cpp`, marked `[[maybe_unused]]`);
   - the automap rectangle traces (`p_maputl.hpp`): `amrecttrace_t`, `amrecttraces`, `cur_amrecttrace` and `NumAutomapRectangleTraces` are declared but never defined or used.
 - **`CHECK_WEAPON_CODEPOINTER`** (`p_pspr.cpp`, 30 uses) contains a `return;`, so it becomes a function only together with an `if(...) return;` at each use.
-- **`ANG5`** (`p_user.cpp`) goes with the angle constants of `tables.hpp` (`ANG1`, `ANG90`, ...), so its name matches theirs.
+- **`M_PI` in `MUSIC/opl3.cpp`** (`OPL_SIN`, inside `#if OPL_ENABLE_STEREOEXT`, which is off): the vendored Nuked OPL3 code still defines `_USE_MATH_DEFINES` and takes `M_PI` from `<math.h>`; switch it to `std::numbers::pi` (a `double` use) like the rest of the code, and drop the `_USE_MATH_DEFINES` block. The block is compiled out, so build it once with `OPL_ENABLE_STEREOEXT` set to check it.
 - **`KeyboardNavigation`** (-1, `m_menu.cpp`) is a sentinel in `menu_mouse_setup_scroll`, which otherwise holds a scroll position: a candidate for `std::optional<int32_t>`.
 - **The `*_template` copies** of the setup entries (`m_menu.cpp`) could use the `constexpr` entries (`SetupTitle(...)`, ...) directly.
 - **The Heretic and Hexen texts** (`heretic/dstrings.hpp`, `p_inter.cpp`, `doomdef.hpp`) stay `const char*` until the functions they are passed to take `std::string_view`.
@@ -172,8 +172,7 @@ Gains: `fixed * fixed` stops compiling (it must go through `FixedMul`), and add/
 Hard parts: every int <-> fixed crossing needs a named conversion (`FromInt`/`ToInt`, plus a raw accessor for bit tricks such as FixedDiv's `(a ^ b) >> 31`, the trig tables and DEHACKED writing raw values into `radius`); the `info.cpp` tables (thousands of `20*FRACUNIT`) need a `constexpr` constructor to stay constant data; float conversions (UDMF, OpenGL); and field types such as `mobj_t::x` are shared by the whole program, so it cannot be converted one module at a time.
 Path: first, while it is still an `int`, replace `* FRACUNIT` / `>> FRACBITS` with named functions (mechanical, behaviour-preserving, demo-checked); then switch the typedef to the struct and let the compiler list the remaining mixing. `ufixed_t` goes along.
 
-`angle_t` (`unsigned`, ~360 uses plus the `ANG*` macros, `tables.hpp`) is the same kind of type at a smaller scale: a binary angle that wraps on purpose, turned into a trig-table index with `>> ANGLETOFINESHIFT`, and often cast to `int` for signed comparisons. Do it after `fixed_t`.
-The `ANG*` constants are still macros with upstream's names (of type `angle_t`); converting them to `constexpr angle_t` belongs to the `#define` series.
+`angle_t` (`unsigned`, ~360 uses plus the `Angle*` constants, `tables.hpp`) is the same kind of type at a smaller scale: a binary angle that wraps on purpose, turned into a trig-table index with `>> AngleToFineShift`, and often cast to `int` for signed comparisons. Do it after `fixed_t`.
 `ticcmd_t::angleturn` is a second angle unit: a signed 16-bit turn per tic (part of the demo and network format, so it stays 16 bits), applied as `cmd->angleturn << 16` (four places in `p_user.cpp`). Name that conversion in one function (e.g. `AngleFromTurn`) when `angle_t` becomes a type; `QuickReverse` (`g_game.cpp`, 180 degrees as -32768) belongs beside it.
 
 ## Other plain-int types
@@ -212,9 +211,9 @@ Demo sync and savegame compatibility constrain every step; `fixed_t`/`angle_t` a
 ## G_CheckSpot respawn fog: vanilla or fixed, by flag
 
 For later.
-`G_CheckSpot` (`g_game.cpp`, Doom only, multiplayer starts and respawns) places the teleport fog 20 units in front of the spot, in the direction it faces: `an = SignedAngle(ANG45 * (angle / 45)) >> ANGLETOFINESHIFT`.
+`G_CheckSpot` (`g_game.cpp`, Doom only, multiplayer starts and respawns) places the teleport fog 20 units in front of the spot, in the direction it faces: `an = SignedAngle(Angle45 * (angle / 45)) >> AngleToFineShift`.
 - **Vanilla**: the product wraps, so spots facing 180 degrees or more give -4096...-1024, and vanilla reads `finecosine`/`finesine` before their start (into `finetangent`), placing the fog at a wrong offset.
-- **Now**: wraps as vanilla for every build (see `Compatibility.md`); complevels up to Final Doom and PrBoom 4 emulate vanilla's reads in a `switch`, newer complevels read the tables with `an & FINEMASK`, i.e. the correct direction.
+- **Now**: wraps as vanilla for every build (see `Compatibility.md`); complevels up to Final Doom and PrBoom 4 emulate vanilla's reads in a `switch`, newer complevels read the tables with `an & FineMask`, i.e. the correct direction.
 - **Fixed**: the correct direction for every spot.
 The choice is already tied to the complevel; a flag would make it independent of it. Constraint: the MBF compatibility vector (`CompOption`, stored in demo headers) is full - 32 of 32 slots (`MbfCompTotal`) - so a new option needs another home (a dsda option or a complevel rule), and demos must keep reproducing.
 The fog is a visual effect (it spawns the same way, only its position differs), so this does not affect demo sync; check that before relying on it.
@@ -222,7 +221,7 @@ The fog is a visual effect (it spawns the same way, only its position differs), 
 ## Polyobject speeds: vanilla or fixed, by flag
 
 For later.
-Rotating polyobjects and swing doors (`EV_RotateZDoomPoly`, `EV_OpenZDoomPolyDoor` in `hexen/po_man.cpp`) compute their speed as `SignedAngle(speed * direction * (ANG90 / 64)) >> 3`.
+Rotating polyobjects and swing doors (`EV_RotateZDoomPoly`, `EV_OpenZDoomPolyDoor` in `hexen/po_man.cpp`) compute their speed as `SignedAngle(speed * direction * (Angle90 / 64)) >> 3`.
 - **Vanilla** (and now every build, see `Compatibility.md`): wraps for `speed` >= 128 - only the low byte counts, read as signed, so 128 turns the same way in both directions, 200 acts as -56 and 256 as 0. Speeds above 127 are broken.
 - **Fixed**: linear, `speed * direction * 2^21` computed without overflow (e.g. in `int64_t`, or limited so it cannot wrap), so any speed works as a mapper expects.
 Where to switch: Hexen has no compatibility options at all and its demos need vanilla; the speed comes from Hexen-format maps (a byte, 0...255) and from ZDoom/UDMF maps (any value). The map format (`dsda/map_format.cpp`, `map_format_t`) may be a better switch than a flag: vanilla for Hexen, fixed for ZDoom/UDMF - check what ZDoom itself does first. Otherwise a dsda option, since the MBF compatibility vector is full (see above).

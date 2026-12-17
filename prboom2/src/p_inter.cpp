@@ -1500,11 +1500,11 @@ void P_DamageMobj(mobj_t* target, mobj_t* inflictor, mobj_t* source, int damage)
 			&& target->z - inflictor->z > 64 * FRACUNIT
 			&& P_Random(RandomClass::Damagemobj) & 1)
 		{
-			ang += ANG180;
+			ang += Angle180;
 			thrust *= 4;
 		}
 
-		ang >>= ANGLETOFINESHIFT;
+		ang >>= AngleToFineShift;
 
 		if(source && source->player && (source == inflictor)
 			&& source->player->powers[std::to_underlying(PowerType::WeaponLevel2)]
@@ -2380,7 +2380,7 @@ void P_MinotaurSlam(mobj_t* source, mobj_t* target)
 	fixed_t thrust;
 
 	angle = R_PointToAngle2(source->x, source->y, target->x, target->y);
-	angle >>= ANGLETOFINESHIFT;
+	angle >>= AngleToFineShift;
 	thrust = 16 * FRACUNIT + (P_Random(RandomClass::Heretic) << 10);
 	target->momx += FixedMul(thrust, finecosine[angle]);
 	target->momy += FixedMul(thrust, finesine[angle]);

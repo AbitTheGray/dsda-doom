@@ -1744,7 +1744,7 @@ static dboolean PIT_ApplyTorque(line_t* ld)
 				y = t;
 			}
 
-			y = finesine[(tantoangle[FixedDiv(y, x) >> DBITS] + ANG90) >> ANGLETOFINESHIFT];
+			y = finesine[(tantoangle[FixedDiv(y, x) >> DBits] + Angle90) >> AngleToFineShift];
 
 			/* Momentum is proportional to distance between the
 			* object's center of mass and the pivot linedef.
@@ -1967,7 +1967,7 @@ static void P_HitSlideLine(line_t* ld)
 
 	lineangle = R_PointToAngle2(0, 0, ld->dx, ld->dy);
 	if(side == 1)
-		lineangle += ANG180;
+		lineangle += Angle180;
 	moveangle = R_PointToAngle2(0, 0, tmxmove, tmymove);
 
 	// killough 3/2/98:
@@ -1979,23 +1979,23 @@ static void P_HitSlideLine(line_t* ld)
 	// rounding error                              //   |
 	deltaangle = moveangle - lineangle; //   V
 	movelen = P_AproxDistance(tmxmove, tmymove);
-	if(icyfloor && (deltaangle > ANG45) && (deltaangle < ANG90 + ANG45))
+	if(icyfloor && (deltaangle > Angle45) && (deltaangle < Angle90 + Angle45))
 	{
 		moveangle = lineangle - deltaangle;
 		movelen /= 2;                       // absorb
 		S_StartMobjSound(slidemo, SfxId::Oof); // oooff!
-		moveangle >>= ANGLETOFINESHIFT;
+		moveangle >>= AngleToFineShift;
 		tmxmove = FixedMul(movelen, finecosine[moveangle]);
 		tmymove = FixedMul(movelen, finesine[moveangle]);
 	}    //   ^
 	else //   |
 	{
 		// phares
-		if(deltaangle > ANG180)
-			deltaangle += ANG180;
+		if(deltaangle > Angle180)
+			deltaangle += Angle180;
 
-		lineangle >>= ANGLETOFINESHIFT;
-		deltaangle >>= ANGLETOFINESHIFT;
+		lineangle >>= AngleToFineShift;
+		deltaangle >>= AngleToFineShift;
 		newlen = FixedMul(movelen, finecosine[deltaangle]);
 		tmxmove = FixedMul(newlen, finecosine[lineangle]);
 		tmymove = FixedMul(newlen, finesine[lineangle]);
@@ -2530,7 +2530,7 @@ fixed_t P_AimLineAttack(mobj_t* t1, angle_t angle, fixed_t distance, MobjFlag ma
 
 	t1 = P_SubstNullMobj(t1);
 
-	angle >>= ANGLETOFINESHIFT;
+	angle >>= AngleToFineShift;
 	shootthing = t1;
 
 	x2 = t1->x + (distance >> FRACBITS) * finecosine[angle];
@@ -2569,7 +2569,7 @@ void P_LineAttack(mobj_t* t1, angle_t angle, fixed_t distance, fixed_t slope,
 	fixed_t x2;
 	fixed_t y2;
 
-	angle >>= ANGLETOFINESHIFT;
+	angle >>= AngleToFineShift;
 	shootthing = t1;
 	la_damage = damage;
 	x2 = t1->x + (distance >> FRACBITS) * finecosine[angle];
@@ -2754,7 +2754,7 @@ void P_UseLines(player_t* player)
 
 	usething = player->mo;
 
-	angle = player->mo->angle >> ANGLETOFINESHIFT;
+	angle = player->mo->angle >> AngleToFineShift;
 
 	x1 = player->mo->x;
 	y1 = player->mo->y;
@@ -2920,7 +2920,7 @@ static dboolean PIT_RadiusAttack(mobj_t* thing)
 
 			thrust = damage * (FRACUNIT >> 3) * g_thrust_factor / thing->info->mass;
 
-			thing->momz += FixedMul(thrust, finesine[an >> ANGLETOFINESHIFT]);
+			thing->momz += FixedMul(thrust, finesine[an >> AngleToFineShift]);
 		}
 	}
 
@@ -3662,7 +3662,7 @@ void P_FakeZMovement(mobj_t* mo)
 	if(mo->player && (mo->flags2 & MobjFlag2::Fly) != MobjFlag2{} && !(mo->z <= mo->floorz)
 		&& leveltime & 2)
 	{
-		mo->z += finesine[(FINEANGLES / 20 * leveltime >> 2) & FINEMASK];
+		mo->z += finesine[(FineAngles / 20 * leveltime >> 2) & FineMask];
 	}
 
 	//
@@ -3823,12 +3823,12 @@ void P_BounceWall(mobj_t* mo)
 	side = P_PointOnLineSide(mo->x, mo->y, bestslideline);
 	lineangle = R_PointToAngle2(0, 0, bestslideline->dx, bestslideline->dy);
 	if(side == 1)
-		lineangle += ANG180;
+		lineangle += Angle180;
 	moveangle = R_PointToAngle2(0, 0, mo->momx, mo->momy);
 	deltaangle = (2 * lineangle) - moveangle;
 
-	lineangle >>= ANGLETOFINESHIFT;
-	deltaangle >>= ANGLETOFINESHIFT;
+	lineangle >>= AngleToFineShift;
+	deltaangle >>= AngleToFineShift;
 
 	movelen = P_AproxDistance(mo->momx, mo->momy);
 	movelen = FixedMul(movelen, 0.75 * FRACUNIT); // friction
@@ -4159,7 +4159,7 @@ dboolean P_UsePuzzleItem(player_t* player, int itemType)
 	PuzzleItemType = itemType;
 	PuzzleItemUser = player->mo;
 	PuzzleActivated = false;
-	angle = player->mo->angle >> ANGLETOFINESHIFT;
+	angle = player->mo->angle >> AngleToFineShift;
 	x1 = player->mo->x;
 	y1 = player->mo->y;
 	x2 = x1 + (UseRange >> FRACBITS) * finecosine[angle];

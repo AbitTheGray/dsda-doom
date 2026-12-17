@@ -136,7 +136,7 @@ void A_PotteryCheck(mobj_t* actor)
 		if(P_CheckSight(actor, pmo)
 			&& (AngleAbs(AngleDifference(
 				R_PointToAngle2(pmo->x, pmo->y, actor->x, actor->y),
-				pmo->angle)) <= SignedAngle(ANG45)))
+				pmo->angle)) <= SignedAngle(Angle45)))
 		{
 			// Previous state (pottery bit waiting state)
 			P_SetMobjState(actor, static_cast<StateId>(actor->state - states - 1));
@@ -158,7 +158,7 @@ void A_PotteryCheck(mobj_t* actor)
 			if(P_CheckSight(actor, pmo)
 				&& (AngleAbs(AngleDifference(
 					R_PointToAngle2(pmo->x, pmo->y, actor->x, actor->y),
-					pmo->angle)) <= SignedAngle(ANG45)))
+					pmo->angle)) <= SignedAngle(Angle45)))
 			{
 				// Previous state (pottery bit waiting state)
 				P_SetMobjState(actor, static_cast<StateId>(actor->state - states - 1));
@@ -485,7 +485,7 @@ void A_FogMove(mobj_t* actor)
 		actor->special2.i = (weaveindex + 1) & 63;
 	}
 
-	angle = actor->angle >> ANGLETOFINESHIFT;
+	angle = actor->angle >> AngleToFineShift;
 	actor->momx = FixedMul(speed, finecosine[angle]);
 	actor->momy = FixedMul(speed, finesine[angle]);
 }
@@ -632,7 +632,7 @@ void A_Quake(mobj_t* actor)
 					P_DamageMobj(victim, nullptr, nullptr, HITDICE(1));
 				}
 				// Thrust player around
-				an = victim->angle + ANG1 * P_Random(RandomClass::Hexen);
+				an = victim->angle + Angle1 * P_Random(RandomClass::Hexen);
 				P_ThrustMobj(victim, an, richters << (FRACBITS - 1));
 			}
 		}
@@ -921,15 +921,15 @@ void A_BatMove(mobj_t* actor)
 
 	if(P_Random(RandomClass::Hexen) < 128)
 	{
-		newangle = actor->angle + ANG1 * actor->special_args[4];
+		newangle = actor->angle + Angle1 * actor->special_args[4];
 	}
 	else
 	{
-		newangle = actor->angle - ANG1 * actor->special_args[4];
+		newangle = actor->angle - Angle1 * actor->special_args[4];
 	}
 
 	// Adjust momentum vector to new direction
-	newangle >>= ANGLETOFINESHIFT;
+	newangle >>= AngleToFineShift;
 	speed = FixedMul(actor->info->speed, P_Random(RandomClass::Hexen) << 10);
 	actor->momx = FixedMul(speed, finecosine[newangle]);
 	actor->momy = FixedMul(speed, finesine[newangle]);

@@ -153,7 +153,7 @@ dboolean EV_ThingProjectile(byte* args, dboolean gravity)
 		return false;
 	}
 	angle = (int)args[2] << 24;
-	fineAngle = angle >> ANGLETOFINESHIFT;
+	fineAngle = angle >> AngleToFineShift;
 	speed = (int)args[3] << 13;
 	vspeed = (int)args[4] << 13;
 	while((mobj = P_FindMobjFromTID(tid, &searcher)) != nullptr)

@@ -475,19 +475,19 @@ static void ST_updateFaceWidget()
 				{
 					// whether right or left
 					diffang = badguyangle - plyr->mo->angle;
-					i = diffang > ANG180;
+					i = diffang > Angle180;
 				}
 				else
 				{
 					// whether left or right
 					diffang = plyr->mo->angle - badguyangle;
-					i = diffang <= ANG180;
+					i = diffang <= Angle180;
 				} // confusing, aint it?
 
 
 				st_facecount = StatusTurnCount;
 
-				if(diffang < ANG45)
+				if(diffang < Angle45)
 				{
 					// head-on
 					faceindex = StatusRampageOffset;

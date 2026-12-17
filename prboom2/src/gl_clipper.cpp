@@ -39,6 +39,7 @@
 
 #include <SDL_opengl.h>
 #include <math.h>
+#include <numbers>
 #include "v_video.hpp"
 #include "gl_intern.hpp"
 #include "r_main.hpp"
@@ -89,7 +90,7 @@ dboolean gld_clipper_SafeCheckRange(angle_t startAngle, angle_t endAngle)
 {
 	if(startAngle > endAngle)
 	{
-		return (gld_clipper_IsRangeVisible(startAngle, ANGLE_MAX) || gld_clipper_IsRangeVisible(0, endAngle));
+		return (gld_clipper_IsRangeVisible(startAngle, AngleMax) || gld_clipper_IsRangeVisible(0, endAngle));
 	}
 
 	return gld_clipper_IsRangeVisible(startAngle, endAngle);
@@ -147,7 +148,7 @@ void gld_clipper_SafeAddClipRange(angle_t startangle, angle_t endangle)
 	if(startangle > endangle)
 	{
 		// The range has to added in two parts.
-		gld_clipper_AddClipRange(startangle, ANGLE_MAX);
+		gld_clipper_AddClipRange(startangle, AngleMax);
 		gld_clipper_AddClipRange(0, endangle);
 	}
 	else
@@ -159,8 +160,8 @@ void gld_clipper_SafeAddClipRange(angle_t startangle, angle_t endangle)
 
 static angle_t gld_clipper_AngleToPseudo(angle_t ang)
 {
-	double vecx = cos(ang * M_PI / ANG180);
-	double vecy = sin(ang * M_PI / ANG180);
+	double vecx = cos(ang * std::numbers::pi / Angle180);
+	double vecy = sin(ang * std::numbers::pi / Angle180);
 
 	double result = vecy / (fabs(vecx) + fabs(vecy));
 	if(vecx < 0)
@@ -307,23 +308,23 @@ static angle_t gld_FrustumAngle()
 	double floatangle;
 	angle_t a1;
 
-	float tilt = (float)fabs(((double)(int)viewpitch) / ANG1);
+	float tilt = (float)fabs(((double)(int)viewpitch) / Angle1);
 	if(tilt > 90.0f)
 	{
 		tilt = 90.0f;
 	}
 
 	// If the pitch is larger than this you can look all around at a FOV of 90
-	if(D_abs((int)viewpitch) > 46 * ANG1)
+	if(D_abs((int)viewpitch) > 46 * Angle1)
 		return 0xffffffff;
 
 	// ok, this is a gross hack that barely works...
 	// but at least it doesn't overestimate too much...
-	fov = atan(1 / projMatrix[0]) * 360 / M_PI;
+	fov = atan(1 / projMatrix[0]) * 360 / std::numbers::pi;
 	floatangle = 2.0f + (45.0f + (tilt / 1.9f)) * fov / 90.0f;
 	if(floatangle >= 180.0)
 		return 0xffffffff;
-	a1 = (angle_t)xs_CRoundToInt(ANG1 * floatangle);
+	a1 = (angle_t)xs_CRoundToInt(Angle1 * floatangle);
 	return a1;
 }
 

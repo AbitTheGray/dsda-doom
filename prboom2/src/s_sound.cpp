@@ -849,7 +849,7 @@ static int S_AdjustSoundParams(mobj_t* listener, mobj_t* source, channel_t* chan
 	if(angle <= listener->angle)
 		angle += 0xffffffff;
 	angle -= listener->angle;
-	angle >>= ANGLETOFINESHIFT;
+	angle >>= AngleToFineShift;
 
 	// stereo separation
 	params->separation = 128 - (FixedMul(S_STEREO_SWING, finesine[angle]) >> FRACBITS);
@@ -1214,7 +1214,7 @@ static void Raven_S_StartSoundAtVolume(void* _origin, SfxId sound_id, int volume
 		if(angle <= listener->angle)
 			angle += 0xffffffff;
 		angle -= listener->angle;
-		angle >>= ANGLETOFINESHIFT;
+		angle >>= AngleToFineShift;
 
 		// stereo separation
 		params.separation = 128 - (FixedMul(S_STEREO_SWING, finesine[angle]) >> FRACBITS);

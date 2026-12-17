@@ -303,7 +303,7 @@ void M_CheatGod()
 		P_MapStart();
 		mt.x = plyr->mo->x;
 		mt.y = plyr->mo->y;
-		mt.angle = (plyr->mo->angle + ANG45 / 2) * (uint64_t)45 / ANG45;
+		mt.angle = (plyr->mo->angle + Angle45 / 2) * (uint64_t)45 / Angle45;
 		mt.type = consoleplayer + 1;
 		mt.options = MapThingFlag::Easy; // arbitrary non-zero value
 		P_SpawnPlayer(consoleplayer, &mt);
@@ -312,7 +312,7 @@ void M_CheatGod()
 		plyr->lookdir = 0;
 
 		// spawn a teleport fog
-		an = plyr->mo->angle >> ANGLETOFINESHIFT;
+		an = plyr->mo->angle >> AngleToFineShift;
 		P_SpawnMobj(plyr->mo->x + 20 * finecosine[an],
 			plyr->mo->y + 20 * finesine[an],
 			plyr->mo->z + g_telefog_height,

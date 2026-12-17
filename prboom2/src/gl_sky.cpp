@@ -173,7 +173,7 @@ void gld_AddSkyTexture(GLWall* wall, int sky1, int sky2, const SkyCap skytype)
 		{
 			// As far as I can tell, textureoffset just adds directly to viewangle and is
 			// therefore affected by tiling, but rowoffset is not.
-			wall->skyyaw = (double)(viewangle + s->textureoffset) / (double)ANGLE_MAX;
+			wall->skyyaw = (double)(viewangle + s->textureoffset) / (double)AngleMax;
 			wall->skypitch = skyYShift;
 			wall->skyoffset = (((float)s->rowoffset / (float)FRACUNIT - 28.0f) / wall->gltexture->buffer_height);
 			wall->flag = l->special == 272 ? GLWallType::Sky : GLWallType::SkyFlip;
@@ -211,7 +211,7 @@ void gld_AddSkyTexture(GLWall* wall, int sky1, int sky2, const SkyCap skytype)
 				case SkyType::Skydome:
 					if(s)
 					{
-						SkyBox.x_offset = (float)s->textureoffset * 180.0f / (float)ANG180;
+						SkyBox.x_offset = (float)s->textureoffset * 180.0f / (float)Angle180;
 						SkyBox.y_offset = (float)s->rowoffset / (float)FRACUNIT;
 					}
 					else if(raven)

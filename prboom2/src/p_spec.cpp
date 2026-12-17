@@ -2790,7 +2790,7 @@ void P_PlayerInZDoomSector(player_t* player, sector_t* sector)
 
 			anglespeed = sector->tag - 100;
 			carryspeed = (anglespeed % 10) * 4096;
-			angle = (anglespeed / 10) * ANG45;
+			angle = (anglespeed / 10) * Angle45;
 			P_Thrust(player, angle, carryspeed);
 		}
 		break;
@@ -2806,26 +2806,26 @@ void P_PlayerInZDoomSector(player_t* player, sector_t* sector)
 		case ZDoomSectorSpecial::CarryNorth25:
 		case ZDoomSectorSpecial::CarryNorth30:
 		case ZDoomSectorSpecial::CarryNorth35:
-			P_Thrust(player, ANG90, heretic_carry[sector->special - std::to_underlying(ZDoomSectorSpecial::CarryNorth5)]);
+			P_Thrust(player, Angle90, heretic_carry[sector->special - std::to_underlying(ZDoomSectorSpecial::CarryNorth5)]);
 			break;
 		case ZDoomSectorSpecial::CarrySouth5:
 		case ZDoomSectorSpecial::CarrySouth10:
 		case ZDoomSectorSpecial::CarrySouth25:
 		case ZDoomSectorSpecial::CarrySouth30:
 		case ZDoomSectorSpecial::CarrySouth35:
-			P_Thrust(player, ANG270, heretic_carry[sector->special - std::to_underlying(ZDoomSectorSpecial::CarrySouth5)]);
+			P_Thrust(player, Angle270, heretic_carry[sector->special - std::to_underlying(ZDoomSectorSpecial::CarrySouth5)]);
 			break;
 		case ZDoomSectorSpecial::CarryWest5:
 		case ZDoomSectorSpecial::CarryWest10:
 		case ZDoomSectorSpecial::CarryWest25:
 		case ZDoomSectorSpecial::CarryWest30:
 		case ZDoomSectorSpecial::CarryWest35:
-			P_Thrust(player, ANG180, heretic_carry[sector->special - std::to_underlying(ZDoomSectorSpecial::CarryWest5)]);
+			P_Thrust(player, Angle180, heretic_carry[sector->special - std::to_underlying(ZDoomSectorSpecial::CarryWest5)]);
 			break;
 		case ZDoomSectorSpecial::ScrollNorthSlow:
 		case ZDoomSectorSpecial::ScrollNorthMedium:
 		case ZDoomSectorSpecial::ScrollNorthFast:
-			P_Thrust(player, ANG90, hexen_carry[sector->special - std::to_underlying(ZDoomSectorSpecial::ScrollNorthSlow)]);
+			P_Thrust(player, Angle90, hexen_carry[sector->special - std::to_underlying(ZDoomSectorSpecial::ScrollNorthSlow)]);
 			break;
 		case ZDoomSectorSpecial::ScrollEastSlow:
 		case ZDoomSectorSpecial::ScrollEastMedium:
@@ -2835,32 +2835,32 @@ void P_PlayerInZDoomSector(player_t* player, sector_t* sector)
 		case ZDoomSectorSpecial::ScrollSouthSlow:
 		case ZDoomSectorSpecial::ScrollSouthMedium:
 		case ZDoomSectorSpecial::ScrollSouthFast:
-			P_Thrust(player, ANG270, hexen_carry[sector->special - std::to_underlying(ZDoomSectorSpecial::ScrollSouthSlow)]);
+			P_Thrust(player, Angle270, hexen_carry[sector->special - std::to_underlying(ZDoomSectorSpecial::ScrollSouthSlow)]);
 			break;
 		case ZDoomSectorSpecial::ScrollWestSlow:
 		case ZDoomSectorSpecial::ScrollWestMedium:
 		case ZDoomSectorSpecial::ScrollWestFast:
-			P_Thrust(player, ANG180, hexen_carry[sector->special - std::to_underlying(ZDoomSectorSpecial::ScrollWestSlow)]);
+			P_Thrust(player, Angle180, hexen_carry[sector->special - std::to_underlying(ZDoomSectorSpecial::ScrollWestSlow)]);
 			break;
 		case ZDoomSectorSpecial::ScrollNorthwestSlow:
 		case ZDoomSectorSpecial::ScrollNorthwestMedium:
 		case ZDoomSectorSpecial::ScrollNorthwestFast:
-			P_Thrust(player, ANG135, hexen_carry[sector->special - std::to_underlying(ZDoomSectorSpecial::ScrollNorthwestSlow)]);
+			P_Thrust(player, Angle135, hexen_carry[sector->special - std::to_underlying(ZDoomSectorSpecial::ScrollNorthwestSlow)]);
 			break;
 		case ZDoomSectorSpecial::ScrollNortheastSlow:
 		case ZDoomSectorSpecial::ScrollNortheastMedium:
 		case ZDoomSectorSpecial::ScrollNortheastFast:
-			P_Thrust(player, ANG45, hexen_carry[sector->special - std::to_underlying(ZDoomSectorSpecial::ScrollNortheastSlow)]);
+			P_Thrust(player, Angle45, hexen_carry[sector->special - std::to_underlying(ZDoomSectorSpecial::ScrollNortheastSlow)]);
 			break;
 		case ZDoomSectorSpecial::ScrollSoutheastSlow:
 		case ZDoomSectorSpecial::ScrollSoutheastMedium:
 		case ZDoomSectorSpecial::ScrollSoutheastFast:
-			P_Thrust(player, ANG315, hexen_carry[sector->special - std::to_underlying(ZDoomSectorSpecial::ScrollSoutheastSlow)]);
+			P_Thrust(player, Angle315, hexen_carry[sector->special - std::to_underlying(ZDoomSectorSpecial::ScrollSoutheastSlow)]);
 			break;
 		case ZDoomSectorSpecial::ScrollSouthwestSlow:
 		case ZDoomSectorSpecial::ScrollSouthwestMedium:
 		case ZDoomSectorSpecial::ScrollSouthwestFast:
-			P_Thrust(player, ANG225, hexen_carry[sector->special - std::to_underlying(ZDoomSectorSpecial::ScrollSouthwestSlow)]);
+			P_Thrust(player, Angle225, hexen_carry[sector->special - std::to_underlying(ZDoomSectorSpecial::ScrollSouthwestSlow)]);
 			break;
 		default:
 			break;
@@ -3606,7 +3606,7 @@ static void Add_WallScroller(fixed_t dx, fixed_t dy, const line_t* l,
 	if(y > x)
 		d = x, x = y, y = d;
 
-	d = FixedDiv(x, finesine[(tantoangle[FixedDiv(y, x) >> DBITS] + ANG90) >> ANGLETOFINESHIFT]);
+	d = FixedDiv(x, finesine[(tantoangle[FixedDiv(y, x) >> DBits] + Angle90) >> AngleToFineShift]);
 
 	// CPhipps - Import scroller calc overflow fix, compatibility optioned
 	if(compatibility_level >= CompLevel::Lxdoom1)
@@ -4282,8 +4282,8 @@ static dboolean PIT_PushThing(mobj_t* thing)
 		{
 			pushangle = R_PointToAngle2(thing->x, thing->y, sx, sy);
 			if(tmpusher->source->type == MobjType::Push)
-				pushangle += ANG180; // away
-			pushangle >>= ANGLETOFINESHIFT;
+				pushangle += Angle180; // away
+			pushangle >>= AngleToFineShift;
 			thing->momx += FixedMul(speed, finecosine[pushangle]);
 			thing->momy += FixedMul(speed, finesine[pushangle]);
 			thing->intflags |= MobjIntFlag::Scrolling;
@@ -4486,8 +4486,8 @@ static void CalculatePushVector(line_t* l, int magnitude, int angle, fixed_t* dx
 		return;
 	}
 
-	angle = angle * (ANG180 >> 7); // 256 is 360
-	angle >>= ANGLETOFINESHIFT;
+	angle = angle * (Angle180 >> 7); // 256 is 360
+	angle >>= AngleToFineShift;
 	magnitude <<= FRACBITS;
 
 	*dx = FixedMul(magnitude, finecosine[angle]);
@@ -5147,7 +5147,7 @@ void P_PlayerInHereticSector(player_t* player, sector_t* sector)
 		case 27:
 		case 28:
 		case 29: // Scroll_North
-			P_Thrust(player, ANG90, pushTab[sector->special - 25]);
+			P_Thrust(player, Angle90, pushTab[sector->special - 25]);
 			break;
 		case 20:
 		case 21:
@@ -5161,14 +5161,14 @@ void P_PlayerInHereticSector(player_t* player, sector_t* sector)
 		case 32:
 		case 33:
 		case 34: // Scroll_South
-			P_Thrust(player, ANG270, pushTab[sector->special - 30]);
+			P_Thrust(player, Angle270, pushTab[sector->special - 30]);
 			break;
 		case 35:
 		case 36:
 		case 37:
 		case 38:
 		case 39: // Scroll_West
-			P_Thrust(player, ANG180, pushTab[sector->special - 35]);
+			P_Thrust(player, Angle180, pushTab[sector->special - 35]);
 			break;
 
 		case 40:
@@ -5582,7 +5582,7 @@ void P_PlayerInHexenSector(player_t* player, sector_t* sector)
 		case 201:
 		case 202:
 		case 203: // Scroll_North_xxx
-			P_Thrust(player, ANG90, pushTab[sector->special - 201]);
+			P_Thrust(player, Angle90, pushTab[sector->special - 201]);
 			break;
 		case 204:
 		case 205:
@@ -5592,32 +5592,32 @@ void P_PlayerInHexenSector(player_t* player, sector_t* sector)
 		case 207:
 		case 208:
 		case 209: // Scroll_South_xxx
-			P_Thrust(player, ANG270, pushTab[sector->special - 207]);
+			P_Thrust(player, Angle270, pushTab[sector->special - 207]);
 			break;
 		case 210:
 		case 211:
 		case 212: // Scroll_West_xxx
-			P_Thrust(player, ANG180, pushTab[sector->special - 210]);
+			P_Thrust(player, Angle180, pushTab[sector->special - 210]);
 			break;
 		case 213:
 		case 214:
 		case 215: // Scroll_NorthWest_xxx
-			P_Thrust(player, ANG90 + ANG45, pushTab[sector->special - 213]);
+			P_Thrust(player, Angle90 + Angle45, pushTab[sector->special - 213]);
 			break;
 		case 216:
 		case 217:
 		case 218: // Scroll_NorthEast_xxx
-			P_Thrust(player, ANG45, pushTab[sector->special - 216]);
+			P_Thrust(player, Angle45, pushTab[sector->special - 216]);
 			break;
 		case 219:
 		case 220:
 		case 221: // Scroll_SouthEast_xxx
-			P_Thrust(player, ANG270 + ANG45, pushTab[sector->special - 219]);
+			P_Thrust(player, Angle270 + Angle45, pushTab[sector->special - 219]);
 			break;
 		case 222:
 		case 223:
 		case 224: // Scroll_SouthWest_xxx
-			P_Thrust(player, ANG180 + ANG45, pushTab[sector->special - 222]);
+			P_Thrust(player, Angle180 + Angle45, pushTab[sector->special - 222]);
 			break;
 
 		case 40:
@@ -5695,7 +5695,7 @@ static fixed_t P_ArgsToFixed(fixed_t arg_i, fixed_t arg_f)
 
 static angle_t P_ArgToAngle(angle_t arg)
 {
-	return arg * (ANG180 / 128);
+	return arg * (Angle180 / 128);
 }
 
 dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* line, int side, mobj_t* mo)
@@ -6935,7 +6935,7 @@ dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* line, int sid
 			if(mo)
 			{
 				P_DamageMobj(mo, nullptr, nullptr, 16);
-				P_ThrustMobj(mo, ANG180 + mo->angle, 2048 * 250);
+				P_ThrustMobj(mo, Angle180 + mo->angle, 2048 * 250);
 			}
 			buttonSuccess = 1;
 			break;
@@ -7256,7 +7256,7 @@ dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* line, int sid
 			break;
 		case std::to_underlying(ZDoomLineSpecial::ThingSpawnFacing):
 			buttonSuccess =
-				P_SpawnThing(args[0], mo, args[1], ANGLE_MAX, args[2] ? false : true, args[3]);
+				P_SpawnThing(args[0], mo, args[1], AngleMax, args[2] ? false : true, args[3]);
 			break;
 		case std::to_underlying(ZDoomLineSpecial::ThingProjectile):
 			buttonSuccess = P_SpawnProjectile(args[0], mo, args[1], P_ArgToAngle(args[2]),
@@ -7824,7 +7824,7 @@ dboolean P_ExecuteHexenLineSpecial(int special, int* special_args, line_t* line,
 		case 72:      // Thrust Mobj
 			if(!side) // Only thrust on side 0
 			{
-				P_ThrustMobj(mo, args[0] * (ANG90 / 64),
+				P_ThrustMobj(mo, args[0] * (Angle90 / 64),
 					args[1] << FRACBITS);
 				buttonSuccess = 1;
 			}

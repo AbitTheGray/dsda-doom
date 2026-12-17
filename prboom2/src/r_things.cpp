@@ -732,12 +732,12 @@ static void R_ProjectSprite(mobj_t* thing, int lightlevel)
 		angle_t ang = R_PointToAngle2(viewx, viewy, fx, fy);
 		if(sprframe->lump[0] == sprframe->lump[1])
 		{
-			rot = (ang - thing->angle + (angle_t)(ANG45 / 2) * 9) >> 28;
+			rot = (ang - thing->angle + (angle_t)(Angle45 / 2) * 9) >> 28;
 		}
 		else
 		{
-			rot = (ang - thing->angle + (angle_t)(ANG45 / 2) * 9 -
-				(angle_t)(ANG180 / 16)) >> 28;
+			rot = (ang - thing->angle + (angle_t)(Angle45 / 2) * 9 -
+				(angle_t)(Angle180 / 16)) >> 28;
 		}
 		lump = sprframe->lump[rot];
 		flip = (dboolean)(sprframe->flip & (1 << rot));
@@ -966,7 +966,7 @@ void R_AddAllAliveMonstersSprites()
 // [crispy] apply bobbing (or centering) to the player's weapon sprite
 static void R_ApplyWeaponBob(fixed_t* sx, dboolean bobx, fixed_t* sy, dboolean boby)
 {
-	const angle_t angle = (128 * leveltime) & FINEMASK;
+	const angle_t angle = (128 * leveltime) & FineMask;
 	fixed_t bob = viewplayer->bob * dsda_WeaponBob() / 4;
 
 	if(sx)
@@ -985,7 +985,7 @@ static void R_ApplyWeaponBob(fixed_t* sx, dboolean bobx, fixed_t* sy, dboolean b
 
 		if(boby)
 		{
-			*sy += FixedMul(bob, finesine[angle & (FINEANGLES / 2 - 1)]);
+			*sy += FixedMul(bob, finesine[angle & (FineAngles / 2 - 1)]);
 		}
 	}
 }

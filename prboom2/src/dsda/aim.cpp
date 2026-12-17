@@ -3,6 +3,8 @@
 // DESCRIPTION:
 //	DSDA Aim
 
+#include <numbers>
+
 #include "p_map.hpp"
 #include "tables.hpp"
 
@@ -12,22 +14,22 @@
 
 angle_t dsda_PlayerPitch(player_t* player)
 {
-	return dsda_FreeAim() ? player->mo->pitch : -(angle_t)(player->lookdir * SignedAngle(ANG1) / M_PI);
+	return dsda_FreeAim() ? player->mo->pitch : -(angle_t)(player->lookdir * SignedAngle(Angle1) / std::numbers::pi);
 }
 
 fixed_t dsda_PlayerSlope(player_t* player)
 {
-	return dsda_FreeAim() ? finetangent[(ANG90 - player->mo->pitch) >> ANGLETOFINESHIFT] : raven ? ((player->lookdir) << FRACBITS) / 173 : 0;
+	return dsda_FreeAim() ? finetangent[(Angle90 - player->mo->pitch) >> AngleToFineShift] : raven ? ((player->lookdir) << FRACBITS) / 173 : 0;
 }
 
 int dsda_PitchToLookDir(angle_t pitch)
 {
-	return -(int)((((long long)(int)pitch * FIXED_PI) >> FRACBITS) / ANG1);
+	return -(int)((((long long)(int)pitch * FixedPi) >> FRACBITS) / Angle1);
 }
 
 angle_t dsda_LookDirToPitch(int lookdir)
 {
-	return (angle_t)-FixedDiv(lookdir * ANG1, FIXED_PI);
+	return (angle_t)-FixedDiv(lookdir * Angle1, FixedPi);
 }
 
 int dsda_PlayerLookDir(player_t* player)
@@ -41,7 +43,7 @@ void dsda_PlayerAim(mobj_t* source, angle_t angle, aim_t* aim, MobjFlag target_m
 
 	if(dsda_FreeAim())
 	{
-		aim->slope = finetangent[(ANG90 - source->pitch) >> ANGLETOFINESHIFT];
+		aim->slope = finetangent[(Angle90 - source->pitch) >> AngleToFineShift];
 		aim->z_offset = 0;
 	}
 	else
@@ -81,7 +83,7 @@ void dsda_PlayerAimBad(mobj_t* source, angle_t angle, aim_t* aim, MobjFlag targe
 
 	if(dsda_FreeAim())
 	{
-		aim->slope = finetangent[(ANG90 - source->pitch) >> ANGLETOFINESHIFT];
+		aim->slope = finetangent[(Angle90 - source->pitch) >> AngleToFineShift];
 		aim->z_offset = 0;
 	}
 	else

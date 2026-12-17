@@ -1966,7 +1966,7 @@ static dboolean G_CheckSpot(int playernum, mapthing_t* mthing)
 
 		// spawn a teleport fog
 		sec = R_PointInSector(x, y);
-		an = ((unsigned)ANG45 * (mthing->angle / 45)) >> ANGLETOFINESHIFT;
+		an = ((unsigned)Angle45 * (mthing->angle / 45)) >> AngleToFineShift;
 
 		mo = P_SpawnMobj(x + 20 * finecosine[an], y + 20 * finesine[an],
 			sec->floorheight + TeleFogHeight, static_cast<MobjType>(g_mt_tfog));
@@ -2007,10 +2007,10 @@ static dboolean G_CheckSpot(int playernum, mapthing_t* mthing)
 		* We have to emulate original Doom's behaviour, deferencing past the start
 		* of the array, into the previous array (finetangent) */
 		// The product wraps for angles of 180 and more, as in vanilla, giving the negative values the switch below emulates.
-		an = SignedAngle(ANG45 * (static_cast<int32_t>(mthing->angle) / 45)) >> ANGLETOFINESHIFT;
+		an = SignedAngle(Angle45 * (static_cast<int32_t>(mthing->angle) / 45)) >> AngleToFineShift;
 		// Read the tables with the angle in range; for the old complevels the switch then replaces the values with vanilla's.
-		xa = finecosine[an & FINEMASK];
-		ya = finesine[an & FINEMASK];
+		xa = finecosine[an & FineMask];
+		ya = finesine[an & FineMask];
 
 		if(compatibility_level <= CompLevel::Finaldoom || compatibility_level == CompLevel::Prboom4)
 			switch(an)
@@ -4192,10 +4192,10 @@ void P_WalkTicker()
 
 	G_ConvertAnalogMotion(speed, &forward, &side);
 
-	walkcamera.angle += ((angturn / 8) << ANGLETOFINESHIFT);
+	walkcamera.angle += ((angturn / 8) << AngleToFineShift);
 	if(dsda_MouseLook())
 	{
-		walkcamera.pitch += ((mlooky / 8) << ANGLETOFINESHIFT);
+		walkcamera.pitch += ((mlooky / 8) << AngleToFineShift);
 		CheckPitch((signed int*)&walkcamera.pitch);
 	}
 
@@ -4218,16 +4218,16 @@ void P_WalkTicker()
 
 	// moving forward
 	walkcamera.x += FixedMul((OriginalFriction / 4) * forward,
-		finecosine[walkcamera.angle >> ANGLETOFINESHIFT]);
+		finecosine[walkcamera.angle >> AngleToFineShift]);
 	walkcamera.y += FixedMul((OriginalFriction / 4) * forward,
-		finesine[walkcamera.angle >> ANGLETOFINESHIFT]);
+		finesine[walkcamera.angle >> AngleToFineShift]);
 
 	// strafing
 	walkcamera.x += FixedMul((OriginalFriction / 6) * side,
 		finecosine[(walkcamera.angle -
-			ANG90) >> ANGLETOFINESHIFT]);
+			Angle90) >> AngleToFineShift]);
 	walkcamera.y += FixedMul((OriginalFriction / 6) * side,
-		finesine[(walkcamera.angle - ANG90) >> ANGLETOFINESHIFT]);
+		finesine[(walkcamera.angle - Angle90) >> AngleToFineShift]);
 
 	{
 		sector_t* sec = R_PointInSector(walkcamera.x, walkcamera.y);

@@ -204,17 +204,17 @@ void P_ApplyHereticSectorMovementSpecial(mobj_t* mo, int special)
 			case std::to_underlying(ZDoomSectorSpecial::WindNorthWeak):
 			case std::to_underlying(ZDoomSectorSpecial::WindNorthMedium):
 			case std::to_underlying(ZDoomSectorSpecial::WindNorthStrong):
-				P_ThrustMobj(mo, ANG90, windTab[special - 43]);
+				P_ThrustMobj(mo, Angle90, windTab[special - 43]);
 				break;
 			case std::to_underlying(ZDoomSectorSpecial::WindSouthWeak):
 			case std::to_underlying(ZDoomSectorSpecial::WindSouthMedium):
 			case std::to_underlying(ZDoomSectorSpecial::WindSouthStrong):
-				P_ThrustMobj(mo, ANG270, windTab[special - 46]);
+				P_ThrustMobj(mo, Angle270, windTab[special - 46]);
 				break;
 			case std::to_underlying(ZDoomSectorSpecial::WindWestWeak):
 			case std::to_underlying(ZDoomSectorSpecial::WindWestMedium):
 			case std::to_underlying(ZDoomSectorSpecial::WindWestStrong):
-				P_ThrustMobj(mo, ANG180, windTab[special - 49]);
+				P_ThrustMobj(mo, Angle180, windTab[special - 49]);
 				break;
 		}
 	}
@@ -386,11 +386,11 @@ static void P_XYMovement(mobj_t* mo)
 							fixed_t speed;
 
 							angle = R_PointToAngle2(BlockingMobj->x, BlockingMobj->y, mo->x, mo->y) +
-								ANG1 * ((P_Random(RandomClass::Hexen) % 16) - 8);
+								Angle1 * ((P_Random(RandomClass::Hexen) % 16) - 8);
 							speed = P_AproxDistance(mo->momx, mo->momy);
 							speed = FixedMul(speed, 0.75 * FRACUNIT);
 							mo->angle = angle;
-							angle >>= ANGLETOFINESHIFT;
+							angle >>= AngleToFineShift;
 							mo->momx = FixedMul(speed, finecosine[angle]);
 							mo->momy = FixedMul(speed, finesine[angle]);
 							if(mo->info->seesound != SfxId::None)
@@ -445,19 +445,19 @@ static void P_XYMovement(mobj_t* mo)
 						case MobjType::HexenSorcboss:
 							// Deflection
 							if(P_Random(RandomClass::Hexen) < 128)
-								angle += ANG45;
+								angle += Angle45;
 							else
-								angle -= ANG45;
+								angle -= Angle45;
 							break;
 						default:
 							// Reflection
-							angle += ANG1 * ((P_Random(RandomClass::Hexen) % 16) - 8);
+							angle += Angle1 * ((P_Random(RandomClass::Hexen) % 16) - 8);
 							break;
 					}
 
 					// Reflect the missile along angle
 					mo->angle = angle;
-					angle >>= ANGLETOFINESHIFT;
+					angle >>= AngleToFineShift;
 					mo->momx = FixedMul(mo->info->speed >> 1, finecosine[angle]);
 					mo->momy = FixedMul(mo->info->speed >> 1, finesine[angle]);
 					if((mo->flags2 & MobjFlag2::SeekerMissile) != MobjFlag2{})
@@ -839,14 +839,14 @@ floater:
 
 	if(mo->player && (mo->flags & MobjFlag::Fly) != MobjFlag{} && (mo->z > mo->floorz))
 	{
-		mo->z += finesine[(FINEANGLES / 80 * gametic) & FINEMASK] / 8;
+		mo->z += finesine[(FineAngles / 80 * gametic) & FineMask] / 8;
 		mo->momz = FixedMul(mo->momz, FrictionFly);
 	}
 
 	if(mo->player && (mo->flags2 & MobjFlag2::Fly) != MobjFlag2{} && !(mo->z <= mo->floorz)
 		&& leveltime & 2)
 	{
-		mo->z += finesine[(FINEANGLES / 20 * leveltime >> 2) & FINEMASK];
+		mo->z += finesine[(FineAngles / 20 * leveltime >> 2) & FineMask];
 	}
 
 	// clip movement
@@ -1198,7 +1198,7 @@ static void P_NightmareRespawn(mobj_t* mobj)
 
 	mo = P_SpawnMobj(x, y, z, static_cast<MobjType>(mobj->type));
 	mo->spawnpoint = mobj->spawnpoint;
-	mo->angle = ANG45 * (mthing->angle / 45);
+	mo->angle = Angle45 * (mthing->angle / 45);
 	mo->index = mobj->index;
 
 	// "bug" in the respawn code for heretic
@@ -1607,15 +1607,15 @@ dboolean P_SpawnProjectile(short thing_id, mobj_t* source, int spawn_num, angle_
 						aimz = destination->z + destination->height / 2 - new_mobj->z;
 						slope = FixedDiv(aimz, P_AproxDistance(aimx, aimy));
 						new_mobj->angle = R_PointToAngle2(0, 0, aimx, aimy);
-						new_mobj->momx = FixedMul(speed, finecosine[new_mobj->angle >> ANGLETOFINESHIFT]);
-						new_mobj->momy = FixedMul(speed, finesine[new_mobj->angle >> ANGLETOFINESHIFT]);
+						new_mobj->momx = FixedMul(speed, finecosine[new_mobj->angle >> AngleToFineShift]);
+						new_mobj->momy = FixedMul(speed, finesine[new_mobj->angle >> AngleToFineShift]);
 						new_mobj->momz = FixedMul(speed, slope);
 					}
 					else
 					{
 						new_mobj->angle = angle;
-						new_mobj->momx = FixedMul(speed, finecosine[new_mobj->angle >> ANGLETOFINESHIFT]);
-						new_mobj->momy = FixedMul(speed, finesine[new_mobj->angle >> ANGLETOFINESHIFT]);
+						new_mobj->momx = FixedMul(speed, finecosine[new_mobj->angle >> AngleToFineShift]);
+						new_mobj->momy = FixedMul(speed, finesine[new_mobj->angle >> AngleToFineShift]);
 						new_mobj->momz = vspeed;
 					}
 
@@ -1674,7 +1674,7 @@ dboolean P_SpawnThing(short thing_id, mobj_t* source, int spawn_num,
 		}
 		else
 		{
-			new_mobj->angle = angle == ANGLE_MAX ? spawn_location->angle : angle;
+			new_mobj->angle = angle == AngleMax ? spawn_location->angle : angle;
 			if(fog)
 			{
 				mobj_t* fog_mobj;
@@ -2042,7 +2042,7 @@ void P_RespawnSpecials()
 
 	mo = P_SpawnMobj(x, y, z, static_cast<MobjType>(i));
 	mo->spawnpoint = *mthing;
-	mo->angle = ANG45 * (mthing->angle / 45);
+	mo->angle = Angle45 * (mthing->angle / 45);
 
 	// pull it from the queue
 
@@ -2157,7 +2157,7 @@ void P_SpawnPlayer(int n, const mapthing_t* mthing)
 	if((leave_data.flags & LeaveFlag::SetAngle) != LeaveFlag{})
 		mobj->angle = leave_data.angle;
 	else
-		mobj->angle = ANG45 * (mthing->angle / 45);
+		mobj->angle = Angle45 * (mthing->angle / 45);
 
 	mobj->player = p;
 	mobj->health = p->health;
@@ -2511,7 +2511,7 @@ mobj_t* P_SpawnMapThing(const mapthing_t* mthing, int index)
 		if(mthing->type == 56) // Monster_BossSpot
 		{
 			P_AddBossSpot(mthing->x, mthing->y,
-				ANG45 * (mthing->angle / 45));
+				Angle45 * (mthing->angle / 45));
 			return nullptr;
 		}
 	}
@@ -2703,7 +2703,7 @@ spawnit:
 		if((mobj->flags & MobjFlag::CountKill) != MobjFlag{})
 		{
 			// Quantize angle to 45 degree increments
-			mobj->angle = ANG45 * (mthing->angle / 45);
+			mobj->angle = Angle45 * (mthing->angle / 45);
 		}
 		else
 		{
@@ -2712,7 +2712,7 @@ spawnit:
 		}
 	}
 	else
-		mobj->angle = ANG45 * (mthing->angle / 45);
+		mobj->angle = Angle45 * (mthing->angle / 45);
 
 	if((options & MapThingFlag::Ambush) != MapThingFlag{})
 		mobj->flags |= MobjFlag::Ambush;
@@ -2909,7 +2909,7 @@ mobj_t* P_SpawnMissile(mobj_t* source, mobj_t* dest, MobjType type)
 	}
 
 	th->angle = an;
-	an >>= ANGLETOFINESHIFT;
+	an >>= AngleToFineShift;
 	th->momx = FixedMul(th->info->speed, finecosine[an]);
 	th->momy = FixedMul(th->info->speed, finesine[an]);
 
@@ -2992,15 +2992,15 @@ mobj_t* P_SpawnPlayerMissile(mobj_t* source, MobjType type)
 	{
 		fixed_t horizontal_speed;
 
-		horizontal_speed = FixedMul(th->info->speed, finecosine[source->pitch >> ANGLETOFINESHIFT]);
-		th->momx = FixedMul(horizontal_speed, finecosine[aim.angle >> ANGLETOFINESHIFT]);
-		th->momy = FixedMul(horizontal_speed, finesine[aim.angle >> ANGLETOFINESHIFT]);
-		th->momz = FixedMul(th->info->speed, -finesine[source->pitch >> ANGLETOFINESHIFT]);
+		horizontal_speed = FixedMul(th->info->speed, finecosine[source->pitch >> AngleToFineShift]);
+		th->momx = FixedMul(horizontal_speed, finecosine[aim.angle >> AngleToFineShift]);
+		th->momy = FixedMul(horizontal_speed, finesine[aim.angle >> AngleToFineShift]);
+		th->momz = FixedMul(th->info->speed, -finesine[source->pitch >> AngleToFineShift]);
 	}
 	else
 	{
-		th->momx = FixedMul(th->info->speed, finecosine[aim.angle >> ANGLETOFINESHIFT]);
-		th->momy = FixedMul(th->info->speed, finesine[aim.angle >> ANGLETOFINESHIFT]);
+		th->momx = FixedMul(th->info->speed, finecosine[aim.angle >> AngleToFineShift]);
+		th->momy = FixedMul(th->info->speed, finesine[aim.angle >> AngleToFineShift]);
 		th->momz = FixedMul(th->info->speed, aim.slope);
 	}
 
@@ -3210,7 +3210,7 @@ mobj_t* P_SpawnMissileAngle(mobj_t* source, MobjType type, angle_t angle, fixed_
 	}
 	P_SetTarget(&mo->target, source); // Originator
 	mo->angle = angle;
-	angle >>= ANGLETOFINESHIFT;
+	angle >>= AngleToFineShift;
 	mo->momx = FixedMul(mo->info->speed, finecosine[angle]);
 	mo->momy = FixedMul(mo->info->speed, finesine[angle]);
 	mo->momz = momz;
@@ -3238,7 +3238,7 @@ dboolean P_SetMobjStateNF(mobj_t* mobj, StateId state)
 
 void P_ThrustMobj(mobj_t* mo, angle_t angle, fixed_t move)
 {
-	angle >>= ANGLETOFINESHIFT;
+	angle >>= AngleToFineShift;
 	mo->momx += FixedMul(move, finecosine[angle]);
 	mo->momy += FixedMul(move, finesine[angle]);
 }
@@ -3281,7 +3281,7 @@ dboolean P_SeekerMissile(mobj_t* actor, mobj_t** seekTarget, angle_t thresh, ang
 		// Turn counter clockwise
 		actor->angle -= delta;
 	}
-	angle = actor->angle >> ANGLETOFINESHIFT;
+	angle = actor->angle >> AngleToFineShift;
 	actor->momx = FixedMul(actor->info->speed, finecosine[angle]);
 	actor->momy = FixedMul(actor->info->speed, finesine[angle]);
 	if(actor->z + actor->height < target->z ||
@@ -3331,8 +3331,8 @@ mobj_t* P_SPMAngle(mobj_t* source, MobjType type, angle_t angle)
 	}
 	P_SetTarget(&th->target, source);
 	th->angle = aim.angle;
-	th->momx = FixedMul(th->info->speed, finecosine[aim.angle >> ANGLETOFINESHIFT]);
-	th->momy = FixedMul(th->info->speed, finesine[aim.angle >> ANGLETOFINESHIFT]);
+	th->momx = FixedMul(th->info->speed, finecosine[aim.angle >> AngleToFineShift]);
+	th->momy = FixedMul(th->info->speed, finesine[aim.angle >> AngleToFineShift]);
 	th->momz = FixedMul(th->info->speed, aim.slope);
 	return (P_CheckMissileSpawn(th) ? th : nullptr);
 }
@@ -3406,9 +3406,9 @@ int P_FaceMobj(mobj_t* source, mobj_t* target, angle_t* delta)
 	if(angle2 > angle1)
 	{
 		diff = angle2 - angle1;
-		if(diff > ANG180)
+		if(diff > Angle180)
 		{
-			*delta = ANGLE_MAX - diff;
+			*delta = AngleMax - diff;
 			return (0);
 		}
 		else
@@ -3420,9 +3420,9 @@ int P_FaceMobj(mobj_t* source, mobj_t* target, angle_t* delta)
 	else
 	{
 		diff = angle1 - angle2;
-		if(diff > ANG180)
+		if(diff > Angle180)
 		{
-			*delta = ANGLE_MAX - diff;
+			*delta = AngleMax - diff;
 			return (1);
 		}
 		else
@@ -3604,7 +3604,7 @@ mobj_t* P_SpawnMissileAngleSpeed(mobj_t* source, MobjType type,
 	mo = P_SpawnMobj(source->x, source->y, z, static_cast<MobjType>(type));
 	P_SetTarget(&mo->target, source); // Originator
 	mo->angle = angle;
-	angle >>= ANGLETOFINESHIFT;
+	angle >>= AngleToFineShift;
 	mo->momx = FixedMul(speed, finecosine[angle]);
 	mo->momy = FixedMul(speed, finesine[angle]);
 	mo->momz = momz;
@@ -3627,8 +3627,8 @@ mobj_t* P_SPMAngleXYZ(mobj_t* source, fixed_t x, fixed_t y,
 	th = P_SpawnMobj(x, y, z, static_cast<MobjType>(type));
 	P_SetTarget(&th->target, source);
 	th->angle = aim.angle;
-	th->momx = FixedMul(th->info->speed, finecosine[aim.angle >> ANGLETOFINESHIFT]);
-	th->momy = FixedMul(th->info->speed, finesine[aim.angle >> ANGLETOFINESHIFT]);
+	th->momx = FixedMul(th->info->speed, finecosine[aim.angle >> AngleToFineShift]);
+	th->momy = FixedMul(th->info->speed, finesine[aim.angle >> AngleToFineShift]);
 	th->momz = FixedMul(th->info->speed, aim.slope);
 	return (P_CheckMissileSpawn(th) ? th : nullptr);
 }
@@ -3895,7 +3895,7 @@ mobj_t* P_SpawnMissileXYZ(fixed_t x, fixed_t y, fixed_t z,
 		an += P_SubRandom() << 21;
 	}
 	th->angle = an;
-	an >>= ANGLETOFINESHIFT;
+	an >>= AngleToFineShift;
 	th->momx = FixedMul(th->info->speed, finecosine[an]);
 	th->momy = FixedMul(th->info->speed, finesine[an]);
 	dist = P_AproxDistance(dest->x - source->x, dest->y - source->y);
@@ -3929,7 +3929,7 @@ mobj_t* P_SpawnKoraxMissile(fixed_t x, fixed_t y, fixed_t z,
 		an += P_SubRandom() << 21;
 	}
 	th->angle = an;
-	an >>= ANGLETOFINESHIFT;
+	an >>= AngleToFineShift;
 	th->momx = FixedMul(th->info->speed, finecosine[an]);
 	th->momy = FixedMul(th->info->speed, finesine[an]);
 	dist = P_AproxDistance(dest->x - x, dest->y - y);

@@ -164,12 +164,12 @@ int P_RandomHitscanSlope(RandomClass pr_class, fixed_t spread)
 	angle = P_RandomHitscanAngle(pr_class, spread);
 
 	// clamp it, yo
-	if(angle > SignedAngle(ANG90))
+	if(angle > SignedAngle(Angle90))
 		return finetangent[0];
-	else if(-angle > SignedAngle(ANG90))
-		return finetangent[FINEANGLES / 2 - 1];
+	else if(-angle > SignedAngle(Angle90))
+		return finetangent[FineAngles / 2 - 1];
 	else
-		return finetangent[(ANG90 - static_cast<angle_t>(angle)) >> ANGLETOFINESHIFT];
+		return finetangent[(Angle90 - static_cast<angle_t>(angle)) >> AngleToFineShift];
 }
 
 // heretic

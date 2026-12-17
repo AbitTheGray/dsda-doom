@@ -579,7 +579,7 @@ static void gld_PrecalculateSector(int num)
 			currentvertex = sectors[num].lines[currentline]->v2;
 			// calculate the angle of this line for use below
 			lineangle = R_PointToAngle2(sectors[num].lines[currentline]->v1->x, sectors[num].lines[currentline]->v1->y, sectors[num].lines[currentline]->v2->x, sectors[num].lines[currentline]->v2->y);
-			lineangle = (lineangle >> ANGLETOFINESHIFT) * 360 / 8192;
+			lineangle = (lineangle >> AngleToFineShift) * 360 / 8192;
 
 			//e6y: direction of a line shouldn't be changed
 			//if (lineangle>=180)
@@ -593,7 +593,7 @@ static void gld_PrecalculateSector(int num)
 			currentvertex = sectors[num].lines[currentline]->v1;
 			// calculate the angle of this line for use below
 			lineangle = R_PointToAngle2(sectors[num].lines[currentline]->v2->x, sectors[num].lines[currentline]->v2->y, sectors[num].lines[currentline]->v1->x, sectors[num].lines[currentline]->v1->y);
-			lineangle = (lineangle >> ANGLETOFINESHIFT) * 360 / 8192;
+			lineangle = (lineangle >> AngleToFineShift) * 360 / 8192;
 
 			//e6y: direction of a line shouldn't be changed
 			//if (lineangle>=180)
@@ -638,7 +638,7 @@ static void gld_PrecalculateSector(int num)
 						angle = R_PointToAngle2(sectors[num].lines[i]->v1->x, sectors[num].lines[i]->v1->y, sectors[num].lines[i]->v2->x, sectors[num].lines[i]->v2->y);
 					else
 						angle = R_PointToAngle2(sectors[num].lines[i]->v2->x, sectors[num].lines[i]->v2->y, sectors[num].lines[i]->v1->x, sectors[num].lines[i]->v1->y);
-					angle = (angle >> ANGLETOFINESHIFT) * 360 / 8192;
+					angle = (angle >> AngleToFineShift) * 360 / 8192;
 
 					//e6y: direction of a line shouldn't be changed
 					//if (angle>=180)

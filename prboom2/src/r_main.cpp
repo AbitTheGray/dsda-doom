@@ -10,6 +10,7 @@
 #include "config.h"
 #endif
 
+#include <numbers>
 #include <utility>
 
 #include "hu_stuff.hpp"
@@ -105,12 +106,12 @@ float projMatrix[16];
 
 angle_t clipangle;
 
-// The viewangletox[viewangle + FINEANGLES/4] lookup
+// The viewangletox[viewangle + FineAngles/4] lookup
 // maps the visible view angles to screen X coordinates,
 // flattening the arc to a flat projection plane.
 // There will be many angles mapped to the same X.
 
-int viewangletox[FINEANGLES / 2];
+int viewangletox[FineAngles / 2];
 
 // The xtoviewangleangle[] table maps a screen pixel
 // to the lowest viewangle that maps back to x ranges
@@ -262,23 +263,23 @@ static angle_t R_PointToAngleSlope(fixed_t x1, fixed_t y1, fixed_t x, fixed_t y,
 		? (x > y)
 		? tantoangle[slope_div(y, x)]
 		: // octant 0
-		ANG90 - 1 - tantoangle[slope_div(x, y)]
+		Angle90 - 1 - tantoangle[slope_div(x, y)]
 		: // octant 1
 		x > (y = -y)
 		? 0 - tantoangle[slope_div(y, x)]
 		: // octant 8
-		ANG270 + tantoangle[slope_div(x, y)]
+		Angle270 + tantoangle[slope_div(x, y)]
 		: // octant 7
 		y >= 0
 		? (x = -x) > y
-		? ANG180 - 1 - tantoangle[slope_div(y, x)]
+		? Angle180 - 1 - tantoangle[slope_div(y, x)]
 		: // octant 3
-		ANG90 + tantoangle[slope_div(x, y)]
+		Angle90 + tantoangle[slope_div(x, y)]
 		: // octant 2
 		(x = -x) > (y = -y)
-		? ANG180 + tantoangle[slope_div(y, x)]
+		? Angle180 + tantoangle[slope_div(y, x)]
 		: // octant 4
-		ANG270 - 1 - tantoangle[slope_div(x, y)]
+		Angle270 - 1 - tantoangle[slope_div(x, y)]
 		: // octant 5
 		0;
 }
@@ -361,9 +362,9 @@ static void R_InitTextureMapping()
 	if(wide_centerx != centerx)
 	{
 		// wide_centerx is what centerx would be if the display was not widescreen
-		FieldOfView = (int)(atan((double)centerx * tan((double)FieldOfView * M_PI / FINEANGLES) / (double)wide_centerx) * FINEANGLES / M_PI);
-		if(FieldOfView > 160 * FINEANGLES / 360)
-			FieldOfView = 160 * FINEANGLES / 360;
+		FieldOfView = (int)(atan((double)centerx * tan((double)FieldOfView * std::numbers::pi / FineAngles) / (double)wide_centerx) * FineAngles / std::numbers::pi);
+		if(FieldOfView > 160 * FineAngles / 360)
+			FieldOfView = 160 * FineAngles / 360;
 	}
 
 	// Use tangent table to generate viewangletox:
@@ -373,13 +374,13 @@ static void R_InitTextureMapping()
 	// Calc focallength
 	//  so FIELDOFVIEW angles covers SCREENWIDTH.
 
-	focallength = FixedDiv(centerxfrac, finetangent[FINEANGLES / 4 + FieldOfView / 2]);
-	focallengthy = Scale(centerxfrac, yaspectmul, finetangent[FINEANGLES / 4 + FieldOfView / 2]);
+	focallength = FixedDiv(centerxfrac, finetangent[FineAngles / 4 + FieldOfView / 2]);
+	focallengthy = Scale(centerxfrac, yaspectmul, finetangent[FineAngles / 4 + FieldOfView / 2]);
 
-	for(i = 0; i < FINEANGLES / 2; i++)
+	for(i = 0; i < FineAngles / 2; i++)
 	{
 		int t;
-		int limit = finetangent[FINEANGLES / 4 + FieldOfView / 2];
+		int limit = finetangent[FineAngles / 4 + FieldOfView / 2];
 		if(finetangent[i] > limit)
 			t = -1;
 		else if(finetangent[i] < -limit)
@@ -400,20 +401,20 @@ static void R_InitTextureMapping()
 	//  xtoviewangle will give the smallest view angle
 	//  that maps to x.
 
-	linearskyfactor = FIXED2DOUBLE(finetangent[FINEANGLES/4 + FieldOfView/2]) * ANG90;
+	linearskyfactor = FIXED2DOUBLE(finetangent[FineAngles/4 + FieldOfView/2]) * Angle90;
 
 	for(x = 0; x <= viewwidth; x++)
 	{
 		for(i = 0; viewangletox[i] > x; i++);
-		xtoviewangle[x] = (i << ANGLETOFINESHIFT) - ANG90;
+		xtoviewangle[x] = (i << AngleToFineShift) - Angle90;
 
 		// [FG] linear horizontal sky scrolling
 		angle = (0.5 - x / (double)viewwidth) * linearskyfactor;
-		linearskyangle[x] = (angle >= 0) ? angle : ANGLE_MAX + angle;
+		linearskyangle[x] = (angle >= 0) ? angle : AngleMax + angle;
 	}
 
 	// Take out the fencepost cases from viewangletox.
-	for(i = 0; i < FINEANGLES / 2; i++)
+	for(i = 0; i < FineAngles / 2; i++)
 		if(viewangletox[i] == -1)
 			viewangletox[i] = 0;
 		else if(viewangletox[i] == viewwidth + 1)
@@ -552,7 +553,7 @@ static void R_SetupViewport()
 static void R_SetupPerspective(float fovy, float aspect, float znear)
 {
 	int i;
-	float focallength = 1.0f / (float)tan(fovy * (float)M_PI / 360.0f);
+	float focallength = 1.0f / (float)tan(fovy * std::numbers::pi_v<float> / 360.0f);
 	float* m = projMatrix;
 
 	for(i = 0; i < 16; i++)
@@ -572,13 +573,13 @@ static void R_BuildModelViewMatrix()
 	float A, B, C, D;
 	float* m = modelMatrix;
 
-	yaw = 270.0f - (float)(viewangle >> ANGLETOFINESHIFT) * 360.0f / FINEANGLES;
-	yaw *= (float)M_PI / 180.0f;
+	yaw = 270.0f - (float)(viewangle >> AngleToFineShift) * 360.0f / FineAngles;
+	yaw *= std::numbers::pi_v<float> / 180.0f;
 	pitch = 0;
 	if(V_IsOpenGLMode())
 	{
-		pitch = (float)(viewpitch >> ANGLETOFINESHIFT) * 360.0f / FINEANGLES;
-		pitch *= (float)M_PI / 180.0f;
+		pitch = (float)(viewpitch >> AngleToFineShift) * 360.0f / FineAngles;
+		pitch *= std::numbers::pi_v<float> / 180.0f;
 	}
 
 	x = (float)viewx / MAP_SCALE;
@@ -712,7 +713,7 @@ void R_ExecuteSetViewSize()
 
 	for(i = 0; i < viewwidth; i++)
 	{
-		fixed_t cosadj = D_abs(finecosine[xtoviewangle[i] >> ANGLETOFINESHIFT]);
+		fixed_t cosadj = D_abs(finecosine[xtoviewangle[i] >> AngleToFineShift]);
 		distscale[i] = FixedDiv(FRACUNIT, cosadj);
 	}
 
@@ -855,7 +856,7 @@ static void R_SetupFreelook()
 		centery = viewheight / 2;
 		if(raven || dsda_MouseLook())
 		{
-			dy = FixedMul(focallengthy, finetangent[(ANG90 - viewpitch) >> ANGLETOFINESHIFT]);
+			dy = FixedMul(focallengthy, finetangent[(Angle90 - viewpitch) >> AngleToFineShift]);
 			centery += dy >> FRACBITS;
 		}
 		centeryfrac = centery << FRACBITS;
@@ -906,7 +907,7 @@ static void R_SetupFrame(player_t* player)
 
 	int i, cm;
 
-	int FocalTangent = finetangent[FINEANGLES / 4 + FieldOfView / 2];
+	int FocalTangent = finetangent[FineAngles / 4 + FieldOfView / 2];
 	int extra_brightness = dsda_IntConfig(ConfigId::ExtraLevelBrightness);
 
 	viewplayer = player;
@@ -923,8 +924,8 @@ static void R_SetupFrame(player_t* player)
 	}
 	extralight += extra_brightness;
 
-	viewsin = finesine[viewangle >> ANGLETOFINESHIFT];
-	viewcos = finecosine[viewangle >> ANGLETOFINESHIFT];
+	viewsin = finesine[viewangle >> AngleToFineShift];
+	viewcos = finecosine[viewangle >> AngleToFineShift];
 
 	viewtansin = FixedMul(FocalTangent, viewsin);
 	viewtancos = FixedMul(FocalTangent, viewcos);

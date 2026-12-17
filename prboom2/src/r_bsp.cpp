@@ -400,7 +400,7 @@ static void R_AddLine(seg_t* line)
 		angle2 = R_PointToPseudoAngle(line->v2->x, line->v2->y);
 
 		// Back side, i.e. backface culling	- read: endAngle >= startAngle!
-		if(angle2 - angle1 < ANG180 || !line->linedef)
+		if(angle2 - angle1 < Angle180 || !line->linedef)
 		{
 			return;
 		}
@@ -456,7 +456,7 @@ static void R_AddLine(seg_t* line)
 	span = angle1 - angle2;
 
 	// Back side, i.e. backface culling
-	if(span >= ANG180)
+	if(span >= Angle180)
 		return;
 
 	// Global angle needed by segcalc.
@@ -490,8 +490,8 @@ static void R_AddLine(seg_t* line)
 	// The seg is in the view range,
 	// but not necessarily visible.
 
-	angle1 = (angle1 + ANG90) >> ANGLETOFINESHIFT;
-	angle2 = (angle2 + ANG90) >> ANGLETOFINESHIFT;
+	angle1 = (angle1 + Angle90) >> AngleToFineShift;
+	angle2 = (angle2 + Angle90) >> AngleToFineShift;
 
 	// killough 1/31/98: Here is where "slime trails" can SOMETIMES occur:
 	x1 = viewangletox[angle1];
@@ -577,8 +577,8 @@ static dboolean R_CheckBBox(const fixed_t* bspcoord)
 		/* Either angle1 or angle2 is behind us, so it doesn't matter if we
 		* change it to the corect sign
 		*/
-		if((angle1 >= ANG180) && (angle1 < ANG270))
-			angle1 = INT_MAX; /* which is ANG180-1 */
+		if((angle1 >= Angle180) && (angle1 < Angle270))
+			angle1 = INT_MAX; /* which is Angle180-1 */
 		else
 			angle2 = INT_MIN;
 	}
@@ -591,8 +591,8 @@ static dboolean R_CheckBBox(const fixed_t* bspcoord)
 	// Find the first clippost
 	//  that touches the source post
 	//  (adjacent pixels are touching).
-	angle1 = (angle1 + ANG90) >> ANGLETOFINESHIFT;
-	angle2 = (angle2 + ANG90) >> ANGLETOFINESHIFT;
+	angle1 = (angle1 + Angle90) >> AngleToFineShift;
+	angle2 = (angle2 + Angle90) >> AngleToFineShift;
 	{
 		int sx1 = viewangletox[angle1];
 		int sx2 = viewangletox[angle2];

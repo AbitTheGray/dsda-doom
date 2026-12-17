@@ -185,14 +185,14 @@ dboolean EV_RotateZDoomPoly(line_t* line, int polyNum, int speed,
 		}
 		else
 		{
-			pe->dist = angle * (ANG90 / 64); // Angle
+			pe->dist = angle * (Angle90 / 64); // Angle
 		}
 	}
 	else
 	{
-		pe->dist = ANGLE_MAX - 1;
+		pe->dist = AngleMax - 1;
 	}
-	pe->speed = SignedAngle(speed * direction * (ANG90 / 64)) >> 3; // wraps for speed >= 128, as in vanilla (only the low byte counts)
+	pe->speed = SignedAngle(speed * direction * (Angle90 / 64)) >> 3; // wraps for speed >= 128, as in vanilla (only the low byte counts)
 	poly->specialdata = pe;
 	SN_StartSequence((mobj_t*)&poly->startSpot, std::to_underlying(SoundSequence::DoorStone) + poly->seqType);
 
@@ -217,12 +217,12 @@ dboolean EV_RotateZDoomPoly(line_t* line, int polyNum, int speed,
 			}
 			else
 			{
-				pe->dist = angle * (ANG90 / 64); // Angle
+				pe->dist = angle * (Angle90 / 64); // Angle
 			}
 		}
 		else
 		{
-			pe->dist = ANGLE_MAX - 1;
+			pe->dist = AngleMax - 1;
 		}
 		poly = GetPolyobj(polyNum);
 		if(poly != nullptr)
@@ -234,7 +234,7 @@ dboolean EV_RotateZDoomPoly(line_t* line, int polyNum, int speed,
 			Log::Fatal("EV_RotatePoly:  Invalid polyobj num: {}\n", polyNum);
 		}
 		direction = -direction;
-		pe->speed = SignedAngle(speed * direction * (ANG90 / 64)) >> 3; // wraps for speed >= 128, as in vanilla (only the low byte counts)
+		pe->speed = SignedAngle(speed * direction * (Angle90 / 64)) >> 3; // wraps for speed >= 128, as in vanilla (only the low byte counts)
 		polyNum = mirror;
 		SN_StartSequence((mobj_t*)&poly->startSpot, std::to_underlying(SoundSequence::DoorStone) + poly->seqType);
 	}
@@ -280,7 +280,7 @@ static void EV_SpawnMovePolyEvent(int polyNum, polyobj_t* poly, fixed_t speed,
 	pe->dist = dist;
 	pe->speed = speed;
 	poly->specialdata = pe;
-	pe->angle = an >> ANGLETOFINESHIFT;
+	pe->angle = an >> AngleToFineShift;
 	pe->xSpeed = FixedMul(pe->speed, finecosine[pe->angle]);
 	pe->ySpeed = FixedMul(pe->speed, finesine[pe->angle]);
 	SN_StartSequence((mobj_t*)&poly->startSpot, std::to_underlying(SoundSequence::DoorStone) + poly->seqType);
@@ -300,8 +300,8 @@ static void EV_SpawnMovePolyEvent(int polyNum, polyobj_t* poly, fixed_t speed,
 		poly->specialdata = pe;
 		pe->dist = dist;
 		pe->speed = speed;
-		an = an + ANG180; // reverse the angle
-		pe->angle = an >> ANGLETOFINESHIFT;
+		an = an + Angle180; // reverse the angle
+		pe->angle = an >> AngleToFineShift;
 		pe->xSpeed = FixedMul(pe->speed, finecosine[pe->angle]);
 		pe->ySpeed = FixedMul(pe->speed, finesine[pe->angle]);
 		polyNum = mirror;
@@ -367,7 +367,7 @@ dboolean EV_MoveZDoomPoly(line_t* line, int polyNum, int speed,
 	}
 
 	speed *= (FRACUNIT / 8);
-	angle *= (ANG90 / 64);
+	angle *= (Angle90 / 64);
 
 	EV_SpawnMovePolyEvent(polyNum, poly, speed, distance, angle, overRide);
 
@@ -410,7 +410,7 @@ void T_PolyDoor(polydoor_t* pd)
 						pd->dist = pd->totalDist;
 						pd->close = true;
 						pd->tics = pd->waitTics;
-						pd->direction = (ANGLE_MAX >> ANGLETOFINESHIFT) -
+						pd->direction = (AngleMax >> AngleToFineShift) -
 							pd->direction;
 						pd->xSpeed = -pd->xSpeed;
 						pd->ySpeed = -pd->ySpeed;
@@ -438,7 +438,7 @@ void T_PolyDoor(polydoor_t* pd)
 				{
 					// open back up
 					pd->dist = pd->totalDist - pd->dist;
-					pd->direction = (ANGLE_MAX >> ANGLETOFINESHIFT) -
+					pd->direction = (AngleMax >> AngleToFineShift) -
 						pd->direction;
 					pd->xSpeed = -pd->xSpeed;
 					pd->ySpeed = -pd->ySpeed;
@@ -538,8 +538,8 @@ dboolean EV_OpenZDoomPolyDoor(line_t* line, int polyNum, int speed,
 		pd->speed = speed * (FRACUNIT / 8);
 		pd->totalDist = distance * FRACUNIT; // Distance
 		pd->dist = pd->totalDist;
-		an = angle * (ANG90 / 64);
-		pd->direction = an >> ANGLETOFINESHIFT;
+		an = angle * (Angle90 / 64);
+		pd->direction = an >> AngleToFineShift;
 		pd->xSpeed = FixedMul(pd->speed, finecosine[pd->direction]);
 		pd->ySpeed = FixedMul(pd->speed, finesine[pd->direction]);
 		SN_StartSequence((mobj_t*)&poly->startSpot, std::to_underlying(SoundSequence::DoorStone) + poly->seqType);
@@ -548,8 +548,8 @@ dboolean EV_OpenZDoomPolyDoor(line_t* line, int polyNum, int speed,
 	{
 		pd->waitTics = distance;
 		pd->direction = 1; // ADD:  PODOOR_SWINGL, PODOOR_SWINGR
-		pd->speed = SignedAngle(speed * pd->direction * (ANG90 / 64)) >> 3; // wraps for speed >= 128, as in vanilla (only the low byte counts)
-		pd->totalDist = angle * (ANG90 / 64);
+		pd->speed = SignedAngle(speed * pd->direction * (Angle90 / 64)) >> 3; // wraps for speed >= 128, as in vanilla (only the low byte counts)
+		pd->totalDist = angle * (Angle90 / 64);
 		pd->dist = pd->totalDist;
 		SN_StartSequence((mobj_t*)&poly->startSpot, std::to_underlying(SoundSequence::DoorStone) + poly->seqType);
 	}
@@ -577,8 +577,8 @@ dboolean EV_OpenZDoomPolyDoor(line_t* line, int polyNum, int speed,
 			pd->speed = speed * (FRACUNIT / 8);
 			pd->totalDist = distance * FRACUNIT; // Distance
 			pd->dist = pd->totalDist;
-			an = an + ANG180; // reverse the angle
-			pd->direction = an >> ANGLETOFINESHIFT;
+			an = an + Angle180; // reverse the angle
+			pd->direction = an >> AngleToFineShift;
 			pd->xSpeed = FixedMul(pd->speed, finecosine[pd->direction]);
 			pd->ySpeed = FixedMul(pd->speed, finesine[pd->direction]);
 			SN_StartSequence((mobj_t*)&poly->startSpot, std::to_underlying(SoundSequence::DoorStone) + poly->seqType);
@@ -587,8 +587,8 @@ dboolean EV_OpenZDoomPolyDoor(line_t* line, int polyNum, int speed,
 		{
 			pd->waitTics = distance;
 			pd->direction = -1; // ADD:  same as above
-			pd->speed = SignedAngle(speed * pd->direction * (ANG90 / 64)) >> 3; // wraps for speed >= 128, as in vanilla (only the low byte counts)
-			pd->totalDist = angle * (ANG90 / 64);
+			pd->speed = SignedAngle(speed * pd->direction * (Angle90 / 64)) >> 3; // wraps for speed >= 128, as in vanilla (only the low byte counts)
+			pd->totalDist = angle * (Angle90 / 64);
 			pd->dist = pd->totalDist;
 			SN_StartSequence((mobj_t*)&poly->startSpot, std::to_underlying(SoundSequence::DoorStone) + poly->seqType);
 		}
@@ -643,7 +643,7 @@ static void ThrustMobj(mobj_t* mobj, seg_t* seg, polyobj_t* po)
 	{
 		return;
 	}
-	thrustAngle = (seg->angle - ANG90) >> ANGLETOFINESHIFT;
+	thrustAngle = (seg->angle - Angle90) >> AngleToFineShift;
 
 	pe = static_cast<polyevent_t *>(po->specialdata);
 	if(pe)
@@ -908,7 +908,7 @@ dboolean PO_RotatePolyobj(int num, angle_t angle)
 	{
 		Log::Fatal("PO_RotatePolyobj:  Invalid polyobj number: {}\n", num);
 	}
-	an = (po->angle + angle) >> ANGLETOFINESHIFT;
+	an = (po->angle + angle) >> AngleToFineShift;
 
 	UnLinkPolyobj(po);
 

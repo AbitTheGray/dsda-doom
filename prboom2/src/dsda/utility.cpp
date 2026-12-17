@@ -292,7 +292,7 @@ static angle_t dsda_IntersectionAngle(fixed_t x, fixed_t y,
 
 	angle = R_PointToAngleEx2(x, y, x2, y2) - R_PointToAngleEx2(x, y, x1, y1);
 
-	return (angle > ANG180) ? (ANGLE_MAX - angle + 1) : angle;
+	return (angle > Angle180) ? (AngleMax - angle + 1) : angle;
 }
 
 fixed_t dsda_FixedDistancePointToLine(fixed_t line_x1, fixed_t line_y1,
@@ -312,7 +312,7 @@ fixed_t dsda_FixedDistancePointToLine(fixed_t line_x1, fixed_t line_y1,
 
 	angle = dsda_IntersectionAngle(line_x1, line_y1, line_x2, line_y2, point_x, point_y);
 
-	if(angle > ANG90)
+	if(angle > Angle90)
 	{
 		*closest_x = line_x1;
 		*closest_y = line_y1;
@@ -320,7 +320,7 @@ fixed_t dsda_FixedDistancePointToLine(fixed_t line_x1, fixed_t line_y1,
 		return distance_to_v1;
 	}
 
-	distance_along_line = FixedMul(distance_to_v1, finecosine[angle >> ANGLETOFINESHIFT]);
+	distance_along_line = FixedMul(distance_to_v1, finecosine[angle >> AngleToFineShift]);
 
 	if(distance_along_line > line_length)
 	{
@@ -399,8 +399,8 @@ int dsda_IntToFixed(int x)
 	return (fixed_t)(x << FRACBITS);
 }
 
-// ANG1 is off by 256 / 360 due to rounding
+// Angle1 is off by 256 / 360 due to rounding
 angle_t dsda_DegreesToAngle(float x)
 {
-	return ANG1 * x + 256 * x / 360;
+	return Angle1 * x + 256 * x / 360;
 }

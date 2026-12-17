@@ -611,9 +611,9 @@ void A_WeaponReady(player_t* player, pspdef_t* psp)
 	// bob the weapon based on movement speed
 	if(!player->morphTics)
 	{
-		int angle = (128 * leveltime) & FINEMASK;
+		int angle = (128 * leveltime) & FineMask;
 		psp->sx = FRACUNIT + FixedMul(player->bob, finecosine[angle]);
-		angle &= FINEANGLES / 2 - 1;
+		angle &= FineAngles / 2 - 1;
 		psp->sy = WeaponTop + FixedMul(player->bob, finesine[angle]);
 	}
 }
@@ -766,7 +766,7 @@ static void A_FireSomething(player_t* player, int adder)
 	// killough 3/27/98: prevent recoil in no-clipping mode
 	if((player->mo->flags & MobjFlag::NoClip) == MobjFlag{})
 		if(!compatibility && weapon_recoil) // phares
-			P_ForwardThrust(player, ANG180 + player->mo->angle,
+			P_ForwardThrust(player, Angle180 + player->mo->angle,
 				2048 * recoil_values[std::to_underlying(player->readyweapon)]);
 }
 
@@ -872,19 +872,19 @@ void A_Saw(player_t* player, pspdef_t* psp)
 	angle = R_PointToAngle2(player->mo->x, player->mo->y,
 		linetarget->x, linetarget->y);
 
-	if(angle - player->mo->angle > ANG180)
+	if(angle - player->mo->angle > Angle180)
 	{
-		if(angle - player->mo->angle < -(ANG90 / 20))
-			player->mo->angle = angle + ANG90 / 21;
+		if(angle - player->mo->angle < -(Angle90 / 20))
+			player->mo->angle = angle + Angle90 / 21;
 		else
-			player->mo->angle -= ANG90 / 20;
+			player->mo->angle -= Angle90 / 20;
 	}
 	else
 	{
-		if(angle - player->mo->angle > ANG90 / 20)
-			player->mo->angle = angle - ANG90 / 21;
+		if(angle - player->mo->angle > Angle90 / 20)
+			player->mo->angle = angle - Angle90 / 21;
 		else
-			player->mo->angle += ANG90 / 20;
+			player->mo->angle += Angle90 / 20;
 	}
 
 	player->mo->flags |= MobjFlag::JustAttacked;
@@ -935,7 +935,7 @@ void A_FireOldBFG(player_t* player, pspdef_t* psp)
 	CHECK_WEAPON_CODEPOINTER("A_FireOldBFG", player);
 
 	if(weapon_recoil && (player->mo->flags & MobjFlag::NoClip) == MobjFlag{})
-		P_ForwardThrust(player, ANG180 + player->mo->angle,
+		P_ForwardThrust(player, Angle180 + player->mo->angle,
 			512 * recoil_values[std::to_underlying(WeaponType::Plasma)]);
 
 	P_SubtractAmmo(player, 1);
@@ -946,8 +946,8 @@ void A_FireOldBFG(player_t* player, pspdef_t* psp)
 	{
 		mobj_t *th, *mo = player->mo;
 		angle_t an = mo->angle;
-		angle_t an1 = ((P_Random(RandomClass::Bfg) & 127) - 64) * (ANG90 / 768) + an;
-		angle_t an2 = ((P_Random(RandomClass::Bfg) & 127) - 64) * (ANG90 / 640) + ANG90;
+		angle_t an1 = ((P_Random(RandomClass::Bfg) & 127) - 64) * (Angle90 / 768) + an;
+		angle_t an2 = ((P_Random(RandomClass::Bfg) & 127) - 64) * (Angle90 / 640) + Angle90;
 
 		if(autoaim/* || !beta_emulation*/)
 		{
@@ -966,15 +966,15 @@ void A_FireOldBFG(player_t* player, pspdef_t* psp)
 			}
 			while(mask != MobjFlag{} && (mask = MobjFlag{}, !linetarget)); // killough 8/2/98
 			an1 += an - mo->angle;
-			an2 += tantoangle[slope >> DBITS];
+			an2 += tantoangle[slope >> DBits];
 		}
 
 		th = P_SpawnMobj(mo->x, mo->y, mo->z + 62 * FRACUNIT - player->psprites[std::to_underlying(PspNum::Weapon)].sy, static_cast<MobjType>(type));
 		P_SetTarget(&th->target, mo);
 		th->angle = an1;
-		th->momx = finecosine[an1 >> ANGLETOFINESHIFT] * 25;
-		th->momy = finesine[an1 >> ANGLETOFINESHIFT] * 25;
-		th->momz = finetangent[an2 >> ANGLETOFINESHIFT] * 25;
+		th->momx = finecosine[an1 >> AngleToFineShift] * 25;
+		th->momy = finesine[an1 >> AngleToFineShift] * 25;
+		th->momz = finetangent[an2 >> AngleToFineShift] * 25;
 		P_CheckMissileSpawn(th);
 	}
 	while((type != MobjType::Plasma2) && (type = MobjType::Plasma2, true)); //killough: obfuscated!
@@ -1165,7 +1165,7 @@ void A_BFGSpray(mobj_t* mo)
 	for(i = 0; i < 40; i++) // offset angles from its attack angle
 	{
 		int j, damage;
-		angle_t an = mo->angle - ANG90 / 2 + ANG90 / 40 * i;
+		angle_t an = mo->angle - Angle90 / 2 + Angle90 / 40 * i;
 
 		// mo->target is the originator (player) of the missile
 
@@ -1235,7 +1235,7 @@ void A_WeaponProjectile(player_t* player, pspdef_t* psp)
 
 	// adjust angle
 	mo->angle += (unsigned int)(((int64_t)angle << 16) / 360);
-	an = mo->angle >> ANGLETOFINESHIFT;
+	an = mo->angle >> AngleToFineShift;
 	mo->momx = FixedMul(mo->info->speed, finecosine[an]);
 	mo->momy = FixedMul(mo->info->speed, finesine[an]);
 
@@ -1244,7 +1244,7 @@ void A_WeaponProjectile(player_t* player, pspdef_t* psp)
 	mo->momz += FixedMul(mo->info->speed, DegToSlope(pitch));
 
 	// adjust position
-	an = (player->mo->angle - ANG90) >> ANGLETOFINESHIFT;
+	an = (player->mo->angle - Angle90) >> AngleToFineShift;
 	mo->x += FixedMul(spawnofs_xy, finecosine[an]);
 	mo->y += FixedMul(spawnofs_xy, finesine[an]);
 	mo->z += spawnofs_z;
@@ -1755,14 +1755,14 @@ void A_FireGoldWandPL2(player_t* player, pspdef_t* psp)
 	PuffType = MobjType::HereticGoldwandpuff2;
 	P_BulletSlope(mo);
 	momz = FixedMul(mobjinfo[std::to_underlying(MobjType::HereticGoldwandfx2)].speed, bulletslope);
-	P_SpawnMissileAngle(mo, MobjType::HereticGoldwandfx2, mo->angle - (ANG45 / 8), momz);
-	P_SpawnMissileAngle(mo, MobjType::HereticGoldwandfx2, mo->angle + (ANG45 / 8), momz);
-	angle = mo->angle - (ANG45 / 8);
+	P_SpawnMissileAngle(mo, MobjType::HereticGoldwandfx2, mo->angle - (Angle45 / 8), momz);
+	P_SpawnMissileAngle(mo, MobjType::HereticGoldwandfx2, mo->angle + (Angle45 / 8), momz);
+	angle = mo->angle - (Angle45 / 8);
 	for(i = 0; i < 5; i++)
 	{
 		damage = 1 + (P_Random(RandomClass::Heretic) & 7);
 		P_LineAttack(mo, angle, MissileRange, bulletslope, damage);
-		angle += ((ANG45 / 8) * 2) / 4;
+		angle += ((Angle45 / 8) * 2) / 4;
 	}
 	S_StartMobjSound(player->mo, SfxId::HereticGldhit);
 }
@@ -1796,7 +1796,7 @@ static void A_FireMacePL1B(player_t* player, pspdef_t* psp)
 	P_SetTarget(&ball->target, pmo);
 	ball->angle = angle;
 	ball->z += dsda_PlayerLookDir(player) << (FRACBITS - 4);
-	angle >>= ANGLETOFINESHIFT;
+	angle >>= AngleToFineShift;
 	ball->momx = (pmo->momx >> 1)
 		+ FixedMul(ball->info->speed, finecosine[angle]);
 	ball->momy = (pmo->momy >> 1)
@@ -1844,7 +1844,7 @@ void A_MacePL1Check(mobj_t* ball)
 	}
 	ball->special1.i = 0;
 	ball->flags2 |= MobjFlag2::LoGrav;
-	angle = ball->angle >> ANGLETOFINESHIFT;
+	angle = ball->angle >> AngleToFineShift;
 	ball->momx = FixedMul(7 * FRACUNIT, finecosine[angle]);
 	ball->momy = FixedMul(7 * FRACUNIT, finesine[angle]);
 	ball->momz -= ball->momz >> 1;
@@ -1902,10 +1902,10 @@ void A_MaceBallImpact2(mobj_t* ball)
 		P_SetMobjState(ball, ball->info->spawnstate);
 
 		tiny = P_SpawnMobj(ball->x, ball->y, ball->z, MobjType::HereticMacefx3);
-		angle = ball->angle + ANG90;
+		angle = ball->angle + Angle90;
 		P_SetTarget(&tiny->target, ball->target);
 		tiny->angle = angle;
-		angle >>= ANGLETOFINESHIFT;
+		angle >>= AngleToFineShift;
 		tiny->momx = (ball->momx >> 1) + FixedMul(ball->momz - FRACUNIT,
 			finecosine[angle]);
 		tiny->momy = (ball->momy >> 1) + FixedMul(ball->momz - FRACUNIT,
@@ -1914,10 +1914,10 @@ void A_MaceBallImpact2(mobj_t* ball)
 		P_CheckMissileSpawn(tiny);
 
 		tiny = P_SpawnMobj(ball->x, ball->y, ball->z, MobjType::HereticMacefx3);
-		angle = ball->angle - ANG90;
+		angle = ball->angle - Angle90;
 		P_SetTarget(&tiny->target, ball->target);
 		tiny->angle = angle;
-		angle >>= ANGLETOFINESHIFT;
+		angle >>= AngleToFineShift;
 		tiny->momx = (ball->momx >> 1) + FixedMul(ball->momz - FRACUNIT,
 			finecosine[angle]);
 		tiny->momy = (ball->momy >> 1) + FixedMul(ball->momz - FRACUNIT,
@@ -1994,13 +1994,13 @@ void A_DeathBallImpact(mobj_t* ball)
 					newAngle = true;
 					break;
 				}
-				angle += ANG45 / 2;
+				angle += Angle45 / 2;
 			}
 		}
 		if(newAngle)
 		{
 			ball->angle = angle;
-			angle >>= ANGLETOFINESHIFT;
+			angle >>= AngleToFineShift;
 			ball->momx = FixedMul(ball->info->speed, finecosine[angle]);
 			ball->momy = FixedMul(ball->info->speed, finesine[angle]);
 		}
@@ -2025,10 +2025,10 @@ void A_SpawnRippers(mobj_t* actor)
 	for(i = 0; i < 8; i++)
 	{
 		ripper = P_SpawnMobj(actor->x, actor->y, actor->z, MobjType::HereticRipper);
-		angle = i * ANG45;
+		angle = i * Angle45;
 		P_SetTarget(&ripper->target, actor->target);
 		ripper->angle = angle;
-		angle >>= ANGLETOFINESHIFT;
+		angle >>= AngleToFineShift;
 		ripper->momx = FixedMul(ripper->info->speed, finecosine[angle]);
 		ripper->momy = FixedMul(ripper->info->speed, finesine[angle]);
 		P_CheckMissileSpawn(ripper);
@@ -2042,8 +2042,8 @@ void A_FireCrossbowPL1(player_t* player, pspdef_t* psp)
 	pmo = player->mo;
 	player->ammo[std::to_underlying(AmmoType::Crossbow)] -= CrossbowAmmoPerShot;
 	P_SpawnPlayerMissile(pmo, MobjType::HereticCrbowfx1);
-	P_SPMAngle(pmo, MobjType::HereticCrbowfx3, pmo->angle - (ANG45 / 10));
-	P_SPMAngle(pmo, MobjType::HereticCrbowfx3, pmo->angle + (ANG45 / 10));
+	P_SPMAngle(pmo, MobjType::HereticCrbowfx3, pmo->angle - (Angle45 / 10));
+	P_SPMAngle(pmo, MobjType::HereticCrbowfx3, pmo->angle + (Angle45 / 10));
 }
 
 void A_FireCrossbowPL2(player_t* player, pspdef_t* psp)
@@ -2054,10 +2054,10 @@ void A_FireCrossbowPL2(player_t* player, pspdef_t* psp)
 	player->ammo[std::to_underlying(AmmoType::Crossbow)] -=
 		deathmatch ? CrossbowAmmoPerShot : CrossbowAmmoPerShotLevel2;
 	P_SpawnPlayerMissile(pmo, MobjType::HereticCrbowfx2);
-	P_SPMAngle(pmo, MobjType::HereticCrbowfx2, pmo->angle - (ANG45 / 10));
-	P_SPMAngle(pmo, MobjType::HereticCrbowfx2, pmo->angle + (ANG45 / 10));
-	P_SPMAngle(pmo, MobjType::HereticCrbowfx3, pmo->angle - (ANG45 / 5));
-	P_SPMAngle(pmo, MobjType::HereticCrbowfx3, pmo->angle + (ANG45 / 5));
+	P_SPMAngle(pmo, MobjType::HereticCrbowfx2, pmo->angle - (Angle45 / 10));
+	P_SPMAngle(pmo, MobjType::HereticCrbowfx2, pmo->angle + (Angle45 / 10));
+	P_SPMAngle(pmo, MobjType::HereticCrbowfx3, pmo->angle - (Angle45 / 5));
+	P_SPMAngle(pmo, MobjType::HereticCrbowfx3, pmo->angle + (Angle45 / 5));
 }
 
 void A_BoltSpark(mobj_t* bolt)
@@ -2243,8 +2243,8 @@ void A_FirePhoenixPL1(player_t* player, pspdef_t* psp)
 
 	player->ammo[std::to_underlying(AmmoType::PhoenixRod)] -= PhoenixRodAmmoPerShot;
 	P_SpawnPlayerMissile(player->mo, MobjType::HereticPhoenixfx1);
-	angle = player->mo->angle + ANG180;
-	angle >>= ANGLETOFINESHIFT;
+	angle = player->mo->angle + Angle180;
+	angle >>= AngleToFineShift;
 	player->mo->momx += FixedMul(4 * FRACUNIT, finecosine[angle]);
 	player->mo->momy += FixedMul(4 * FRACUNIT, finesine[angle]);
 }
@@ -2256,14 +2256,14 @@ void A_PhoenixPuff(mobj_t* actor)
 
 	P_SeekerMissile(actor, &actor->special1.m, Ang1X * 5, Ang1X * 10, false);
 	puff = P_SpawnMobj(actor->x, actor->y, actor->z, MobjType::HereticPhoenixpuff);
-	angle = actor->angle + ANG90;
-	angle >>= ANGLETOFINESHIFT;
+	angle = actor->angle + Angle90;
+	angle >>= AngleToFineShift;
 	puff->momx = FixedMul((fixed_t)(FRACUNIT * 1.3), finecosine[angle]);
 	puff->momy = FixedMul((fixed_t)(FRACUNIT * 1.3), finesine[angle]);
 	puff->momz = 0;
 	puff = P_SpawnMobj(actor->x, actor->y, actor->z, MobjType::HereticPhoenixpuff);
-	angle = actor->angle - ANG90;
-	angle >>= ANGLETOFINESHIFT;
+	angle = actor->angle - Angle90;
+	angle >>= AngleToFineShift;
 	puff->momx = FixedMul((fixed_t)(FRACUNIT * 1.3), finecosine[angle]);
 	puff->momy = FixedMul((fixed_t)(FRACUNIT * 1.3), finesine[angle]);
 	puff->momz = 0;
@@ -2314,9 +2314,9 @@ void A_FirePhoenixPL2(player_t* player, pspdef_t* psp)
 	P_SetTarget(&mo->target, pmo);
 	mo->angle = angle;
 	mo->momx = pmo->momx + FixedMul(mo->info->speed,
-		finecosine[angle >> ANGLETOFINESHIFT]);
+		finecosine[angle >> AngleToFineShift]);
 	mo->momy = pmo->momy + FixedMul(mo->info->speed,
-		finesine[angle >> ANGLETOFINESHIFT]);
+		finesine[angle >> AngleToFineShift]);
 	mo->momz = FixedMul(mo->info->speed, slope);
 	if(!player->refire || !(leveltime % 38))
 	{
@@ -2401,19 +2401,19 @@ void A_GauntletAttack(player_t* player, pspdef_t* psp)
 	// turn to face target
 	angle = R_PointToAngle2(player->mo->x, player->mo->y,
 		linetarget->x, linetarget->y);
-	if(angle - player->mo->angle > ANG180)
+	if(angle - player->mo->angle > Angle180)
 	{
-		if(angle - player->mo->angle < -(ANG90 / 20))
-			player->mo->angle = angle + ANG90 / 21;
+		if(angle - player->mo->angle < -(Angle90 / 20))
+			player->mo->angle = angle + Angle90 / 21;
 		else
-			player->mo->angle -= ANG90 / 20;
+			player->mo->angle -= Angle90 / 20;
 	}
 	else
 	{
-		if(angle - player->mo->angle > ANG90 / 20)
-			player->mo->angle = angle - ANG90 / 21;
+		if(angle - player->mo->angle > Angle90 / 20)
+			player->mo->angle = angle - Angle90 / 21;
 		else
-			player->mo->angle += ANG90 / 20;
+			player->mo->angle += Angle90 / 20;
 	}
 	player->mo->flags |= MobjFlag::JustAttacked;
 	R_SmoothPlaying_Reset(player); // e6y
@@ -2677,7 +2677,7 @@ static dboolean P_CheckMana(player_t* player)
 	return (false);
 }
 
-static constexpr int32_t MaxAngleAdjust = SignedAngle(5 * ANG1);
+static constexpr int32_t MaxAngleAdjust = SignedAngle(5 * Angle1);
 
 static void AdjustPlayerAngle(mobj_t* pmo)
 {
@@ -2739,7 +2739,7 @@ void A_FHammerAttack(player_t* player, pspdef_t* psp)
 	PuffType = MobjType::HexenHammerpuff;
 	for(i = 0; i < 16; i++)
 	{
-		angle = pmo->angle + i * (ANG45 / 32);
+		angle = pmo->angle + i * (Angle45 / 32);
 		slope = P_AimLineAttack(pmo, angle, HammerRange, MobjFlag{});
 		if(linetarget)
 		{
@@ -2752,7 +2752,7 @@ void A_FHammerAttack(player_t* player, pspdef_t* psp)
 			pmo->special1.i = false; // Don't throw a hammer
 			goto hammerdone;
 		}
-		angle = pmo->angle - i * (ANG45 / 32);
+		angle = pmo->angle - i * (Angle45 / 32);
 		slope = P_AimLineAttack(pmo, angle, HammerRange, MobjFlag{});
 		if(linetarget)
 		{
@@ -2812,14 +2812,14 @@ void A_FSwordAttack(player_t* player, pspdef_t* psp)
 	player->ammo[std::to_underlying(AmmoType::Mana2)] -= WeaponManaUse[player->pclass][player->readyweapon];
 	pmo = player->mo;
 	P_SPMAngleXYZ(pmo, pmo->x, pmo->y, pmo->z - 10 * FRACUNIT,
-		MobjType::HexenFswordMissile, pmo->angle + ANG45 / 4);
+		MobjType::HexenFswordMissile, pmo->angle + Angle45 / 4);
 	P_SPMAngleXYZ(pmo, pmo->x, pmo->y, pmo->z - 5 * FRACUNIT,
-		MobjType::HexenFswordMissile, pmo->angle + ANG45 / 8);
+		MobjType::HexenFswordMissile, pmo->angle + Angle45 / 8);
 	P_SPMAngleXYZ(pmo, pmo->x, pmo->y, pmo->z, MobjType::HexenFswordMissile, pmo->angle);
 	P_SPMAngleXYZ(pmo, pmo->x, pmo->y, pmo->z + 5 * FRACUNIT,
-		MobjType::HexenFswordMissile, pmo->angle - ANG45 / 8);
+		MobjType::HexenFswordMissile, pmo->angle - Angle45 / 8);
 	P_SPMAngleXYZ(pmo, pmo->x, pmo->y, pmo->z + 10 * FRACUNIT,
-		MobjType::HexenFswordMissile, pmo->angle - ANG45 / 4);
+		MobjType::HexenFswordMissile, pmo->angle - Angle45 / 4);
 	S_StartMobjSound(pmo, SfxId::HexenFighterSwordFire);
 }
 
@@ -2827,11 +2827,11 @@ void A_FSwordAttack2(mobj_t* actor)
 {
 	angle_t angle = actor->angle;
 
-	P_SpawnMissileAngle(actor, MobjType::HexenFswordMissile, angle + ANG45 / 4, 0);
-	P_SpawnMissileAngle(actor, MobjType::HexenFswordMissile, angle + ANG45 / 8, 0);
+	P_SpawnMissileAngle(actor, MobjType::HexenFswordMissile, angle + Angle45 / 4, 0);
+	P_SpawnMissileAngle(actor, MobjType::HexenFswordMissile, angle + Angle45 / 8, 0);
 	P_SpawnMissileAngle(actor, MobjType::HexenFswordMissile, angle, 0);
-	P_SpawnMissileAngle(actor, MobjType::HexenFswordMissile, angle - ANG45 / 8, 0);
-	P_SpawnMissileAngle(actor, MobjType::HexenFswordMissile, angle - ANG45 / 4, 0);
+	P_SpawnMissileAngle(actor, MobjType::HexenFswordMissile, angle - Angle45 / 8, 0);
+	P_SpawnMissileAngle(actor, MobjType::HexenFswordMissile, angle - Angle45 / 4, 0);
 	S_StartMobjSound(actor, SfxId::HexenFighterSwordFire);
 }
 
@@ -2897,19 +2897,19 @@ void A_LightningClip(mobj_t* actor)
 		zigZag = P_Random(RandomClass::Hexen);
 		if((zigZag > 128 && actor->special1.i < 2) || actor->special1.i < -2)
 		{
-			P_ThrustMobj(actor, actor->angle + ANG90, ZagSpeed);
+			P_ThrustMobj(actor, actor->angle + Angle90, ZagSpeed);
 			if(cMo)
 			{
-				P_ThrustMobj(cMo, actor->angle + ANG90, ZagSpeed);
+				P_ThrustMobj(cMo, actor->angle + Angle90, ZagSpeed);
 			}
 			actor->special1.i++;
 		}
 		else
 		{
-			P_ThrustMobj(actor, actor->angle - ANG90, ZagSpeed);
+			P_ThrustMobj(actor, actor->angle - Angle90, ZagSpeed);
 			if(cMo)
 			{
-				P_ThrustMobj(cMo, cMo->angle - ANG90, ZagSpeed);
+				P_ThrustMobj(cMo, cMo->angle - Angle90, ZagSpeed);
 			}
 			actor->special1.i--;
 		}
@@ -3074,8 +3074,8 @@ void A_MStaffAttack(player_t* player, pspdef_t* psp)
 	angle = pmo->angle;
 
 	MStaffSpawn(pmo, angle);
-	MStaffSpawn(pmo, angle - ANG1 * 5);
-	MStaffSpawn(pmo, angle + ANG1 * 5);
+	MStaffSpawn(pmo, angle - Angle1 * 5);
+	MStaffSpawn(pmo, angle + Angle1 * 5);
 	S_StartMobjSound(player->mo, SfxId::HexenMageStaffFire);
 	if(player == &players[consoleplayer])
 	{
@@ -3111,7 +3111,7 @@ void A_MStaffWeave(mobj_t* actor)
 
 	weaveXY = actor->special2.i >> 16;
 	weaveZ = actor->special2.i & 0xFFFF;
-	angle = (actor->angle + ANG90) >> ANGLETOFINESHIFT;
+	angle = (actor->angle + Angle90) >> AngleToFineShift;
 	newX = actor->x - FixedMul(finecosine[angle],
 		FloatBobOffsets[weaveXY] << 2);
 	newY = actor->y - FixedMul(finesine[angle],
@@ -3136,7 +3136,7 @@ void A_MStaffTrack(mobj_t* actor)
 	{
 		P_SetTarget(&actor->special1.m, P_RoughTargetSearch(actor, 0, 10));
 	}
-	P_SeekerMissile(actor, &actor->special1.m, ANG1 * 2, ANG1 * 10, false);
+	P_SeekerMissile(actor, &actor->special1.m, Angle1 * 2, Angle1 * 10, false);
 }
 
 static void MStaffSpawn2(mobj_t* actor, angle_t angle)
@@ -3156,8 +3156,8 @@ void A_MStaffAttack2(mobj_t* actor)
 	angle_t angle;
 	angle = actor->angle;
 	MStaffSpawn2(actor, angle);
-	MStaffSpawn2(actor, angle - ANG1 * 5);
-	MStaffSpawn2(actor, angle + ANG1 * 5);
+	MStaffSpawn2(actor, angle - Angle1 * 5);
+	MStaffSpawn2(actor, angle + Angle1 * 5);
 	S_StartMobjSound(actor, SfxId::HexenMageStaffFire);
 }
 
@@ -3175,7 +3175,7 @@ void A_FPunchAttack(player_t* player, pspdef_t* psp)
 	PuffType = MobjType::HexenPunchpuff;
 	for(i = 0; i < 16; i++)
 	{
-		angle = pmo->angle + i * (ANG45 / 16);
+		angle = pmo->angle + i * (Angle45 / 16);
 		slope = P_AimLineAttack(pmo, angle, 2 * MeleeRange, MobjFlag{});
 		if(linetarget)
 		{
@@ -3194,7 +3194,7 @@ void A_FPunchAttack(player_t* player, pspdef_t* psp)
 			AdjustPlayerAngle(pmo);
 			goto punchdone;
 		}
-		angle = pmo->angle - i * (ANG45 / 16);
+		angle = pmo->angle - i * (Angle45 / 16);
 		slope = P_AimLineAttack(pmo, angle, 2 * MeleeRange, MobjFlag{});
 		if(linetarget)
 		{
@@ -3261,7 +3261,7 @@ void A_FAxeAttack(player_t* player, pspdef_t* psp)
 	}
 	for(i = 0; i < 16; i++)
 	{
-		angle = pmo->angle + i * (ANG45 / 16);
+		angle = pmo->angle + i * (Angle45 / 16);
 		slope = P_AimLineAttack(pmo, angle, AxeRange, MobjFlag{});
 		if(linetarget)
 		{
@@ -3274,7 +3274,7 @@ void A_FAxeAttack(player_t* player, pspdef_t* psp)
 			useMana++;
 			goto axedone;
 		}
-		angle = pmo->angle - i * (ANG45 / 16);
+		angle = pmo->angle - i * (Angle45 / 16);
 		slope = P_AimLineAttack(pmo, angle, AxeRange, MobjFlag{});
 		if(linetarget)
 		{
@@ -3319,7 +3319,7 @@ void A_CMaceAttack(player_t* player, pspdef_t* psp)
 	PuffType = MobjType::HexenHammerpuff;
 	for(i = 0; i < 16; i++)
 	{
-		angle = player->mo->angle + i * (ANG45 / 16);
+		angle = player->mo->angle + i * (Angle45 / 16);
 		slope = P_AimLineAttack(player->mo, angle, 2 * MeleeRange, MobjFlag{});
 		if(linetarget)
 		{
@@ -3328,7 +3328,7 @@ void A_CMaceAttack(player_t* player, pspdef_t* psp)
 
 			goto macedone;
 		}
-		angle = player->mo->angle - i * (ANG45 / 16);
+		angle = player->mo->angle - i * (Angle45 / 16);
 		slope = P_AimLineAttack(player->mo, angle, 2 * MeleeRange, MobjFlag{});
 		if(linetarget)
 		{
@@ -3362,7 +3362,7 @@ void A_CStaffCheck(player_t* player, pspdef_t* psp)
 	PuffType = MobjType::HexenCstaffpuff;
 	for(i = 0; i < 3; i++)
 	{
-		angle = pmo->angle + i * (ANG45 / 16);
+		angle = pmo->angle + i * (Angle45 / 16);
 		slope = P_AimLineAttack(pmo, angle, 1.5 * MeleeRange, MobjFlag{});
 		if(linetarget)
 		{
@@ -3381,7 +3381,7 @@ void A_CStaffCheck(player_t* player, pspdef_t* psp)
 				WeaponManaUse[player->pclass][player->readyweapon];
 			break;
 		}
-		angle = pmo->angle - i * (ANG45 / 16);
+		angle = pmo->angle - i * (Angle45 / 16);
 		slope = P_AimLineAttack(player->mo, angle, 1.5 * MeleeRange, MobjFlag{});
 		if(linetarget)
 		{
@@ -3410,12 +3410,12 @@ void A_CStaffAttack(player_t* player, pspdef_t* psp)
 
 	player->ammo[std::to_underlying(AmmoType::Mana1)] -= WeaponManaUse[player->pclass][player->readyweapon];
 	pmo = player->mo;
-	mo = P_SPMAngle(pmo, MobjType::HexenCstaffMissile, pmo->angle - (ANG45 / 15));
+	mo = P_SPMAngle(pmo, MobjType::HexenCstaffMissile, pmo->angle - (Angle45 / 15));
 	if(mo)
 	{
 		mo->special2.i = 32;
 	}
-	mo = P_SPMAngle(pmo, MobjType::HexenCstaffMissile, pmo->angle + (ANG45 / 15));
+	mo = P_SPMAngle(pmo, MobjType::HexenCstaffMissile, pmo->angle + (Angle45 / 15));
 	if(mo)
 	{
 		mo->special2.i = 0;
@@ -3430,7 +3430,7 @@ void A_CStaffMissileSlither(mobj_t* actor)
 	int angle;
 
 	weaveXY = actor->special2.i;
-	angle = (actor->angle + ANG90) >> ANGLETOFINESHIFT;
+	angle = (actor->angle + Angle90) >> AngleToFineShift;
 	newX = actor->x - FixedMul(finecosine[angle], FloatBobOffsets[weaveXY]);
 	newY = actor->y - FixedMul(finesine[angle], FloatBobOffsets[weaveXY]);
 	weaveXY = (weaveXY + 3) & 63;
@@ -3496,13 +3496,13 @@ void A_CFlameMissile(mobj_t* actor)
 		dist = BlockingMobj->radius + 18 * FRACUNIT;
 		for(i = 0; i < 4; i++)
 		{
-			an = (i * ANG45) >> ANGLETOFINESHIFT;
+			an = (i * Angle45) >> AngleToFineShift;
 			mo = P_SpawnMobj(BlockingMobj->x + FixedMul(dist, finecosine[an]),
 				BlockingMobj->y + FixedMul(dist, finesine[an]),
 				BlockingMobj->z + 5 * FRACUNIT, MobjType::HexenCircleflame);
 			if(mo)
 			{
-				mo->angle = an << ANGLETOFINESHIFT;
+				mo->angle = an << AngleToFineShift;
 				P_SetTarget(&mo->target, actor->target);
 				mo->momx = mo->special1.i =
 					FixedMul(FlameSpeed, finecosine[an]);
@@ -3514,7 +3514,7 @@ void A_CFlameMissile(mobj_t* actor)
 				BlockingMobj->z + 5 * FRACUNIT, MobjType::HexenCircleflame);
 			if(mo)
 			{
-				mo->angle = ANG180 + (an << ANGLETOFINESHIFT);
+				mo->angle = Angle180 + (an << AngleToFineShift);
 				P_SetTarget(&mo->target, actor->target);
 				mo->momx = mo->special1.i = FixedMul(-FlameSpeed,
 					finecosine[an]);
@@ -3532,10 +3532,10 @@ void A_CFlameRotate(mobj_t* actor)
 {
 	int an;
 
-	an = (actor->angle + ANG90) >> ANGLETOFINESHIFT;
+	an = (actor->angle + Angle90) >> AngleToFineShift;
 	actor->momx = actor->special1.i + FixedMul(FlameRotationSpeed, finecosine[an]);
 	actor->momy = actor->special2.i + FixedMul(FlameRotationSpeed, finesine[an]);
-	actor->angle += ANG90 / 15;
+	actor->angle += Angle90 / 15;
 }
 
 void A_CHolyAttack3(mobj_t* actor)
@@ -3578,7 +3578,7 @@ void A_CHolyAttack2(mobj_t* actor)
 				break;
 		}
 		mo->z = actor->z;
-		mo->angle = actor->angle + (ANG45 + ANG45 / 2) - ANG45 * j;
+		mo->angle = actor->angle + (Angle45 + Angle45 / 2) - Angle45 * j;
 		P_ThrustMobj(mo, mo->angle, mo->info->speed);
 		P_SetTarget(&mo->target, actor->target);
 		mo->special_args[0] = 10; // initial turn value
@@ -3697,7 +3697,7 @@ static void CHolySeekerMissile(mobj_t* actor, angle_t thresh,
 		// Turn counter clockwise
 		actor->angle -= delta;
 	}
-	angle = actor->angle >> ANGLETOFINESHIFT;
+	angle = actor->angle >> AngleToFineShift;
 	actor->momx = FixedMul(actor->info->speed, finecosine[angle]);
 	actor->momy = FixedMul(actor->info->speed, finesine[angle]);
 	if(!(leveltime & 15)
@@ -3736,7 +3736,7 @@ static void CHolyWeave(mobj_t* actor)
 
 	weaveXY = actor->special2.i >> 16;
 	weaveZ = actor->special2.i & 0xFFFF;
-	angle = (actor->angle + ANG90) >> ANGLETOFINESHIFT;
+	angle = (actor->angle + Angle90) >> AngleToFineShift;
 	newX = actor->x - FixedMul(finecosine[angle],
 		FloatBobOffsets[weaveXY] << 2);
 	newY = actor->y - FixedMul(finesine[angle],
@@ -3765,8 +3765,8 @@ void A_CHolySeek(mobj_t* actor)
 	}
 	if(actor->special1.m)
 	{
-		CHolySeekerMissile(actor, actor->special_args[0] * ANG1,
-			actor->special_args[0] * ANG1 * 2);
+		CHolySeekerMissile(actor, actor->special_args[0] * Angle1,
+			actor->special_args[0] * Angle1 * 2);
 		if(!((leveltime + 7) & 15))
 		{
 			actor->special_args[0] = 5 + (P_Random(RandomClass::Hexen) / 20);
@@ -3785,7 +3785,7 @@ static void CHolyTailFollow(mobj_t* actor, fixed_t dist)
 	if(child)
 	{
 		an = R_PointToAngle2(actor->x, actor->y, child->x,
-			child->y) >> ANGLETOFINESHIFT;
+			child->y) >> AngleToFineShift;
 		oldDistance =
 			P_AproxDistance(child->x - actor->x, child->y - actor->y);
 		if(
@@ -3850,8 +3850,8 @@ void A_CHolyTail(mobj_t* actor)
 		else if(
 			P_TryMove(
 				actor,
-				parent->x - FixedMul(14 * FRACUNIT, finecosine[parent->angle >> ANGLETOFINESHIFT]),
-				parent->y - FixedMul(14 * FRACUNIT, finesine[parent->angle >> ANGLETOFINESHIFT]),
+				parent->x - FixedMul(14 * FRACUNIT, finecosine[parent->angle >> AngleToFineShift]),
+				parent->y - FixedMul(14 * FRACUNIT, finesine[parent->angle >> AngleToFineShift]),
 				0
 			)
 		)
@@ -3905,7 +3905,7 @@ void A_FireConePL1(player_t* player, pspdef_t* psp)
 	damage = 90 + (P_Random(RandomClass::Hexen) & 15);
 	for(i = 0; i < 16; i++)
 	{
-		angle = pmo->angle + i * (ANG45 / 16);
+		angle = pmo->angle + i * (Angle45 / 16);
 		P_AimLineAttack(pmo, angle, MeleeRange, MobjFlag{});
 		if(linetarget)
 		{
@@ -3947,7 +3947,7 @@ void A_ShedShard(mobj_t* actor)
 	if((spawndir & ShardSpawn::Left) != ShardSpawn{})
 	{
 		mo = P_SpawnMissileAngleSpeed(actor, MobjType::HexenShardfx1,
-			actor->angle + (ANG45 / 9), 0,
+			actor->angle + (Angle45 / 9), 0,
 			(20 + 2 * spermcount) << FRACBITS);
 		if(mo)
 		{
@@ -3961,7 +3961,7 @@ void A_ShedShard(mobj_t* actor)
 	if((spawndir & ShardSpawn::Right) != ShardSpawn{})
 	{
 		mo = P_SpawnMissileAngleSpeed(actor, MobjType::HexenShardfx1,
-			actor->angle - (ANG45 / 9), 0,
+			actor->angle - (Angle45 / 9), 0,
 			(20 + 2 * spermcount) << FRACBITS);
 		if(mo)
 		{

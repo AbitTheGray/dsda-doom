@@ -267,8 +267,8 @@ void M_ChangeSkyMode()
 		gl_drawskys = static_cast<SkyType>(gl_skymode);
 }
 
-static const int upViewPitchLimit = -ANG90 + (1 << ANGLETOFINESHIFT);
-static const int downViewPitchLimit = ANG90 - (1 << ANGLETOFINESHIFT);
+static const int upViewPitchLimit = -Angle90 + (1 << AngleToFineShift);
+static const int downViewPitchLimit = Angle90 - (1 << AngleToFineShift);
 
 void M_ChangeScreenMultipleFactor()
 {

@@ -641,13 +641,13 @@ static void R_DoDrawPlane(visplane_t* pl)
 			{
 				fixed_t rotation_cos, rotation_sin;
 
-				rotation_cos = finecosine[pl->rotation >> ANGLETOFINESHIFT];
-				rotation_sin = finesine[pl->rotation >> ANGLETOFINESHIFT];
+				rotation_cos = finecosine[pl->rotation >> AngleToFineShift];
+				rotation_sin = finesine[pl->rotation >> AngleToFineShift];
 
 				dsvars.xoffs += FixedMul(rotation_cos, viewx) - FixedMul(rotation_sin, viewy);
 				dsvars.yoffs -= FixedMul(rotation_sin, viewx) + FixedMul(rotation_cos, viewy);
-				dsvars.sine = finesine[(viewangle + pl->rotation) >> ANGLETOFINESHIFT];
-				dsvars.cosine = finecosine[(viewangle + pl->rotation) >> ANGLETOFINESHIFT];
+				dsvars.sine = finesine[(viewangle + pl->rotation) >> AngleToFineShift];
+				dsvars.cosine = finecosine[(viewangle + pl->rotation) >> AngleToFineShift];
 			}
 			else
 			{

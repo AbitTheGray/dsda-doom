@@ -1180,7 +1180,7 @@ static void P_LoadZSegs(const byte* data)
 
 		li->offset = GetOffset(li->v1, (side ? ldef->v2 : ldef->v1));
 		li->angle = R_PointToAngle2(li->v1->x, li->v1->y, li->v2->x, li->v2->y);
-		//li->angle = (int)((float)atan2(li->v2->y - li->v1->y,li->v2->x - li->v1->x) * (ANG180 / M_PI));
+		//li->angle = (int)((float)atan2(li->v2->y - li->v1->y,li->v2->x - li->v1->x) * (Angle180 / std::numbers::pi));
 	}
 }
 
@@ -3333,7 +3333,7 @@ static angle_t anglediff(angle_t a, angle_t b)
 	if(b > a)
 		return anglediff(b, a);
 
-	if(a - b < ANG180)
+	if(a - b < Angle180)
 		return a - b;
 	else // [crispy] wrap around
 		return b - a;
@@ -3354,7 +3354,7 @@ static void R_CalcSegsLength()
 		li->pangle = R_PointToAngleEx2(li->v1->px, li->v1->py, li->v2->px, li->v2->py);
 		// [crispy] more than just a little adjustment?
 		// back to the original angle then
-		if(anglediff(li->pangle, li->angle) > ANG60 / 2)
+		if(anglediff(li->pangle, li->angle) > Angle60 / 2)
 		{
 			li->pangle = li->angle;
 		}

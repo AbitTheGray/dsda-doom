@@ -212,13 +212,13 @@ static int P_TeleportToDestination(mobj_t* destination, line_t* line, mobj_t* th
 	// indicated by the exit thing.
 	if((flags & (TeleportFlag::RotateBoom | TeleportFlag::RotateBoomInverse)) != TeleportFlag{} && line)
 	{
-		angle = R_PointToAngle2(0, 0, line->dx, line->dy) - destination->angle + ANG90;
+		angle = R_PointToAngle2(0, 0, line->dx, line->dy) - destination->angle + Angle90;
 
 		if((flags & TeleportFlag::RotateBoomInverse) != TeleportFlag{})
-			angle = angle + ANG180;
+			angle = angle + Angle180;
 
-		s = finesine[angle >> ANGLETOFINESHIFT];
-		c = finecosine[angle >> ANGLETOFINESHIFT];
+		s = finesine[angle >> AngleToFineShift];
+		c = finecosine[angle >> AngleToFineShift];
 	}
 
 	// killough 5/12/98: exclude voodoo dolls:
@@ -264,8 +264,8 @@ static int P_TeleportToDestination(mobj_t* destination, line_t* line, mobj_t* th
 		// spawn teleport fog and emit sound at destination
 		S_StartMobjSound(
 			P_SpawnMobj(
-				destination->x + 20 * finecosine[destination->angle >> ANGLETOFINESHIFT],
-				destination->y + 20 * finesine[destination->angle >> ANGLETOFINESHIFT],
+				destination->x + 20 * finecosine[destination->angle >> AngleToFineShift],
+				destination->y + 20 * finesine[destination->angle >> AngleToFineShift],
 				thing->z, MobjType::Tfog
 			),
 			SfxId::Telept
@@ -346,8 +346,8 @@ int EV_TeleportGroup(short group_tid, mobj_t* thing, short source_tid, short des
 		flags = fog ? (TeleportFlag::DestFog | TeleportFlag::SourceFog) : TeleportFlag::KeepOrientation;
 
 		an = dest->angle - source->angle;
-		dcos = finecosine[an >> ANGLETOFINESHIFT];
-		dsin = finesine[an >> ANGLETOFINESHIFT];
+		dcos = finecosine[an >> AngleToFineShift];
+		dsin = finesine[an >> AngleToFineShift];
 
 		dsda_ResetThingIDSearch(&search);
 		while((target = dsda_FindMobjFromThingIDOrMobj(group_tid, thing, &search)))
@@ -401,8 +401,8 @@ int EV_TeleportInSector(int tag, short source_tid, short dest_tid,
 		flags = fog ? (TeleportFlag::DestFog | TeleportFlag::SourceFog) : TeleportFlag::KeepOrientation;
 
 		an = dest->angle - source->angle;
-		dcos = finecosine[an >> ANGLETOFINESHIFT];
-		dsin = finesine[an >> ANGLETOFINESHIFT];
+		dcos = finecosine[an >> AngleToFineShift];
+		dsin = finesine[an >> AngleToFineShift];
 
 		FIND_SECTORS(id_p, tag)
 		{
@@ -480,7 +480,7 @@ int EV_SilentLineTeleport(line_t* line, int side, mobj_t* thing,
 			// Get the angle between the two linedefs, for rotating
 			// orientation and momentum. Rotate 180 degrees, and flip
 			// the position across the exit linedef, if reversed.
-			angle_t angle = (reverse ? pos = FRACUNIT - pos, 0 : ANG180) +
+			angle_t angle = (reverse ? pos = FRACUNIT - pos, 0 : Angle180) +
 				R_PointToAngle2(0, 0, l->dx, l->dy) -
 				R_PointToAngle2(0, 0, line->dx, line->dy);
 
@@ -489,8 +489,8 @@ int EV_SilentLineTeleport(line_t* line, int side, mobj_t* thing,
 			fixed_t y = l->v2->y - FixedMul(pos, l->dy);
 
 			// Sine, cosine of angle adjustment
-			fixed_t s = finesine[angle >> ANGLETOFINESHIFT];
-			fixed_t c = finecosine[angle >> ANGLETOFINESHIFT];
+			fixed_t s = finesine[angle >> AngleToFineShift];
+			fixed_t c = finecosine[angle >> AngleToFineShift];
 
 			// Maximum distance thing can be moved away from interpolated
 			// exit, to ensure that it is on the correct side of exit linedef
@@ -651,7 +651,7 @@ dboolean P_Teleport(mobj_t* thing, fixed_t x, fixed_t y, angle_t angle, dboolean
 		fogDelta = (thing->flags & MobjFlag::Missile) != MobjFlag{} ? 0 : TeleFogHeight;
 		fog = P_SpawnMobj(oldx, oldy, oldz + fogDelta, static_cast<MobjType>(g_mt_tfog));
 		S_StartMobjSound(fog, g_sfx_telept);
-		an = angle >> ANGLETOFINESHIFT;
+		an = angle >> AngleToFineShift;
 		fog = P_SpawnMobj(x + 20 * finecosine[an],
 			y + 20 * finesine[an], thing->z + fogDelta, static_cast<MobjType>(g_mt_tfog));
 		S_StartMobjSound(fog, g_sfx_telept);
@@ -695,7 +695,7 @@ dboolean P_Teleport(mobj_t* thing, fixed_t x, fixed_t y, angle_t angle, dboolean
 
 	if((thing->flags & MobjFlag::Missile) != MobjFlag{})
 	{
-		angle >>= ANGLETOFINESHIFT;
+		angle >>= AngleToFineShift;
 		thing->momx = FixedMul(thing->info->speed, finecosine[angle]);
 		thing->momy = FixedMul(thing->info->speed, finesine[angle]);
 	}
