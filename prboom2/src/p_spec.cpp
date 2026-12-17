@@ -6975,9 +6975,7 @@ dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* line, int sid
 		case std::to_underlying(ZDoomLineSpecial::TeleportNewMap):
 			if(!side)
 			{
-				int flags;
-
-				flags = args[2] ? LF_SET_ANGLE : 0;
+				const LeaveFlag flags = args[2] ? LeaveFlag::SetAngle : LeaveFlag{};
 
 				// TODO: this crashes if the map doesn't exist (gzdoom does a no-op)
 				G_Completed(args[0], args[1], flags, mo->angle);
@@ -6987,7 +6985,7 @@ dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* line, int sid
 		case std::to_underlying(ZDoomLineSpecial::TeleportEndGame):
 			if(!side)
 			{
-				G_Completed(LEAVE_VICTORY, LEAVE_VICTORY, 0, 0);
+				G_Completed(LeaveVictory, LeaveVictory, LeaveFlag{}, 0);
 				buttonSuccess = 1;
 			}
 			break;
@@ -7849,7 +7847,7 @@ dboolean P_ExecuteHexenLineSpecial(int special, int* special_args, line_t* line,
 				// Only teleport when crossing the front side of a line
 				if(!(mo && mo->player && mo->player->playerstate == PlayerState::Dead)) // Players must be alive to teleport
 				{
-					G_Completed(args[0], args[1], 0, 0);
+					G_Completed(args[0], args[1], LeaveFlag{}, 0);
 					buttonSuccess = true;
 				}
 			}
@@ -7864,12 +7862,12 @@ dboolean P_ExecuteHexenLineSpecial(int special, int* special_args, line_t* line,
 					if(deathmatch)
 					{
 						// Winning in deathmatch just goes back to map 1
-						G_Completed(1, 0, 0, 0);
+						G_Completed(1, 0, LeaveFlag{}, 0);
 					}
 					else
 					{
 						// Starts the Finale
-						G_Completed(LEAVE_VICTORY, LEAVE_VICTORY, 0, 0);
+						G_Completed(LeaveVictory, LeaveVictory, LeaveFlag{}, 0);
 					}
 				}
 			}

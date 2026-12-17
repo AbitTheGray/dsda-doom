@@ -2154,7 +2154,7 @@ void P_SpawnPlayer(int n, const mapthing_t* mthing)
 	else
 		mobj->flags |= MobjTranslationFlags(playernumtotrans[n]);
 
-	if(leave_data.flags & LF_SET_ANGLE)
+	if((leave_data.flags & LeaveFlag::SetAngle) != LeaveFlag{})
 		mobj->angle = leave_data.angle;
 	else
 		mobj->angle = ANG45 * (mthing->angle / 45);
@@ -2337,7 +2337,7 @@ static void P_TrySpawnPlayer(const mapthing_t* mthing, int player)
 
 	// Hexen stored these regardless of arg1, but only used the relevant ones depending on game type
 	// this caused a crash - HEXDD MAP39 players have arg1 of 99
-	if(mthing->special_args[0] < MAX_PLAYER_STARTS)
+	if(mthing->special_args[0] < MaxPlayerStarts)
 		player_start = &playerstarts[mthing->special_args[0]][player];
 	else
 		player_start = &playerstarts[0][player];

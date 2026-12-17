@@ -25,7 +25,7 @@ cmake -S prboom2 -B prboom2/.cmake-build/claude -G Ninja \
 
 `BUILD_SPEC=ON` pulls in `spec/` (the GTest demo suite) beside the game.
 
-The unversioned `clang`/`clang++` follow the system's LLVM upgrades (23.1.5 as of 2026-12); check `/bin/clang++ --version` if a build behaves unexpectedly.
+The unversioned `clang`/`clang++` follow the system's LLVM upgrades (23.1.7 as of 2026-12-17); check `/bin/clang++ --version` if a build behaves unexpectedly.
 
 ## 2. Build
 

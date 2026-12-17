@@ -11,6 +11,7 @@
 #include "tables.hpp"
 
 #include "cpp/Util.hpp"
+#include "doomstat.hpp"
 
 enum struct PlaybackBehaviour : uint8_t;
 
@@ -117,7 +118,7 @@ extern int pwad_help2_check;
 
 // hexen
 
-void G_Completed(int map, int position, int flags, angle_t angle);
+void G_Completed(int map, int position, const LeaveFlag flags, angle_t angle);
 
 void G_UpdateMouseSensitivity();
 void G_AfterLoad();

@@ -7,6 +7,7 @@
 
 #include <string_view>
 
+#include "doomstat.hpp"
 #include "p_mobj.hpp"
 #include "cpp/Util.hpp"
 #include "dsda/utility.hpp"
@@ -50,7 +51,7 @@ void dsda_ShowNextLocBehaviour(ShowNextLocFlag* behaviour);
 int dsda_SkipDrawShowNextLoc();
 void dsda_UpdateGameMap(int episode, int map);
 void dsda_ResetLeaveData();
-void dsda_UpdateLeaveData(int map, int position, int flags, angle_t angle);
+void dsda_UpdateLeaveData(int map, int position, const LeaveFlag flags, angle_t angle);
 dboolean dsda_FinaleShortcut();
 void dsda_UpdateLastMapInfo();
 void dsda_UpdateNextMapInfo();

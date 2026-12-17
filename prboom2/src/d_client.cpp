@@ -36,7 +36,7 @@
 #include "dsda/settings.hpp"
 #include "dsda/time.hpp"
 
-ticcmd_t local_cmds[MaxMaxPlayers][BACKUPTICS];
+ticcmd_t local_cmds[MaxMaxPlayers][BackupTics];
 int maketic;
 int solo_net = 0;
 
@@ -69,14 +69,14 @@ void FakeNetUpdate()
 		while(newtics--)
 		{
 			I_StartTic();
-			if(maketic - gametic > BACKUPTICS / 2) break;
+			if(maketic - gametic > BackupTics / 2) break;
 
 			// e6y
-			// Eliminating the sudden jump of six frames(BACKUPTICS/2)
+			// Eliminating the sudden jump of six frames(BackupTics/2)
 			// after change of game_speed.
 			if(maketic - gametic && gametic <= force_singletics_to && dsda_GameSpeed() < 200) break;
 
-			G_BuildTiccmd(&local_cmds[0][maketic % BACKUPTICS]);
+			G_BuildTiccmd(&local_cmds[0][maketic % BackupTics]);
 			maketic++;
 		}
 	}

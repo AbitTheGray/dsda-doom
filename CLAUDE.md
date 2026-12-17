@@ -147,6 +147,10 @@ A parameter passed by value that the function does not change is `const` (`Hexen
 ## Make what we can `constexpr`
 Functions, constants and lookup tables that can be evaluated at compile time are `constexpr` (`static constexpr std::array` for a table of constants).
 
+## A constant's comment says what its value means
+Explain the concept, not what the constant sizes or what uses it: `BackupTics` is how many tics of player input can be queued, not "the size of `local_cmds`".
+Every claim in the comment must hold for all the code that reads the constant; leave quirks to comments where they happen.
+
 ## Give every type a name of its own
 Two files must not define different types under the same name, even types used in one file only: that breaks the one-definition rule (undefined behaviour).
 Name the type after what it is (`AmmoTextComponent`, not `local_component_t`) rather than hiding it in an unnamed namespace.

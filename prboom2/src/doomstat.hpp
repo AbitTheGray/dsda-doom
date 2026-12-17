@@ -13,7 +13,27 @@
 
 #include <utility>
 
+#include "cpp/Util.hpp"
 #include "d_player.hpp"
+
+// Options of a level exit that teleports to another map (`leave_data_t::flags`).
+enum struct LeaveFlag : uint32_t
+{
+	SetAngle = Bit<uint32_t>(0u), // the player arrives facing the way it faced when it left (`leave_data_t::angle`)
+};
+ENUM_FLAGS_FUNC(LeaveFlag)
+
+// The next map and position of a level exit that ends the game (`G_Completed`): no other map is loaded, the finale
+// follows.
+inline constexpr int32_t LeaveVictory = -1;
+
+// The number of start positions a map can have. A player start belongs to the position given by its first argument,
+// and a level exit names the position the players arrive at (`leave_data_t::position`).
+inline constexpr int32_t MaxPlayerStarts = 8;
+
+// How many tics of player input can be queued: the input for a tic is read ahead of the game (by at most half this
+// many tics) and kept until the game runs that tic.
+inline constexpr int32_t BackupTics = 12;
 
 #ifdef __cplusplus
 extern "C"
@@ -136,14 +156,11 @@ typedef struct
 {
 	int map;
 	int position;
-	int flags;
+	LeaveFlag flags;
 	angle_t angle;
 } leave_data_t;
 
 extern leave_data_t leave_data;
-
-#define LF_SET_ANGLE 0x01
-#define LEAVE_VICTORY -1
 
 // Netgame? Only true if >1 player.
 extern dboolean netgame;
@@ -271,8 +288,7 @@ extern size_t num_deathmatchstarts;  // killough
 extern mapthing_t* deathmatch_p;
 
 // Player spawn spots.
-#define MAX_PLAYER_STARTS 8
-extern mapthing_t playerstarts[MAX_PLAYER_STARTS][MaxMaxPlayers];
+extern mapthing_t playerstarts[MaxPlayerStarts][MaxMaxPlayers];
 
 // Intermission stats.
 // Parameters for world map / intermission.
@@ -300,9 +316,7 @@ extern int skyflatnum;
 extern int maketic;
 
 // Networking and tick handling related.
-#define BACKUPTICS              12
-
-extern ticcmd_t local_cmds[][BACKUPTICS];
+extern ticcmd_t local_cmds[][BackupTics];
 
 //-----------------------------------------------------------------------------
 

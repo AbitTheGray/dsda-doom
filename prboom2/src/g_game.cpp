@@ -1555,7 +1555,7 @@ void G_Ticker()
 	}
 	else
 	{
-		int buf = gametic % BACKUPTICS;
+		int buf = gametic % BackupTics;
 
 		if(!timingdemo)
 		{
@@ -2145,7 +2145,7 @@ void G_ExitLevel(int position)
 {
 	secretexit = false;
 	gameaction = GameAction::Completed;
-	dsda_UpdateLeaveData(0, position, 0, 0);
+	dsda_UpdateLeaveData(0, position, LeaveFlag{}, 0);
 }
 
 // Here's for the german edition.
@@ -2158,7 +2158,7 @@ void G_SecretExitLevel(int position)
 	else
 		secretexit = false;
 	gameaction = GameAction::Completed;
-	dsda_UpdateLeaveData(0, position, 0, 0);
+	dsda_UpdateLeaveData(0, position, LeaveFlag{}, 0);
 }
 
 //
@@ -2493,7 +2493,7 @@ void G_DoLoadGame()
 	save_p = savebuffer + SAVESTRINGSIZE;
 
 	P_LOAD_X(saveversion);
-	if(saveversion != SAVEVERSION && !forced_loadgame)
+	if(saveversion != SaveGameVersion && !forced_loadgame)
 	{
 		G_LoadGameErr("Unrecognised savegame version!\nAre you sure? (y/n) ");
 		return;
@@ -2573,7 +2573,7 @@ static void G_DoSaveGame(dboolean via_cmd)
 	name = dsda_SaveGameName(savegameslot, via_cmd);
 
 	description = savedescription;
-	saveversion = SAVEVERSION;
+	saveversion = SaveGameVersion;
 
 	P_InitSaveBuffer();
 
@@ -4368,7 +4368,7 @@ static dboolean InventoryMoveRight()
 
 // hexen
 
-void G_Completed(int map, int position, int flags, angle_t angle)
+void G_Completed(int map, int position, const LeaveFlag flags, angle_t angle)
 {
 	if(hexen && gamemode == GameMode::Shareware && map > 4)
 	{

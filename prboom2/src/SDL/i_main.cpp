@@ -77,7 +77,7 @@ void I_Init2()
 {
 	dsda_ResetTimeFunctions(fastdemo);
 
-	force_singletics_to = gametic + BACKUPTICS;
+	force_singletics_to = gametic + BackupTics;
 }
 
 SignalContext signal_context;

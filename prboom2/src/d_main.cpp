@@ -304,7 +304,7 @@ static void D_Wipe()
 		dsda_UpdateGameSpeed(old_game_speed);
 	}
 
-	force_singletics_to = gametic + BACKUPTICS;
+	force_singletics_to = gametic + BackupTics;
 }
 
 //
@@ -582,7 +582,7 @@ static void D_DoomLoop()
 		if(singletics)
 		{
 			I_StartTic();
-			G_BuildTiccmd(&local_cmds[consoleplayer][maketic % BACKUPTICS]);
+			G_BuildTiccmd(&local_cmds[consoleplayer][maketic % BackupTics]);
 			if(advancedemo)
 				D_DoAdvanceDemo();
 			M_Ticker();

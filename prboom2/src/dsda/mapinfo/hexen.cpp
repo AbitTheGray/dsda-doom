@@ -395,7 +395,7 @@ int dsda_HexenPrepareIntermission(DoCompletedFlag* result)
 	if(!hexen)
 		return false;
 
-	if(leave_data.map == LEAVE_VICTORY && leave_data.position == LEAVE_VICTORY)
+	if(leave_data.map == LeaveVictory && leave_data.position == LeaveVictory)
 		*result = DoCompletedFlag::Victory;
 	else
 		*result = DoCompletedFlag{};

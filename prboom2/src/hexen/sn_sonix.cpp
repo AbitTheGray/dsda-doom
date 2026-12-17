@@ -16,9 +16,9 @@
 
 #include "sn_sonix.hpp"
 
-#define SS_MAX_SCRIPTS 64
-#define SS_TEMPBUFFER_SIZE 1024
-#define SS_SEQUENCE_NAME_LENGTH 32
+static constexpr int32_t SoundSequenceMaxScripts = 64;
+static constexpr int32_t SoundSequenceTemporaryBufferSize = 1024;
+static constexpr int32_t SoundSequenceNameLength = 32;
 
 static constexpr const char* SoundSequenceScriptName = "SNDSEQ";
 static constexpr const char* SoundSequenceStringPlay = "play";
@@ -50,7 +50,7 @@ static SfxId GetSoundOffset(char* name);
 
 static struct
 {
-	char name[SS_SEQUENCE_NAME_LENGTH];
+	char name[SoundSequenceNameLength];
 	int scriptNum;
 	SfxId stopSound;
 } SequenceTranslate[std::to_underlying(SoundSequence::Numseq)] =
@@ -120,16 +120,16 @@ static struct
 	}
 };
 
-static int* SequenceData[SS_MAX_SCRIPTS];
+static int* SequenceData[SoundSequenceMaxScripts];
 
 int ActiveSequences;
 seqnode_t* SequenceListHead;
 
 static void VerifySequencePtr(int* base, int* ptr)
 {
-	if(ptr - base > SS_TEMPBUFFER_SIZE)
+	if(ptr - base > SoundSequenceTemporaryBufferSize)
 	{
-		Log::Fatal("VerifySequencePtr:  tempPtr >= {}\n", SS_TEMPBUFFER_SIZE);
+		Log::Fatal("VerifySequencePtr:  tempPtr >= {}\n", SoundSequenceTemporaryBufferSize);
 	}
 }
 
@@ -155,7 +155,7 @@ void SN_InitSequenceScript()
 
 	inSequence = -1;
 	ActiveSequences = 0;
-	for(i = 0; i < SS_MAX_SCRIPTS; i++)
+	for(i = 0; i < SoundSequenceMaxScripts; i++)
 	{
 		SequenceData[i] = nullptr;
 	}
@@ -168,17 +168,17 @@ void SN_InitSequenceScript()
 			{
 				SC_ScriptError("SN_InitSequenceScript:  Nested Script Error");
 			}
-			tempDataStart = (int*)Z_Malloc(SS_TEMPBUFFER_SIZE);
-			memset(tempDataStart, 0, SS_TEMPBUFFER_SIZE);
+			tempDataStart = (int*)Z_Malloc(SoundSequenceTemporaryBufferSize);
+			memset(tempDataStart, 0, SoundSequenceTemporaryBufferSize);
 			tempDataPtr = tempDataStart;
-			for(i = 0; i < SS_MAX_SCRIPTS; i++)
+			for(i = 0; i < SoundSequenceMaxScripts; i++)
 			{
 				if(SequenceData[i] == nullptr)
 				{
 					break;
 				}
 			}
-			if(i == SS_MAX_SCRIPTS)
+			if(i == SoundSequenceMaxScripts)
 			{
 				Log::Fatal("Number of SS Scripts >= SS_MAX_SCRIPTS");
 			}

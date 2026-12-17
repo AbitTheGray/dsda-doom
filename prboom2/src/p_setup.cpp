@@ -182,7 +182,7 @@ mapthing_t* deathmatchstarts; // killough
 size_t num_deathmatchstarts;  // killough
 
 mapthing_t* deathmatch_p;
-mapthing_t playerstarts[MAX_PLAYER_STARTS][MaxMaxPlayers];
+mapthing_t playerstarts[MaxPlayerStarts][MaxMaxPlayers];
 
 static int current_episode = -1;
 static int current_map = -1;

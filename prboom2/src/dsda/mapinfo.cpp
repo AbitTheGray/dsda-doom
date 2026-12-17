@@ -187,7 +187,7 @@ void dsda_ResetLeaveData()
 	memset(&leave_data, 0, sizeof(leave_data));
 }
 
-void dsda_UpdateLeaveData(int map, int position, int flags, angle_t angle)
+void dsda_UpdateLeaveData(int map, int position, const LeaveFlag flags, angle_t angle)
 {
 	leave_data.map = map;
 	leave_data.position = position;
@@ -197,7 +197,7 @@ void dsda_UpdateLeaveData(int map, int position, int flags, angle_t angle)
 
 dboolean dsda_FinaleShortcut()
 {
-	return map_format.zdoom && leave_data.map == LEAVE_VICTORY;
+	return map_format.zdoom && leave_data.map == LeaveVictory;
 }
 
 void dsda_UpdateLastMapInfo()

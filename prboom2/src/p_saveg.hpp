@@ -9,12 +9,13 @@
 #include "doomtype.hpp"
 #include "p_mobj.hpp"
 
+// The version written into savegames; loading one with another version asks the player to confirm first.
+inline constexpr int32_t SaveGameVersion = 7;
+
 #ifdef __cplusplus
 extern "C"
 {
 #endif
-
-#define SAVEVERSION 7
 
 /* Persistent storage/archiving.
  * These are the load / save game routines. */
