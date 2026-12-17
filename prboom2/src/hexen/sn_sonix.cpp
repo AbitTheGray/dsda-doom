@@ -20,16 +20,16 @@
 #define SS_TEMPBUFFER_SIZE 1024
 #define SS_SEQUENCE_NAME_LENGTH 32
 
-#define SS_SCRIPT_NAME          "SNDSEQ"
-#define SS_STRING_PLAY          "play"
-#define SS_STRING_PLAYUNTILDONE "playuntildone"
-#define SS_STRING_PLAYTIME      "playtime"
-#define SS_STRING_PLAYREPEAT    "playrepeat"
-#define SS_STRING_DELAY         "delay"
-#define SS_STRING_DELAYRAND     "delayrand"
-#define SS_STRING_VOLUME        "volume"
-#define SS_STRING_END           "end"
-#define SS_STRING_STOPSOUND     "stopsound"
+static constexpr const char* SoundSequenceScriptName = "SNDSEQ";
+static constexpr const char* SoundSequenceStringPlay = "play";
+static constexpr const char* SoundSequenceStringPlayUntilDone = "playuntildone";
+static constexpr const char* SoundSequenceStringPlayTime = "playtime";
+static constexpr const char* SoundSequenceStringPlayRepeat = "playrepeat";
+static constexpr const char* SoundSequenceStringDelay = "delay";
+static constexpr const char* SoundSequenceStringDelayRand = "delayrand";
+static constexpr const char* SoundSequenceStringVolume = "volume";
+static constexpr const char* SoundSequenceStringEnd = "end";
+static constexpr const char* SoundSequenceStringStopSound = "stopsound";
 
 enum struct SoundSeqCmd : int32_t
 {
@@ -159,7 +159,7 @@ void SN_InitSequenceScript()
 	{
 		SequenceData[i] = nullptr;
 	}
-	SC_OpenLump(SS_SCRIPT_NAME);
+	SC_OpenLump(SoundSequenceScriptName);
 	while(SC_GetString())
 	{
 		if(*sc_String == ':')
@@ -197,7 +197,7 @@ void SN_InitSequenceScript()
 		{
 			continue;
 		}
-		if(SC_Compare(SS_STRING_PLAYUNTILDONE))
+		if(SC_Compare(SoundSequenceStringPlayUntilDone))
 		{
 			VerifySequencePtr(tempDataStart, tempDataPtr);
 			SC_MustGetString();
@@ -205,14 +205,14 @@ void SN_InitSequenceScript()
 			*tempDataPtr++ = std::to_underlying(GetSoundOffset(sc_String));
 			*tempDataPtr++ = std::to_underlying(SoundSeqCmd::WaitUntilDone);
 		}
-		else if(SC_Compare(SS_STRING_PLAY))
+		else if(SC_Compare(SoundSequenceStringPlay))
 		{
 			VerifySequencePtr(tempDataStart, tempDataPtr);
 			SC_MustGetString();
 			*tempDataPtr++ = std::to_underlying(SoundSeqCmd::Play);
 			*tempDataPtr++ = std::to_underlying(GetSoundOffset(sc_String));
 		}
-		else if(SC_Compare(SS_STRING_PLAYTIME))
+		else if(SC_Compare(SoundSequenceStringPlayTime))
 		{
 			VerifySequencePtr(tempDataStart, tempDataPtr);
 			SC_MustGetString();
@@ -222,21 +222,21 @@ void SN_InitSequenceScript()
 			*tempDataPtr++ = std::to_underlying(SoundSeqCmd::Delay);
 			*tempDataPtr++ = sc_Number;
 		}
-		else if(SC_Compare(SS_STRING_PLAYREPEAT))
+		else if(SC_Compare(SoundSequenceStringPlayRepeat))
 		{
 			VerifySequencePtr(tempDataStart, tempDataPtr);
 			SC_MustGetString();
 			*tempDataPtr++ = std::to_underlying(SoundSeqCmd::PlayRepeat);
 			*tempDataPtr++ = std::to_underlying(GetSoundOffset(sc_String));
 		}
-		else if(SC_Compare(SS_STRING_DELAY))
+		else if(SC_Compare(SoundSequenceStringDelay))
 		{
 			VerifySequencePtr(tempDataStart, tempDataPtr);
 			*tempDataPtr++ = std::to_underlying(SoundSeqCmd::Delay);
 			SC_MustGetNumber();
 			*tempDataPtr++ = sc_Number;
 		}
-		else if(SC_Compare(SS_STRING_DELAYRAND))
+		else if(SC_Compare(SoundSequenceStringDelayRand))
 		{
 			VerifySequencePtr(tempDataStart, tempDataPtr);
 			*tempDataPtr++ = std::to_underlying(SoundSeqCmd::DelayRand);
@@ -245,14 +245,14 @@ void SN_InitSequenceScript()
 			SC_MustGetNumber();
 			*tempDataPtr++ = sc_Number;
 		}
-		else if(SC_Compare(SS_STRING_VOLUME))
+		else if(SC_Compare(SoundSequenceStringVolume))
 		{
 			VerifySequencePtr(tempDataStart, tempDataPtr);
 			*tempDataPtr++ = std::to_underlying(SoundSeqCmd::Volume);
 			SC_MustGetNumber();
 			*tempDataPtr++ = sc_Number;
 		}
-		else if(SC_Compare(SS_STRING_END))
+		else if(SC_Compare(SoundSequenceStringEnd))
 		{
 			int dataSize;
 
@@ -263,7 +263,7 @@ void SN_InitSequenceScript()
 			Z_Free(tempDataStart);
 			inSequence = -1;
 		}
-		else if(SC_Compare(SS_STRING_STOPSOUND))
+		else if(SC_Compare(SoundSequenceStringStopSound))
 		{
 			SC_MustGetString();
 			SequenceTranslate[inSequence].stopSound =

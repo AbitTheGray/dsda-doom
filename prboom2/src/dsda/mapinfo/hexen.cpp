@@ -29,7 +29,8 @@
 
 #include "hexen.hpp"
 
-#define MAPINFO_SCRIPT_NAME "MAPINFO"
+static constexpr const char* MapInfoScriptName = "MAPINFO";
+
 // Commands of a map definition in Hexen's MAPINFO, in the order of `MapCmdNames`.
 // The values differ from upstream's `MCMD_*` (which started at 1 in another order);
 // they are only compared in the parser's `switch`, never stored or used as numbers.
@@ -54,9 +55,9 @@ enum struct MapCmd : int32_t
 	Count,
 };
 
-#define UNKNOWN_MAP_NAME "DEVELOPMENT MAP"
-#define DEFAULT_SKY_NAME "SKY1"
-#define DEFAULT_FADE_TABLE "COLORMAP"
+static constexpr const char* UnknownMapName = "DEVELOPMENT MAP";
+static constexpr const char* DefaultSkyName = "SKY1";
+static constexpr const char* DefaultFadeTable = "COLORMAP";
 
 typedef struct mapInfo_s
 {
@@ -413,7 +414,7 @@ void dsda_HexenLoadMapInfo()
 	int mapMax;
 	MapCmd mcmdValue;
 	mapInfo_t* info;
-	const char* default_sky_name = DEFAULT_SKY_NAME;
+	const char* default_sky_name = DefaultSkyName;
 
 	if(!hexen)
 		return;
@@ -434,10 +435,10 @@ void dsda_HexenLoadMapInfo()
 	info->sky2ScrollDelta = 0;
 	info->doubleSky = false;
 	info->lightning = false;
-	info->fadetable = W_GetNumForName(DEFAULT_FADE_TABLE);
-	M_StringCopy(info->name, UNKNOWN_MAP_NAME, sizeof(info->name));
+	info->fadetable = W_GetNumForName(DefaultFadeTable);
+	M_StringCopy(info->name, UnknownMapName, sizeof(info->name));
 
-	SC_OpenLump(MAPINFO_SCRIPT_NAME);
+	SC_OpenLump(MapInfoScriptName);
 	while(SC_GetString())
 	{
 		if(SC_Compare("MAP") == false)

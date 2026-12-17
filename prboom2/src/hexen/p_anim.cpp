@@ -19,12 +19,14 @@
 
 #include "p_anim.hpp"
 
-#define ANIM_SCRIPT_NAME "ANIMDEFS"
-#define SCI_FLAT    "flat"
-#define SCI_TEXTURE "texture"
-#define SCI_PIC     "pic"
-#define SCI_TICS    "tics"
-#define SCI_RAND    "rand"
+static constexpr const char* AnimationScriptName = "ANIMDEFS";
+
+// The keywords the ANIMDEFS parser compares against (upstream's SCI_ names).
+static constexpr const char* SciFlat = "flat";
+static constexpr const char* SciTexture = "texture";
+static constexpr const char* SciPic = "pic";
+static constexpr const char* SciTics = "tics";
+static constexpr const char* SciRand = "rand";
 
 static constexpr int32_t MaxFrameDefinitions = 96;
 static constexpr int32_t LightningSpecial = 198;
@@ -338,18 +340,18 @@ void P_InitFTAnims()
 	fd = 0;
 	ad = AnimDefs;
 	AnimDefCount = 0;
-	SC_OpenLump(ANIM_SCRIPT_NAME);
+	SC_OpenLump(AnimationScriptName);
 	while(SC_GetString())
 	{
 		if(AnimDefCount == MAX_ANIM_DEFS)
 		{
 			Log::Fatal("P_InitFTAnims: too many AnimDefs.");
 		}
-		if(SC_Compare(SCI_FLAT))
+		if(SC_Compare(SciFlat))
 		{
 			ad->type = AnimType::Flat;
 		}
-		else if(SC_Compare(SCI_TEXTURE))
+		else if(SC_Compare(SciTexture))
 		{
 			ad->type = AnimType::Texture;
 		}
@@ -388,7 +390,7 @@ void P_InitFTAnims()
 		{
 			if(SC_GetString())
 			{
-				if(SC_Compare(SCI_PIC))
+				if(SC_Compare(SciPic))
 				{
 					if(fd == MaxFrameDefinitions)
 					{
@@ -400,7 +402,7 @@ void P_InitFTAnims()
 						FrameDefs[fd].index = ad->index + sc_Number - 1;
 					}
 					SC_MustGetString();
-					if(SC_Compare(SCI_TICS))
+					if(SC_Compare(SciTics))
 					{
 						SC_MustGetNumber();
 						if(ignore == false)
@@ -409,7 +411,7 @@ void P_InitFTAnims()
 							fd++;
 						}
 					}
-					else if(SC_Compare(SCI_RAND))
+					else if(SC_Compare(SciRand))
 					{
 						SC_MustGetNumber();
 						base = sc_Number;
