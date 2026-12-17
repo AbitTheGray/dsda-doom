@@ -103,11 +103,7 @@ Compare the disassembly (`objdump -dr`) of the changed objects too; it covers on
 
 Open points from earlier batches:
 - **Hexen sector specials** have no names of their own: `hexen/p_anim.cpp` names 198-200 (`LightningSpecial`, `LightningSpecial2`, `SkyChangeSpecial`), while `P_PlayerInSpecialSector` (`p_spec.cpp`, its switch on `sector->special`) lists the same numbers as bare `case 198:`, `case 199:`, `case 200:` (the other `case 198`-`200` in `p_spec.cpp` are line specials, a different set) One shared set of names (or an enum, if the field allows it) would cover both.
-- **Unused constants and declarations**, keep or delete:
-  - marked `[[maybe_unused]]`: the 12 status bar layout constants (`st_stuff.cpp`) and `ClericFlameRange` (`p_pspr.cpp`);
-  - `MapBlockMask` (`p_maputl.hpp`);
-  - `SkyChangeSpecial` (`hexen/p_anim.cpp`, marked `[[maybe_unused]]`);
-  - the automap rectangle traces (`p_maputl.hpp`): `amrecttrace_t`, `amrecttraces`, `cur_amrecttrace` and `NumAutomapRectangleTraces` are declared but never defined or used.
+- **Unused declarations**, keep or delete: the automap rectangle traces (`p_maputl.hpp`, from upstream's "add option to show linetraces on automap"): `amrecttrace_t`, `amrecttraces`, `cur_amrecttrace` and `NumAutomapRectangleTraces` are declared but never defined or used.
 - **`CHECK_WEAPON_CODEPOINTER`** (`p_pspr.cpp`, 30 uses) contains a `return;`, so it becomes a function only together with an `if(...) return;` at each use.
 - **`M_PI` in `MUSIC/opl3.cpp`** (`OPL_SIN`, inside `#if OPL_ENABLE_STEREOEXT`, which is off): the vendored Nuked OPL3 code still defines `_USE_MATH_DEFINES` and takes `M_PI` from `<math.h>`; switch it to `std::numbers::pi` (a `double` use) like the rest of the code, and drop the `_USE_MATH_DEFINES` block. The block is compiled out, so build it once with `OPL_ENABLE_STEREOEXT` set to check it.
 - **`KeyboardNavigation`** (-1, `m_menu.cpp`) is a sentinel in `menu_mouse_setup_scroll`, which otherwise holds a scroll position: a candidate for `std::optional<int32_t>`.

@@ -3455,6 +3455,9 @@ void A_CStaffCheckBlink(player_t* player, pspdef_t* psp)
 }
 
 static constexpr fixed_t FlameSpeed = static_cast<fixed_t>(0.45 * FRACUNIT);
+// The range of the Cleric's Firestorm in its earlier hitscan version (`P_AimLineAttack`, then `P_LineAttack` at this
+// range). Raven left that version commented out and released one that fires a missile, so nothing uses it; it is kept
+// in case that version is implemented.
 [[maybe_unused]] static constexpr fixed_t ClericFlameRange = 12 * 64 * FRACUNIT;
 
 void A_CFlameAttack(player_t* player, pspdef_t* psp)
