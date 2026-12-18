@@ -322,9 +322,9 @@ static void R_ApplyLightColormap(draw_column_vars_t* dcvars, fixed_t scale)
 {
 	if(!fixedcolormap)
 	{
-		int index = (int)(((int64_t)scale * 160 / wide_centerx) >> LIGHTSCALESHIFT);
-		if(index >= MAXLIGHTSCALE)
-			index = MAXLIGHTSCALE - 1;
+		int index = (int)(((int64_t)scale * 160 / wide_centerx) >> LightScaleShift);
+		if(index >= MaxLightScale)
+			index = MaxLightScale - 1;
 
 		dcvars->colormap = walllights[index];
 	}

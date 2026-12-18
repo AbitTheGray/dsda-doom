@@ -1438,7 +1438,7 @@ void SetRatio(int width, int height)
 		}
 	}
 
-	gl_ratio = RMUL * ratio_multiplier / ratio_scale;
+	gl_ratio = RMul * ratio_multiplier / ratio_scale;
 	Log::Debug("SetRatio: gl_ratio {:f}\n", gl_ratio);
 
 	// Calculate modified multiplier following the pattern of the old

@@ -7,6 +7,7 @@ enum struct ColorRange : int32_t;
 
 #include <utility>
 
+#include "r_main.hpp"
 #include "v_video.hpp"
 #include "xs_Float.hpp"
 
@@ -53,12 +54,14 @@ enum struct GLWallType : uint8_t
 	SkyFlip = 8,
 };
 
+// The largest map coordinate, 32767, in OpenGL units.
+inline constexpr float MaxCoord = 32767.0f / MapCoefficient;
+
 #ifdef __cplusplus
 extern "C"
 {
 #endif
 
-#define MAXCOORD (32767.0f / MAP_COEFF)
 
 enum struct GLTexType : int32_t
 {

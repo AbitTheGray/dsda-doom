@@ -32,8 +32,8 @@ Boom maps can add more colormaps between `C_START` and `C_END`; Hexen maps can r
 
 | Offset | Size | Type | Meaning |
 | --- | --- | --- | --- |
-| 0 | 32 × 256 | uint8[32][256] | Light rows 0...31 (`NUMCOLORMAPS` is 32). Row 0 is full light, row 31 the darkest. |
-| 8192 | 256 | uint8[256] | Row 32 (`INVERSECOLORMAP`): the invulnerability colours. |
+| 0 | 32 × 256 | uint8[32][256] | Light rows 0...31 (`NumColormaps` is 32). Row 0 is full light, row 31 the darkest. |
+| 8192 | 256 | uint8[256] | Row 32 (`InverseColormap`): the invulnerability colours. |
 
 The value at row r, index c is the palette index to draw instead of c.
 The code reads rows 0 to 32 only; any rows after them are ignored.

@@ -187,9 +187,9 @@ static void R_MapPlane(int y, int x1, int x2, draw_span_vars_t* dsvars)
 	if(!(dsvars->colormap = fixedcolormap))
 	{
 		dsvars->z = distance;
-		index = distance >> LIGHTZSHIFT;
-		if(index >= MAXLIGHTZ)
-			index = MAXLIGHTZ - 1;
+		index = distance >> LightZShift;
+		if(index >= MaxLightZ)
+			index = MaxLightZ - 1;
 		dsvars->colormap = dsvars->planezlight[index];
 	}
 	else

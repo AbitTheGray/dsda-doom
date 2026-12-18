@@ -268,9 +268,9 @@ static void gld_FlatConvexCarver(int ssidx, int num, divline_t* list)
 				{
 					flats_vbo[gld_num_vertexes].u = ((float)edgepoints[i].x / (float)FRACUNIT) / 64.0f;
 					flats_vbo[gld_num_vertexes].v = (-(float)edgepoints[i].y / (float)FRACUNIT) / 64.0f;
-					flats_vbo[gld_num_vertexes].x = -(float)edgepoints[i].x / MAP_SCALE;
+					flats_vbo[gld_num_vertexes].x = -(float)edgepoints[i].x / MapScale;
 					flats_vbo[gld_num_vertexes].y = 0.0f;
-					flats_vbo[gld_num_vertexes].z = (float)edgepoints[i].y / MAP_SCALE;
+					flats_vbo[gld_num_vertexes].z = (float)edgepoints[i].y / MapScale;
 					gld_num_vertexes++;
 				}
 			}
@@ -413,9 +413,9 @@ static void CALLBACK ntessVertex(vertex_t* vert)
 	// add the new vertex (vert is the second argument of gluTessVertex)
 	flats_vbo[gld_num_vertexes].u = ((float)vert->x / (float)FRACUNIT) / 64.0f;
 	flats_vbo[gld_num_vertexes].v = (-(float)vert->y / (float)FRACUNIT) / 64.0f;
-	flats_vbo[gld_num_vertexes].x = -(float)vert->x / MAP_SCALE;
+	flats_vbo[gld_num_vertexes].x = -(float)vert->x / MapScale;
 	flats_vbo[gld_num_vertexes].y = 0.0f;
-	flats_vbo[gld_num_vertexes].z = (float)vert->y / MAP_SCALE;
+	flats_vbo[gld_num_vertexes].z = (float)vert->y / MapScale;
 	gld_num_vertexes++;
 }
 
@@ -607,9 +607,9 @@ static void gld_PrecalculateSector(int num)
 			v = static_cast<double*>(Z_Realloc(v, maxvertexnum * 3 * sizeof(double)));
 		}
 		// calculate coordinates for the glu tesselation functions
-		v[vertexnum * 3 + 0] = -(double)currentvertex->x / (double)MAP_SCALE;
+		v[vertexnum * 3 + 0] = -(double)currentvertex->x / (double)MapScale;
 		v[vertexnum * 3 + 1] = 0.0;
-		v[vertexnum * 3 + 2] = (double)currentvertex->y / (double)MAP_SCALE;
+		v[vertexnum * 3 + 2] = (double)currentvertex->y / (double)MapScale;
 		// add the vertex to the tesselator, currentvertex is the pointer to the vertexlist of doom
 		// v[vertexnum] is the GLdouble array of the current vertex
 		if(levelinfo) fprintf(levelinfo, "\t\tgluTessVertex(%i, %i)\n", currentvertex->x >> FRACBITS, currentvertex->y >> FRACBITS);
@@ -727,9 +727,9 @@ static void gld_GetSubSectorVertices()
 			{
 				flats_vbo[gld_num_vertexes].u = ((float)(segs[ssector->firstline + j].v1->x) / FRACUNIT) / 64.0f;
 				flats_vbo[gld_num_vertexes].v = (-(float)(segs[ssector->firstline + j].v1->y) / FRACUNIT) / 64.0f;
-				flats_vbo[gld_num_vertexes].x = -(float)(segs[ssector->firstline + j].v1->x) / MAP_SCALE;
+				flats_vbo[gld_num_vertexes].x = -(float)(segs[ssector->firstline + j].v1->x) / MapScale;
 				flats_vbo[gld_num_vertexes].y = 0.0f;
-				flats_vbo[gld_num_vertexes].z = (float)(segs[ssector->firstline + j].v1->y) / MAP_SCALE;
+				flats_vbo[gld_num_vertexes].z = (float)(segs[ssector->firstline + j].v1->y) / MapScale;
 				gld_num_vertexes++;
 			}
 		}
@@ -976,19 +976,19 @@ static void gld_PreprocessSegs()
 	gl_segs = static_cast<GLSeg*>(Z_Malloc(numsegs * sizeof(GLSeg)));
 	for(i = 0; i < numsegs; i++)
 	{
-		gl_segs[i].x1 = -(float)segs[i].v1->x / (float)MAP_SCALE;
-		gl_segs[i].z1 = (float)segs[i].v1->y / (float)MAP_SCALE;
-		gl_segs[i].x2 = -(float)segs[i].v2->x / (float)MAP_SCALE;
-		gl_segs[i].z2 = (float)segs[i].v2->y / (float)MAP_SCALE;
+		gl_segs[i].x1 = -(float)segs[i].v1->x / (float)MapScale;
+		gl_segs[i].z1 = (float)segs[i].v1->y / (float)MapScale;
+		gl_segs[i].x2 = -(float)segs[i].v2->x / (float)MapScale;
+		gl_segs[i].z2 = (float)segs[i].v2->y / (float)MapScale;
 	}
 
 	gl_lines = static_cast<GLSeg*>(Z_Malloc(numlines * sizeof(GLSeg)));
 	for(i = 0; i < numlines; i++)
 	{
-		gl_lines[i].x1 = -(float)lines[i].v1->x / (float)MAP_SCALE;
-		gl_lines[i].z1 = (float)lines[i].v1->y / (float)MAP_SCALE;
-		gl_lines[i].x2 = -(float)lines[i].v2->x / (float)MAP_SCALE;
-		gl_lines[i].z2 = (float)lines[i].v2->y / (float)MAP_SCALE;
+		gl_lines[i].x1 = -(float)lines[i].v1->x / (float)MapScale;
+		gl_lines[i].z1 = (float)lines[i].v1->y / (float)MapScale;
+		gl_lines[i].x2 = -(float)lines[i].v2->x / (float)MapScale;
+		gl_lines[i].z2 = (float)lines[i].v2->y / (float)MapScale;
 	}
 }
 

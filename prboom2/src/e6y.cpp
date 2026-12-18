@@ -325,8 +325,8 @@ void M_ChangeFOV()
 	{
 		SetRatio(SCREENWIDTH, SCREENHEIGHT);
 		gl_render_fovratio = (float)gl_render_aspect_width / (float)gl_render_aspect_height;
-		gl_render_ratio = RMUL * gl_render_fovratio;
-		gl_render_multiplier = 64.0f / gl_render_fovratio / RMUL;
+		gl_render_ratio = RMul * gl_render_fovratio;
+		gl_render_multiplier = 64.0f / gl_render_fovratio / RMul;
 	}
 	else
 	{
@@ -343,20 +343,20 @@ void M_ChangeFOV()
 		}
 	}
 
-	gl_render_fovy = (float)(2 * RAD2DEG(atan(tan(DEG2RAD(gl_render_fov) / 2) / gl_render_fovratio)));
+	gl_render_fovy = (float)(2 * RadiansToDegrees(atan(tan(DegreesToRadians(gl_render_fov) / 2) / gl_render_fovratio)));
 
-	screen_skybox_zplane = 320.0f / 2.0f / (float)tan(DEG2RAD(gl_render_fov/2));
+	screen_skybox_zplane = 320.0f / 2.0f / (float)tan(DegreesToRadians(gl_render_fov/2));
 
 	f1 = (float)(320.0f / 200.0f * (float)gl_render_fov / (float)FOV90 - 0.2f);
-	f2 = (float)tan(DEG2RAD(gl_render_fovy) / 2.0f);
+	f2 = (float)tan(DegreesToRadians(gl_render_fovy) / 2.0f);
 	if(f1 - f2 < 1)
-		skyUpAngle = (float)-RAD2DEG(asin(f1-f2));
+		skyUpAngle = (float)-RadiansToDegrees(asin(f1-f2));
 	else
 		skyUpAngle = -90.0f;
 
-	skyUpShift = (float)tan(DEG2RAD(gl_render_fovy) / 2.0f);
+	skyUpShift = (float)tan(DegreesToRadians(gl_render_fovy) / 2.0f);
 
-	skyscale = 1.0f / (float)tan(DEG2RAD(gl_render_fov / 2));
+	skyscale = 1.0f / (float)tan(DegreesToRadians(gl_render_fov / 2));
 }
 
 float viewPitch;

@@ -129,6 +129,18 @@ Upstream's hash is kept, commented out, next to ours as the fully compatible var
 
 Code: `W_LumpNameHash` in `prboom2/src/w_wad.cpp`; used by `W_HashLumps`, `W_FindNumFromName2` and the texture table in `prboom2/src/r_data.cpp`.
 
+## Degree and radian conversions are more precise
+
+`DEG2RAD` and `RAD2DEG` (`r_main.hpp`) are the functions `DegreesToRadians` and `RadiansToDegrees` here.
+They multiply once by pi/180 (or 180/pi) computed at compile time, in the argument's precision (`double` for a `double`); the macros multiplied and divided, and used the `float` pi even for a `double`.
+They are exact at the points that matter, asserted at compile time: 360 degrees is the correctly rounded 2 pi, 180 degrees is pi, and pi goes back to 180 degrees.
+
+Only the OpenGL renderer uses them: the sky dome (`SkyVertex`, whose code is unchanged) and `M_ChangeFOV` (the vertical field of view, the sky box plane and the sky offsets).
+Those values change slightly and are closer to the exact ones. Measured in a test program built with the game's flags (`-O2 -ffast-math`) on Clang and GCC, over the whole `gl_render_fov` range (20 to 160) and 4:3, 16:9 and 16:10 screens: the largest relative error against an exact reference drops from 4.0e-4 to 4.6e-5 for the sky's upward angle (where `asin` is close to its limit), and from 3.1e-7...1.8e-6 to 1.5e-7...6.3e-7 for the vertical field of view, the sky box plane and the sky offsets.
+The changes are far below a pixel. It is not game state, so demos are not affected (the spec suite passes on both compilers).
+
+Code: `prboom2/src/r_main.hpp`, `M_ChangeFOV` in `prboom2/src/e6y.cpp`.
+
 ## Upstream documentation corrected
 
 Three of upstream's documents described the code wrongly or incompletely; they are corrected here, checked against the code (the same in upstream at `08d0369c3`).

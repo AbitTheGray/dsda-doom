@@ -894,9 +894,9 @@ static void R_ProjectSprite(mobj_t* thing, int lightlevel)
 	else
 	{
 		// diminished light
-		int index = (int)(((int64_t)xscale * 160 / wide_centerx) >> LIGHTSCALESHIFT);
-		if(index >= MAXLIGHTSCALE)
-			index = MAXLIGHTSCALE - 1;
+		int index = (int)(((int64_t)xscale * 160 / wide_centerx) >> LightScaleShift);
+		if(index >= MaxLightScale)
+			index = MaxLightScale - 1;
 		vis->colormap = spritelights[index];
 	}
 
@@ -1169,7 +1169,7 @@ static void R_DrawPSprite(pspdef_t* psp)
 		if(heretic)
 		{
 			vis->mobjflags |= MobjFlag::Shadow;
-			vis->colormap = spritelights[MAXLIGHTSCALE - 1];
+			vis->colormap = spritelights[MaxLightScale - 1];
 		}
 		else
 		{
@@ -1178,7 +1178,7 @@ static void R_DrawPSprite(pspdef_t* psp)
 	}
 	else if(viewplayer->powers[std::to_underlying(PowerType::Invulnerability)] && viewplayer->pclass == PClass::Cleric)
 	{
-		vis->colormap = spritelights[MAXLIGHTSCALE - 1];
+		vis->colormap = spritelights[MaxLightScale - 1];
 		if(viewplayer->powers[std::to_underlying(PowerType::Invulnerability)] > 4 * 32)
 		{
 			if((viewplayer->mo->flags2 & MobjFlag2::DontDraw) != MobjFlag2{})
@@ -1202,7 +1202,7 @@ static void R_DrawPSprite(pspdef_t* psp)
 		vis->colormap = fullcolormap; // full bright // killough 3/20/98
 	else
 		// e6y: original code is restored
-		vis->colormap = spritelights[MAXLIGHTSCALE - 1]; // local light
+		vis->colormap = spritelights[MaxLightScale - 1]; // local light
 
 	R_UpdateVisSpriteTranMap(vis, nullptr);
 

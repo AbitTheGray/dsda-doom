@@ -1053,7 +1053,7 @@ void P_PlayerThink(player_t* player)
 		player->fixedcolormap = dsda_PowerPalette() &&
 			(player->powers[std::to_underlying(PowerType::Invulnerability)] > 4 * 32 ||
 				player->powers[std::to_underlying(PowerType::Invulnerability)] & 8)
-			? INVERSECOLORMAP
+			? InverseColormap
 			: player->powers[std::to_underlying(PowerType::Infrared)] > 4 * 32 || player->powers[std::to_underlying(PowerType::Infrared)] & 8;
 	else
 	{
@@ -1062,7 +1062,7 @@ void P_PlayerThink(player_t* player)
 			if(player->powers[std::to_underlying(PowerType::Invulnerability)] > BlinkThreshold
 				|| (player->powers[std::to_underlying(PowerType::Invulnerability)] & 8))
 			{
-				player->fixedcolormap = INVERSECOLORMAP;
+				player->fixedcolormap = InverseColormap;
 			}
 			else
 			{

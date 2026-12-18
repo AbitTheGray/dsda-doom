@@ -151,6 +151,11 @@ Functions, constants and lookup tables that can be evaluated at compile time are
 Explain the concept, not what the constant sizes or what uses it: `BackupTics` is how many tics of player input can be queued, not "the size of `local_cmds`".
 Every claim in the comment must hold for all the code that reads the constant; leave quirks to comments where they happen.
 
+## Keep floating point out of the game state
+The game is built with fast math (`-ffast-math`, `/fp:fast` with MSVC), which lets each compiler, version and optimisation level round floating-point arithmetic its own way.
+Anything that decides the game state (and so demo sync and savegames) uses integer or fixed-point math; floating point is only for rendering, the view, input and tools.
+Convert text that becomes game state with integer code (as `dsda_StringToFixed` does), never through `float`.
+
 ## Give every type a name of its own
 Two files must not define different types under the same name, even types used in one file only: that breaks the one-definition rule (undefined behaviour).
 Name the type after what it is (`AmmoTextComponent`, not `local_component_t`) rather than hiding it in an unnamed namespace.

@@ -6,10 +6,73 @@
 
 #pragma once
 
+#include <bit>
 #include <numbers>
+#include <type_traits>
 
 #include "d_player.hpp"
 #include "r_data.hpp"
+
+// SoM: I am really speechless at this... just... why?
+// Lighting in doom was originally clamped off to just 16 brightness levels
+// for sector lighting. Simply changing the constants is enough to change this
+// it seriously bottles the mind why this wasn't done in doom from the start
+// except for maybe memory usage savings.
+
+// The most sector light levels the light tables have room for; `LIGHTLEVELS` is the number in use (16 with Doom's
+// light maps, otherwise 32).
+inline constexpr int32_t LightLevelsMax = 32;
+// The number of light rows for walls and sprites, picked by how large they are on the screen.
+inline constexpr int32_t MaxLightScale = 48;
+// Turns a scale (scaled to a 320-wide view) into light units: walls and sprites take their row from it, and the floor
+// and ceiling rows are built with it.
+inline constexpr int32_t LightScaleShift = 12;
+// The number of light rows for floors and ceilings, picked by distance.
+inline constexpr int32_t MaxLightZ = 128;
+// Turns a floor or ceiling distance into one of those rows.
+inline constexpr int32_t LightZShift = 20;
+
+// The light levels in the COLORMAP lump: map 0 (brightest) to 31 (darkest).
+inline constexpr int32_t NumColormaps = 32;
+// The index of the invulnerability colormap, right after the light levels.
+inline constexpr int32_t InverseColormap = 32;
+
+// 1.6 / 1.333333, about 1.2: the OpenGL renderer multiplies a display aspect ratio by it (`gl_ratio`, `gl_render_ratio`)
+// and divides its render multiplier by it.
+inline constexpr float RMul = 1.6f / 1.333333f;
+
+// Map units per OpenGL unit.
+inline constexpr float MapCoefficient = 128.0f;
+// The same in `fixed_t` units.
+inline constexpr float MapScale = MapCoefficient * static_cast<float>(FRACUNIT);
+
+// The type degree and radian conversions compute in: `float` for an `int` or a `float`, `double` for a `double`.
+template<typename T>
+using AngleMath = std::common_type_t<T, float>;
+
+// Degrees to radians, and back: one multiplication by a factor computed at compile time, in the argument's precision.
+// Floating point is fine here: these serve rendering and the view, never the game state.
+template<typename T>
+[[nodiscard]]
+inline constexpr auto DegreesToRadians(const T degrees) requires std::is_arithmetic_v<T>
+{
+	using R = AngleMath<T>;
+	return static_cast<R>(degrees) * (std::numbers::pi_v<R> / R{180});
+}
+
+template<typename T>
+[[nodiscard]]
+inline constexpr auto RadiansToDegrees(const T radians) requires std::is_arithmetic_v<T>
+{
+	using R = AngleMath<T>;
+	return static_cast<R>(radians) * (R{180} / std::numbers::pi_v<R>);
+}
+
+// The conversions are exact at the points that matter: a full turn is the correctly rounded 2 pi (the value the old
+// macro gave in our fast-math build, 0x40c90fdb), half a turn is pi, and pi goes back to 180 degrees.
+static_assert(std::bit_cast<uint32_t>(DegreesToRadians(360.0f)) == 0x40c90fdb);
+static_assert(DegreesToRadians(180.0f) == std::numbers::pi_v<float> && DegreesToRadians(180.0) == std::numbers::pi);
+static_assert(RadiansToDegrees(std::numbers::pi_v<float>) == 180.0f && RadiansToDegrees(std::numbers::pi) == 180.0);
 
 #ifdef __cplusplus
 extern "C"
@@ -40,7 +103,6 @@ extern fixed_t projection;
 extern fixed_t skyiscale;
 // e6y: wide-res
 extern int wide_centerx;
-#define RMUL (1.6f/1.333333f)
 
 // proff 11/06/98: Added for high-res
 extern fixed_t projectiony;
@@ -57,26 +119,14 @@ extern fixed_t viewfocratio;
 
 // Lighting constants.
 
-// SoM: I am really speechless at this... just... why?
-// Lighting in doom was originally clamped off to just 16 brightness levels
-// for sector lighting. Simply changing the constants is enough to change this
-// it seriously bottles the mind why this wasn't done in doom from the start
-// except for maybe memory usage savings.
-#define LIGHTLEVELS_MAX   32
-
 extern int LIGHTSEGSHIFT;
 extern int LIGHTBRIGHT;
 extern int LIGHTLEVELS;
 
-#define MAXLIGHTSCALE     48
-#define LIGHTSCALESHIFT   12
-#define MAXLIGHTZ        128
-#define LIGHTZSHIFT       20
-
 // killough 3/20/98: Allow colormaps to be dynamic (e.g. underwater)
-extern const lighttable_t* (*scalelight)[MAXLIGHTSCALE];
-extern const lighttable_t* (*c_zlight)[LIGHTLEVELS_MAX][MAXLIGHTZ];
-extern const lighttable_t* (*zlight)[MAXLIGHTZ];
+extern const lighttable_t* (*scalelight)[MaxLightScale];
+extern const lighttable_t* (*c_zlight)[LightLevelsMax][MaxLightZ];
+extern const lighttable_t* (*zlight)[MaxLightZ];
 extern const lighttable_t* fullcolormap;
 extern int numcolormaps; // killough 4/4/98: dynamic number of maps
 extern const lighttable_t** colormaps;
@@ -91,13 +141,6 @@ extern int frame_fixedcolormap;
 
 extern int extralight;
 extern const lighttable_t* fixedcolormap;
-
-// Number of diminishing brightness levels.
-// There a 0-31, i.e. 32 LUT in the COLORMAP lump.
-
-#define NUMCOLORMAPS 32
-// Index of the special effects (INVUL inverse) map.
-#define INVERSECOLORMAP 32
 
 //
 // Utility functions.
@@ -145,10 +188,6 @@ dboolean R_StatusBarVisible();
 
 // The same value as the old `Pi` define.
 static_assert(std::numbers::pi_v<float> == 3.14159265358979323846f);
-#define DEG2RAD(a) ((a * std::numbers::pi_v<float>) / 180.0f)
-#define RAD2DEG(a) ((a / std::numbers::pi_v<float>) * 180.0f)
-#define MAP_COEFF 128.0f
-#define MAP_SCALE (MAP_COEFF*(float)FRACUNIT)
 
 extern int viewport[4];
 extern float modelMatrix[16];

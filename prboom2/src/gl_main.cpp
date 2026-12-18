@@ -67,7 +67,7 @@ const int tran_filter_pct = 66;
 GLfloat gl_texture_filter_anisotropic;
 
 //sprites
-const float gl_spriteclip_threshold_f = 10.f / MAP_COEFF;
+const float gl_spriteclip_threshold_f = 10.f / MapCoefficient;
 
 GLfloat gl_whitecolor[4] = {1.0f, 1.0f, 1.0f, 1.0f};
 
@@ -328,7 +328,7 @@ void gld_MapDrawSubsectors(player_t* plr, int fx, int fy, fixed_t mx, fixed_t my
 		(float)fx - (float)mx / (float)FRACUNIT * (float)scale / (float)FRACUNIT,
 		0,
 		(float)fy + (float)fh + (float)my / (float)FRACUNIT * (float)scale / (float)FRACUNIT);
-	coord_scale = (float)scale / (float)(1 << FRACTOMAPBITS) / (float)FRACUNIT * MAP_COEFF;
+	coord_scale = (float)scale / (float)(1 << FRACTOMAPBITS) / (float)FRACUNIT * MapCoefficient;
 	glScalef(-coord_scale, 1.0, -coord_scale);
 
 	glEnableClientState(GL_TEXTURE_COORD_ARRAY);
@@ -1018,9 +1018,9 @@ void gld_StartDrawScene()
 	glScissor(0, SCREENHEIGHT - viewheight, viewwidth, viewheight);
 	glEnable(GL_SCISSOR_TEST);
 	// Player coordinates
-	xCamera = -(float)viewx / MAP_SCALE;
-	yCamera = (float)viewy / MAP_SCALE;
-	zCamera = (float)viewz / MAP_SCALE;
+	xCamera = -(float)viewx / MapScale;
+	yCamera = (float)viewy / MapScale;
+	zCamera = (float)viewz / MapScale;
 
 	yaw = 270.0f - (float)(viewangle >> AngleToFineShift) * 360.0f / FineAngles;
 	inv_yaw = 180.0f - yaw;
@@ -1214,8 +1214,8 @@ static void gld_DrawWall(GLWall* wall)
 static void gld_CalculateWallY(GLWall* wall, float* lineheight,
 	fixed_t floor_height, fixed_t ceiling_height)
 {
-	wall->ytop = (float)ceiling_height / (float)MAP_SCALE;
-	wall->ybottom = (float)floor_height / (float)MAP_SCALE;
+	wall->ytop = (float)ceiling_height / (float)MapScale;
+	wall->ybottom = (float)floor_height / (float)MapScale;
 	*lineheight = (float)fabs((float)(ceiling_height - floor_height) / FRACUNIT);
 }
 
@@ -1288,10 +1288,10 @@ void gld_AddWall(seg_t* seg)
 	{
 		int i = seg->linedef->iLineID;
 		// hexen_note: find some way to do this only on update?
-		gl_lines[i].x1 = -(float)lines[i].v1->x / (float)MAP_SCALE;
-		gl_lines[i].z1 = (float)lines[i].v1->y / (float)MAP_SCALE;
-		gl_lines[i].x2 = -(float)lines[i].v2->x / (float)MAP_SCALE;
-		gl_lines[i].z2 = (float)lines[i].v2->y / (float)MAP_SCALE;
+		gl_lines[i].x1 = -(float)lines[i].v1->x / (float)MapScale;
+		gl_lines[i].z1 = (float)lines[i].v1->y / (float)MapScale;
+		gl_lines[i].x2 = -(float)lines[i].v2->x / (float)MapScale;
+		gl_lines[i].z2 = (float)lines[i].v2->y / (float)MapScale;
 
 		if(!poly_frontsector)
 			return;
@@ -1323,14 +1323,14 @@ void gld_AddWall(seg_t* seg)
 
 		if(frontsector->ceilingpic == skyflatnum)
 		{
-			wall.ytop = MAXCOORD * 2; // Simply using MAXCOORD would result in HOM when the floor is at a height close to the limit
-			wall.ybottom = (float)frontsector->ceilingheight / MAP_SCALE;
+			wall.ytop = MaxCoord * 2; // Simply using MaxCoord would result in HOM when the floor is at a height close to the limit
+			wall.ybottom = (float)frontsector->ceilingheight / MapScale;
 			gld_AddSkyTexture(&wall, frontsector->ceilingsky, frontsector->ceilingsky, SkyCap::Ceiling);
 		}
 		if(frontsector->floorpic == skyflatnum)
 		{
-			wall.ytop = (float)frontsector->floorheight / MAP_SCALE;
-			wall.ybottom = -MAXCOORD * 2; // Simply using MAXCOORD would result in HOM when the ceiling is at a height close to the limit
+			wall.ytop = (float)frontsector->floorheight / MapScale;
+			wall.ybottom = -MaxCoord * 2; // Simply using MaxCoord would result in HOM when the ceiling is at a height close to the limit
 			gld_AddSkyTexture(&wall, frontsector->floorsky, frontsector->floorsky, SkyCap::Floor);
 		}
 		temptex = gld_RegisterTexture(texturetranslation[seg->sidedef->midtexture], true, false, true, false);
@@ -1403,7 +1403,7 @@ void gld_AddWall(seg_t* seg)
 		wall.yscale = (float)seg->sidedef->scaley_top / FRACUNIT;
 		if(frontsector->ceilingpic == skyflatnum) // || backsector->ceilingpic==skyflatnum)
 		{
-			wall.ytop = MAXCOORD * 2;
+			wall.ytop = MaxCoord * 2;
 			if(
 				// e6y
 				// There is no more HOM in the starting area on Memento Mori map29 and on map30.
@@ -1420,9 +1420,9 @@ void gld_AddWall(seg_t* seg)
 
 				// e6y
 				// There is no more visual glitches with sky on Icarus map14 sector 187
-				// Old code: wall.ybottom=(float)backsector->floorheight/MAP_SCALE;
+				// Old code: wall.ybottom=(float)backsector->floorheight/MapScale;
 				wall.ybottom = ((float)(backsector->floorheight +
-					(specific_rowoffset > 0 ? specific_rowoffset : 0))) / MAP_SCALE;
+					(specific_rowoffset > 0 ? specific_rowoffset : 0))) / MapScale;
 				gld_AddSkyTexture(&wall, frontsector->ceilingsky, backsector->ceilingsky, SkyCap::Ceiling);
 			}
 			else
@@ -1430,7 +1430,7 @@ void gld_AddWall(seg_t* seg)
 				if(bs->ceilingpic == skyflatnum && fs->ceilingpic != skyflatnum &&
 					toptexture == NO_TEXTURE && midtexture == NO_TEXTURE)
 				{
-					wall.ybottom = (float)min_ceiling / MAP_SCALE;
+					wall.ybottom = (float)min_ceiling / MapScale;
 					if(bs->ceilingheight < fs->floorheight)
 					{
 						fix_sky_bleed = true;
@@ -1445,12 +1445,12 @@ void gld_AddWall(seg_t* seg)
 					{
 						if(frontsector->ceilingpic == skyflatnum && frontsector->ceilingheight < backsector->floorheight)
 						{
-							wall.ybottom = (float)min_ceiling / MAP_SCALE;
+							wall.ybottom = (float)min_ceiling / MapScale;
 							fix_sky_bleed = true;
 						}
 						else
 						{
-							wall.ybottom = (float)max_ceiling / MAP_SCALE;
+							wall.ybottom = (float)max_ceiling / MapScale;
 						}
 						gld_AddSkyTexture(&wall, frontsector->ceilingsky, backsector->ceilingsky, SkyCap::Ceiling);
 					}
@@ -1468,8 +1468,8 @@ void gld_AddWall(seg_t* seg)
 					(backsector->flags & SectorFlag::Null) == SectorFlag{} &&
 					backsector->floorheight < backsector->ceilingheight)
 				{
-					wall.ytop = ((float)(ceiling_height) / (float)MAP_SCALE);
-					wall.ybottom = ((float)(floor_height) / (float)MAP_SCALE);
+					wall.ytop = ((float)(ceiling_height) / (float)MapScale);
+					wall.ybottom = ((float)(floor_height) / (float)MapScale);
 					if(wall.ybottom >= zCamera)
 					{
 						wall.flag = GLWallType::TopFlud;
@@ -1612,8 +1612,8 @@ void gld_AddWall(seg_t* seg)
 			if(top <= bottom)
 				goto bottomtexture;
 
-			wall.ytop = (float)top / (float)MAP_SCALE;
-			wall.ybottom = (float)bottom / (float)MAP_SCALE;
+			wall.ytop = (float)top / (float)MapScale;
+			wall.ybottom = (float)bottom / (float)MapScale;
 
 			if(!wrapmidtex)
 				wall.flag = GLWallType::M2S;
@@ -1636,21 +1636,21 @@ void gld_AddWall(seg_t* seg)
 		wall.yscale = (float)seg->sidedef->scaley_bottom / FRACUNIT;
 		if(frontsector->floorpic == skyflatnum)
 		{
-			wall.ybottom = -MAXCOORD * 2;
+			wall.ybottom = -MaxCoord * 2;
 			if(
 				(backsector->ceilingheight == backsector->floorheight) &&
 				(backsector->floorpic == skyflatnum) &&
 				(bottomtexture == NO_TEXTURE)
 			)
 			{
-				wall.ytop = (float)backsector->floorheight / MAP_SCALE;
+				wall.ytop = (float)backsector->floorheight / MapScale;
 				gld_AddSkyTexture(&wall, frontsector->floorsky, backsector->floorsky, SkyCap::Floor);
 			}
 			else
 			{
 				if(bottomtexture == NO_TEXTURE && midtexture == NO_TEXTURE)
 				{
-					wall.ytop = (float)max_floor / MAP_SCALE;
+					wall.ytop = (float)max_floor / MapScale;
 					gld_AddSkyTexture(&wall, frontsector->floorsky, backsector->floorsky, SkyCap::Ceiling);
 				}
 				else
@@ -1659,7 +1659,7 @@ void gld_AddWall(seg_t* seg)
 						backsector->floorpic != skyflatnum ||
 						backsector->floorheight >= frontsector->ceilingheight)
 					{
-						wall.ytop = (float)min_floor / MAP_SCALE;
+						wall.ytop = (float)min_floor / MapScale;
 						gld_AddSkyTexture(&wall, frontsector->floorsky, backsector->floorsky, SkyCap::Floor);
 					}
 				}
@@ -1674,8 +1674,8 @@ void gld_AddWall(seg_t* seg)
 				(backsector->flags & SectorFlag::Null) == SectorFlag{} &&
 				backsector->floorheight < backsector->ceilingheight)
 			{
-				wall.ytop = ((float)(ceiling_height) / (float)MAP_SCALE);
-				wall.ybottom = ((float)(floor_height) / (float)MAP_SCALE);
+				wall.ytop = ((float)(ceiling_height) / (float)MapScale);
+				wall.ybottom = ((float)(floor_height) / (float)MapScale);
 				if(wall.ytop <= zCamera)
 				{
 					wall.flag = GLWallType::BotFlud;
@@ -1925,7 +1925,7 @@ static void gld_AddFlat(int sectornum, dboolean ceiling, visplane_t* plane)
 	}
 
 	// get height from plane
-	flat.z = (float)plane->height / MAP_SCALE;
+	flat.z = (float)plane->height / MapScale;
 
 	if(plane->rotation)
 	{
@@ -2090,8 +2090,8 @@ static void gld_AddHealthBar(mobj_t* thing, GLSprite* sprite)
 
 		if(hbar.color != HealthBarColor::Null)
 		{
-			float sx2 = (float)thing->radius / 2.0f / MAP_SCALE;
-			float sx1 = sx2 - (float)health_percent * (float)thing->radius / 100.0f / MAP_SCALE;
+			float sx2 = (float)thing->radius / 2.0f / MapScale;
+			float sx1 = sx2 - (float)health_percent * (float)thing->radius / 100.0f / MapScale;
 			float sx3 = -sx2;
 
 			hbar.x1 = +(sx1 * cos_inv_yaw) + sprite->x;
@@ -2102,7 +2102,7 @@ static void gld_AddHealthBar(mobj_t* thing, GLSprite* sprite)
 			hbar.z2 = -(sx2 * sin_inv_yaw) + sprite->z;
 			hbar.z3 = -(sx3 * sin_inv_yaw) + sprite->z;
 
-			hbar.y = sprite->y + sprite->y1 + 2.0f / MAP_COEFF;
+			hbar.y = sprite->y + sprite->y1 + 2.0f / MapCoefficient;
 
 			gld_AddDrawItem(GLDrawItemType::Hbar, &hbar);
 		}
@@ -2309,14 +2309,14 @@ void gld_ProjectSprite(mobj_t* thing, int lightlevel)
 	if(thing == players[displayplayer].mo && walkcamera.type != 2)
 		return;
 
-	sprite.x = -(float)fx / MAP_SCALE;
-	sprite.y = (float)fz / MAP_SCALE;
-	sprite.z = (float)fy / MAP_SCALE;
+	sprite.x = -(float)fx / MapScale;
+	sprite.y = (float)fz / MapScale;
+	sprite.z = (float)fy / MapScale;
 
-	sprite.x2 = (float)patch->leftoffset / MAP_COEFF;
-	sprite.x1 = sprite.x2 - ((float)patch->width / MAP_COEFF);
-	sprite.y1 = (float)patch->topoffset / MAP_COEFF;
-	sprite.y2 = sprite.y1 - ((float)patch->height / MAP_COEFF);
+	sprite.x2 = (float)patch->leftoffset / MapCoefficient;
+	sprite.x1 = sprite.x2 - ((float)patch->width / MapCoefficient);
+	sprite.y1 = (float)patch->topoffset / MapCoefficient;
+	sprite.y2 = sprite.y1 - ((float)patch->height / MapCoefficient);
 
 	// e6y
 	// if the sprite is below the floor, and it's not a hanger/floater/missile,
@@ -2339,7 +2339,7 @@ void gld_ProjectSprite(mobj_t* thing, int lightlevel)
 			sprite.y + (sprite.y1 + sprite.y2) / 2.0f,
 			sprite.z - sin_inv_yaw * (sprite.x1 + sprite.x2) / 2.0f,
 			//1.5 == sqrt(2) + small delta for MF_FOREGROUND
-			(float)(MAX(patch->width, patch->height)) / MAP_COEFF / 2.0f * 1.5f))
+			(float)(MAX(patch->width, patch->height)) / MapCoefficient / 2.0f * 1.5f))
 		{
 			return;
 		}
@@ -2497,7 +2497,7 @@ static void gld_DrawItemsSortByTexture(GLDrawItemType itemtype)
 
 static void gld_DrawItemsSortSprites(GLDrawItemType itemtype)
 {
-	static const float delta = 0.2f / MAP_COEFF;
+	static const float delta = 0.2f / MapCoefficient;
 	int i;
 
 	if(scene_has_overlapped_sprites)

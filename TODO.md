@@ -21,6 +21,11 @@ Lessons from the cleanup series that will matter again, also once we start restr
   This is a redesign, not a cleanup, and must respect DEHACKED: a patch writes into the runtime tables (`weaponinfo` via `Weapon N` / `Ammo per shot`, `mobjinfo` via `Thing N` / `Hit points`), while a constant used directly in code is never patched.
   Upstream reads some values from the table and some from the constant (Heretic's fire functions in `p_pspr.cpp` subtract the constant, while `Heretic_P_CheckAmmo` reads `ammopershot` from `wpnlev1info`/`wpnlev2info`), so merging the two changes behaviour under patches.
 
+- **The game is built with `-ffast-math` (`dsda_target_enable_fast_math`), so turning a floating-point macro into a function can change results.**
+  Fast math lets the compiler regroup floating-point arithmetic and fold constants; a macro shows all of its constants to the call site at once, a function body is optimised on its own first.
+  A first `DegreesToRadians` that copied the macro folded `360 * pi / 180` one unit in the last place differently in `SkyVertex`; only the data comparison showed it (the code was the same). The final functions multiply once by a factor computed at compile time, exact at 360 and 180 degrees (asserted at compile time), and are described in `Compatibility.md`.
+  Compare the constant sections too whenever a float macro becomes a function.
+
 ## C arrays
 
 For later; `CLAUDE.md` already asks for `std::array` and `std::inplace_vector`.
@@ -58,6 +63,8 @@ Confirmed (read in the code, and present in upstream at the merge base `08d0369c
 - **`DemoEx_GetFeatures` (`dsda/exdemo.cpp`)**: since upstream widened the feature bitmap to 128 bits (#613), a footer with the older 16-digit bitmap is read into the wrong feature slots (its slot 0 becomes slot 8); the signature check is not affected.
 
 - **`dsda_FileExtension` (`dsda/utility.cpp`)**, to explore: it scans back to the last `.` in the whole path, not only in the file name, so a `-file` name without an extension but with a `.` in a directory (`../wads/scythe`, `./scythe`, `my.maps/scythe`) is taken to have the "extension" `/wads/scythe`; `dsda_Loadfiles` (`d_main.cpp`, its only caller) then skips the `.wad`/`.lmp`/`.zip`/`.deh`/`.bex` search and stops with `File type "/wads/scythe" is not supported`. Explore: which names are affected (relative paths, dotted directories, Windows `\` separators, hidden files such as `.scythe`, names with several dots), how upstream behaves, and whether other code (`dsda_HasFileExt`, `AddDefaultExtension`, `ExtractFileBase`) has the same assumption; then fix it to look only at the last path component.
+
+- **Floating point in the game state, to audit** (see the rule in `CLAUDE.md`): a first search of `p_*.cpp`, `g_game.cpp` and `dsda/aim.cpp` found float only in the view, the renderer, input and tools, but `d_deh.cpp`, `dsda/udmf.cpp`, `umapinfo.cpp`, `hexen/po_man.cpp` and the rest of the game code were not searched. List every float or double that can reach the game state, and replace it with integer or fixed-point code (with demo proof).
 
 Candidates, not yet verified (one line each; see the "Quirks" sections of the pages in `docs/files` for details):
 - WAD loading (`w_wad.cpp`, `wadtbl.cpp`, `dsda/zipfile.cpp`): `lumpinfo_t::name` is `char[9]`, filled with `strncpy(..., 8)` into memory that is not zeroed, so `name[8]` is never set and 8-character names are read as C strings past their end (`W_LumpName`, `sc_man.cpp`, `r_patch.cpp`, `dsda_CreateWadStats`); the markers added by `W_CoalesceMarkedResource` leave `source`, `flags` and `position` uninitialised; no checks of `numlumps`, `infotableofs` or a lump lying inside the file (with `w_mmap.cpp` the pointer leaves the mapping); `W_LumpLength` does not reject -1; `ExtractFileBase` calls `toupper` on a plain `char`; `ReadPWADTable` uses unaligned `int` reads, swaps only the header, overflows on `filepos + size` and accepts negative sizes; zip temporary directories can leak (`dsda_UnzipFile` and `dsda_ReadUnzippedFile` share `temp_dirs`); `WadSource::Lmp` is never assigned, so the `Demos` namespace is always empty; `dsda_HasFileExt` needs a character before the extension (a file named `.wad` is a single lump).
@@ -119,7 +126,7 @@ A function-like `#define` becomes an `inline` (or `constexpr`) function.
 Sentinel values that share an `int` with real indices stay integers, e.g. `MOBJ_NULL`/`MOBJ_XX_PLAYER` (`hexen/sv_save.cpp`, written into the savegame's mobj references) and `LUMP_NOT_FOUND` (`w_wad.hpp`).
 Only what really has to be a macro (e.g. build configuration tested in `#if`, or text pasting) stays one.
 
-615 `#define`s are left (2026-12-18), many of them build switches and other macros that must stay.
+602 `#define`s are left (2026-12-18), many of them build switches and other macros that must stay.
 
 Method: add the new constant beside the old macro with a temporary `static_assert(std::is_same_v<decltype(OLD), std::remove_cv_t<decltype(New)>> && OLD == New)`, build, then switch the uses and delete both; the layout constants have no test coverage, so this is the proof that nothing changed.
 The assert cannot see precedence: a body without outer parentheses (e.g. `KORAX_BOLT_HEIGHT 48*FRACUNIT`) can bind differently as a variable, so read every use of such a macro.

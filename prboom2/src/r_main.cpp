@@ -127,10 +127,10 @@ angle_t* linearskyangle;
 // killough 4/4/98: support dynamic number of them as well
 
 int numcolormaps;
-static const lighttable_t* (*c_scalelight)[LIGHTLEVELS_MAX][MAXLIGHTSCALE];
-const lighttable_t* (*c_zlight)[LIGHTLEVELS_MAX][MAXLIGHTZ];
-const lighttable_t* (*scalelight)[MAXLIGHTSCALE];
-const lighttable_t* (*zlight)[MAXLIGHTZ];
+static const lighttable_t* (*c_scalelight)[LightLevelsMax][MaxLightScale];
+const lighttable_t* (*c_zlight)[LightLevelsMax][MaxLightZ];
+const lighttable_t* (*scalelight)[MaxLightScale];
+const lighttable_t* (*zlight)[MaxLightZ];
 const lighttable_t* fullcolormap;
 const lighttable_t** colormaps;
 
@@ -454,18 +454,18 @@ static void R_InitLightTables()
 		// SoM: the LIGHTBRIGHT constant must be used to scale the start offset of
 		// the colormaps, otherwise the levels are staggered and become slightly
 		// darker.
-		int j, startmap = ((LIGHTLEVELS - LIGHTBRIGHT - i) * 2) * NUMCOLORMAPS / LIGHTLEVELS;
-		for(j = 0; j < MAXLIGHTZ; j++)
+		int j, startmap = ((LIGHTLEVELS - LIGHTBRIGHT - i) * 2) * NumColormaps / LIGHTLEVELS;
+		for(j = 0; j < MaxLightZ; j++)
 		{
 			// CPhipps - use 320 here instead of SCREENWIDTH, otherwise hires is
 			//           brighter than normal res
-			int scale = FixedDiv((320 / 2 * FRACUNIT), (j + 1) << LIGHTZSHIFT);
-			int t, level = startmap - (scale >>= LIGHTSCALESHIFT) / DISTMAP;
+			int scale = FixedDiv((320 / 2 * FRACUNIT), (j + 1) << LightZShift);
+			int t, level = startmap - (scale >>= LightScaleShift) / DISTMAP;
 
 			if(level < 0)
 				level = 0;
-			else if(level >= NUMCOLORMAPS)
-				level = NUMCOLORMAPS - 1;
+			else if(level >= NumColormaps)
+				level = NumColormaps - 1;
 
 			// killough 3/20/98: Initialize multiple colormaps
 			level *= 256;
@@ -582,9 +582,9 @@ static void R_BuildModelViewMatrix()
 		pitch *= std::numbers::pi_v<float> / 180.0f;
 	}
 
-	x = (float)viewx / MAP_SCALE;
-	z = -(float)viewy / MAP_SCALE;
-	y = -(float)viewz / MAP_SCALE;
+	x = (float)viewx / MapScale;
+	z = -(float)viewy / MapScale;
+	y = -(float)viewz / MapScale;
 
 	/*
 	R_LoadIdentity(modelMatrix);
@@ -724,16 +724,16 @@ void R_ExecuteSetViewSize()
 	//  for each level / scale combination.
 	for(i = 0; i < LIGHTLEVELS; i++)
 	{
-		int j, startmap = ((LIGHTLEVELS - LIGHTBRIGHT - i) * 2) * NUMCOLORMAPS / LIGHTLEVELS;
-		for(j = 0; j < MAXLIGHTSCALE; j++)
+		int j, startmap = ((LIGHTLEVELS - LIGHTBRIGHT - i) * 2) * NumColormaps / LIGHTLEVELS;
+		for(j = 0; j < MaxLightScale; j++)
 		{
 			int t, level = startmap - j / DISTMAP;
 
 			if(level < 0)
 				level = 0;
 
-			if(level >= NUMCOLORMAPS)
-				level = NUMCOLORMAPS - 1;
+			if(level >= NumColormaps)
+				level = NumColormaps - 1;
 
 			// killough 3/20/98: initialize multiple colormaps
 			level *= 256;
@@ -955,7 +955,7 @@ static void R_SetupFrame(player_t* player)
 
 	//e6y
 	frame_fixedcolormap = player->fixedcolormap;
-	if(frame_fixedcolormap < 0 || frame_fixedcolormap > NUMCOLORMAPS)
+	if(frame_fixedcolormap < 0 || frame_fixedcolormap > NumColormaps)
 	{
 		Log::Fatal("<fixedcolormap> value out of range: {}\n", player->fixedcolormap);
 	}
@@ -963,14 +963,14 @@ static void R_SetupFrame(player_t* player)
 	if(player->fixedcolormap)
 	{
 		// killough 3/20/98: localize scalelightfixed (readability/optimization)
-		static const lighttable_t* scalelightfixed[MAXLIGHTSCALE];
+		static const lighttable_t* scalelightfixed[MaxLightScale];
 
 		fixedcolormap = fullcolormap // killough 3/20/98: use fullcolormap
 			+ player->fixedcolormap * 256 * sizeof(lighttable_t);
 
 		walllights = scalelightfixed;
 
-		for(i = 0; i < MAXLIGHTSCALE; i++)
+		for(i = 0; i < MaxLightScale; i++)
 			scalelightfixed[i] = fixedcolormap;
 	}
 	else

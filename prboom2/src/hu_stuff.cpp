@@ -147,9 +147,9 @@ static void SetCrosshairTarget()
 		float x, y, z;
 		float winx, winy, winz;
 
-		x = -(float)crosshair.target_x / MAP_SCALE;
-		z = (float)crosshair.target_y / MAP_SCALE;
-		y = (float)crosshair.target_z / MAP_SCALE;
+		x = -(float)crosshair.target_x / MapScale;
+		z = (float)crosshair.target_y / MapScale;
+		y = (float)crosshair.target_z / MapScale;
 
 		if(R_Project(x, y, z, &winx, &winy, &winz))
 		{
