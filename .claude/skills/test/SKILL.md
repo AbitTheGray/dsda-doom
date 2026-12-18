@@ -13,11 +13,11 @@ All commands are run from the repository root.
 
 ## 1. Build first
 
-Follow the `build` skill: configure `prboom2/.cmake-build/claude` if it is
+Follow the `build` skill: configure `prboom2/.cmake-build/claude/clang` if it is
 missing, then
 
 ```bash
-cmake --build prboom2/.cmake-build/claude --parallel
+cmake --build prboom2/.cmake-build/claude/clang --parallel
 ```
 
 The tests run the binaries from that tree, so a failed build means there is
@@ -26,7 +26,7 @@ nothing to test - stop and report the compiler errors.
 ## 2. Run the tests
 
 ```bash
-ctest --test-dir prboom2/.cmake-build/claude -L spec --output-on-failure -j"$(nproc)"
+ctest --test-dir prboom2/.cmake-build/claude/clang -L spec --output-on-failure -j"$(nproc)"
 ```
 
 `-L spec` is the default run: sync, analysis and category, ~55 demos. Every test

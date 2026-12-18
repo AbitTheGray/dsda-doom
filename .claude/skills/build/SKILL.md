@@ -1,63 +1,88 @@
 ---
 name: build
-description: Build dsda-doom (game + spec suite) with clang into prboom2/.cmake-build/claude, and with GCC into prboom2/.cmake-build/claude/gcc. Use when asked to build, compile, or check that the project still compiles.
+description: Build dsda-doom (game + spec suite) with clang into prboom2/.cmake-build/claude/clang, and with GCC into prboom2/.cmake-build/claude/gcc. Use when asked to build, compile, or check that the project still compiles.
 ---
 
 # Build dsda-doom
 
-Builds the whole project from `prboom2/CMakeLists.txt` into its own tree, so the
-user's CLion trees (`prboom2/.cmake-build/debug`, ...) are never touched.
+Builds the whole project from `prboom2/CMakeLists.txt` into Claude's own trees,
+so the user's CLion trees (`prboom2/.cmake-build/debug`, ...) are never touched.
 
-All commands are run from the repository root.
+All commands are run from the repository root. They must work on every machine
+the project is developed on, so compilers are found by name, never by a fixed
+path or version.
 
-## 1. Configure (only when the tree is missing)
+## Layout
 
-Skip this if `prboom2/.cmake-build/claude/CMakeCache.txt` already exists - CMake
-re-configures by itself when a `CMakeLists.txt` changes.
+`prboom2/.cmake-build/claude/` belongs to Claude. Every build gets its own
+subdirectory:
+
+| Tree                | Compiler | Purpose                              |
+|---------------------|----------|--------------------------------------|
+| `claude/clang`      | clang    | main build, game + spec suite        |
+| `claude/gcc`        | GCC      | second compiler, game + spec suite   |
+| `claude/gcc-lto`    | GCC      | cross-file declaration check, game   |
+
+Nothing is built directly in `claude/` itself. If
+`prboom2/.cmake-build/claude/CMakeCache.txt` exists, it is the old layout: delete
+the whole `prboom2/.cmake-build/claude` directory and configure from scratch.
+
+## 1. Clang build
+
+Configure only when `prboom2/.cmake-build/claude/clang/CMakeCache.txt` is
+missing - CMake re-configures by itself when a `CMakeLists.txt` changes:
 
 ```bash
-cmake -S prboom2 -B prboom2/.cmake-build/claude -G Ninja \
-    -DCMAKE_C_COMPILER=/bin/clang \
-    -DCMAKE_CXX_COMPILER=/bin/clang++ \
+cmake -S prboom2 -B prboom2/.cmake-build/claude/clang -G Ninja \
+    -DCMAKE_C_COMPILER=clang \
+    -DCMAKE_CXX_COMPILER=clang++ \
     -DCMAKE_BUILD_TYPE=RelWithDebInfo \
     -DBUILD_SPEC=ON
 ```
 
 `BUILD_SPEC=ON` pulls in `spec/` (the GTest demo suite) beside the game.
+The unversioned `clang`/`clang++` follow the system's LLVM upgrades.
 
-The unversioned `clang`/`clang++` follow the system's LLVM upgrades (23.1.7 as of 2026-12-17); check `/bin/clang++ --version` if a build behaves unexpectedly.
-
-## 2. Build
+Then build:
 
 ```bash
-cmake --build prboom2/.cmake-build/claude --parallel
+cmake --build prboom2/.cmake-build/claude/clang --parallel
 ```
 
-Artifacts land in `prboom2/.cmake-build/claude/`: `dsda-doom`, `dsda-spec` and
-`dsda-doom.wad`.
+Artifacts land in `prboom2/.cmake-build/claude/clang/`: `dsda-doom`,
+`dsda-spec` and `dsda-doom.wad`.
 
-## 3. GCC build (second compiler)
+## 2. GCC build (second compiler)
 
 The code must also build with GCC (see `CLAUDE.md`), and GCC catches things clang
 does not. Build this tree too after changes to headers, templates, initializers,
 casts, CMake files or anything compiler-specific, and before calling a larger
-change done. Configure it once, the same way, if
+change done.
+
+Some distributions install only versioned GCC drivers (`g++-16`, no `g++`), so
+pick the plain name if it exists, else the newest versioned one, and take `gcc`
+from the same version. Configure only when
 `prboom2/.cmake-build/claude/gcc/CMakeCache.txt` is missing:
 
 ```bash
+gxx=$(command -v g++ || ls /usr/bin/g++-[0-9]* | sort -V | tail -n1)
 cmake -S prboom2 -B prboom2/.cmake-build/claude/gcc -G Ninja \
-    -DCMAKE_C_COMPILER=/usr/bin/gcc \
-    -DCMAKE_CXX_COMPILER=/usr/bin/g++ \
+    -DCMAKE_C_COMPILER="${gxx/g++/gcc}" \
+    -DCMAKE_CXX_COMPILER="$gxx" \
     -DCMAKE_BUILD_TYPE=RelWithDebInfo \
     -DBUILD_SPEC=ON
+```
 
+Then build:
+
+```bash
 cmake --build prboom2/.cmake-build/claude/gcc --parallel
 ```
 
 Both builds are expected to finish without warnings; report any GCC warning
 the same way as a clang one.
 
-## 4. Cross-file declaration checks
+## 3. Cross-file declaration checks
 
 The missing-declaration warnings only look at the file that defines a global.
 Two checks cover what they miss; run them after changes to declarations,
@@ -77,17 +102,20 @@ The linker (C++ linkage) and the LTO build below (C linkage) catch those.
 
 **GCC LTO build.** At link time GCC compares every declaration with its
 definition across all files (`-Wlto-type-mismatch`) and every type defined in
-more than one file (`-Wodr`, the one-definition rule). Configure it once, if
-`prboom2/.cmake-build/claude/gcc-lto/CMakeCache.txt` is missing, and build the
-game only:
+more than one file (`-Wodr`, the one-definition rule). Configure it only when
+`prboom2/.cmake-build/claude/gcc-lto/CMakeCache.txt` is missing, picking GCC
+the same way as above, and build the game only:
 
 ```bash
+gxx=$(command -v g++ || ls /usr/bin/g++-[0-9]* | sort -V | tail -n1)
 cmake -S prboom2 -B prboom2/.cmake-build/claude/gcc-lto -G Ninja \
-    -DCMAKE_C_COMPILER=/usr/bin/gcc \
-    -DCMAKE_CXX_COMPILER=/usr/bin/g++ \
+    -DCMAKE_C_COMPILER="${gxx/g++/gcc}" \
+    -DCMAKE_CXX_COMPILER="$gxx" \
     -DCMAKE_BUILD_TYPE=RelWithDebInfo \
     -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON
+```
 
+```bash
 cmake --build prboom2/.cmake-build/claude/gcc-lto --parallel --target dsda-doom
 ```
 
@@ -97,14 +125,21 @@ configuration compiles.
 
 ## Notes
 
-- The build output is long. Pipe it to a log and read the tail when it fails:
-  `... > "$CLAUDE_JOB_DIR/tmp/build.log" 2>&1; tail -n 80 "$CLAUDE_JOB_DIR/tmp/build.log"`
+- CMake keeps the compiler a tree was first configured with. If a tree's
+  `CMakeCache.txt` names a different compiler than the lookup above would pick
+  (`grep -E '^CMAKE_(C|CXX)_COMPILER:' <tree>/CMakeCache.txt`), for example after
+  a compiler upgrade or when the tree came from an older layout, delete that tree
+  and configure it again.
+- The build output is long. Pipe it to a log in your scratchpad directory (or
+  `$CLAUDE_JOB_DIR/tmp` when that is set) and read the tail when it fails:
+  `... > <scratchpad>/build.log 2>&1; tail -n 80 <scratchpad>/build.log`.
+  Never write logs into the repository.
 - To see every diagnostic instead of the first twenty, add
-  `-DCMAKE_CXX_FLAGS=-ferror-limit=0` when configuring.
+  `-DCMAKE_CXX_FLAGS=-ferror-limit=0` when configuring the clang tree
+  (`-fmax-errors=0` for GCC).
 - To build one target only, append `--target dsda-doom` (or `dsda-spec`).
-- A stale tree is thrown away by deleting `prboom2/.cmake-build/claude` and
-  configuring again; that also deletes the GCC trees inside it (`claude/gcc`,
-  `claude/gcc-lto`).
-  Tell the user before doing that.
-- Report what clang actually said. Do not summarise a failed build as "mostly
-  working".
+- Any tree under `prboom2/.cmake-build/claude/` may be deleted and configured
+  again without asking; say that you did it. Never touch the user's trees
+  beside it.
+- Report what the compiler actually said. Do not summarise a failed build as
+  "mostly working".
