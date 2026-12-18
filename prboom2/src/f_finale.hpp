@@ -30,6 +30,15 @@ extern const char* endpalette;
 extern UMapinfoFlags endgameflags;
 extern int midstage;
 
+// Tics per character while a finale text is written out.
+inline constexpr int32_t FinaleTextSpeed = 3;
+// Tics the finished text stays before the finale goes on by itself.
+inline constexpr int32_t FinaleTextWait = 250;
+// Tics per character once the player has sped the text up with a key press.
+inline constexpr float FinaleNewTextSpeed = 0.01f;
+// Tics the finished text stays once the player has sped it up; another key press ends it sooner.
+inline constexpr int32_t FinaleNewTextWait = 1000;
+
 #ifdef __cplusplus
 extern "C"
 {

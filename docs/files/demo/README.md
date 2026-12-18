@@ -209,7 +209,7 @@ The file name is described in [Writing a demo file](#writing-a-demo-file).
 
 ### The write buffer
 
-The buffer starts at `INITIAL_DEMO_BUFFER_SIZE` (0x20000 bytes) and doubles when it is full (`dsda_EnsureDemoBufferSpace`).
+The buffer starts at `InitialDemoBufferSize` (128 KiB) and doubles when it is full (`dsda_EnsureDemoBufferSpace`).
 Key frames and rewinds move the write position back (`dsda_SetDemoBufferOffset`); moving it forward is fatal ("Impossible time traveling detected").
 `demo.export` writes the buffer so far, then moves the write position back to where the end marker went, so recording continues.
 

@@ -44,11 +44,11 @@ What a writer must produce for a demo to play back is summed up in [README.md](R
 | --- | --- | --- | --- |
 | 0 | 1 | uint8 | 255 |
 | 1 | 6 | bytes | Signature `1d 'D' 'S' 'D' 'A' e6` (all 6 bytes are checked) |
-| 7 | 1 | uint8 | DSDA demo version, 0...3 (`DSDA_DEMO_VERSION`, 3, when written) |
+| 7 | 1 | uint8 | DSDA demo version, 0...3 (`DsdaDemoVersion`, 3, when written) |
 | 8 | 4 | int32, **big-endian** | Offset of the end marker from byte 0 of the file (this 255), so the prefix is counted (version 1 and later) |
 | 12 | 4 | int32, **big-endian** | Number of commands written: one per player per tic (version 1 and later) |
 | 16 | 1 | uint8 | Flags, below (version 2 and later) |
-| 17 | 1 | uint8 | UDMF version (version 3 and later); written as `DSDA_UDMF_VERSION`, 1 |
+| 17 | 1 | uint8 | UDMF version (version 3 and later); written as `DsdaUdmfVersion`, 1 |
 | 8 + d | | | The inner header: offset 16, 17 or 18 for versions 1, 2 and 3 (16 for version 0 too, see Variants) |
 
 d is `dsda_demo_header_data_size[version]`: 0, 8, 9 or 10.

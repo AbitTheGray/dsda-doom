@@ -275,9 +275,6 @@ int dsda_UFTicker()
 {
 
 	int next_level = false;
-	const int TEXTSPEED = 3;
-	const int TEXTWAIT = 250;
-	const int NEWTEXTWAIT = 1000;
 
 	if(!demo_compatibility || allow_incompatibility)
 		WI_checkForAccelerate();
@@ -297,10 +294,10 @@ int dsda_UFTicker()
 
 		if(finalestage == FinaleScreen::Text)
 		{
-			float speed = demo_compatibility ? TEXTSPEED : Get_TextSpeed();
+			float speed = demo_compatibility ? FinaleTextSpeed : Get_TextSpeed();
 
 			if(
-				finalecount > strlen(finaletext) * speed + (midstage ? NEWTEXTWAIT : TEXTWAIT) ||
+				finalecount > strlen(finaletext) * speed + (midstage ? FinaleNewTextWait : FinaleTextWait) ||
 				(midstage && acceleratestage)
 			)
 				next_level = true;

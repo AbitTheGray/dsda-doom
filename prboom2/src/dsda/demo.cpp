@@ -40,8 +40,6 @@
 
 #include "demo.hpp"
 
-#define INITIAL_DEMO_BUFFER_SIZE 0x20000
-
 int demo_tics;
 
 static char* dsda_demo_name_base;
@@ -52,11 +50,16 @@ static int dsda_extra_demo_header_data_offset;
 static int largest_real_offset;
 static int compatibility_level_unspecified;
 
-#define DSDA_UDMF_VERSION 1
-#define DSDA_DEMO_VERSION 3
-#define DSDA_DEMO_HEADER_START_SIZE 8 // version + signature (6) + dsda version
+// The format version of the DSDA demo prefix this game writes; it reads every version up to it.
+static constexpr int32_t DsdaDemoVersion = 3;
+// The UDMF version written into the DSDA demo prefix (format version 3 and later).
+static constexpr int32_t DsdaUdmfVersion = 1;
+// The bytes of the DSDA demo prefix before its version-dependent data: version (255), signature (6) and format version.
+[[maybe_unused]] static constexpr int32_t DsdaDemoHeaderStartSize = 8;
+// The size of the demo write buffer when recording starts, in bytes; it grows as needed.
+static constexpr int32_t InitialDemoBufferSize = 128 * 1024;
 
-const int dsda_demo_header_data_size[DSDA_DEMO_VERSION + 1] = {0, 8, 9, 10};
+const int dsda_demo_header_data_size[DsdaDemoVersion + 1] = {0, 8, 9, 10};
 
 // Flags in the DSDA demo header (byte 8 of the extra header data).
 enum struct DsdaDemoFlag : uint8_t
@@ -325,13 +328,13 @@ void dsda_InitDemoRecording()
 
 	dsda_ForgetAutoKeyFrames();
 
-	dsda_demo_write_buffer = static_cast<byte *>(Z_Malloc(INITIAL_DEMO_BUFFER_SIZE));
+	dsda_demo_write_buffer = static_cast<byte *>(Z_Malloc(InitialDemoBufferSize));
 	if(dsda_demo_write_buffer == nullptr)
 		Log::Fatal("dsda_InitDemo: unable to initialize demo buffer!");
 
 	dsda_demo_write_buffer_p = dsda_demo_write_buffer;
 
-	dsda_demo_write_buffer_length = INITIAL_DEMO_BUFFER_SIZE;
+	dsda_demo_write_buffer_length = InitialDemoBufferSize;
 
 	demo_tics = 0;
 }
@@ -733,7 +736,7 @@ static const byte* dsda_ReadDSDADemoHeader(const byte* demo_p, const byte* heade
 
 	dsda_demo_version = *demo_p++;
 
-	if(dsda_demo_version > DSDA_DEMO_VERSION)
+	if(dsda_demo_version > DsdaDemoVersion)
 		return nullptr;
 
 	if(demo_p - header_p + dsda_demo_header_data_size[dsda_demo_version] > size)
@@ -832,16 +835,16 @@ void dsda_WriteDSDADemoHeader(byte** p)
 	*demo_p++ = 'A';
 	*demo_p++ = 0xe6;
 
-	*demo_p++ = DSDA_DEMO_VERSION;
+	*demo_p++ = DsdaDemoVersion;
 
-	dsda_demo_version = DSDA_DEMO_VERSION;
+	dsda_demo_version = DsdaDemoVersion;
 	dsda_extra_demo_header_data_offset = demo_p - *p;
 	memset(demo_p, 0, dsda_demo_header_data_size[dsda_demo_version]);
 
 	if(dsda_AllowCasualExCmdFeatures())
 		demo_p[8] |= std::to_underlying(DsdaDemoFlag::CasualFeatures);
 
-	demo_p[9] = DSDA_UDMF_VERSION;
+	demo_p[9] = DsdaUdmfVersion;
 
 	demo_p += dsda_demo_header_data_size[dsda_demo_version];
 

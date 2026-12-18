@@ -12,10 +12,8 @@
 
 #include "dsda/palette.hpp"
 
+#include "../f_finale.hpp"
 #include "hexen/f_finale.hpp"
-
-#define TEXTSPEED	3
-#define TEXTWAIT	250
 
 static void TextWrite();
 static void DrawPic();
@@ -67,11 +65,11 @@ void Hexen_F_Ticker()
 		switch(FinaleStage)
 		{
 			case 1: // Text 1
-				FinaleEndCount = strlen(FinaleText) * TEXTSPEED + TEXTWAIT;
+				FinaleEndCount = strlen(FinaleText) * FinaleTextSpeed + FinaleTextWait;
 				break;
 			case 2: // Pic 2, Text 2
 				FinaleText = GetFinaleText(1);
-				FinaleEndCount = strlen(FinaleText) * TEXTSPEED + TEXTWAIT;
+				FinaleEndCount = strlen(FinaleText) * FinaleTextSpeed + FinaleTextWait;
 				FinaleLumpName = "FINALE2";
 				S_StartSongName("orb", false);
 				break;
@@ -137,7 +135,7 @@ static void TextWrite()
 	}
 	cx = 20;
 	ch = FinaleText;
-	count = (FinaleCount - 10) / TEXTSPEED;
+	count = (FinaleCount - 10) / FinaleTextSpeed;
 	if(count < 0)
 	{
 		count = 0;

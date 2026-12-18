@@ -29,13 +29,6 @@
 
 #include "f_finale.hpp" // CPhipps - hmm...
 
-// defines for the end mission display text                     // phares
-
-#define TEXTSPEED    3     // original value                    // phares
-#define TEXTWAIT     250   // original value                    // phares
-#define NEWTEXTSPEED 0.01f // new value                         // phares
-#define NEWTEXTWAIT  1000  // new value                         // phares
-
 // Stage of animation:
 //  0 = text, 1 = art screen, 2 = character cast
 
@@ -267,7 +260,7 @@ dboolean F_Responder(event_t* event)
 
 float Get_TextSpeed()
 {
-	return midstage ? NEWTEXTSPEED : (midstage = acceleratestage) ? acceleratestage = 0, NEWTEXTSPEED : TEXTSPEED;
+	return midstage ? FinaleNewTextSpeed : (midstage = acceleratestage) ? acceleratestage = 0, FinaleNewTextSpeed : FinaleTextSpeed;
 }
 
 
@@ -319,8 +312,8 @@ void F_Ticker()
 	if(finalestage == FinaleScreen::Text)
 	{
 		/* killough 2/28/98: changed to allow acceleration */
-		if(finalecount > strlen(finaletext) * (demo_compatibility ? TEXTSPEED : Get_TextSpeed()) +
-			(midstage ? NEWTEXTWAIT : TEXTWAIT) ||
+		if(finalecount > strlen(finaletext) * (demo_compatibility ? FinaleTextSpeed : Get_TextSpeed()) +
+			(midstage ? FinaleNewTextWait : FinaleTextWait) ||
 			(midstage && acceleratestage))
 		{
 			if(gamemode != GameMode::Commercial) // Doom 1 / Ultimate Doom episode end
@@ -350,7 +343,7 @@ void F_Ticker()
 // This program displays the background and text at end-mission     // phares
 // text time. It draws both repeatedly so that other displays,      //   |
 // like the main menu, can be drawn over it dynamically and         //   V
-// erased dynamically. The TEXTSPEED constant is changed into
+// erased dynamically. The FinaleTextSpeed constant is changed into
 // the Get_TextSpeed function so that the speed of writing the      //   ^
 // text can be increased, and there's still time to read what's     //   |
 // written.                                                         // phares

@@ -24,10 +24,6 @@
 
 #include "heretic/f_finale.hpp"
 
-#define TEXTSPEED       3
-#define TEXTWAIT        250
-#define NEWTEXTWAIT     1000
-
 static int FontABaseLump;
 
 /*
@@ -131,7 +127,7 @@ void Heretic_F_Ticker()
 	finalecount++;
 	if(finalestage == FinaleScreen::Text)
 	{
-		if(finalecount > strlen(finaletext) * TEXTSPEED + (midstage ? NEWTEXTWAIT : TEXTWAIT) || (midstage && acceleratestage))
+		if(finalecount > strlen(finaletext) * FinaleTextSpeed + (midstage ? FinaleNewTextWait : FinaleTextWait) || (midstage && acceleratestage))
 		{
 			finalecount = 0;
 			finalestage = FinaleScreen::Art;
