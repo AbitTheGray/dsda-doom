@@ -1,6 +1,6 @@
 ## HUD Configuration
 
-HUD configurations are stored in the DSDAHUD lump. These defaults can be changed by replacing the lump or specifying a hud config file with `-hud filename`. There are separate configurations for each game (doom, heretic, and hexen), with or without the status bar.
+HUD configurations are stored in the DSDAHUD lump. These defaults can be changed by a DSDAHUD lump in another wad or by specifying a hud config file with `-hud filename`. Each game and variant is taken as a whole from the first source that defines it: the `-hud` file, then the DSDAHUD lumps from the last loaded wad to the first; a variant that a source leaves out comes from the next source. There are separate configurations for each game (doom, heretic, and hexen), with or without the status bar.
 
 ### Specification
 

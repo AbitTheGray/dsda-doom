@@ -129,6 +129,24 @@ Upstream's hash is kept, commented out, next to ours as the fully compatible var
 
 Code: `W_LumpNameHash` in `prboom2/src/w_wad.cpp`; used by `W_HashLumps`, `W_FindNumFromName2` and the texture table in `prboom2/src/r_data.cpp`.
 
+## Upstream documentation corrected
+
+Three of upstream's documents described the code wrongly or incompletely; they are corrected here, checked against the code (the same in upstream at `08d0369c3`).
+Upstream has the same text, so these are worth reporting.
+
+- `docs/dsda_demo_format.md`:
+  - the end marker location and the count after it are big-endian, and the location counts from byte 0 of the file;
+  - that count is the number of commands (one per player per tic), not of tics;
+  - the header has a flags byte (format version 2) and a UDMF version byte (version 3), so the complevel-specific header starts at byte 16, 17 or 18 by format version, not always at 16;
+  - a demo that starts from a key frame has the key frame after that header;
+  - action bit 5 is Look (2 bytes), not reserved.
+- `docs/hud.md`: a `DSDAHUD` lump does not replace the default lump as a whole; each game and variant is taken from the first source that defines it (the `-hud` file, then the lumps from the last loaded WAD to the first).
+- `docs/dsdhacked.md`: it asks patches to set `Doom version = 2021`; DSDA-Doom itself does not read that value.
+
+The full descriptions are in `docs/files` (`demo/dsda.md`, `wad/definitions/dsdahud.md`, `wad/definitions/dehacked.md`).
+
+The test data had a macOS AppleDouble file, `spec/support/lmps/heretic/54391/._e3m1-02614.lmp` (metadata that macOS writes beside a file it copies to a non-Mac disk, not a demo); it is removed here, and upstream still has it.
+
 # To report upstream
 
 Behaviour that looks like an upstream bug, kept as it is here for compatibility.
