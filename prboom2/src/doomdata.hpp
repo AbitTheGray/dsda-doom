@@ -179,7 +179,7 @@ ENUM_FLAGS_FUNC(LineActivation)
 // Where a UDMF map's TEXTMAP lump is, counted from the map's label lump (`MapLump` is the order of the other formats).
 inline constexpr int32_t UdmfTextMapOffset = 1;
 // The sidedef index (`line_t::sidenum`) of a side of a line that has no sidedef: all bits set, which is -1 in that signed field.
-inline constexpr uint32_t NoSidedef = 0xffffffffu;
+inline constexpr uint32_t NoIndex = 0xffffffffu;
 // Set in a BSP node's child index when the child is a subsector, not another node (a leaf of the tree).
 // e6y: the top bit of 32 bits, to support extended nodes; 16-bit nodes are converted when loaded.
 inline constexpr uint32_t NodeSubsectorFlag = 0x80000000u;
@@ -266,7 +266,7 @@ typedef struct
 	short tag;
 	// proff 07/23/2006 - support more than 32768 sidedefs
 	// use the unsigned value and special case the -1
-	// sidenum[1] will be -1 (NoSidedef) if one sided
+	// sidenum[1] will be -1 (NoIndex) if one sided
 	unsigned short sidenum[2];
 } doom_maplinedef_t;
 static_assert(sizeof(doom_maplinedef_t) == 14, "packed layout of doom_maplinedef_t must not change");

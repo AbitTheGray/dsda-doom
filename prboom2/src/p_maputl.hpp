@@ -25,7 +25,7 @@ ENUM_FLAGS_FUNC(PathTraverseFlag)
 inline constexpr int32_t MapBlockUnits = 128;
 inline constexpr fixed_t MapBlockSize = MapBlockUnits * FRACUNIT;
 inline constexpr int32_t MapBlockShift = FRACBITS + 7;
-inline constexpr fixed_t MapBlockMask = MapBlockSize - 1;
+[[maybe_unused]] inline constexpr fixed_t MapBlockMask = MapBlockSize - 1;
 inline constexpr int32_t MapBlockToFrac = MapBlockShift - FRACBITS;
 
 inline constexpr int32_t NumAutomapLineTraces = 64;

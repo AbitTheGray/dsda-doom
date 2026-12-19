@@ -70,8 +70,8 @@ static void gld_PrepareSectorSpecialEffects()
 		{
 			int32_t sidenum0 = sectors[num].lines[i]->sidenum[0];
 			int32_t sidenum1 = sectors[num].lines[i]->sidenum[1];
-			side_t* side0 = (sidenum0 == NoSidedef ? nullptr : &sides[sidenum0]);
-			side_t* side1 = (sidenum1 == NoSidedef ? nullptr : &sides[sidenum1]);
+			side_t* side0 = (sidenum0 == NoIndex ? nullptr : &sides[sidenum0]);
+			side_t* side1 = (sidenum1 == NoIndex ? nullptr : &sides[sidenum1]);
 			side_t* front;
 			side_t* back;
 			dboolean needs_front_lower, needs_front_upper;

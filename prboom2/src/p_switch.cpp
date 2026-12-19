@@ -288,7 +288,7 @@ dboolean P_CheckSwitchRange(line_t* line, mobj_t* mo, int sideno)
 	dboolean found_switch;
 
 	// Is it possible to use a side that doesn't exist?
-	if(line->sidenum[sideno] == NoSidedef)
+	if(line->sidenum[sideno] == NoIndex)
 	{
 		return true;
 	}
@@ -302,7 +302,7 @@ dboolean P_CheckSwitchRange(line_t* line, mobj_t* mo, int sideno)
 	}
 
 	// one-sided
-	if(line->sidenum[1] == NoSidedef)
+	if(line->sidenum[1] == NoIndex)
 	{
 		return true;
 	}

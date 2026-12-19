@@ -1309,7 +1309,7 @@ static void ArchiveWorld()
 		SV_WriteLong(li->special_args[4]);
 		for(j = 0; j < 2; j++)
 		{
-			if(li->sidenum[j] == NoSidedef)
+			if(li->sidenum[j] == NoIndex)
 			{
 				continue;
 			}
@@ -1358,7 +1358,7 @@ static void UnarchiveWorld()
 		li->special_args[4] = SV_ReadLong();
 		for(j = 0; j < 2; j++)
 		{
-			if(li->sidenum[j] == NoSidedef)
+			if(li->sidenum[j] == NoIndex)
 			{
 				continue;
 			}

@@ -491,9 +491,9 @@ static void P_LoadSegs(int lump)
 		li->sidedef = &sides[ldef->sidenum[side]];
 
 		/* cph 2006/09/30 - our frontsector can be the second side of the
-		* linedef, so must check for NoSidedef in case we are incorrectly
+		* linedef, so must check for NoIndex in case we are incorrectly
 		* referencing the back of a 1S line */
-		if(ldef->sidenum[side] != NoSidedef)
+		if(ldef->sidenum[side] != NoIndex)
 			li->frontsector = sides[ldef->sidenum[side]].sector;
 		else
 		{
@@ -505,7 +505,7 @@ static void P_LoadSegs(int lump)
 		{
 			int sidenum = ldef->sidenum[side ^ 1];
 
-			if(sidenum == NoSidedef)
+			if(sidenum == NoIndex)
 			{
 				// this is wrong
 				li->backsector = GetSectorAtNullAddress();
@@ -621,9 +621,9 @@ static void P_LoadSegs_V4(int lump)
 		li->sidedef = &sides[ldef->sidenum[side]];
 
 		/* cph 2006/09/30 - our frontsector can be the second side of the
-		* linedef, so must check for NoSidedef in case we are incorrectly
+		* linedef, so must check for NoIndex in case we are incorrectly
 		* referencing the back of a 1S line */
-		if(ldef->sidenum[side] != NoSidedef)
+		if(ldef->sidenum[side] != NoIndex)
 		{
 			li->frontsector = sides[ldef->sidenum[side]].sector;
 		}
@@ -633,7 +633,7 @@ static void P_LoadSegs_V4(int lump)
 			Log::Debug("P_LoadSegs_V4: front of seg {} has no sidedef\n", i);
 		}
 
-		if((ldef->flags & LineFlag::TwoSided) != LineFlag{} && ldef->sidenum[side ^ 1] != NoSidedef)
+		if((ldef->flags & LineFlag::TwoSided) != LineFlag{} && ldef->sidenum[side ^ 1] != NoIndex)
 			li->backsector = sides[ldef->sidenum[side ^ 1]].sector;
 		else
 			li->backsector = nullptr;
@@ -1158,9 +1158,9 @@ static void P_LoadZSegs(const byte* data)
 		li->sidedef = &sides[ldef->sidenum[side]];
 
 		/* cph 2006/09/30 - our frontsector can be the second side of the
-		* linedef, so must check for NoSidedef in case we are incorrectly
+		* linedef, so must check for NoIndex in case we are incorrectly
 		* referencing the back of a 1S line */
-		if(ldef->sidenum[side] != NoSidedef)
+		if(ldef->sidenum[side] != NoIndex)
 		{
 			li->frontsector = sides[ldef->sidenum[side]].sector;
 		}
@@ -1170,7 +1170,7 @@ static void P_LoadZSegs(const byte* data)
 			Log::Debug("P_LoadZSegs: front of seg {} has no sidedef\n", i);
 		}
 
-		if((ldef->flags & LineFlag::TwoSided) != LineFlag{} && (ldef->sidenum[side ^ 1] != NoSidedef))
+		if((ldef->flags & LineFlag::TwoSided) != LineFlag{} && (ldef->sidenum[side ^ 1] != NoIndex))
 			li->backsector = sides[ldef->sidenum[side ^ 1]].sector;
 		else
 			li->backsector = nullptr;
@@ -1262,9 +1262,9 @@ static void P_LoadGLZSegs(const byte* data, int type)
 				seg->sidedef = &sides[ldef->sidenum[side]];
 
 				/* cph 2006/09/30 - our frontsector can be the second side of the
-				* linedef, so must check for NoSidedef in case we are incorrectly
+				* linedef, so must check for NoIndex in case we are incorrectly
 				* referencing the back of a 1S line */
-				if(ldef->sidenum[side] != NoSidedef)
+				if(ldef->sidenum[side] != NoIndex)
 				{
 					seg->frontsector = sides[ldef->sidenum[side]].sector;
 				}
@@ -1274,7 +1274,7 @@ static void P_LoadGLZSegs(const byte* data, int type)
 					Log::Debug("P_LoadGLZSegs: front of seg {}, {} has no sidedef\n", i, j);
 				}
 
-				if((ldef->flags & LineFlag::TwoSided) != LineFlag{} && (ldef->sidenum[side ^ 1] != NoSidedef))
+				if((ldef->flags & LineFlag::TwoSided) != LineFlag{} && (ldef->sidenum[side ^ 1] != NoIndex))
 					seg->backsector = sides[ldef->sidenum[side ^ 1]].sector;
 				else
 					seg->backsector = nullptr;
@@ -1983,9 +1983,9 @@ static void P_CalculateLineDefProperties(line_t* ld)
 
 		for(j = 0; j < 2; j++)
 		{
-			if(ld->sidenum[j] != NoSidedef && ld->sidenum[j] >= numsides)
+			if(ld->sidenum[j] != NoIndex && ld->sidenum[j] >= numsides)
 			{
-				ld->sidenum[j] = NoSidedef;
+				ld->sidenum[j] = NoIndex;
 				Log::Debug("P_LoadLineDefs: linedef {}"
 					" has out-of-range sidedef number\n", ld->iLineID);
 			}
@@ -1993,12 +1993,12 @@ static void P_CalculateLineDefProperties(line_t* ld)
 
 		// killough 11/98: fix common wad errors (missing sidedefs):
 
-		if(ld->sidenum[0] == NoSidedef)
+		if(ld->sidenum[0] == NoIndex)
 		{
 			ld->sidenum[0] = 0; // Substitute dummy sidedef for missing right side
 		}
 
-		if((ld->sidenum[1] == NoSidedef) && (ld->flags & LineFlag::TwoSided) != LineFlag{})
+		if((ld->sidenum[1] == NoIndex) && (ld->flags & LineFlag::TwoSided) != LineFlag{})
 		{
 			// e6y
 			// LineFlag::TwoSided flag shouldn't be cleared for compatibility purposes
@@ -2016,7 +2016,7 @@ static void P_CalculateLineDefProperties(line_t* ld)
 	}
 
 	// killough 4/4/98: support special sidedef interpretation below
-	if(ld->sidenum[0] != NoSidedef && ld->special)
+	if(ld->sidenum[0] != NoIndex && ld->special)
 		sides[*ld->sidenum].special = ld->special;
 }
 
@@ -2078,10 +2078,10 @@ static void P_LoadLineDefs(int lump)
 		}
 
 		if((unsigned short)-1 == ld->sidenum[0])
-			ld->sidenum[0] = NoSidedef;
+			ld->sidenum[0] = NoIndex;
 
 		if((unsigned short)-1 == ld->sidenum[1])
-			ld->sidenum[1] = NoSidedef;
+			ld->sidenum[1] = NoIndex;
 
 		ld->flags = map_format.translate_line_flags(raw_flags, &ld->activation);
 
@@ -2401,8 +2401,8 @@ static void P_PostProcessLineDefs()
 
 	for(; i--; ld++)
 	{
-		ld->frontsector = sides[ld->sidenum[0]].sector; //e6y: Can't be NoSidedef here
-		ld->backsector = ld->sidenum[1] != NoSidedef ? sides[ld->sidenum[1]].sector : nullptr;
+		ld->frontsector = sides[ld->sidenum[0]].sector; //e6y: Can't be NoIndex here
+		ld->backsector = ld->sidenum[1] != NoIndex ? sides[ld->sidenum[1]].sector : nullptr;
 
 		map_format.post_process_line_special(ld);
 	}

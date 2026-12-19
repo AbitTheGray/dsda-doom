@@ -18,9 +18,11 @@ enum struct PlaypalIndex : int32_t;
 #include "r_data.hpp"
 #include "gl_struct.hpp"
 
-// The foreground and background screens, as indices into `screens`.
-// The foreground is the screen that is shown. The background keeps the status bar without its numbers and icons,
-// to copy it over old ones.
+// Two of the `screens`, by number, for drawing the status bar, the HUD and their text (upstream's `FG` and `BG`).
+// - The foreground is the screen the player sees, the same one as `FrameBuffer` in the automap and the intermission.
+// - The background is never shown. It holds the status bar without its numbers and icons: before one of them changes,
+//   its area is copied from here to the foreground, which erases the old one.
+// Only software rendering has separate screens; OpenGL ignores the number and draws everything to the one it shows.
 inline constexpr int32_t ForegroundScreen = 0;
 inline constexpr int32_t BackgroundScreen = 4;
 

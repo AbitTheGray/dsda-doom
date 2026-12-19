@@ -81,9 +81,9 @@ enum struct SectorFlag : uint32_t
 ENUM_FLAGS_FUNC(SectorFlag)
 
 // How many arguments a line or thing special has (`special_args`).
-inline constexpr int32_t SpecialArgCount = 5;
+inline constexpr int32_t LineArgCount = 5;
 // The size of a `special_args` array, in bytes.
-inline constexpr size_t SpecialArgsSize = SpecialArgCount * sizeof(int32_t);
+inline constexpr size_t SpecialArgsSize = LineArgCount * sizeof(int32_t);
 
 #ifdef __cplusplus
 extern "C"

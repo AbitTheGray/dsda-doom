@@ -83,7 +83,7 @@ const char* doom_sprnames[] = {
 #define DOOM_ACTION(a_function) reinterpret_cast<actionf_t>(a_function)
 
 // Tics of each firing frame of the beta BFG.
-static constexpr int32_t OldBfgFrameTics = 1;
+static constexpr int32_t OldBfgDelay = 1;
 
 state_t doom_states[std::to_underlying(StateId::DoomCount)] = {
 	{SpriteId::Troo, 0, -1, nullptr, StateId::Null, 0, 0},                // S_NULL
@@ -1095,7 +1095,7 @@ state_t doom_states[std::to_underlying(StateId::DoomCount)] = {
 	// add dummy beta bfg / lost soul frames for dehacked compatibility
 	// fixes bug #1576151 (part 2)
 
-#define OLDBFG_1FRAMES(x) {SpriteId::Bfgg,1,OldBfgFrameTics,DOOM_ACTION(A_FireOldBFG),StateVariant(StateId::Oldbfg1,(x)+2)},
+#define OLDBFG_1FRAMES(x) {SpriteId::Bfgg,1,OldBfgDelay,DOOM_ACTION(A_FireOldBFG),StateVariant(StateId::Oldbfg1,(x)+2)},
 #define OLDBFG_2FRAMES(x) OLDBFG_1FRAMES(x) OLDBFG_1FRAMES(x+1)
 #define OLDBFG_4FRAMES(x) OLDBFG_2FRAMES(x) OLDBFG_2FRAMES(x+2)
 #define OLDBFG_8FRAMES(x) OLDBFG_4FRAMES(x) OLDBFG_4FRAMES(x+4)

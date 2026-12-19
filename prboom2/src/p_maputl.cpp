@@ -153,7 +153,7 @@ dboolean P_GetMidTexturePosition(const line_t* line, int sideno, fixed_t* top, f
 	short texnum;
 	const side_t* side;
 
-	if(line->sidenum[0] == NoSidedef || line->sidenum[1] == NoSidedef)
+	if(line->sidenum[0] == NoIndex || line->sidenum[1] == NoIndex)
 	{
 		return false;
 	}
@@ -215,7 +215,7 @@ static void P_LineOpening_3dMidtex(const line_t* line, const mobj_t* actor)
 
 void P_LineOpening(const line_t* linedef, const mobj_t* actor)
 {
-	if(linedef->sidenum[1] == NoSidedef) // single sided line
+	if(linedef->sidenum[1] == NoIndex) // single sided line
 	{
 		line_opening.range = 0;
 		return;

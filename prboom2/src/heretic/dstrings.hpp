@@ -67,34 +67,34 @@ inline constexpr const char* HereticTextWeaponGauntlets = "GAUNTLETS OF THE NECR
 //
 //---------------------------------------------------------------------------
 
-inline constexpr const char* HereticTextCheatGodOn = "GOD MODE ON";
-inline constexpr const char* HereticTextCheatGodOff = "GOD MODE OFF";
-inline constexpr const char* HereticTextCheatNoClipOn = "NO CLIPPING ON";
-inline constexpr const char* HereticTextCheatNoClipOff = "NO CLIPPING OFF";
-inline constexpr const char* HereticTextCheatWeapons = "ALL WEAPONS";
-inline constexpr const char* HereticTextCheatFlightOn = "FLIGHT ON";
-inline constexpr const char* HereticTextCheatFlightOff = "FLIGHT OFF";
-inline constexpr const char* HereticTextCheatPowerOn = "POWER ON";
-inline constexpr const char* HereticTextCheatPowerOff = "POWER OFF";
-inline constexpr const char* HereticTextCheatHealth = "FULL HEALTH";
-inline constexpr const char* HereticTextCheatKeys = "ALL KEYS";
-inline constexpr const char* HereticTextCheatSoundOn = "SOUND DEBUG ON";
-inline constexpr const char* HereticTextCheatSoundOff = "SOUND DEBUG OFF";
-inline constexpr const char* HereticTextCheatTickerOn = "TICKER ON";
-inline constexpr const char* HereticTextCheatTickerOff = "TICKER OFF";
-inline constexpr const char* HereticTextCheatArtifacts1 = "CHOOSE AN ARTIFACT ( A - J )";
-inline constexpr const char* HereticTextCheatArtifacts2 = "HOW MANY ( 1 - 9 )";
-inline constexpr const char* HereticTextCheatArtifacts3 = "YOU GOT IT";
-inline constexpr const char* HereticTextCheatArtifactsFail = "BAD INPUT";
-inline constexpr const char* HereticTextCheatWarp = "LEVEL WARP";
-inline constexpr const char* HereticTextCheatScreenshot = "SCREENSHOT";
-inline constexpr const char* HereticTextCheatChickenOn = "CHICKEN ON";
-inline constexpr const char* HereticTextCheatChickenOff = "CHICKEN OFF";
-inline constexpr const char* HereticTextShowFpsOn = "SHOW FPS ON"; // [crispy]
-inline constexpr const char* HereticTextShowFpsOff = "SHOW FPS OFF"; // [crispy]
-inline constexpr const char* HereticTextCheatMassacre = "MASSACRE";
-inline constexpr const char* HereticTextCheatIddqd = "TRYING TO CHEAT, EH?  NOW YOU DIE!";
-inline constexpr const char* HereticTextCheatIdkfa = "CHEATER - YOU DON'T DESERVE WEAPONS";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatGodOn = "GOD MODE ON";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatGodOff = "GOD MODE OFF";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatNoClipOn = "NO CLIPPING ON";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatNoClipOff = "NO CLIPPING OFF";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatWeapons = "ALL WEAPONS";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatFlightOn = "FLIGHT ON";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatFlightOff = "FLIGHT OFF";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatPowerOn = "POWER ON";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatPowerOff = "POWER OFF";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatHealth = "FULL HEALTH";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatKeys = "ALL KEYS";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatSoundOn = "SOUND DEBUG ON";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatSoundOff = "SOUND DEBUG OFF";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatTickerOn = "TICKER ON";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatTickerOff = "TICKER OFF";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatArtifacts1 = "CHOOSE AN ARTIFACT ( A - J )";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatArtifacts2 = "HOW MANY ( 1 - 9 )";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatArtifacts3 = "YOU GOT IT";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatArtifactsFail = "BAD INPUT";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatWarp = "LEVEL WARP";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatScreenshot = "SCREENSHOT";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatChickenOn = "CHICKEN ON";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatChickenOff = "CHICKEN OFF";
+[[maybe_unused]] inline constexpr const char* HereticTextShowFpsOn = "SHOW FPS ON"; // [crispy]
+[[maybe_unused]] inline constexpr const char* HereticTextShowFpsOff = "SHOW FPS OFF"; // [crispy]
+[[maybe_unused]] inline constexpr const char* HereticTextCheatMassacre = "MASSACRE";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatIddqd = "TRYING TO CHEAT, EH?  NOW YOU DIE!";
+[[maybe_unused]] inline constexpr const char* HereticTextCheatIdkfa = "CHEATER - YOU DON'T DESERVE WEAPONS";
 
 //---------------------------------------------------------------------------
 //
@@ -112,7 +112,7 @@ inline constexpr const char* HereticTextNeedYellowKey = "YOU NEED A YELLOW KEY T
 //
 //---------------------------------------------------------------------------
 
-inline constexpr const char* HereticTextGameSaved = "GAME SAVED";
+[[maybe_unused]] inline constexpr const char* HereticTextGameSaved = "GAME SAVED";
 
 //---------------------------------------------------------------------------
 //
@@ -120,14 +120,14 @@ inline constexpr const char* HereticTextGameSaved = "GAME SAVED";
 //
 //---------------------------------------------------------------------------
 
-inline constexpr const char* HereticAutomapStringFollowOn = "FOLLOW MODE ON";
-inline constexpr const char* HereticAutomapStringFollowOff = "FOLLOW MODE OFF";
+[[maybe_unused]] inline constexpr const char* HereticAutomapStringFollowOn = "FOLLOW MODE ON";
+[[maybe_unused]] inline constexpr const char* HereticAutomapStringFollowOff = "FOLLOW MODE OFF";
 
-inline constexpr const char* HereticAutomapStringGridOn = "Grid ON";
-inline constexpr const char* HereticAutomapStringGridOff = "Grid OFF";
+[[maybe_unused]] inline constexpr const char* HereticAutomapStringGridOn = "Grid ON";
+[[maybe_unused]] inline constexpr const char* HereticAutomapStringGridOff = "Grid OFF";
 
-inline constexpr const char* HereticAutomapStringMarkedSpot = "Marked Spot";
-inline constexpr const char* HereticAutomapStringMarksCleared = "All Marks Cleared";
+[[maybe_unused]] inline constexpr const char* HereticAutomapStringMarkedSpot = "Marked Spot";
+[[maybe_unused]] inline constexpr const char* HereticAutomapStringMarksCleared = "All Marks Cleared";
 
 //---------------------------------------------------------------------------
 //

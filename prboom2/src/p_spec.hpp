@@ -108,7 +108,7 @@ inline constexpr fixed_t FloorSpeed = FRACUNIT;
 // p_ceilng
 
 inline constexpr fixed_t CeilingSpeed = FRACUNIT;
-inline constexpr int32_t CeilingWait = 150;
+[[maybe_unused]] inline constexpr int32_t CeilingWait = 150;
 
 // p_doors
 
@@ -192,7 +192,7 @@ inline constexpr int32_t GenLiftSpeedMask = 0x0018;
 
 inline constexpr int32_t GenLiftTargetShift = 8;
 inline constexpr int32_t GenLiftDelayShift = 6;
-inline constexpr int32_t GenLiftMonsterShift = 5;
+[[maybe_unused]] inline constexpr int32_t GenLiftMonsterShift = 5;
 inline constexpr int32_t GenLiftSpeedShift = 3;
 
 // define masks and shifts for the stairs type fields
@@ -206,7 +206,7 @@ inline constexpr int32_t GenStairSpeedMask = 0x0018;
 inline constexpr int32_t GenStairIgnoreShift = 9;
 inline constexpr int32_t GenStairDirectionShift = 8;
 inline constexpr int32_t GenStairStepShift = 6;
-inline constexpr int32_t GenStairMonsterShift = 5;
+[[maybe_unused]] inline constexpr int32_t GenStairMonsterShift = 5;
 inline constexpr int32_t GenStairSpeedShift = 3;
 
 // define masks and shifts for the crusher type fields
@@ -216,7 +216,7 @@ inline constexpr int32_t GenCrusherMonsterMask = 0x0020;
 inline constexpr int32_t GenCrusherSpeedMask = 0x0018;
 
 inline constexpr int32_t GenCrusherSilentShift = 6;
-inline constexpr int32_t GenCrusherMonsterShift = 5;
+[[maybe_unused]] inline constexpr int32_t GenCrusherMonsterShift = 5;
 inline constexpr int32_t GenCrusherSpeedShift = 3;
 
 // define masks and shifts for the door type fields
@@ -227,7 +227,7 @@ inline constexpr int32_t GenDoorKindMask = 0x0060;
 inline constexpr int32_t GenDoorSpeedMask = 0x0018;
 
 inline constexpr int32_t GenDoorDelayShift = 8;
-inline constexpr int32_t GenDoorMonsterShift = 7;
+[[maybe_unused]] inline constexpr int32_t GenDoorMonsterShift = 7;
 inline constexpr int32_t GenDoorKindShift = 5;
 inline constexpr int32_t GenDoorSpeedShift = 3;
 

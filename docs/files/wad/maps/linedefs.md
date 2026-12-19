@@ -135,7 +135,7 @@ The Hexen game (`P_TranslateHexenLineFlags`) ignores bits 13 to 15.
 
 - The record count is `lump length / record size`, rounded down. An empty lump is not rejected here.
 - **Vertex indices are not checked.** An index past the end of `VERTEXES` points outside the vertex array.
-- A sidedef index of `0xFFFF` means "none" (`NoSidedef`). Any other index at or past the number of sidedefs is also turned into "none" (debug log: `has out-of-range sidedef number`).
+- A sidedef index of `0xFFFF` means "none" (`NoIndex`). Any other index at or past the number of sidedefs is also turned into "none" (debug log: `has out-of-range sidedef number`).
 - No front sidedef: sidedef 0 is used instead.
 - `TwoSided` set but no back sidedef: the flag is cleared (debug log), except in `demo_compatibility` with the missed-back-side overrun emulation on (`MissedBackSideOverrun`, `g_overflow.cpp`), which keeps the flag so that demos sync. Segs of such a line then get a fake back sector (`GetSectorAtNullAddress`).
 - The front sidedef gets the line's special (`side_t::special`), which [SIDEDEFS](sidedefs.md) uses to read texture names differently for specials 242 and 260.

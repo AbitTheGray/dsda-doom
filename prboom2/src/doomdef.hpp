@@ -201,7 +201,7 @@ inline constexpr int32_t BaseWidth = 320;
 //  scaling e.g. to 2. Drawing of status bar,
 //  menues etc. is tied to the scale implied
 //  by the graphics.
-inline constexpr double InverseAspectRatio = 0.625; /* 0.75, ideally */
+[[maybe_unused]] inline constexpr double InverseAspectRatio = 0.625; /* 0.75, ideally */
 
 // The maximum number of players, multiplayer/networking.
 inline constexpr int32_t MaxMaxPlayers = 8;

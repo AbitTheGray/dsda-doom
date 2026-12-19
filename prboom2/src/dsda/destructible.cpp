@@ -130,7 +130,7 @@ static dboolean dsda_RadiusAttackLine(line_t* line)
 		return true;
 
 	bombside = P_PointOnLineSide(bomb.spot->x, bomb.spot->y, line);
-	if(line->sidenum[bombside] == NoSidedef)
+	if(line->sidenum[bombside] == NoIndex)
 		return true;
 
 	dist = dsda_FixedDistancePointToLine(line->v1->x, line->v1->y,
@@ -156,7 +156,7 @@ static dboolean dsda_RadiusAttackLine(line_t* line)
 	target.subsector = R_PointInSubsector(target.x, target.y);
 
 	frontsector = sides[line->sidenum[bombside]].sector;
-	if(line->sidenum[!bombside] != NoSidedef)
+	if(line->sidenum[!bombside] != NoIndex)
 		backsector = sides[line->sidenum[!bombside]].sector;
 	else
 		backsector = nullptr;

@@ -498,8 +498,8 @@ static void gld_PrecalculateSector(int num)
 	for(i = 0; i < sectors[num].linecount; i++)
 	{
 		lineadded[i] = false;
-		if(sectors[num].lines[i]->sidenum[0] != NoSidedef)
-			if(sectors[num].lines[i]->sidenum[1] != NoSidedef)
+		if(sectors[num].lines[i]->sidenum[0] != NoIndex)
+			if(sectors[num].lines[i]->sidenum[1] != NoIndex)
 				if(sides[sectors[num].lines[i]->sidenum[0]].sector
 					== sides[sectors[num].lines[i]->sidenum[1]].sector)
 				{
@@ -551,7 +551,7 @@ static void gld_PrecalculateSector(int num)
 				{
 					currentline = i;
 					currentloop++;
-					if((sectors[num].lines[currentline]->sidenum[0] != NoSidedef) ? (sides[sectors[num].lines[currentline]->sidenum[0]].sector == &sectors[num]) : false)
+					if((sectors[num].lines[currentline]->sidenum[0] != NoIndex) ? (sides[sectors[num].lines[currentline]->sidenum[0]].sector == &sectors[num]) : false)
 						startvertex = sectors[num].lines[currentline]->v1;
 					else
 						startvertex = sectors[num].lines[currentline]->v2;
@@ -573,7 +573,7 @@ static void gld_PrecalculateSector(int num)
 		// add current line
 		lineadded[currentline] = true;
 		// check if currentsector is on the front side of the line ...
-		if((sectors[num].lines[currentline]->sidenum[0] != NoSidedef) ? (sides[sectors[num].lines[currentline]->sidenum[0]].sector == &sectors[num]) : false)
+		if((sectors[num].lines[currentline]->sidenum[0] != NoIndex) ? (sides[sectors[num].lines[currentline]->sidenum[0]].sector == &sectors[num]) : false)
 		{
 			// v2 is ending vertex
 			currentvertex = sectors[num].lines[currentline]->v2;
@@ -623,7 +623,7 @@ static void gld_PrecalculateSector(int num)
 		bestline = -1;         // set to start values
 		bestlinecount = 0;
 		// set backsector if there is one
-		/*if (sectors[num].lines[currentline]->sidenum[1]!=NoSidedef)
+		/*if (sectors[num].lines[currentline]->sidenum[1]!=NoIndex)
 		backsector=sides[sectors[num].lines[currentline]->sidenum[1]].sector;
 		else
 		backsector=nullptr;*/
@@ -634,7 +634,7 @@ static void gld_PrecalculateSector(int num)
 				if((sectors[num].lines[i]->v1 == currentvertex) || (sectors[num].lines[i]->v2 == currentvertex))
 				{
 					// calculate the angle of this best line candidate
-					if((sectors[num].lines[i]->sidenum[0] != NoSidedef) ? (sides[sectors[num].lines[i]->sidenum[0]].sector == &sectors[num]) : false)
+					if((sectors[num].lines[i]->sidenum[0] != NoIndex) ? (sides[sectors[num].lines[i]->sidenum[0]].sector == &sectors[num]) : false)
 						angle = R_PointToAngle2(sectors[num].lines[i]->v1->x, sectors[num].lines[i]->v1->y, sectors[num].lines[i]->v2->x, sectors[num].lines[i]->v2->y);
 					else
 						angle = R_PointToAngle2(sectors[num].lines[i]->v2->x, sectors[num].lines[i]->v2->y, sectors[num].lines[i]->v1->x, sectors[num].lines[i]->v1->y);
@@ -645,7 +645,7 @@ static void gld_PrecalculateSector(int num)
 					//  angle=angle-360;
 
 					// check if line is flipped ...
-					if((sectors[num].lines[i]->sidenum[0] != NoSidedef) ? (sides[sectors[num].lines[i]->sidenum[0]].sector == &sectors[num]) : false)
+					if((sectors[num].lines[i]->sidenum[0] != NoIndex) ? (sides[sectors[num].lines[i]->sidenum[0]].sector == &sectors[num]) : false)
 					{
 						// when the line is not flipped and startvertex is not the currentvertex then skip this line
 						if(sectors[num].lines[i]->v1 != currentvertex)
