@@ -370,8 +370,8 @@ void P_SetThingPosition(mobj_t* thing)
 	if((thing->flags & MobjFlag::NoBlockmap) == MobjFlag{})
 	{
 		// inert things don't need to be in blockmap
-		int blockx = P_GetSafeBlockX(thing->x - bmaporgx);
-		int blocky = P_GetSafeBlockY(thing->y - bmaporgy);
+		int blockx = P_GetSafeBlockX(WrappingSub(thing->x, bmaporgx));
+		int blocky = P_GetSafeBlockY(WrappingSub(thing->y, bmaporgy));
 		if(blockx >= 0 && blockx < bmapwidth && blocky >= 0 && blocky < bmapheight)
 		{
 			// killough 8/11/98: simpler scheme using pointer-to-pointer prev
@@ -623,7 +623,7 @@ static dboolean PIT_AddLineIntercepts(line_t* ld)
 	else
 	{
 		s1 = P_PointOnLineSide(trace.x, trace.y, ld);
-		s2 = P_PointOnLineSide(trace.x + trace.dx, trace.y + trace.dy, ld);
+		s2 = P_PointOnLineSide(WrappingAdd(trace.x, trace.dx), WrappingAdd(trace.y, trace.dy), ld);
 	}
 
 	if(s1 == s2)
@@ -663,17 +663,17 @@ static dboolean PIT_AddThingIntercepts(mobj_t* thing)
 	// check a corner to corner crossection for hit
 	if((trace.dx ^ trace.dy) > 0)
 	{
-		x1 = thing->x - thing->radius;
-		y1 = thing->y + thing->radius;
-		x2 = thing->x + thing->radius;
-		y2 = thing->y - thing->radius;
+		x1 = WrappingSub(thing->x, thing->radius);
+		y1 = WrappingAdd(thing->y, thing->radius);
+		x2 = WrappingAdd(thing->x, thing->radius);
+		y2 = WrappingSub(thing->y, thing->radius);
 	}
 	else
 	{
-		x1 = thing->x - thing->radius;
-		y1 = thing->y - thing->radius;
-		x2 = thing->x + thing->radius;
-		y2 = thing->y + thing->radius;
+		x1 = WrappingSub(thing->x, thing->radius);
+		y1 = WrappingSub(thing->y, thing->radius);
+		x2 = WrappingAdd(thing->x, thing->radius);
+		y2 = WrappingAdd(thing->y, thing->radius);
 	}
 
 	s1 = P_PointOnDivlineSide(x1, y1, &trace);
@@ -684,8 +684,8 @@ static dboolean PIT_AddThingIntercepts(mobj_t* thing)
 
 	dl.x = x1;
 	dl.y = y1;
-	dl.dx = x2 - x1;
-	dl.dy = y2 - y1;
+	dl.dx = WrappingSub(x2, x1);
+	dl.dy = WrappingSub(y2, y1);
 
 	frac = P_InterceptVector(&trace, &dl);
 
@@ -768,16 +768,16 @@ dboolean P_PathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2,
 	validcount++;
 	intercept_p = intercepts;
 
-	if(!((x1 - bmaporgx) & (MapBlockSize - 1)))
-		x1 += FRACUNIT; // don't side exactly on a line
+	if(!(WrappingSub(x1, bmaporgx) & (MapBlockSize - 1)))
+		x1 = WrappingAdd(x1, FRACUNIT); // don't side exactly on a line
 
-	if(!((y1 - bmaporgy) & (MapBlockSize - 1)))
-		y1 += FRACUNIT; // don't side exactly on a line
+	if(!(WrappingSub(y1, bmaporgy) & (MapBlockSize - 1)))
+		y1 = WrappingAdd(y1, FRACUNIT); // don't side exactly on a line
 
 	trace.x = x1;
 	trace.y = y1;
-	trace.dx = x2 - x1;
-	trace.dy = y2 - y1;
+	trace.dx = WrappingSub(x2, x1);
+	trace.dy = WrappingSub(y2, y1);
 
 	if(comperr(CompError::BlockMap))
 	{
@@ -796,23 +796,23 @@ dboolean P_PathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2,
 		xt2 = (int)(_x2 >> MapBlockShift);
 		yt2 = (int)(_y2 >> MapBlockShift);
 
-		x1 -= bmaporgx;
-		y1 -= bmaporgy;
-		x2 -= bmaporgx;
-		y2 -= bmaporgy;
+		x1 = WrappingSub(x1, bmaporgx);
+		y1 = WrappingSub(y1, bmaporgy);
+		x2 = WrappingSub(x2, bmaporgx);
+		y2 = WrappingSub(y2, bmaporgy);
 	}
 	else
 	{
-		x1 -= bmaporgx;
-		y1 -= bmaporgy;
+		x1 = WrappingSub(x1, bmaporgx);
+		y1 = WrappingSub(y1, bmaporgy);
 		xt1 = x1 >> MapBlockShift;
 		yt1 = y1 >> MapBlockShift;
 
 		mapx1 = x1 >> MapBlockToFrac;
 		mapy1 = y1 >> MapBlockToFrac;
 
-		x2 -= bmaporgx;
-		y2 -= bmaporgy;
+		x2 = WrappingSub(x2, bmaporgx);
+		y2 = WrappingSub(y2, bmaporgy);
 		xt2 = x2 >> MapBlockShift;
 		yt2 = y2 >> MapBlockShift;
 	}
@@ -821,13 +821,13 @@ dboolean P_PathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2,
 	{
 		mapxstep = 1;
 		partial = FRACUNIT - (mapx1 & (FRACUNIT - 1));
-		ystep = FixedDiv(y2 - y1,D_abs(x2 - x1));
+		ystep = FixedDiv(WrappingSub(y2, y1), WrappingAbs(WrappingSub(x2, x1)));
 	}
 	else if(xt2 < xt1)
 	{
 		mapxstep = -1;
 		partial = mapx1 & (FRACUNIT - 1);
-		ystep = FixedDiv(y2 - y1,D_abs(x2 - x1));
+		ystep = FixedDiv(WrappingSub(y2, y1), WrappingAbs(WrappingSub(x2, x1)));
 	}
 	else
 	{
@@ -836,19 +836,19 @@ dboolean P_PathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2,
 		ystep = 256 * FRACUNIT;
 	}
 
-	yintercept = mapy1 + FixedMul(partial, ystep);
+	yintercept = WrappingAdd(mapy1, FixedMul(partial, ystep));
 
 	if(yt2 > yt1)
 	{
 		mapystep = 1;
 		partial = FRACUNIT - (mapy1 & (FRACUNIT - 1));
-		xstep = FixedDiv(x2 - x1,D_abs(y2 - y1));
+		xstep = FixedDiv(WrappingSub(x2, x1), WrappingAbs(WrappingSub(y2, y1)));
 	}
 	else if(yt2 < yt1)
 	{
 		mapystep = -1;
 		partial = mapy1 & (FRACUNIT - 1);
-		xstep = FixedDiv(x2 - x1,D_abs(y2 - y1));
+		xstep = FixedDiv(WrappingSub(x2, x1), WrappingAbs(WrappingSub(y2, y1)));
 	}
 	else
 	{
@@ -857,7 +857,7 @@ dboolean P_PathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2,
 		xstep = 256 * FRACUNIT;
 	}
 
-	xintercept = mapx1 + FixedMul(partial, xstep);
+	xintercept = WrappingAdd(mapx1, FixedMul(partial, xstep));
 
 	// Step through map blocks.
 	// Count is present to prevent a round off error
@@ -881,12 +881,12 @@ dboolean P_PathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2,
 
 		if((yintercept >> FRACBITS) == mapy)
 		{
-			yintercept += ystep;
+			yintercept = WrappingAdd(yintercept, ystep);
 			mapx += mapxstep;
 		}
 		else if((xintercept >> FRACBITS) == mapx)
 		{
-			xintercept += xstep;
+			xintercept = WrappingAdd(xintercept, xstep);
 			mapy += mapystep;
 		}
 	}
@@ -984,8 +984,8 @@ mobj_t* P_RoughTargetSearch(mobj_t* mo, angle_t fov, int distance)
 	int count;
 	mobj_t* target;
 
-	startX = (mo->x - bmaporgx) >> MapBlockShift;
-	startY = (mo->y - bmaporgy) >> MapBlockShift;
+	startX = (WrappingSub(mo->x, bmaporgx)) >> MapBlockShift;
+	startY = (WrappingSub(mo->y, bmaporgy)) >> MapBlockShift;
 
 	if(startX >= 0 && startX < bmapwidth && startY >= 0 && startY < bmapheight)
 	{

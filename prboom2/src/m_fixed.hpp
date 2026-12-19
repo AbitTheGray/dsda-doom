@@ -63,6 +63,13 @@ inline constexpr fixed_t WrappingSub(const fixed_t left, const fixed_t right)
 	return static_cast<fixed_t>(static_cast<uint32_t>(left) - static_cast<uint32_t>(right));
 }
 
+// The plain integer product of two numbers; to multiply two fixed-point numbers use `FixedMul`.
+[[nodiscard]]
+inline constexpr fixed_t WrappingMul(const fixed_t left, const fixed_t right)
+{
+	return static_cast<fixed_t>(static_cast<uint32_t>(left) * static_cast<uint32_t>(right));
+}
+
 // The absolute value, except that INT32_MIN (which has no positive counterpart) stays INT32_MIN.
 [[nodiscard]]
 inline constexpr fixed_t WrappingAbs(const fixed_t value)

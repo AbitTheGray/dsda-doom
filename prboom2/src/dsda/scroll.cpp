@@ -18,8 +18,8 @@ static void dsda_UpdateSideScrollerPosition(scroll_t* s, fixed_t dx, fixed_t dy)
 	side = sides + s->affectee;
 	if(ScrollsWholeSide(*s))
 	{
-		side->textureoffset += dx;
-		side->rowoffset += dy;
+		side->textureoffset = WrappingAdd(side->textureoffset, dx);
+		side->rowoffset = WrappingAdd(side->rowoffset, dy);
 	}
 	else
 	{
@@ -27,20 +27,20 @@ static void dsda_UpdateSideScrollerPosition(scroll_t* s, fixed_t dx, fixed_t dy)
 
 		if((parts & SideScrollPart::Top) != SideScrollPart{})
 		{
-			side->textureoffset_top += dx;
-			side->rowoffset_top += dy;
+			side->textureoffset_top = WrappingAdd(side->textureoffset_top, dx);
+			side->rowoffset_top = WrappingAdd(side->rowoffset_top, dy);
 		}
 
 		if((parts & SideScrollPart::Mid) != SideScrollPart{})
 		{
-			side->textureoffset_mid += dx;
-			side->rowoffset_mid += dy;
+			side->textureoffset_mid = WrappingAdd(side->textureoffset_mid, dx);
+			side->rowoffset_mid = WrappingAdd(side->rowoffset_mid, dy);
 		}
 
 		if((parts & SideScrollPart::Bottom) != SideScrollPart{})
 		{
-			side->textureoffset_bottom += dx;
-			side->rowoffset_bottom += dy;
+			side->textureoffset_bottom = WrappingAdd(side->textureoffset_bottom, dx);
+			side->rowoffset_bottom = WrappingAdd(side->rowoffset_bottom, dy);
 		}
 	}
 }
@@ -53,8 +53,8 @@ static void dsda_UpdateFloorScrollerPosition(scroll_t* s, fixed_t dx, fixed_t dy
 		return;
 
 	sec = sectors + s->affectee;
-	sec->floor_xoffs += dx;
-	sec->floor_yoffs += dy;
+	sec->floor_xoffs = WrappingAdd(sec->floor_xoffs, dx);
+	sec->floor_yoffs = WrappingAdd(sec->floor_yoffs, dy);
 }
 
 static void dsda_UpdateCeilingScrollerPosition(scroll_t* s, fixed_t dx, fixed_t dy)
@@ -65,8 +65,8 @@ static void dsda_UpdateCeilingScrollerPosition(scroll_t* s, fixed_t dx, fixed_t 
 		return;
 
 	sec = sectors + s->affectee;
-	sec->ceiling_xoffs += dx;
-	sec->ceiling_yoffs += dy;
+	sec->ceiling_xoffs = WrappingAdd(sec->ceiling_xoffs, dx);
+	sec->ceiling_yoffs = WrappingAdd(sec->ceiling_yoffs, dy);
 }
 
 static void dsda_UpdateFloorCarryScrollerPosition(scroll_t* s, fixed_t dx, fixed_t dy)

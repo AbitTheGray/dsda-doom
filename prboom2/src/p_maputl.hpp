@@ -152,11 +152,11 @@ extern unsigned int cur_amrecttrace;
 [[nodiscard]]
 inline fixed_t P_AproxDistance(fixed_t dx, fixed_t dy)
 {
-	dx = D_abs(dx);
-	dy = D_abs(dy);
+	dx = WrappingAbs(dx);
+	dy = WrappingAbs(dy);
 	if(dx < dy)
-		return dx + dy - (dx >> 1);
-	return dx + dy - (dy >> 1);
+		return WrappingSub(WrappingAdd(dx, dy), dx >> 1);
+	return WrappingSub(WrappingAdd(dx, dy), dy >> 1);
 }
 
 //

@@ -4344,15 +4344,15 @@ void T_Pusher(pusher_t* p)
 
 		tmpusher = p;       // MT_PUSH/MT_PULL point source
 		radius = p->radius; // where force goes to zero
-		tmbbox[std::to_underlying(BoxEdge::Top)] = p->y + radius;
-		tmbbox[std::to_underlying(BoxEdge::Bottom)] = p->y - radius;
-		tmbbox[std::to_underlying(BoxEdge::Right)] = p->x + radius;
-		tmbbox[std::to_underlying(BoxEdge::Left)] = p->x - radius;
+		tmbbox[std::to_underlying(BoxEdge::Top)] = WrappingAdd(p->y, radius);
+		tmbbox[std::to_underlying(BoxEdge::Bottom)] = WrappingSub(p->y, radius);
+		tmbbox[std::to_underlying(BoxEdge::Right)] = WrappingAdd(p->x, radius);
+		tmbbox[std::to_underlying(BoxEdge::Left)] = WrappingSub(p->x, radius);
 
-		xl = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Left)] - bmaporgx - MaxRadius);
-		xh = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Right)] - bmaporgx + MaxRadius);
-		yl = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy - MaxRadius);
-		yh = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Top)] - bmaporgy + MaxRadius);
+		xl = P_GetSafeBlockX(WrappingSub(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Left)], bmaporgx), MaxRadius));
+		xh = P_GetSafeBlockX(WrappingAdd(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Right)], bmaporgx), MaxRadius));
+		yl = P_GetSafeBlockY(WrappingSub(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Bottom)], bmaporgy), MaxRadius));
+		yh = P_GetSafeBlockY(WrappingAdd(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Top)], bmaporgy), MaxRadius));
 		for(bx = xl; bx <= xh; bx++)
 			for(by = yl; by <= yh; by++)
 				P_BlockThingsIterator(bx, by, PIT_PushThing);

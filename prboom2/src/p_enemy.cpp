@@ -689,10 +689,10 @@ static dboolean PIT_AvoidDropoff(line_t* line)
 
 static fixed_t P_AvoidDropoff(mobj_t* actor)
 {
-	int yh = P_GetSafeBlockY((tmbbox[std::to_underlying(BoxEdge::Top)] = actor->y + actor->radius) - bmaporgy);
-	int yl = P_GetSafeBlockY((tmbbox[std::to_underlying(BoxEdge::Bottom)] = actor->y - actor->radius) - bmaporgy);
-	int xh = P_GetSafeBlockX((tmbbox[std::to_underlying(BoxEdge::Right)] = actor->x + actor->radius) - bmaporgx);
-	int xl = P_GetSafeBlockX((tmbbox[std::to_underlying(BoxEdge::Left)] = actor->x - actor->radius) - bmaporgx);
+	int yh = P_GetSafeBlockY(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Top)] = WrappingAdd(actor->y, actor->radius), bmaporgy));
+	int yl = P_GetSafeBlockY(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Bottom)] = WrappingSub(actor->y, actor->radius), bmaporgy));
+	int xh = P_GetSafeBlockX(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Right)] = WrappingAdd(actor->x, actor->radius), bmaporgx));
+	int xl = P_GetSafeBlockX(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Left)] = WrappingSub(actor->x, actor->radius), bmaporgx));
 	int bx, by;
 
 	floorz = actor->z; // remember floor height
@@ -997,8 +997,8 @@ static dboolean P_LookForMonsters(mobj_t* actor, dboolean allaround)
 
 	if(cap->cnext != cap) // Empty list? bail out early
 	{
-		int x = P_GetSafeBlockX(actor->x - bmaporgx);
-		int y = P_GetSafeBlockY(actor->y - bmaporgy);
+		int x = P_GetSafeBlockX(WrappingSub(actor->x, bmaporgx));
+		int y = P_GetSafeBlockY(WrappingSub(actor->y, bmaporgy));
 		int d;
 
 		current_actor = actor;
@@ -1443,7 +1443,8 @@ void A_FaceTarget(mobj_t* actor)
 
 void A_PosAttack(mobj_t* actor)
 {
-	int angle, damage, slope, t;
+	angle_t angle;
+	int damage, slope, t;
 
 	if(!actor->target)
 		return;
@@ -1461,7 +1462,8 @@ void A_PosAttack(mobj_t* actor)
 
 void A_SPosAttack(mobj_t* actor)
 {
-	int i, bangle, slope;
+	angle_t bangle;
+	int i, slope;
 
 	if(!actor->target)
 		return;
@@ -1473,7 +1475,7 @@ void A_SPosAttack(mobj_t* actor)
 	{
 		// killough 5/5/98: remove dependence on order of evaluation:
 		int t = P_Random(RandomClass::Sposattack);
-		int angle = bangle + ((t - P_Random(RandomClass::Sposattack)) << 20);
+		const angle_t angle = bangle + ((t - P_Random(RandomClass::Sposattack)) << 20);
 		int damage = ((P_Random(RandomClass::Sposattack) % 5) + 1) * 3;
 		P_LineAttack(actor, angle, MissileRange, slope, damage);
 	}
@@ -1481,7 +1483,8 @@ void A_SPosAttack(mobj_t* actor)
 
 void A_CPosAttack(mobj_t* actor)
 {
-	int angle, bangle, damage, slope, t;
+	angle_t angle, bangle;
+	int damage, slope, t;
 
 	if(!actor->target)
 		return;
@@ -1975,14 +1978,14 @@ static dboolean P_HealCorpse(mobj_t* actor, int radius, StateId healstate, SfxId
 	{
 		// check for corpses to raise
 		viletryx =
-			actor->x + actor->info->speed * xspeed[actor->movedir];
+			WrappingAdd(actor->x, actor->info->speed * xspeed[actor->movedir]);
 		viletryy =
-			actor->y + actor->info->speed * yspeed[actor->movedir];
+			WrappingAdd(actor->y, actor->info->speed * yspeed[actor->movedir]);
 
-		xl = P_GetSafeBlockX(viletryx - bmaporgx - MaxRadius * 2);
-		xh = P_GetSafeBlockX(viletryx - bmaporgx + MaxRadius * 2);
-		yl = P_GetSafeBlockY(viletryy - bmaporgy - MaxRadius * 2);
-		yh = P_GetSafeBlockY(viletryy - bmaporgy + MaxRadius * 2);
+		xl = P_GetSafeBlockX(WrappingSub(WrappingSub(viletryx, bmaporgx), MaxRadius * 2));
+		xh = P_GetSafeBlockX(WrappingAdd(WrappingSub(viletryx, bmaporgx), MaxRadius * 2));
+		yl = P_GetSafeBlockY(WrappingSub(WrappingSub(viletryy, bmaporgy), MaxRadius * 2));
+		yh = P_GetSafeBlockY(WrappingAdd(WrappingSub(viletryy, bmaporgy), MaxRadius * 2));
 
 		viletryradius = radius;
 		for(bx = xl; bx <= xh; bx++)

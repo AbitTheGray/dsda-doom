@@ -50,6 +50,12 @@ What only a real MSVC build can show: C++26 features MSVC has not implemented ye
 UBSan has been run before, and only enough UB was fixed to make the test demos sync (see the signed-overflow entry in `Compatibility.md`).
 Other instances of the same kinds remain throughout the code and should be removed.
 
+## Code no test demo reaches
+
+Make sure our tests get a demo for each of these:
+- **The Doom 1.2 sight check** (`P_CheckSight_12` and `P_SightPathTraverse`, `p_sight.cpp`): needs a demo recorded with Doom 1.2 (`CompLevel::Doom12`).
+- **The vertical push of explosions on ZDoom-format maps** (`PIT_RadiusAttack`, `p_map.cpp`): needs a demo on such a map where an explosion hits something.
+
 ## Bugs found while documenting the file formats
 
 Found while writing `docs/files` (2026-12-17), by reading the code; none is fixed yet.

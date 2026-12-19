@@ -28,6 +28,16 @@ They use the same wrapping helpers now.
 No behaviour changes: the compilers we use already wrapped here, this only stops relying on it.
 Verified with the same demo, which overflowed in 24 places there; the game state is the same on every tic.
 
+More places that overflow on large maps, with huge damage or in very long games wrap now too:
+- **`P_PathTraverse`** (`prboom2/src/p_maputl.cpp`), which finds what a shot or a use hits, and its copy for Doom 1.2 demos, `P_SightPathTraverse` (`prboom2/src/p_sight.cpp`). **This changes clang builds:** on maps more than 32768 units wide or high, a line that crosses the point 32768 units from the blockmap's origin could hit other walls than in GCC builds and vanilla, because clang compared the two ends instead of taking the sign of the wrapped difference. Upstream's code does the same when built with clang. In a test of the compiled `P_PathTraverse`, 1.3% of such shots differed before the fix and none after it.
+- **`P_AproxDistance`** (`prboom2/src/p_maputl.hpp`), for things more than 32768 map units apart. **This changes clang builds** for a distance of exactly `INT_MIN`, because `abs(INT_MIN)` is undefined.
+- **`P_DamageMobj`** (`prboom2/src/p_inter.cpp`) and `PIT_RadiusAttack` (`prboom2/src/p_map.cpp`, the vertical push on ZDoom-format maps), the knockback of very high damage: a telefrag (10000) overflows, so it pushes by a wrapped, often negative amount.
+- **`A_PosAttack`, `A_SPosAttack`, `A_CPosAttack`** (`prboom2/src/p_enemy.cpp`), the angle of the shot. It is an `angle_t` now (upstream: `int`), which may wrap.
+- **Scrolling walls, floors and ceilings** (`prboom2/src/dsda/scroll.cpp`), whose offsets grow for as long as the level runs.
+- **The remaining sums of the same kinds:** bounding boxes and their offset from the blockmap's origin (`p_map.cpp`, `p_enemy.cpp`, `p_spec.cpp`, `p_setup.cpp`, `p_maputl.cpp`, `hexen/po_man.cpp`), the ends of traced lines, and the line differences of the normal sight check (`p_sight.cpp`). No demo was seen to overflow in these; clang compiles them to the same code as before.
+
+GCC builds do not change: they already wrapped everywhere here. Clang builds now give the same results as GCC builds.
+
 The UDMF thruster flags (`ThrustFlagsFromUdmf`, `prboom2/src/dsda/scroll.hpp`) are `thrustgroup + (thrustlocation << 5)`, which upstream computes in `int` and can overflow for absurd map values.
 We compute it in `uint32_t`; for every value that does not overflow the result is the same.
 

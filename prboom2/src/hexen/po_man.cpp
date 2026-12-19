@@ -1035,10 +1035,10 @@ void LinkPolyobj(polyobj_t* po)
 			bottomY = (*tempSeg)->v1->y;
 		}
 	}
-	po->bbox[std::to_underlying(BoxEdge::Right)] = (rightX - bmaporgx) >> MapBlockShift;
-	po->bbox[std::to_underlying(BoxEdge::Left)] = (leftX - bmaporgx) >> MapBlockShift;
-	po->bbox[std::to_underlying(BoxEdge::Top)] = (topY - bmaporgy) >> MapBlockShift;
-	po->bbox[std::to_underlying(BoxEdge::Bottom)] = (bottomY - bmaporgy) >> MapBlockShift;
+	po->bbox[std::to_underlying(BoxEdge::Right)] = (WrappingSub(rightX, bmaporgx)) >> MapBlockShift;
+	po->bbox[std::to_underlying(BoxEdge::Left)] = (WrappingSub(leftX, bmaporgx)) >> MapBlockShift;
+	po->bbox[std::to_underlying(BoxEdge::Top)] = (WrappingSub(topY, bmaporgy)) >> MapBlockShift;
+	po->bbox[std::to_underlying(BoxEdge::Bottom)] = (WrappingSub(bottomY, bmaporgy)) >> MapBlockShift;
 	// add the polyobj to each blockmap section
 	for(j = po->bbox[std::to_underlying(BoxEdge::Bottom)] * bmapwidth;
 		j <= po->bbox[std::to_underlying(BoxEdge::Top)] * bmapwidth; j += bmapwidth)
@@ -1096,10 +1096,10 @@ static dboolean CheckMobjBlocking(seg_t* seg, polyobj_t* po)
 
 	ld = seg->linedef;
 
-	top = (ld->bbox[std::to_underlying(BoxEdge::Top)] - bmaporgy + MaxRadius) >> MapBlockShift;
-	bottom = (ld->bbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy - MaxRadius) >> MapBlockShift;
-	left = (ld->bbox[std::to_underlying(BoxEdge::Left)] - bmaporgx - MaxRadius) >> MapBlockShift;
-	right = (ld->bbox[std::to_underlying(BoxEdge::Right)] - bmaporgx + MaxRadius) >> MapBlockShift;
+	top = (WrappingAdd(WrappingSub(ld->bbox[std::to_underlying(BoxEdge::Top)], bmaporgy), MaxRadius)) >> MapBlockShift;
+	bottom = (WrappingSub(WrappingSub(ld->bbox[std::to_underlying(BoxEdge::Bottom)], bmaporgy), MaxRadius)) >> MapBlockShift;
+	left = (WrappingSub(WrappingSub(ld->bbox[std::to_underlying(BoxEdge::Left)], bmaporgx), MaxRadius)) >> MapBlockShift;
+	right = (WrappingAdd(WrappingSub(ld->bbox[std::to_underlying(BoxEdge::Right)], bmaporgx), MaxRadius)) >> MapBlockShift;
 
 	blocked = false;
 
@@ -1120,10 +1120,10 @@ static dboolean CheckMobjBlocking(seg_t* seg, polyobj_t* po)
 			{
 				if((mobj->flags & MobjFlag::Solid) != MobjFlag{} || mobj->player)
 				{
-					tmbbox[std::to_underlying(BoxEdge::Top)] = mobj->y + mobj->radius;
-					tmbbox[std::to_underlying(BoxEdge::Bottom)] = mobj->y - mobj->radius;
-					tmbbox[std::to_underlying(BoxEdge::Left)] = mobj->x - mobj->radius;
-					tmbbox[std::to_underlying(BoxEdge::Right)] = mobj->x + mobj->radius;
+					tmbbox[std::to_underlying(BoxEdge::Top)] = WrappingAdd(mobj->y, mobj->radius);
+					tmbbox[std::to_underlying(BoxEdge::Bottom)] = WrappingSub(mobj->y, mobj->radius);
+					tmbbox[std::to_underlying(BoxEdge::Left)] = WrappingSub(mobj->x, mobj->radius);
+					tmbbox[std::to_underlying(BoxEdge::Right)] = WrappingAdd(mobj->x, mobj->radius);
 
 					if(tmbbox[std::to_underlying(BoxEdge::Right)] <= ld->bbox[std::to_underlying(BoxEdge::Left)]
 						|| tmbbox[std::to_underlying(BoxEdge::Left)] >= ld->bbox[std::to_underlying(BoxEdge::Right)]

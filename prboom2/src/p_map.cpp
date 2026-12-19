@@ -390,10 +390,10 @@ dboolean P_TeleportMove(mobj_t* thing, fixed_t x, fixed_t y, dboolean boss)
 	tmx = x;
 	tmy = y;
 
-	tmbbox[std::to_underlying(BoxEdge::Top)] = y + tmthing->radius;
-	tmbbox[std::to_underlying(BoxEdge::Bottom)] = y - tmthing->radius;
-	tmbbox[std::to_underlying(BoxEdge::Right)] = x + tmthing->radius;
-	tmbbox[std::to_underlying(BoxEdge::Left)] = x - tmthing->radius;
+	tmbbox[std::to_underlying(BoxEdge::Top)] = WrappingAdd(y, tmthing->radius);
+	tmbbox[std::to_underlying(BoxEdge::Bottom)] = WrappingSub(y, tmthing->radius);
+	tmbbox[std::to_underlying(BoxEdge::Right)] = WrappingAdd(x, tmthing->radius);
+	tmbbox[std::to_underlying(BoxEdge::Left)] = WrappingSub(x, tmthing->radius);
 
 	newsec = R_PointInSector(x, y);
 	ceilingline = nullptr;
@@ -412,10 +412,10 @@ dboolean P_TeleportMove(mobj_t* thing, fixed_t x, fixed_t y, dboolean boss)
 
 	// stomp on any things contacted
 
-	xl = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Left)] - bmaporgx - MaxRadius);
-	xh = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Right)] - bmaporgx + MaxRadius);
-	yl = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy - MaxRadius);
-	yh = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Top)] - bmaporgy + MaxRadius);
+	xl = P_GetSafeBlockX(WrappingSub(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Left)], bmaporgx), MaxRadius));
+	xh = P_GetSafeBlockX(WrappingAdd(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Right)], bmaporgx), MaxRadius));
+	yl = P_GetSafeBlockY(WrappingSub(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Bottom)], bmaporgy), MaxRadius));
+	yh = P_GetSafeBlockY(WrappingAdd(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Top)], bmaporgy), MaxRadius));
 
 	for(bx = xl; bx <= xh; bx++)
 		for(by = yl; by <= yh; by++)
@@ -488,10 +488,10 @@ static int untouched(line_t* ld)
 {
 	fixed_t x, y, tmbbox[4];
 	return
-		(tmbbox[std::to_underlying(BoxEdge::Right)] = (x = tmthing->x) + tmthing->radius) <= ld->bbox[std::to_underlying(BoxEdge::Left)] ||
-		(tmbbox[std::to_underlying(BoxEdge::Left)] = x - tmthing->radius) >= ld->bbox[std::to_underlying(BoxEdge::Right)] ||
-		(tmbbox[std::to_underlying(BoxEdge::Top)] = (y = tmthing->y) + tmthing->radius) <= ld->bbox[std::to_underlying(BoxEdge::Bottom)] ||
-		(tmbbox[std::to_underlying(BoxEdge::Bottom)] = y - tmthing->radius) >= ld->bbox[std::to_underlying(BoxEdge::Top)] ||
+		(tmbbox[std::to_underlying(BoxEdge::Right)] = WrappingAdd(x = tmthing->x, tmthing->radius)) <= ld->bbox[std::to_underlying(BoxEdge::Left)] ||
+		(tmbbox[std::to_underlying(BoxEdge::Left)] = WrappingSub(x, tmthing->radius)) >= ld->bbox[std::to_underlying(BoxEdge::Right)] ||
+		(tmbbox[std::to_underlying(BoxEdge::Top)] = WrappingAdd(y = tmthing->y, tmthing->radius)) <= ld->bbox[std::to_underlying(BoxEdge::Bottom)] ||
+		(tmbbox[std::to_underlying(BoxEdge::Bottom)] = WrappingSub(y, tmthing->radius)) >= ld->bbox[std::to_underlying(BoxEdge::Top)] ||
 		P_BoxOnLineSide(tmbbox, ld) != -1;
 }
 
@@ -1208,10 +1208,10 @@ dboolean Check_Sides(mobj_t* actor, int x, int y)
 
 	// Determine which blocks to look in for blocking lines
 
-	xl = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Left)] - bmaporgx);
-	xh = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Right)] - bmaporgx);
-	yl = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy);
-	yh = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Top)] - bmaporgy);
+	xl = P_GetSafeBlockX(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Left)], bmaporgx));
+	xh = P_GetSafeBlockX(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Right)], bmaporgx));
+	yl = P_GetSafeBlockY(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Bottom)], bmaporgy));
+	yh = P_GetSafeBlockY(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Top)], bmaporgy));
 
 	// xl->xh, yl->yh determine the mapblock set to search
 
@@ -1349,17 +1349,17 @@ void P_AdjustZLimits(mobj_t* thing)
 	int bx, by;
 	fixed_t bbox[4];
 
-	bbox[std::to_underlying(BoxEdge::Top)] = thing->y + thing->radius;
-	bbox[std::to_underlying(BoxEdge::Bottom)] = thing->y - thing->radius;
-	bbox[std::to_underlying(BoxEdge::Right)] = thing->x + thing->radius;
-	bbox[std::to_underlying(BoxEdge::Left)] = thing->x - thing->radius;
+	bbox[std::to_underlying(BoxEdge::Top)] = WrappingAdd(thing->y, thing->radius);
+	bbox[std::to_underlying(BoxEdge::Bottom)] = WrappingSub(thing->y, thing->radius);
+	bbox[std::to_underlying(BoxEdge::Right)] = WrappingAdd(thing->x, thing->radius);
+	bbox[std::to_underlying(BoxEdge::Left)] = WrappingSub(thing->x, thing->radius);
 
 	validcount++;
 
-	xl = P_GetSafeBlockX(bbox[std::to_underlying(BoxEdge::Left)] - bmaporgx);
-	xh = P_GetSafeBlockX(bbox[std::to_underlying(BoxEdge::Right)] - bmaporgx);
-	yl = P_GetSafeBlockY(bbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy);
-	yh = P_GetSafeBlockY(bbox[std::to_underlying(BoxEdge::Top)] - bmaporgy);
+	xl = P_GetSafeBlockX(WrappingSub(bbox[std::to_underlying(BoxEdge::Left)], bmaporgx));
+	xh = P_GetSafeBlockX(WrappingSub(bbox[std::to_underlying(BoxEdge::Right)], bmaporgx));
+	yl = P_GetSafeBlockY(WrappingSub(bbox[std::to_underlying(BoxEdge::Bottom)], bmaporgy));
+	yh = P_GetSafeBlockY(WrappingSub(bbox[std::to_underlying(BoxEdge::Top)], bmaporgy));
 
 	for(bx = xl; bx <= xh; ++bx)
 		for(by = yl; by <= yh; ++by)
@@ -1783,14 +1783,14 @@ static dboolean PIT_ApplyTorque(line_t* ld)
 
 void P_ApplyTorque(mobj_t* mo)
 {
-	int xl = P_GetSafeBlockX((tmbbox[std::to_underlying(BoxEdge::Left)] =
-		mo->x - mo->radius) - bmaporgx);
-	int xh = P_GetSafeBlockX((tmbbox[std::to_underlying(BoxEdge::Right)] =
-		mo->x + mo->radius) - bmaporgx);
-	int yl = P_GetSafeBlockY((tmbbox[std::to_underlying(BoxEdge::Bottom)] =
-		mo->y - mo->radius) - bmaporgy);
-	int yh = P_GetSafeBlockY((tmbbox[std::to_underlying(BoxEdge::Top)] =
-		mo->y + mo->radius) - bmaporgy);
+	int xl = P_GetSafeBlockX(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Left)] =
+		WrappingSub(mo->x, mo->radius), bmaporgx));
+	int xh = P_GetSafeBlockX(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Right)] =
+		WrappingAdd(mo->x, mo->radius), bmaporgx));
+	int yl = P_GetSafeBlockY(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Bottom)] =
+		WrappingSub(mo->y, mo->radius), bmaporgy));
+	int yh = P_GetSafeBlockY(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Top)] =
+		WrappingAdd(mo->y, mo->radius), bmaporgy));
 	int bx, by;
 	const MobjIntFlag flags = mo->intflags; //Remember the current state, for gear-change
 
@@ -2082,22 +2082,22 @@ void P_SlideMove(mobj_t* mo)
 		// trace along the three leading corners
 
 		if(mo->momx > 0)
-			leadx = mo->x + mo->radius, trailx = mo->x - mo->radius;
+			leadx = WrappingAdd(mo->x, mo->radius), trailx = WrappingSub(mo->x, mo->radius);
 		else
-			leadx = mo->x - mo->radius, trailx = mo->x + mo->radius;
+			leadx = WrappingSub(mo->x, mo->radius), trailx = WrappingAdd(mo->x, mo->radius);
 
 		if(mo->momy > 0)
-			leady = mo->y + mo->radius, traily = mo->y - mo->radius;
+			leady = WrappingAdd(mo->y, mo->radius), traily = WrappingSub(mo->y, mo->radius);
 		else
-			leady = mo->y - mo->radius, traily = mo->y + mo->radius;
+			leady = WrappingSub(mo->y, mo->radius), traily = WrappingAdd(mo->y, mo->radius);
 
 		bestslidefrac = FRACUNIT + 1;
 
-		P_PathTraverse(leadx, leady, leadx + mo->momx, leady + mo->momy,
+		P_PathTraverse(leadx, leady, WrappingAdd(leadx, mo->momx), WrappingAdd(leady, mo->momy),
 			PathTraverseFlag::AddLines, PTR_SlideTraverse);
-		P_PathTraverse(trailx, leady, trailx + mo->momx, leady + mo->momy,
+		P_PathTraverse(trailx, leady, WrappingAdd(trailx, mo->momx), WrappingAdd(leady, mo->momy),
 			PathTraverseFlag::AddLines, PTR_SlideTraverse);
-		P_PathTraverse(leadx, traily, leadx + mo->momx, traily + mo->momy,
+		P_PathTraverse(leadx, traily, WrappingAdd(leadx, mo->momx), WrappingAdd(traily, mo->momy),
 			PathTraverseFlag::AddLines, PTR_SlideTraverse);
 
 		// move up to the wall
@@ -2918,7 +2918,7 @@ static dboolean PIT_RadiusAttack(mobj_t* thing)
 			dz = thing->z + thing->height / 2 - bomb.spot->z;
 			an = R_PointToAngle2(0, 0, dxy, dz);
 
-			thrust = damage * (FRACUNIT >> 3) * g_thrust_factor / thing->info->mass;
+			thrust = WrappingMul(WrappingMul(damage, FRACUNIT >> 3), g_thrust_factor) / thing->info->mass;
 
 			thing->momz += FixedMul(thrust, finesine[an >> AngleToFineShift]);
 		}
@@ -2944,10 +2944,10 @@ void P_RadiusAttack(mobj_t* spot, mobj_t* source, int damage, int distance, cons
 	fixed_t dist;
 
 	dist = (distance + MaxRadius) << FRACBITS;
-	yh = P_GetSafeBlockY(spot->y + dist - bmaporgy);
-	yl = P_GetSafeBlockY(spot->y - dist - bmaporgy);
-	xh = P_GetSafeBlockX(spot->x + dist - bmaporgx);
-	xl = P_GetSafeBlockX(spot->x - dist - bmaporgx);
+	yh = P_GetSafeBlockY(WrappingSub(WrappingAdd(spot->y, dist), bmaporgy));
+	yl = P_GetSafeBlockY(WrappingSub(WrappingSub(spot->y, dist), bmaporgy));
+	xh = P_GetSafeBlockX(WrappingSub(WrappingAdd(spot->x, dist), bmaporgx));
+	xl = P_GetSafeBlockX(WrappingSub(WrappingSub(spot->x, dist), bmaporgx));
 
 	bomb.spot = spot;
 	if(heretic && spot->type == MobjType::HereticPod && spot->target)
@@ -3490,10 +3490,10 @@ void P_CreateSecNodeList(mobj_t* thing, fixed_t x, fixed_t y)
 		tmx = saved_tmx, tmy = saved_tmy;
 		if(tmthing)
 		{
-			tmbbox[std::to_underlying(BoxEdge::Top)] = tmy + tmthing->radius;
-			tmbbox[std::to_underlying(BoxEdge::Bottom)] = tmy - tmthing->radius;
-			tmbbox[std::to_underlying(BoxEdge::Right)] = tmx + tmthing->radius;
-			tmbbox[std::to_underlying(BoxEdge::Left)] = tmx - tmthing->radius;
+			tmbbox[std::to_underlying(BoxEdge::Top)] = WrappingAdd(tmy, tmthing->radius);
+			tmbbox[std::to_underlying(BoxEdge::Bottom)] = WrappingSub(tmy, tmthing->radius);
+			tmbbox[std::to_underlying(BoxEdge::Right)] = WrappingAdd(tmx, tmthing->radius);
+			tmbbox[std::to_underlying(BoxEdge::Left)] = WrappingSub(tmx, tmthing->radius);
 		}
 	}
 }
@@ -3593,10 +3593,10 @@ mobj_t* P_CheckOnmobj(mobj_t* thing)
 	tmx = x;
 	tmy = y;
 
-	tmbbox[std::to_underlying(BoxEdge::Top)] = y + tmthing->radius;
-	tmbbox[std::to_underlying(BoxEdge::Bottom)] = y - tmthing->radius;
-	tmbbox[std::to_underlying(BoxEdge::Right)] = x + tmthing->radius;
-	tmbbox[std::to_underlying(BoxEdge::Left)] = x - tmthing->radius;
+	tmbbox[std::to_underlying(BoxEdge::Top)] = WrappingAdd(y, tmthing->radius);
+	tmbbox[std::to_underlying(BoxEdge::Bottom)] = WrappingSub(y, tmthing->radius);
+	tmbbox[std::to_underlying(BoxEdge::Right)] = WrappingAdd(x, tmthing->radius);
+	tmbbox[std::to_underlying(BoxEdge::Left)] = WrappingSub(x, tmthing->radius);
 
 	newsec = R_PointInSector(x, y);
 	ceilingline = nullptr;
@@ -3621,10 +3621,10 @@ mobj_t* P_CheckOnmobj(mobj_t* thing)
 	// into mapblocks based on their origin point, and can overlap into adjacent
 	// blocks by up to MaxRadius units
 	//
-	xl = (tmbbox[std::to_underlying(BoxEdge::Left)] - bmaporgx - MaxRadius) >> MapBlockShift;
-	xh = (tmbbox[std::to_underlying(BoxEdge::Right)] - bmaporgx + MaxRadius) >> MapBlockShift;
-	yl = (tmbbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy - MaxRadius) >> MapBlockShift;
-	yh = (tmbbox[std::to_underlying(BoxEdge::Top)] - bmaporgy + MaxRadius) >> MapBlockShift;
+	xl = (WrappingSub(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Left)], bmaporgx), MaxRadius)) >> MapBlockShift;
+	xh = (WrappingAdd(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Right)], bmaporgx), MaxRadius)) >> MapBlockShift;
+	yl = (WrappingSub(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Bottom)], bmaporgy), MaxRadius)) >> MapBlockShift;
+	yh = (WrappingAdd(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Top)], bmaporgy), MaxRadius)) >> MapBlockShift;
 
 	for(bx = xl; bx <= xh; bx++)
 		for(by = yl; by <= yh; by++)
@@ -3802,22 +3802,22 @@ void P_BounceWall(mobj_t* mo)
 	//
 	if(mo->momx > 0)
 	{
-		leadx = mo->x + mo->radius;
+		leadx = WrappingAdd(mo->x, mo->radius);
 	}
 	else
 	{
-		leadx = mo->x - mo->radius;
+		leadx = WrappingSub(mo->x, mo->radius);
 	}
 	if(mo->momy > 0)
 	{
-		leady = mo->y + mo->radius;
+		leady = WrappingAdd(mo->y, mo->radius);
 	}
 	else
 	{
-		leady = mo->y - mo->radius;
+		leady = WrappingSub(mo->y, mo->radius);
 	}
 	bestslidefrac = FRACUNIT + 1;
-	P_PathTraverse(leadx, leady, leadx + mo->momx, leady + mo->momy,
+	P_PathTraverse(leadx, leady, WrappingAdd(leadx, mo->momx), WrappingAdd(leady, mo->momy),
 		PathTraverseFlag::AddLines, PTR_BounceTraverse);
 
 	side = P_PointOnLineSide(mo->x, mo->y, bestslideline);
@@ -3867,15 +3867,15 @@ void PIT_ThrustSpike(mobj_t* actor)
 
 	tsthing = actor;
 
-	x0 = actor->x - actor->info->radius;
-	x2 = actor->x + actor->info->radius;
-	y0 = actor->y - actor->info->radius;
-	y2 = actor->y + actor->info->radius;
+	x0 = WrappingSub(actor->x, actor->info->radius);
+	x2 = WrappingAdd(actor->x, actor->info->radius);
+	y0 = WrappingSub(actor->y, actor->info->radius);
+	y2 = WrappingAdd(actor->y, actor->info->radius);
 
-	xl = (x0 - bmaporgx - MaxRadius) >> MapBlockShift;
-	xh = (x2 - bmaporgx + MaxRadius) >> MapBlockShift;
-	yl = (y0 - bmaporgy - MaxRadius) >> MapBlockShift;
-	yh = (y2 - bmaporgy + MaxRadius) >> MapBlockShift;
+	xl = (WrappingSub(WrappingSub(x0, bmaporgx), MaxRadius)) >> MapBlockShift;
+	xh = (WrappingAdd(WrappingSub(x2, bmaporgx), MaxRadius)) >> MapBlockShift;
+	yl = (WrappingSub(WrappingSub(y0, bmaporgy), MaxRadius)) >> MapBlockShift;
+	yh = (WrappingAdd(WrappingSub(y2, bmaporgy), MaxRadius)) >> MapBlockShift;
 
 	// stomp on any things contacted
 	for(bx = xl; bx <= xh; bx++)

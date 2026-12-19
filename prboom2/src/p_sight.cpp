@@ -106,7 +106,7 @@ static dboolean P_SightCheckLine(line_t* ld)
 	P_MakeDivline(ld, &dl);
 
 	s1 = P_PointOnDivlineSide(trace.x, trace.y, &dl);
-	s2 = P_PointOnDivlineSide(trace.x + trace.dx, trace.y + trace.dy, &dl);
+	s2 = P_PointOnDivlineSide(WrappingAdd(trace.x, trace.dx), WrappingAdd(trace.y, trace.dy), &dl);
 	if(s1 == s2)
 		return true; // line isn't crossed
 
@@ -242,22 +242,22 @@ static dboolean P_SightPathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t 
 	validcount++;
 	intercept_p = intercepts;
 
-	if(((x1 - bmaporgx) & (MapBlockSize - 1)) == 0)
-		x1 += FRACUNIT; // don't side exactly on a line
-	if(((y1 - bmaporgy) & (MapBlockSize - 1)) == 0)
-		y1 += FRACUNIT; // don't side exactly on a line
+	if((WrappingSub(x1, bmaporgx) & (MapBlockSize - 1)) == 0)
+		x1 = WrappingAdd(x1, FRACUNIT); // don't side exactly on a line
+	if((WrappingSub(y1, bmaporgy) & (MapBlockSize - 1)) == 0)
+		y1 = WrappingAdd(y1, FRACUNIT); // don't side exactly on a line
 	trace.x = x1;
 	trace.y = y1;
-	trace.dx = x2 - x1;
-	trace.dy = y2 - y1;
+	trace.dx = WrappingSub(x2, x1);
+	trace.dy = WrappingSub(y2, y1);
 
-	x1 -= bmaporgx;
-	y1 -= bmaporgy;
+	x1 = WrappingSub(x1, bmaporgx);
+	y1 = WrappingSub(y1, bmaporgy);
 	xt1 = P_GetSafeBlockX(x1);
 	yt1 = P_GetSafeBlockY(y1);
 
-	x2 -= bmaporgx;
-	y2 -= bmaporgy;
+	x2 = WrappingSub(x2, bmaporgx);
+	y2 = WrappingSub(y2, bmaporgy);
 	xt2 = P_GetSafeBlockX(x2);
 	yt2 = P_GetSafeBlockY(y2);
 
@@ -271,13 +271,13 @@ static dboolean P_SightPathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t 
 	{
 		mapxstep = 1;
 		partial = FRACUNIT - ((x1 >> MapBlockToFrac) & (FRACUNIT - 1));
-		ystep = FixedDiv(y2 - y1, abs(x2 - x1));
+		ystep = FixedDiv(WrappingSub(y2, y1), WrappingAbs(WrappingSub(x2, x1)));
 	}
 	else if(xt2 < xt1)
 	{
 		mapxstep = -1;
 		partial = (x1 >> MapBlockToFrac) & (FRACUNIT - 1);
-		ystep = FixedDiv(y2 - y1, abs(x2 - x1));
+		ystep = FixedDiv(WrappingSub(y2, y1), WrappingAbs(WrappingSub(x2, x1)));
 	}
 	else
 	{
@@ -285,20 +285,20 @@ static dboolean P_SightPathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t 
 		partial = FRACUNIT;
 		ystep = 256 * FRACUNIT;
 	}
-	yintercept = (y1 >> MapBlockToFrac) + FixedMul(partial, ystep);
+	yintercept = WrappingAdd(y1 >> MapBlockToFrac, FixedMul(partial, ystep));
 
 
 	if(yt2 > yt1)
 	{
 		mapystep = 1;
 		partial = FRACUNIT - ((y1 >> MapBlockToFrac) & (FRACUNIT - 1));
-		xstep = FixedDiv(x2 - x1, abs(y2 - y1));
+		xstep = FixedDiv(WrappingSub(x2, x1), WrappingAbs(WrappingSub(y2, y1)));
 	}
 	else if(yt2 < yt1)
 	{
 		mapystep = -1;
 		partial = (y1 >> MapBlockToFrac) & (FRACUNIT - 1);
-		xstep = FixedDiv(x2 - x1, abs(y2 - y1));
+		xstep = FixedDiv(WrappingSub(x2, x1), WrappingAbs(WrappingSub(y2, y1)));
 	}
 	else
 	{
@@ -306,7 +306,7 @@ static dboolean P_SightPathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t 
 		partial = FRACUNIT;
 		xstep = 256 * FRACUNIT;
 	}
-	xintercept = (x1 >> MapBlockToFrac) + FixedMul(partial, xstep);
+	xintercept = WrappingAdd(x1 >> MapBlockToFrac, FixedMul(partial, xstep));
 
 
 	//
@@ -329,12 +329,12 @@ static dboolean P_SightPathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t 
 
 		if((yintercept >> FRACBITS) == mapy)
 		{
-			yintercept += ystep;
+			yintercept = WrappingAdd(yintercept, ystep);
 			mapx += mapxstep;
 		}
 		else if((xintercept >> FRACBITS) == mapx)
 		{
-			xintercept += xstep;
+			xintercept = WrappingAdd(xintercept, xstep);
 			mapy += mapystep;
 		}
 	}
@@ -430,8 +430,8 @@ inline static int P_DivlineSide(fixed_t x, fixed_t y, const divline_t* node)
 		: y <= node->y
 		? node->dx < 0
 		: node->dx > 0
-		: (right = ((y - node->y) >> FRACBITS) * (node->dx >> FRACBITS)) <
-		(left = ((x - node->x) >> FRACBITS) * (node->dy >> FRACBITS))
+		: (right = (WrappingSub(y, node->y) >> FRACBITS) * (node->dx >> FRACBITS)) <
+		(left = (WrappingSub(x, node->x) >> FRACBITS) * (node->dy >> FRACBITS))
 		? 0
 		: right == left
 		? 2
@@ -488,8 +488,8 @@ static dboolean P_CrossSubsector_Poly(int num)
 				continue;
 			}
 
-			divl.dx = line->v2->x - (divl.x = line->v1->x);
-			divl.dy = line->v2->y - (divl.y = line->v1->y);
+			divl.dx = WrappingSub(line->v2->x, divl.x = line->v1->x);
+			divl.dy = WrappingSub(line->v2->y, divl.y = line->v1->y);
 
 			// line isn't crossed?
 			if(P_DivlineCrossed(los.strace.x, los.strace.y, los.t2x, los.t2y, &divl))
@@ -549,8 +549,8 @@ dboolean P_CrossSubsector_PrBoom(int num)
 			continue;
 		}
 
-		divl.dx = ssline->x2 - (divl.x = ssline->x1);
-		divl.dy = ssline->y2 - (divl.y = ssline->y1);
+		divl.dx = WrappingSub(ssline->x2, divl.x = ssline->x1);
+		divl.dy = WrappingSub(ssline->y2, divl.y = ssline->y1);
 
 		// line isn't crossed?
 		if(P_DivlineCrossed(los.strace.x, los.strace.y, los.t2x, los.t2y, &divl))
@@ -647,8 +647,8 @@ dboolean P_CrossSubsector_Doom(int num)
 			continue;
 		}
 
-		divl.dx = ssline->x2 - (divl.x = ssline->x1);
-		divl.dy = ssline->y2 - (divl.y = ssline->y1);
+		divl.dx = WrappingSub(ssline->x2, divl.x = ssline->x1);
+		divl.dy = WrappingSub(ssline->y2, divl.y = ssline->y1);
 
 		// line isn't crossed?
 		if(P_DivlineCrossed(los.strace.x, los.strace.y, los.t2x, los.t2y, &divl))
@@ -751,8 +751,8 @@ dboolean P_CrossSubsector_Boom(int num)
 			continue;
 		}
 
-		divl.dx = ssline->x2 - (divl.x = ssline->x1);
-		divl.dy = ssline->y2 - (divl.y = ssline->y1);
+		divl.dx = WrappingSub(ssline->x2, divl.x = ssline->x1);
+		divl.dy = WrappingSub(ssline->y2, divl.y = ssline->y1);
 
 		// line isn't crossed?
 		if(P_DivlineCrossed(los.strace.x, los.strace.y, los.t2x, los.t2y, &divl))
@@ -939,8 +939,8 @@ dboolean P_CheckSight(mobj_t* t1, mobj_t* t2)
 	los.topslope = (los.bottomslope = t2->z - (los.sightzstart =
 		t1->z + t1->height -
 		(t1->height >> 2))) + t2->height;
-	los.strace.dx = (los.t2x = t2->x) - (los.strace.x = t1->x);
-	los.strace.dy = (los.t2y = t2->y) - (los.strace.y = t1->y);
+	los.strace.dx = WrappingSub(los.t2x = t2->x, los.strace.x = t1->x);
+	los.strace.dy = WrappingSub(los.t2y = t2->y, los.strace.y = t1->y);
 
 	if(t1->x > t2->x)
 		los.bbox[std::to_underlying(BoxEdge::Right)] = t1->x, los.bbox[std::to_underlying(BoxEdge::Left)] = t2->x;
