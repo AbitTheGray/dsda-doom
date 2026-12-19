@@ -15,7 +15,8 @@
 
 #include "command_display.hpp"
 
-#define MAX_HISTORY 20
+// The most different commands the history can hold; repeats of a command share one entry.
+static constexpr int32_t MaxCommandHistory = 20;
 
 typedef struct
 {
@@ -42,14 +43,14 @@ static int dsda_hide_empty_commands;
 
 struct CommandDisplayComponent
 {
-	dsda_text_t component[MAX_HISTORY];
+	dsda_text_t component[MaxCommandHistory];
 	dsda_text_t next_command_component;
 	int base_y;
 };
 
 static CommandDisplayComponent* local;
 
-static dsda_command_display_t command_history[MAX_HISTORY];
+static dsda_command_display_t command_history[MaxCommandHistory];
 static dsda_command_display_t* current_command = command_history;
 static dsda_command_display_t next_command_display;
 
@@ -98,7 +99,7 @@ void dsda_ResetCommandHistory()
 {
 	int i;
 
-	for(i = 0; i < MAX_HISTORY; ++i)
+	for(i = 0; i < MaxCommandHistory; ++i)
 	{
 		memset(&command_history[i].command, 0, sizeof(command_history[i].command));
 		command_history[i].repeat = 0;
@@ -118,14 +119,14 @@ void dsda_InitCommandHistory()
 	dsda_command_history_size = dsda_IntConfig(ConfigId::CommandHistorySize);
 	dsda_hide_empty_commands = dsda_IntConfig(ConfigId::HideEmptyCommands);
 
-	for(i = 1; i < MAX_HISTORY; ++i)
+	for(i = 1; i < MaxCommandHistory; ++i)
 	{
 		command_history[i].prev = &command_history[i - 1];
 		command_history[i - 1].next = &command_history[i];
 	}
 
-	command_history[0].prev = &command_history[MAX_HISTORY - 1];
-	command_history[MAX_HISTORY - 1].next = &command_history[0];
+	command_history[0].prev = &command_history[MaxCommandHistory - 1];
+	command_history[MaxCommandHistory - 1].next = &command_history[0];
 }
 
 void dsda_InitCommandDisplayHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)
@@ -135,7 +136,7 @@ void dsda_InitCommandDisplayHC(int x_offset, int y_offset, PatchTranslation vpt,
 	*data = Z_Calloc(1, sizeof(CommandDisplayComponent));
 	local = static_cast<decltype(local)>(*data);
 
-	for(i = 0; i < MAX_HISTORY; ++i)
+	for(i = 0; i < MaxCommandHistory; ++i)
 	{
 		command_history[i].color = dsda_TextColor(TextColorIndex::ExhudCommandEntry);
 		command_history[i].component = &local->component[i];
@@ -233,7 +234,7 @@ static void dsda_UpdateLocal(void* data)
 	{
 		local = static_cast<CommandDisplayComponent*>(data);
 
-		for(i = 0; i < MAX_HISTORY; ++i)
+		for(i = 0; i < MaxCommandHistory; ++i)
 		{
 			command_history[i].component = &local->component[i];
 			dsda_UpdateCommandText(&command_history[i].command,

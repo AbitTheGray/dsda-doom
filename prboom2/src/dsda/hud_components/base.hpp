@@ -36,19 +36,21 @@ enum struct ColorRange : int32_t;
 #include "dsda/text_color.hpp"
 #include "dsda/utility.hpp"
 
+// The size of a HUD text's buffer in characters, its colour codes and terminating null included.
+inline constexpr int32_t DsdaTextSize = 200;
+// The size of a character of HUD text, in pixels of the 320x200 screen; nothing uses these two.
+inline constexpr int32_t DsdaCharHeight = 8;
+inline constexpr int32_t DsdaCharWidth = 6;
+
 #ifdef __cplusplus
 extern "C"
 {
 #endif
 
-#define DSDA_TEXT_SIZE 200
-#define DSDA_CHAR_HEIGHT 8
-#define DSDA_CHAR_WIDTH 6
-
 typedef struct
 {
 	hu_textline_t text;
-	char msg[DSDA_TEXT_SIZE];
+	char msg[DsdaTextSize];
 } dsda_text_t;
 
 typedef struct

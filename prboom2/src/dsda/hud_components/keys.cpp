@@ -9,7 +9,8 @@
 
 #include "keys.hpp"
 
-#define PATCH_DELTA 10
+// The step from one key to the next in Doom and Heretic, in pixels of the 320x200 screen.
+static constexpr int32_t KeyPatchDelta = 10;
 
 struct KeysComponent
 {
@@ -91,9 +92,9 @@ static void drawKey(player_t* player, int* x, int* y, const char* (*key)(player_
 		V_DrawNamePatch(*x, *y, FG, name, ColorRange::Default, static_cast<PatchTranslation>((PatchTranslation)local->component.vpt));
 
 	if(local->horizontal)
-		*x += PATCH_DELTA;
+		*x += KeyPatchDelta;
 	else
-		*y += PATCH_DELTA;
+		*y += KeyPatchDelta;
 }
 
 static void dsda_DrawComponent()

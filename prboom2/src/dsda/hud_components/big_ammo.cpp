@@ -9,7 +9,8 @@
 
 #include "big_ammo.hpp"
 
-#define PATCH_DELTA_X 14
+// The step from one digit to the next, in pixels of the 320x200 screen.
+static constexpr int32_t BigAmmoPatchDeltaX = 14;
 
 struct BigAmmoComponent
 {
@@ -51,7 +52,7 @@ static void dsda_DrawComponent()
 
 	ammo = player->ammo[std::to_underlying(ammo_type)];
 
-	dsda_DrawBigNumber(local->component.x, local->component.y, PATCH_DELTA_X, 0,
+	dsda_DrawBigNumber(local->component.x, local->component.y, BigAmmoPatchDeltaX, 0,
 		dsda_TextCR(dsda_AmmoColorBig(player)), local->component.vpt, 3, ammo);
 }
 

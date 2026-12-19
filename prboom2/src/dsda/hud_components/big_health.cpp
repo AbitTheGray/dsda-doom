@@ -9,9 +9,12 @@
 
 #include "big_health.hpp"
 
-#define PATCH_DELTA_X 14
-#define PATCH_SPACING 2
-#define PATCH_VERTICAL_SPACING 2
+// Doom's layout, in pixels of the 320x200 screen: the step from one digit to the next,
+// and the gap right of and the offset below the top of the health icon.
+// Nothing uses these; `dsda_InitBigHealthHC` sets the layout of each game.
+[[maybe_unused]] static constexpr int32_t BigHealthPatchDeltaX = 14;
+[[maybe_unused]] static constexpr int32_t BigHealthPatchSpacing = 2;
+[[maybe_unused]] static constexpr int32_t BigHealthPatchVerticalSpacing = 2;
 
 struct BigHealthComponent
 {

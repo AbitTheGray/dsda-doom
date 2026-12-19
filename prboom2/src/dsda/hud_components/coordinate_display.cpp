@@ -7,13 +7,15 @@
 
 #include "coordinate_display.hpp"
 
-#define THRESHOLD_1V 15.11
-#define THRESHOLD_2V 19.35
-#define THRESHOLD_3V 21.37
+// The speeds, in map units per tic, from which the player counts as running with SR40, with SR50, or faster than that.
+// The velocity is what is left after friction (x 0.90625), so its thresholds are lower than those of the distance moved.
+static constexpr double VelocitySr40Threshold = 15.11;
+static constexpr double VelocitySr50Threshold = 19.35;
+static constexpr double VelocityFastThreshold = 21.37;
 
-#define THRESHOLD_1D 16.67
-#define THRESHOLD_2D 21.35
-#define THRESHOLD_3D 23.58
+static constexpr double DistanceSr40Threshold = 16.67;
+static constexpr double DistanceSr50Threshold = 21.35;
+static constexpr double DistanceFastThreshold = 23.58;
 
 struct CoordinateDisplayComponent
 {
@@ -113,7 +115,7 @@ static void dsda_WriteVelocity(dsda_text_t* text)
 	v = dsda_CalculateVelocity();
 
 	dsda_velocity_color =
-		v >= THRESHOLD_3V ? dsda_TextColor(TextColorIndex::ExhudCoordsFast) : v >= THRESHOLD_2V ? dsda_TextColor(TextColorIndex::ExhudCoordsSr50) : v >= THRESHOLD_1V ? dsda_TextColor(TextColorIndex::ExhudCoordsSr40) : dsda_TextColor(TextColorIndex::ExhudCoordsMf50);
+		v >= VelocityFastThreshold ? dsda_TextColor(TextColorIndex::ExhudCoordsFast) : v >= VelocitySr50Threshold ? dsda_TextColor(TextColorIndex::ExhudCoordsSr50) : v >= VelocitySr40Threshold ? dsda_TextColor(TextColorIndex::ExhudCoordsSr40) : dsda_TextColor(TextColorIndex::ExhudCoordsMf50);
 
 	if(v)
 		snprintf(text->msg, sizeof(text->msg), "%sV: %.3f", dsda_velocity_color, v);
@@ -130,7 +132,7 @@ static void dsda_WriteDistance(dsda_text_t* text)
 	v = dsda_CalculateDistance();
 
 	dsda_distance_color =
-		v >= THRESHOLD_3D ? dsda_TextColor(TextColorIndex::ExhudCoordsFast) : v >= THRESHOLD_2D ? dsda_TextColor(TextColorIndex::ExhudCoordsSr50) : v >= THRESHOLD_1D ? dsda_TextColor(TextColorIndex::ExhudCoordsSr40) : dsda_TextColor(TextColorIndex::ExhudCoordsMf50);
+		v >= DistanceFastThreshold ? dsda_TextColor(TextColorIndex::ExhudCoordsFast) : v >= DistanceSr50Threshold ? dsda_TextColor(TextColorIndex::ExhudCoordsSr50) : v >= DistanceSr40Threshold ? dsda_TextColor(TextColorIndex::ExhudCoordsSr40) : dsda_TextColor(TextColorIndex::ExhudCoordsMf50);
 
 	if(v)
 		snprintf(text->msg, sizeof(text->msg), "%sD: %.3f", dsda_distance_color, v);
