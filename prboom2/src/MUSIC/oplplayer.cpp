@@ -122,7 +122,7 @@ typedef struct
 {
 	// Data for each channel.
 
-	opl_channel_data_t channels[MIDI_CHANNELS_PER_TRACK];
+	opl_channel_data_t channels[MidiChannelsPerTrack];
 
 	// Track iterator used to read new events.
 
@@ -355,7 +355,7 @@ static int num_opl_voices;
 
 // Data for each channel.
 
-static opl_channel_data_t channels[MIDI_CHANNELS_PER_TRACK];
+static opl_channel_data_t channels[MidiChannelsPerTrack];
 
 // Track data for playing tracks:
 
@@ -673,7 +673,7 @@ static void I_OPL_SetMusicVolume(int volume)
 
 	// Update the volume of all voices.
 
-	for(i = 0; i < MIDI_CHANNELS_PER_TRACK; ++i)
+	for(i = 0; i < MidiChannelsPerTrack; ++i)
 	{
 		if(i == 15)
 		{
@@ -1408,7 +1408,7 @@ static void RestartSong()
 		ScheduleTrack(&tracks[i]);
 	}
 
-	for(i = 0; i < MIDI_CHANNELS_PER_TRACK; ++i)
+	for(i = 0; i < MidiChannelsPerTrack; ++i)
 	{
 		InitChannel(&channels[i]);
 	}
@@ -1540,7 +1540,7 @@ static void I_OPL_PlaySong(const void* handle, int looping)
 		StartTrack(file, i);
 	}
 
-	for(i = 0; i < MIDI_CHANNELS_PER_TRACK; ++i)
+	for(i = 0; i < MidiChannelsPerTrack; ++i)
 	{
 		InitChannel(&channels[i]);
 	}
@@ -1598,7 +1598,7 @@ static void I_OPL_StopSong()
 
 	// Free all voices.
 
-	for(i = 0; i < MIDI_CHANNELS_PER_TRACK; ++i)
+	for(i = 0; i < MidiChannelsPerTrack; ++i)
 	{
 		AllNotesOff(&channels[i], 0);
 	}

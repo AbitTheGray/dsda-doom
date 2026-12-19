@@ -12,12 +12,13 @@
 #include "r_defs.hpp"
 #include "doomtype.hpp"
 
+// The most sound effects that can play at once (the limit of `snd_channels`).
+inline constexpr int32_t MaxSoundChannels = 32;
+
 #ifdef __cplusplus
 extern "C"
 {
 #endif
-
-#define MAX_CHANNELS 32
 
 //
 // Initializes sound stuff, including volume

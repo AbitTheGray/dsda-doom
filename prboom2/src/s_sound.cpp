@@ -38,11 +38,14 @@
 #include "dsda/sfx.hpp"
 #include "dsda/skip.hpp"
 
-// Adjustable by menu.
-#define NORM_PITCH 128
-#define NORM_PRIORITY 64
-#define NORM_SEP 128
-#define S_STEREO_SWING (96<<FRACBITS)
+// The pitch that plays a sound as it is.
+static constexpr int32_t NormalPitch = 128;
+// A middle priority; nothing uses it.
+[[maybe_unused]] static constexpr int32_t NormalPriority = 64;
+// The stereo separation of a sound in the middle, equally loud on both sides.
+static constexpr int32_t NormalSeparation = 128;
+// How far the separation of a sound directly to the left or right is from the middle.
+static constexpr fixed_t StereoSwing = 96 << FRACBITS;
 
 const int channel_not_found = -1;
 
@@ -69,8 +72,8 @@ typedef struct
 } channel_t;
 
 // the set of channels available
-static channel_t channels[MAX_CHANNELS];
-static degenmobj_t sobjs[MAX_CHANNELS];
+static channel_t channels[MaxSoundChannels];
+static degenmobj_t sobjs[MaxSoundChannels];
 
 // Maximum volume of a sound effect.
 // Internal default is max out of 0-15.
@@ -345,7 +348,7 @@ void S_StartSoundAtVolume(void* origin_p, SfxId sfx_id, int volume, dboolean imp
 	if(params.priority <= 0)
 		params.priority = 1;
 	if(sfx->pitch < 0)
-		params.pitch = NORM_PITCH;
+		params.pitch = NormalPitch;
 	else
 		params.pitch = sfx->pitch;
 	params.volume = volume;
@@ -355,14 +358,14 @@ void S_StartSoundAtVolume(void* origin_p, SfxId sfx_id, int volume, dboolean imp
 
 	if(!origin || origin == listener)
 	{
-		params.separation = NORM_SEP;
+		params.separation = NormalSeparation;
 		params.volume *= 8;
 		params.priority *= 10;
 	}
 	else if(!S_AdjustSoundParams(listener, origin, nullptr, &params))
 		return;
 	else if(origin->x == listener->x && origin->y == listener->y)
-		params.separation = NORM_SEP;
+		params.separation = NormalSeparation;
 
 	if(dsda_BlockSFX(sfx)) return;
 
@@ -852,7 +855,7 @@ static int S_AdjustSoundParams(mobj_t* listener, mobj_t* source, channel_t* chan
 	angle >>= AngleToFineShift;
 
 	// stereo separation
-	params->separation = 128 - (FixedMul(S_STEREO_SWING, finesine[angle]) >> FRACBITS);
+	params->separation = 128 - (FixedMul(StereoSwing, finesine[angle]) >> FRACBITS);
 
 	// volume calculation
 	if(raven)
@@ -1217,16 +1220,16 @@ static void Raven_S_StartSoundAtVolume(void* _origin, SfxId sound_id, int volume
 		angle >>= AngleToFineShift;
 
 		// stereo separation
-		params.separation = 128 - (FixedMul(S_STEREO_SWING, finesine[angle]) >> FRACBITS);
+		params.separation = 128 - (FixedMul(StereoSwing, finesine[angle]) >> FRACBITS);
 	}
 
 	if(!hexen || sfx->pitch)
 	{
-		params.pitch = (byte)(NORM_PITCH + (M_Random() & 7) - (M_Random() & 7));
+		params.pitch = (byte)(NormalPitch + (M_Random() & 7) - (M_Random() & 7));
 	}
 	else
 	{
-		params.pitch = NORM_PITCH;
+		params.pitch = NormalPitch;
 	}
 
 	channels[cnum].pitch = params.pitch;
@@ -1272,7 +1275,7 @@ void S_StartAmbientSound(void* _origin, SfxId sound_id, int volume)
 	else
 		params.volume = 0;
 
-	params.pitch = (byte)(NORM_PITCH - (M_Random() & 3) + (M_Random() & 3));
+	params.pitch = (byte)(NormalPitch - (M_Random() & 3) + (M_Random() & 3));
 	params.priority = 1; // super low priority
 	params.separation = 128;
 	params.sfx_class = SfxClass::None;

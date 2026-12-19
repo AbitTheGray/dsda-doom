@@ -71,7 +71,6 @@ void I_ResampleStream(void* dest, unsigned nsamp, void (*proc)(void* dest, unsig
 //
 //  MUSIC I/O
 //
-extern char music_player_order[][200];
 
 void I_InitMusic();
 void I_ShutdownMusic();

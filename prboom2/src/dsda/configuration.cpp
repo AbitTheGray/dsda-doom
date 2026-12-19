@@ -709,7 +709,7 @@ static constinit EnumArray<dsda_config_t, ConfigId> dsda_config = {
 	}},
 	{At(ConfigId::SndChannels), {
 		"snd_channels", ConfigId::SndChannels,
-		ConfigType::Int, 1, MAX_CHANNELS, {32}, nullptr, NOT_STRICT, S_Init
+		ConfigType::Int, 1, MaxSoundChannels, {32}, nullptr, NOT_STRICT, S_Init
 	}},
 	{At(ConfigId::SndMidiplayer), {
 		"snd_midiplayer", ConfigId::SndMidiplayer,

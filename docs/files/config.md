@@ -440,7 +440,7 @@ Recording a demo at 10, 12 or 18 to 20 stops the game with a fatal error ("compa
 | `sfx_volume` | int | 0 to 15 | 8 |  | "SFX Volume". Sound effect volume, 0 (silent) to 15 (loudest). |
 | `music_volume` | int | 0 to 15 | 8 |  | "Music Volume". Music volume, 0 (silent) to 15 (loudest); SDL_mixer music gets 8 times the value (`I_ResetMusicVolume`). |
 | `mus_pause_opt` | int | 0 to 2 | 1 |  | Music while the game is paused: 0 stops it (the song restarts on resume), 1 pauses it, 2 lets it play. |
-| `snd_channels` | int | 1 to 32 (`MAX_CHANNELS`) | 32 |  | "Number of Sound Channels". Most sound effects that play at once. When all are busy, a new sound takes the channel of a sound with a lower score (priority and volume) or is not played (`S_getChannel`). |
+| `snd_channels` | int | 1 to 32 (`MaxSoundChannels`) | 32 |  | "Number of Sound Channels". Most sound effects that play at once. When all are busy, a new sound takes the channel of a sound with a lower score (priority and volume) or is not played (`S_getChannel`). |
 | `snd_midiplayer` | string |  | `"fluidsynth"` |  | "Preferred MIDI player". `fluidsynth`, `opl` or `portmidi` (case-insensitive) is tried first for MIDI music; another value keeps the built-in order. |
 | `snd_mididev` | string |  | `""` |  | PortMidi output device: the last device whose `<interface>:<name>` (cut to 63 bytes) contains this text, case-sensitive (`strstr`, in `pm_init`). Empty or no match: the default output device. |
 | `snd_soundfont` | string |  | `""` |  | SoundFont file for FluidSynth, found like other files, with `.sf2` added when needed (`I_FindFile2`). Empty or failing to load: the `SNDFONT` lump. Not used when a WAD other than `dsda-doom.wad` has a `SNDFONT` lump. |

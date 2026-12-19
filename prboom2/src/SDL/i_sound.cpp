@@ -8,6 +8,9 @@
 #include "config.h"
 #endif
 
+#include <array>
+#include <iterator>
+#include <string_view>
 #include <utility>
 
 #include <math.h>
@@ -79,7 +82,7 @@ typedef struct
 	dboolean loop;
 } channel_info_t;
 
-static channel_info_t channelinfo[MAX_CHANNELS];
+static channel_info_t channelinfo[MaxSoundChannels];
 
 // Pitch to stepping lookup.
 static int steptable[256];
@@ -170,15 +173,16 @@ typedef struct snd_data_s
 	struct snd_data_s* next;
 } snd_data_t;
 
-#define SND_DATA_HASH_SIZE 32
-static snd_data_t* snd_data_hash[SND_DATA_HASH_SIZE];
+// The number of buckets in the hash of decoded sounds.
+static constexpr int32_t SndDataHashSize = 32;
+static snd_data_t* snd_data_hash[SndDataHashSize];
 
 static snd_data_t* GetSndData(SfxId sfxid, const unsigned char* data, size_t len)
 {
 	int key;
 	snd_data_t* target = nullptr;
 
-	key = (std::to_underlying(sfxid) % SND_DATA_HASH_SIZE);
+	key = (std::to_underlying(sfxid) % SndDataHashSize);
 
 	if(snd_data_hash[key])
 	{
@@ -233,11 +237,12 @@ static snd_data_t* GetSndData(SfxId sfxid, const unsigned char* data, size_t len
 	return target;
 }
 
-#define FADETIME 1000 // microseconds
+// How long each sound fades in at its start and out at its end, in microseconds.
+static constexpr int32_t SoundFadeMicroseconds = 1000;
 
 static void FadeInOutMono16(short* data, int len, int rate)
 {
-	const int fadelen = rate * FADETIME / 1000000;
+	const int fadelen = rate * SoundFadeMicroseconds / 1000000;
 	int i;
 
 	if(len < fadelen)
@@ -262,7 +267,7 @@ static void FadeInOutMono16(short* data, int len, int rate)
 
 static void FadeInOutMono8(byte* data, int len, int rate)
 {
-	const int fadelen = rate * FADETIME / 1000000;
+	const int fadelen = rate * SoundFadeMicroseconds / 1000000;
 	int i;
 
 	if(len < fadelen)
@@ -285,8 +290,10 @@ static void FadeInOutMono8(byte* data, int len, int rate)
 	}
 }
 
-#define DMXHDRSIZE 8
-#define DMXPADSIZE 16
+// The size of the header of a sound lump in DMX format (Doom's own), in bytes.
+static constexpr int32_t DmxHeaderSize = 8;
+// The padding at each end of the samples of such a lump, in samples (one byte each); it is not played.
+static constexpr int32_t DmxPaddingSize = 16;
 
 inline static int GetDMXSampleRate(const byte* data)
 {
@@ -297,7 +304,7 @@ inline static dboolean IsValidDMXSound(int dmx_len, int len)
 {
 	// Don't play DMX format sound lumps that think they're longer than they
 	// really are, only contain padding, or are shorter than the padding size.
-	return (dmx_len <= len - DMXHDRSIZE && dmx_len > DMXPADSIZE * 2);
+	return (dmx_len <= len - DmxHeaderSize && dmx_len > DmxPaddingSize * 2);
 }
 
 inline static int GetDMXLength(const byte* data)
@@ -308,7 +315,7 @@ inline static int GetDMXLength(const byte* data)
 
 inline static dboolean IsDMXSound(const byte* data, int len)
 {
-	return len > DMXHDRSIZE && data[0] == 0x03 && data[1] == 0x00;
+	return len > DmxHeaderSize && data[0] == 0x03 && data[1] == 0x00;
 }
 
 void I_CacheSounds()
@@ -330,8 +337,8 @@ void I_CacheSounds()
 				{
 					const int dmx_rate = GetDMXSampleRate(data);
 					byte* dmx_data = static_cast<byte *>(W_GetModifiableLumpData(lump));
-					dmx_data = &dmx_data[DMXHDRSIZE + DMXPADSIZE];
-					dmx_len -= DMXPADSIZE * 2;
+					dmx_data = &dmx_data[DmxHeaderSize + DmxPaddingSize];
+					dmx_len -= DmxPaddingSize * 2;
 					FadeInOutMono8(dmx_data, dmx_len, dmx_rate);
 				}
 			}
@@ -414,7 +421,7 @@ static void updateSoundParams(int handle, sfx_params_t* params)
 	int leftvol;
 
 #ifdef RANGECHECK
-	if((handle < 0) || (handle >= MAX_CHANNELS))
+	if((handle < 0) || (handle >= MaxSoundChannels))
 		Log::Fatal("I_UpdateSoundParams: handle out of range");
 #endif
 
@@ -487,7 +494,7 @@ void I_SetChannels()
 	int* steptablemid = steptable + 128;
 
 	// Okay, reset internal mixing channels to zero.
-	for(i = 0; i < MAX_CHANNELS; i++)
+	for(i = 0; i < MaxSoundChannels; i++)
 	{
 		memset(&channelinfo[i], 0, sizeof(channel_info_t));
 	}
@@ -547,7 +554,7 @@ int I_StartSound(SfxId id, int channel, sfx_params_t* params)
 	snd_data_t* snd_data = nullptr;
 	channel_info_t cinfo = {};
 
-	if((channel < 0) || (channel >= MAX_CHANNELS))
+	if((channel < 0) || (channel >= MaxSoundChannels))
 #ifdef RANGECHECK
 	Log::Fatal("I_StartSound: handle out of range");
 #else
@@ -563,7 +570,7 @@ int I_StartSound(SfxId id, int channel, sfx_params_t* params)
 	// e6y: Crash with zero-length sounds.
 	// Example wad: dakills (http://www.doomworld.com/idgames/index.php?id=2803)
 	// The entries DSBSPWLK, DSBSPACT, DSSWTCHN and DSSWTCHX are all zero-length sounds
-	if(len <= DMXHDRSIZE) return -1;
+	if(len <= DmxHeaderSize) return -1;
 
 	// do the lump caching outside the SDL_LockAudio/SDL_UnlockAudio pair
 	// use locking which makes sure the sound data is in a malloced area and
@@ -576,8 +583,8 @@ int I_StartSound(SfxId id, int channel, sfx_params_t* params)
 
 		if(IsValidDMXSound(dmx_len, len))
 		{
-			cinfo.data = &data[DMXHDRSIZE + DMXPADSIZE];
-			cinfo.enddata = &cinfo.data[dmx_len - DMXPADSIZE * 2 - 1];
+			cinfo.data = &data[DmxHeaderSize + DmxPaddingSize];
+			cinfo.enddata = &cinfo.data[dmx_len - DmxPaddingSize * 2 - 1];
 			cinfo.samplerate = GetDMXSampleRate(data);
 			cinfo.bits = 8;
 		}
@@ -620,7 +627,7 @@ int I_StartSound(SfxId id, int channel, sfx_params_t* params)
 void I_StopSound(int handle)
 {
 #ifdef RANGECHECK
-	if((handle < 0) || (handle >= MAX_CHANNELS))
+	if((handle < 0) || (handle >= MaxSoundChannels))
 		Log::Fatal("I_StopSound: handle out of range");
 #endif
 
@@ -633,7 +640,7 @@ void I_StopSound(int handle)
 dboolean I_SoundIsPlaying(int handle)
 {
 #ifdef RANGECHECK
-	if((handle < 0) || (handle >= MAX_CHANNELS))
+	if((handle < 0) || (handle >= MaxSoundChannels))
 		Log::Fatal("I_SoundIsPlaying: handle out of range");
 #endif
 
@@ -646,7 +653,7 @@ dboolean I_AnySoundStillPlaying()
 	dboolean result = false;
 	int i;
 
-	for(i = 0; i < MAX_CHANNELS; i++)
+	for(i = 0; i < MaxSoundChannels; i++)
 		result |= channelinfo[i].data != nullptr;
 
 	return result;
@@ -1013,26 +1020,27 @@ static const music_player_t* music_players[] =
 	&pm_player,        // portmidiplayer.h
 	nullptr
 };
-#define NUM_MUS_PLAYERS ((int)(sizeof (music_players) / sizeof (music_player_t *) - 1))
+// How many music players there are, without the null that ends `music_players`.
+static constexpr int32_t MusicPlayerCount = static_cast<int32_t>(std::size(music_players)) - 1;
 
-static int music_player_was_init[NUM_MUS_PLAYERS];
+static int music_player_was_init[MusicPlayerCount];
 
-#define PLAYER_VORBIS     "vorbis player"
-#define PLAYER_MAD        "mad mp3 player"
-#define PLAYER_XMP        "libxmp tracker player"
-#define PLAYER_FLUIDSYNTH "fluidsynth midi player"
-#define PLAYER_OPL        "opl synth player"
-#define PLAYER_PORTMIDI   "portmidi midi player"
+// The names of the music players, as their `name()` returns them.
+static constexpr std::string_view VorbisPlayerName = "vorbis player";
+static constexpr std::string_view MadPlayerName = "mad mp3 player";
+static constexpr std::string_view XmpPlayerName = "libxmp tracker player";
+static constexpr std::string_view FluidSynthPlayerName = "fluidsynth midi player";
+static constexpr std::string_view OplPlayerName = "opl synth player";
+static constexpr std::string_view PortMidiPlayerName = "portmidi midi player";
 
 // order in which players are to be tried
-char music_player_order[NUM_MUS_PLAYERS][200] =
-{
-	PLAYER_XMP,
-	PLAYER_VORBIS,
-	PLAYER_MAD,
-	PLAYER_FLUIDSYNTH,
-	PLAYER_OPL,
-	PLAYER_PORTMIDI,
+static std::array<std::string_view, MusicPlayerCount> music_player_order = {
+	XmpPlayerName,
+	VorbisPlayerName,
+	MadPlayerName,
+	FluidSynthPlayerName,
+	OplPlayerName,
+	PortMidiPlayerName,
 };
 
 const char* midiplayers[std::to_underlying(MidiPlayerName::Last) + 1] = {
@@ -1346,12 +1354,12 @@ static int RegisterSongEx(const void* data, size_t len, int try_mus2mid)
 		// go through music players in order
 		int found = 0;
 
-		for(j = 0; j < NUM_MUS_PLAYERS; j++)
+		for(j = 0; j < MusicPlayerCount; j++)
 		{
 			found = 0;
 			for(i = 0; music_players[i]; i++)
 			{
-				if(strcmp(music_players[i]->name(), music_player_order[j]) == 0)
+				if(music_players[i]->name() == music_player_order[j])
 				{
 					found = 1;
 					if(music_player_was_init[i])
@@ -1372,7 +1380,7 @@ static int RegisterSongEx(const void* data, size_t len, int try_mus2mid)
 				}
 			}
 			if(!found)
-				Log::Debug("RegisterSongEx: Couldn't find preferred music player {} in list\n  (typo or support not included at compile time)\n", std::string_view(music_player_order[j]));
+				Log::Debug("RegisterSongEx: Couldn't find preferred music player {} in list\n  (typo or support not included at compile time)\n", music_player_order[j]);
 		}
 		// load failed
 	}
@@ -1464,21 +1472,21 @@ void M_ChangeMIDIPlayer()
 
 	if(!strcasecmp(snd_midiplayer, midiplayers[std::to_underlying(MidiPlayerName::Fluidsynth)]))
 	{
-		strcpy(music_player_order[3], PLAYER_FLUIDSYNTH);
-		strcpy(music_player_order[4], PLAYER_OPL);
-		strcpy(music_player_order[5], PLAYER_PORTMIDI);
+		music_player_order[3] = FluidSynthPlayerName;
+		music_player_order[4] = OplPlayerName;
+		music_player_order[5] = PortMidiPlayerName;
 	}
 	else if(!strcasecmp(snd_midiplayer, midiplayers[std::to_underlying(MidiPlayerName::Opl)]))
 	{
-		strcpy(music_player_order[3], PLAYER_OPL);
-		strcpy(music_player_order[4], PLAYER_FLUIDSYNTH);
-		strcpy(music_player_order[5], PLAYER_PORTMIDI);
+		music_player_order[3] = OplPlayerName;
+		music_player_order[4] = FluidSynthPlayerName;
+		music_player_order[5] = PortMidiPlayerName;
 	}
 	else if(!strcasecmp(snd_midiplayer, midiplayers[std::to_underlying(MidiPlayerName::Portmidi)]))
 	{
-		strcpy(music_player_order[3], PLAYER_PORTMIDI);
-		strcpy(music_player_order[4], PLAYER_FLUIDSYNTH);
-		strcpy(music_player_order[5], PLAYER_OPL);
+		music_player_order[3] = PortMidiPlayerName;
+		music_player_order[4] = FluidSynthPlayerName;
+		music_player_order[5] = OplPlayerName;
 	}
 
 	S_StopMusic();

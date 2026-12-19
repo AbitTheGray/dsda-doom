@@ -17,10 +17,11 @@
 #include "memio.hpp"
 #include "mus2mid.hpp"
 
-#define NUM_CHANNELS 16
-
-#define MIDI_PERCUSSION_CHAN 9
-#define MUS_PERCUSSION_CHAN 15
+// How many channels a MUS song can have.
+static constexpr int32_t MusChannelCount = 16;
+// The channel for percussion, in MIDI and in MUS.
+static constexpr int32_t MidiPercussionChannel = 9;
+static constexpr int32_t MusPercussionChannel = 15;
 
 // MUS event codes
 enum struct MusEvent : int32_t
@@ -78,7 +79,7 @@ static const byte controller_map[] =
 	0x40, 0x43, 0x78, 0x7B, 0x7E, 0x7F, 0x79
 };
 
-static int channel_map[NUM_CHANNELS];
+static int channel_map[MusChannelCount];
 
 // Write timestamp to a MIDI file.
 
@@ -338,7 +339,7 @@ static int AllocateMIDIChannel()
 
 	max = -1;
 
-	for(i = 0; i < NUM_CHANNELS; ++i)
+	for(i = 0; i < MusChannelCount; ++i)
 	{
 		if(channel_map[i] > max)
 		{
@@ -354,7 +355,7 @@ static int AllocateMIDIChannel()
 
 	// Don't allocate the MIDI percussion channel!
 
-	if(result == MIDI_PERCUSSION_CHAN)
+	if(result == MidiPercussionChannel)
 	{
 		++result;
 	}
@@ -370,9 +371,9 @@ static int GetMIDIChannel(int mus_channel, MEMFILE* midioutput)
 	// Find the MIDI channel to use for this MUS channel.
 	// MUS channel 15 is the percusssion channel.
 
-	if(mus_channel == MUS_PERCUSSION_CHAN)
+	if(mus_channel == MusPercussionChannel)
 	{
-		return MIDI_PERCUSSION_CHAN;
+		return MidiPercussionChannel;
 	}
 	else
 	{
@@ -452,7 +453,7 @@ dboolean mus2mid(MEMFILE* musinput, MEMFILE* midioutput)
 
 	// Initialise channel map to mark all channels as unused.
 
-	for(channel = 0; channel < NUM_CHANNELS; ++channel)
+	for(channel = 0; channel < MusChannelCount; ++channel)
 	{
 		channel_map[channel] = -1;
 	}

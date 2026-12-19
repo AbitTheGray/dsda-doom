@@ -20,9 +20,11 @@ typedef unsigned char byte;
 #include "lprintf.hpp"
 #include "midifile.hpp"
 
-#define HEADER_CHUNK_ID "MThd"
-#define TRACK_CHUNK_ID  "MTrk"
-#define MAX_BUFFER_SIZE 0x10000
+// The four characters that start the header of a MIDI file, and each of its tracks.
+static constexpr const char* MidiHeaderChunkId = "MThd";
+static constexpr const char* MidiTrackChunkId = "MTrk";
+// A buffer size limit of 64 KiB; nothing uses it.
+[[maybe_unused]] static constexpr int32_t MidiMaxBufferSize = 0x10000;
 
 
 
@@ -451,7 +453,7 @@ static dboolean ReadTrackHeader(midi_track_t* track, midimem_t* mf)
 		return false;
 	}
 
-	if(!CheckChunkHeader(&chunk_header, TRACK_CHUNK_ID))
+	if(!CheckChunkHeader(&chunk_header, MidiTrackChunkId))
 	{
 		return false;
 	}
@@ -582,7 +584,7 @@ static dboolean ReadFileHeader(midi_file_t* file, midimem_t* mf)
 		return false;
 	}
 
-	if(!CheckChunkHeader(&file->header.chunk_header, HEADER_CHUNK_ID)
+	if(!CheckChunkHeader(&file->header.chunk_header, MidiHeaderChunkId)
 		|| ntohl(file->header.chunk_header.chunk_size) != 6)
 	{
 		Log::Warn("ReadFileHeader: Invalid MIDI chunk header! "

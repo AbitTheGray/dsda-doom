@@ -7,6 +7,9 @@
 
 #include "doomtype.hpp"
 
+// How many channels a MIDI track can use.
+inline constexpr int32_t MidiChannelsPerTrack = 16;
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -14,8 +17,6 @@ extern "C"
 
 typedef struct midi_file_s midi_file_t;
 typedef struct midi_track_iter_s midi_track_iter_t;
-
-#define MIDI_CHANNELS_PER_TRACK 16
 
 typedef struct
 {

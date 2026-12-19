@@ -69,8 +69,9 @@ static unsigned long trackstart;
 
 static PortMidiStream* pm_stream;
 
-#define SYSEX_BUFF_SIZE 1024
-static byte sysexbuff[SYSEX_BUFF_SIZE];
+// The size of the buffer that collects a sysex message sent in parts, in bytes.
+static constexpr int32_t SysexBufferSize = 1024;
+static byte sysexbuff[SysexBufferSize];
 static int sysexbufflen;
 
 static const char* mus_portmidi_reset_type; // portmidi reset type
@@ -82,9 +83,9 @@ static int mus_portmidi_chorus_level;       // portmidi chorus send level
 // latency: we're generally writing timestamps slightly in the past (from when the last time
 // render was called to this time.  portmidi latency instruction must be larger than that window
 // so the messages appear in the future.  ~46-47ms is the nominal length if i_sound.c gets its way
-#define DRIVER_LATENCY 80 // ms
+static constexpr int32_t DriverLatencyMs = 80;
 // driver event buffer needs to be big enough to hold however many events occur in latency time
-#define DRIVER_BUFFER 1024 // events
+static constexpr int32_t DriverBufferEvents = 1024;
 
 static const char* pm_name()
 {
@@ -99,7 +100,8 @@ static const char* pm_name()
 
 static dboolean channel_used[16];
 
-#define DEFAULT_VOLUME 100
+// The volume of a MIDI channel until the song sets one (0 to 127).
+static constexpr int32_t DefaultChannelVolume = 100;
 static int channel_volume[16];
 static float volume_scale;
 
@@ -255,7 +257,7 @@ static int pm_init(int samplerate)
 
 	Log::Debug("portmidiplayer: Opening device {}:{} for output\n", oinfo->interf, oinfo->name);
 
-	if(Pm_OpenOutput(&pm_stream, outputdevice, nullptr, DRIVER_BUFFER, nullptr, nullptr, DRIVER_LATENCY) != pmNoError)
+	if(Pm_OpenOutput(&pm_stream, outputdevice, nullptr, DriverBufferEvents, nullptr, nullptr, DriverLatencyMs) != pmNoError)
 	{
 		Log::Warn("portmidiplayer: Pm_OpenOutput () failed\n");
 		Pm_Terminate();
@@ -266,7 +268,7 @@ static int pm_init(int samplerate)
 	reset_device();
 
 	for(int i = 0; i < 16; i++)
-		channel_volume[i] = DEFAULT_VOLUME;
+		channel_volume[i] = DefaultChannelVolume;
 
 	return 1;
 }
@@ -297,12 +299,12 @@ static void pm_shutdown()
 		the windows midi queue when Pm_Close is called.  this is normally no problem, but if one so happens
 		to dequeue and call winmm_streamout_callback at the exact right moment...
 
-		fix: at this point, we've stopped generating midi messages.  sleep for more than DRIVER_LATENCY to ensure
+		fix: at this point, we've stopped generating midi messages.  sleep for more than DriverLatencyMs to ensure
 		all messages are flushed.
 
 		not a fix: calling Pm_Abort(); then midiStreamStop deadlocks instead of midiStreamClose.
 		*/
-		Pt_Sleep(DRIVER_LATENCY * 2);
+		Pt_Sleep(DriverLatencyMs * 2);
 
 		Pm_Close(pm_stream);
 		Pm_Terminate();
@@ -363,7 +365,7 @@ static void update_volume()
 static void reset_volume()
 {
 	for(int i = 0; i < 16; i++)
-		write_volume(0, i, DEFAULT_VOLUME);
+		write_volume(0, i, DefaultChannelVolume);
 }
 
 static void pm_setvolume(int v)
@@ -523,7 +525,7 @@ static void writesysex(unsigned long when, int etype, byte* data, int len)
 	// multi-packet:    (F0 ...) + (F7 ...) + ... + (F7 ... F7)
 	// escape sequence: (F7 ...)
 
-	if(len + sysexbufflen > SYSEX_BUFF_SIZE - 1)
+	if(len + sysexbufflen > SysexBufferSize - 1)
 	{
 		// ignore messages that are too long
 		sysexbufflen = 0;
@@ -633,7 +635,7 @@ static void pm_render(void* vdest, unsigned bufflen)
 								if(channel_used[i])
 								{
 									writeevent(when, 0xB0, i, 0x79, 0x00); // reset all controllers
-									write_volume(when, i, DEFAULT_VOLUME); // reset volume
+									write_volume(when, i, DefaultChannelVolume); // reset volume
 									channel_used[i] = false;
 								}
 							}
