@@ -78,17 +78,22 @@ Maps that load are not affected: 64 segs still work, and more still stop with th
 Code: `prboom2/src/hexen/po_man.cpp`.
 Upstream should move its check too.
 
-## `-setmem` only reads the arguments it was given
+## `-setmem` checks its arguments
 
-`-setmem` tells the overrun emulation (the donut special reads it) what the start of DOS memory held: `dos622`, `dos71`, `dosbox` or a list of 1 to 10 bytes.
+`-setmem` tells the overrun emulation (the donut special and the "missed back side" overrun read it) what the start of DOS memory held: `dos622`, `dos71`, `dosbox` or a list of 1 to 10 bytes.
 Upstream reads past the end of the argument array in two cases:
 - **`dos622`:** an `else` is missing after its test, so upstream selects the DOS 6.22 bytes and then also reads the arguments as a list of 10 bytes, although only one was given. This crashed our build before the fix. Here it gives the DOS 6.22 bytes, which are also the default without `-setmem`.
 - **A list of fewer than 10 bytes:** upstream always reads 10. Here the bytes that were not given keep their DOS 6.22 values.
 
-`dos71`, `dosbox` and a full list of 10 bytes work as before.
+Upstream also ignores it when an argument is not a number (a typo such as `dos62`, or `1 x 3`): it stores whatever its variable holds, which is the previous number, or an undefined value for the first one.
+Repeating the previous number could be meant as a shorthand, but that is unlikely: an undefined first value makes no sense for one, and the old PrBoom+ manual and change log only mention `dosbox`, `dos71` and `dos622`, not lists.
+The game does not store `-setmem` in demo footers, so it is only ever typed by hand, and `1 1 3` says the same as `1 x 3` did.
+Here the game stops with an error that names the argument, when the emulation first needs the bytes.
+
+`dos71`, `dosbox` and a full list of 10 numbers work as before.
 
 Code: `GetMemoryValue` in `prboom2/src/g_overflow.cpp`.
-Upstream should add the `else`, and stop the loop at the number of arguments.
+Upstream should add the `else`, stop the loop at the number of arguments (as it did until commit `e6745a8f2`, 2022) and check the result of `M_StrToInt`.
 
 ## Forcing a mismatched savegame load works again
 

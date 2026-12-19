@@ -438,7 +438,8 @@ static int GetMemoryValue(unsigned int offset, void* value, int size)
 			{
 				while(i < DosMemDumpSize && i < arg->count)
 				{
-					M_StrToInt(arg->value.v_string_array[i], &val);
+					if(!M_StrToInt(arg->value.v_string_array[i], &val))
+						Log::Fatal("-setmem requires dos622, dos71, dosbox or a list of numbers, not \"{}\"", arg->value.v_string_array[i]);
 					dos_mem_dump[i++] = (unsigned char)val;
 				}
 			}
