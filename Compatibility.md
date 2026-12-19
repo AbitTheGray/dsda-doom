@@ -23,6 +23,10 @@ The other demo upstream names, `dmn01m909.lmp` for `dmnsns.wad`, was not found.
 Both now wrap (`WrappingAbs`, `WrappingSub`, `WrappingAdd`), which gives the result GCC builds already had; upstream still has the original expressions.
 Verified with `jf267m1443.lmp` (`Junkfood2.wad`, MAP67), which desynced in clang builds only; it needs both fixes.
 
+`FixedDiv(INT_MIN, 0)` returns `INT_MIN` here.
+Upstream saturates every other division by zero (`INT_MIN` for a negative number, `INT_MAX` otherwise), but `INT_MIN` itself slips past its check: the game divides by zero and crashes in GCC builds, while clang's optimised builds happen to return `INT_MIN`.
+No demo can depend on the crash, and none was seen to reach this.
+
 `P_CheckPosition` and `P_CreateSecNodeList` (`prboom2/src/p_map.cpp`) and `P_XYMovement` (`prboom2/src/p_mobj.cpp`) overflowed for things near the edge of the coordinate range (+-32768 map units) or far from the blockmap's origin: in the thing's bounding box, its offset from the blockmap's origin, and its next position.
 They use the same wrapping helpers now.
 No behaviour changes: the compilers we use already wrapped here, this only stops relying on it.

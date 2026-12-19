@@ -104,10 +104,15 @@ inline constexpr int64_t FixedMul64(int64_t a, int64_t b)
 
 // const: the result depends only on the arguments; nothing else is read or changed.
 [[nodiscard]]
-inline fixed_t FixedDiv(fixed_t a, fixed_t b)
+inline constexpr fixed_t FixedDiv(const fixed_t a, const fixed_t b)
 {
-	// Either operand can be INT32_MIN: that is what this function returns when it saturates below zero.
-	return (WrappingAbs(a) >> 14) >= WrappingAbs(b) ? ((a ^ b) >> 31) ^ INT_MAX : (fixed_t)(((int64_t)a << FRACBITS) / b);
+	// Saturate when the quotient would not fit.
+	// Either operand can be INT32_MIN, because that is what this function returns when it saturates below zero;
+	// INT32_MIN / 0 needs the test for zero, every other division by zero is caught by the comparison.
+	if(b == 0 || (WrappingAbs(a) >> 14) >= WrappingAbs(b))
+		return ((a ^ b) >> 31) ^ INT32_MAX; // INT32_MIN when the signs differ, else INT32_MAX, without a branch
+
+	return static_cast<fixed_t>((static_cast<int64_t>(a) << FRACBITS) / b);
 }
 
 /* CPhipps -
