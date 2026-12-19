@@ -11,10 +11,9 @@
 
 // Doom's layout, in pixels of the 320x200 screen: the step from one digit to the next,
 // and the gap right of and the offset below the top of the health icon.
-// Nothing uses these; `dsda_InitBigHealthHC` sets the layout of each game.
-[[maybe_unused]] static constexpr int32_t BigHealthPatchDeltaX = 14;
-[[maybe_unused]] static constexpr int32_t BigHealthPatchSpacing = 2;
-[[maybe_unused]] static constexpr int32_t BigHealthPatchVerticalSpacing = 2;
+static constexpr int32_t BigHealthPatchDeltaX = 14;
+static constexpr int32_t BigHealthPatchSpacing = 2;
+static constexpr int32_t BigHealthPatchVerticalSpacing = 2;
 
 struct BigHealthComponent
 {
@@ -80,9 +79,9 @@ void dsda_InitBigHealthHC(int x_offset, int y_offset, PatchTranslation vpt, int*
 	{
 		health_lump = R_NumPatchForSpriteIndex(SpriteId::Medi);
 		strength_lump = R_NumPatchForSpriteIndex(SpriteId::Pstr);
-		patch_delta_x = 14;
-		patch_vertical_spacing = 2;
-		patch_spacing = 2;
+		patch_delta_x = BigHealthPatchDeltaX;
+		patch_vertical_spacing = BigHealthPatchVerticalSpacing;
+		patch_spacing = BigHealthPatchSpacing;
 	}
 	patch_spacing += R_NumPatchWidth(health_lump);
 	dsda_InitPatchHC(&local->component, x_offset, y_offset, vpt);
