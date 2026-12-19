@@ -341,20 +341,20 @@ static void ST_refreshBackground()
 	{
 		flags = PatchTranslation::AlignBottom;
 
-		V_DrawNumPatchFS(StatusBarX, y, BG, stbarbg.lumpnum, ColorRange::Default, flags);
+		V_DrawNumPatchFS(StatusBarX, y, BackgroundScreen, stbarbg.lumpnum, ColorRange::Default, flags);
 		if(!deathmatch)
 		{
-			V_DrawNumPatch(StatusArmsBackgroundX, y, BG, armsbg.lumpnum, ColorRange::Default, static_cast<PatchTranslation>(flags));
+			V_DrawNumPatch(StatusArmsBackgroundX, y, BackgroundScreen, armsbg.lumpnum, ColorRange::Default, static_cast<PatchTranslation>(flags));
 		}
 
 		// killough 3/7/98: make face background change with displayplayer
 		if(netgame)
 		{
-			V_DrawNumPatch(StatusFaceBackgroundX, y, BG, faceback.lumpnum,
+			V_DrawNumPatch(StatusFaceBackgroundX, y, BackgroundScreen, faceback.lumpnum,
 				displayplayer ? static_cast<ColorRange>(std::to_underlying(ColorRange::Limit) + displayplayer) : ColorRange::Default,
 				static_cast<PatchTranslation>(displayplayer ? (PatchTranslation::Trans | PatchTranslation::AlignBottom) : flags));
 		}
-		V_CopyRect(BG, FG, StatusBarX + ST_SCALED_OFFSETX, SCREENHEIGHT - ST_SCALED_HEIGHT, ST_SCALED_WIDTH, ST_SCALED_HEIGHT, PatchTranslation::None);
+		V_CopyRect(BackgroundScreen, ForegroundScreen, StatusBarX + ST_SCALED_OFFSETX, SCREENHEIGHT - ST_SCALED_HEIGHT, ST_SCALED_WIDTH, ST_SCALED_HEIGHT, PatchTranslation::None);
 	}
 }
 

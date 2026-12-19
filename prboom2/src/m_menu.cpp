@@ -138,7 +138,7 @@ int saveStringEnter;
 int saveSlot;      // which slot to save in
 static int saveCharIndex; // which char we're editing
 // old save description before edit
-static char saveOldString[SAVESTRINGSIZE];
+static char saveOldString[SaveStringSize];
 
 dboolean inhelpscreens; // indicates we are in or just left a help screen
 
@@ -149,7 +149,7 @@ MenuActive menuactive; // The menus are up
 static constexpr int32_t SkullXOffset = -32;
 static constexpr int32_t LineHeight = 16;
 
-char savegamestrings[10][SAVESTRINGSIZE];
+char savegamestrings[10][SaveStringSize];
 
 short itemOn;                  // menu item skull is on (for Big Font menus)
 static short skullAnimCounter; // skull animation counter
@@ -981,7 +981,7 @@ static void M_ReadSaveStrings()
 		fp = M_OpenFile(name, "rb");
 		Z_Free(name);
 
-		if(!fp || !fread(&savegamestrings[i], SAVESTRINGSIZE, 1, fp))
+		if(!fp || !fread(&savegamestrings[i], SaveStringSize, 1, fp))
 		{
 			strcpy(&savegamestrings[i][0], current_game_text[GameTextId::EmptyString]); // Ty 03/27/98 - externalized
 			LoadMenue[i].status = MenuItemType::Inactive;
@@ -1002,7 +1002,7 @@ static constexpr int32_t SlotScanMax = 112;
 
 static int M_AutoSaveSlot(const char* target_name)
 {
-	char name_in_file[SAVESTRINGSIZE];
+	char name_in_file[SaveStringSize];
 	char slots[SlotScanMax] = {0};
 	int return_slot = -1;
 	glob_t* glob;
@@ -1031,7 +1031,7 @@ static int M_AutoSaveSlot(const char* target_name)
 				if(slot < SlotScanMax)
 					slots[slot] = 1;
 
-				if(fread(name_in_file, SAVESTRINGSIZE, 1, fp) && !strcmp(name_in_file, target_name))
+				if(fread(name_in_file, SaveStringSize, 1, fp) && !strcmp(name_in_file, target_name))
 				{
 					return_slot = slot;
 					slots[slot] = 0;
@@ -1056,7 +1056,7 @@ static int M_AutoSaveSlot(const char* target_name)
 void M_AutoSave()
 {
 	int slot;
-	char target_name[SAVESTRINGSIZE];
+	char target_name[SaveStringSize];
 
 	FormatTo(target_name, "auto-{}", dsda_MapLumpName(gameepisode, gamemap));
 
@@ -1427,7 +1427,7 @@ static void M_MusicVol(int choice)
 static void M_QuickSave()
 {
 	int i;
-	char description[SAVESTRINGSIZE];
+	char description[SaveStringSize];
 	time_t now;
 	struct tm* timeinfo;
 
@@ -6136,8 +6136,8 @@ static dboolean M_SaveResponder(const std::optional<KeyCode> ch, const std::opti
 		else if(ch && *ch > KeyCode::None)
 		{
 			if((IsPrintable(*ch) || *ch == KeyCode::Backspace) &&
-				saveCharIndex < SAVESTRINGSIZE - 1 &&
-				M_StringWidth(savegamestrings[saveSlot]) < (SAVESTRINGSIZE - 2) * 8)
+				saveCharIndex < SaveStringSize - 1 &&
+				M_StringWidth(savegamestrings[saveSlot]) < (SaveStringSize - 2) * 8)
 			{
 				const char c = (!raven && shiftdown) ? shiftxform[*ch] : static_cast<char>(toupper(std::to_underlying(*ch)));
 
@@ -6496,7 +6496,7 @@ dboolean M_MenuIsShaded()
 
 void M_ShadedScreen(int scrn)
 {
-	V_DrawShaded(scrn, 0, 0, SCREENWIDTH, SCREENHEIGHT, FULLSHADE);
+	V_DrawShaded(scrn, 0, 0, SCREENWIDTH, SCREENHEIGHT, FullShade);
 }
 
 static dboolean M_OptionalLumpMissing(const menuitem_t* item)

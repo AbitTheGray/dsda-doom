@@ -15,11 +15,12 @@
 
 #include "dsda/stretch.hpp"
 
-#define HU_COLOR 0x30
+// In HUD text, the character after an escape (`\x1b`) that selects colour 0; the next ones select the next colours.
+static constexpr int32_t HudColorBase = 0x30;
 
 char HUlib_Color(ColorRange cm)
 {
-	return HU_COLOR + std::to_underlying(cm);
+	return HudColorBase + std::to_underlying(cm);
 }
 
 ////////////////////////////////////////////////////////
@@ -80,7 +81,7 @@ dboolean HUlib_addCharToTextLine
 	char ch)
 {
 	// killough 1/23/98 -- support multiple lines
-	if(t->linelen == HU_MAXLINELENGTH)
+	if(t->linelen == MaxHudLineLength)
 		return false;
 	else
 	{
@@ -133,9 +134,9 @@ void HUlib_drawTextLine
 			//jff 3/26/98 changed to actual escape char
 			if(++i < l->len)
 			{
-				if(l->l[i] >= HU_COLOR && l->l[i] < HU_COLOR + std::to_underlying(ColorRange::HudLimit))
-					l->cm = static_cast<ColorRange>(l->l[i] - HU_COLOR);
-				else if(l->l[i] < HU_COLOR)
+				if(l->l[i] >= HudColorBase && l->l[i] < HudColorBase + std::to_underlying(ColorRange::HudLimit))
+					l->cm = static_cast<ColorRange>(l->l[i] - HudColorBase);
+				else if(l->l[i] < HudColorBase)
 					x += l->l[i];
 			}
 		}
@@ -146,7 +147,7 @@ void HUlib_drawTextLine
 				break;
 			// killough 1/18/98 -- support multiple lines:
 			// CPhipps - patch drawing updated
-			V_DrawNumPatch(x, y, FG, l->f[c - l->sc].lumpnum, l->cm, static_cast<PatchTranslation>(PatchTranslation::Trans | l->flags));
+			V_DrawNumPatch(x, y, ForegroundScreen, l->f[c - l->sc].lumpnum, l->cm, static_cast<PatchTranslation>(PatchTranslation::Trans | l->flags));
 			x += w;
 		}
 		else
@@ -163,7 +164,7 @@ void HUlib_drawTextLine
 	{
 		// killough 1/18/98 -- support multiple lines
 		// CPhipps - patch drawing updated
-		V_DrawNumPatch(x, y, FG, l->f['_' - l->sc].lumpnum, ColorRange::Default, static_cast<PatchTranslation>(PatchTranslation::None | l->flags));
+		V_DrawNumPatch(x, y, ForegroundScreen, l->f['_' - l->sc].lumpnum, ColorRange::Default, static_cast<PatchTranslation>(PatchTranslation::None | l->flags));
 	}
 }
 

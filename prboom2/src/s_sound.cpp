@@ -40,7 +40,7 @@
 
 // The pitch that plays a sound as it is.
 static constexpr int32_t NormalPitch = 128;
-// A middle priority; nothing uses it.
+// The normal priority of a sound.
 [[maybe_unused]] static constexpr int32_t NormalPriority = 64;
 // The stereo separation of a sound in the middle, equally loud on both sides.
 static constexpr int32_t NormalSeparation = 128;

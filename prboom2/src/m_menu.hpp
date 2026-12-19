@@ -92,6 +92,11 @@ enum struct MenuFlag : uint8_t
 };
 ENUM_FLAGS_FUNC(MenuFlag)
 
+// How dark the screen behind a menu or the automap overlay gets: the number of the colormap that draws it.
+inline constexpr int32_t FullShade = 20;
+// The size of a savegame's description in characters, its terminating null included; a savegame starts with it.
+inline constexpr int32_t SaveStringSize = 24;
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -111,8 +116,6 @@ dboolean M_Responder(event_t* ev);
 dboolean fadeBG();
 dboolean M_MenuIsShaded();
 void M_ShadedScreen(int scrn);
-
-#define FULLSHADE 20
 
 // Called by main loop,
 // only used for menu (skull cursor) animation.
@@ -247,8 +250,6 @@ typedef struct menu_s
 	MenuFlag flags;
 } menu_t;
 
-#define SAVESTRINGSIZE 24
-
 
 void M_SetupNextMenu(menu_t* menudef);
 void M_DrawDelVerify();
@@ -279,7 +280,7 @@ extern int saveStringEnter;
 extern int saveSlot;
 extern dboolean inhelpscreens;
 extern dboolean BorderNeedRefresh;
-extern char savegamestrings[10][SAVESTRINGSIZE];
+extern char savegamestrings[10][SaveStringSize];
 extern short itemOn;
 extern menu_t* currentMenu;
 extern menu_t MainDef;

@@ -8,16 +8,14 @@
 #include "v_video.hpp"  //jff 2/16/52 include color range defs
 #include "dsda/font.hpp"
 
+// The most characters in one line of HUD text, and the most lines in one text.
+inline constexpr int32_t MaxHudLineLength = 80;
+inline constexpr int32_t MaxHudLines = 25;
+
 #ifdef __cplusplus
 extern "C"
 {
 #endif
-
-/* background and foreground screen numbers
- * different from other modules. */
-#define FG      0
-
-#define HU_MAXLINELENGTH  80
 
 // Text Line widget
 typedef struct
@@ -33,10 +31,8 @@ typedef struct
 	ColorRange cm;              //jff 2/16/52 output color range
 
 	// killough 1/23/98: Support multiple lines:
-#define MAXLINES 25
-
 	int linelen;
-	char l[HU_MAXLINELENGTH * MAXLINES + 1]; // line of text
+	char l[MaxHudLineLength * MaxHudLines + 1]; // line of text
 	int len;                                 // current line length
 
 	// e6y: wide-res

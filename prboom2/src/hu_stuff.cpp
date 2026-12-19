@@ -100,7 +100,7 @@ typedef struct crosshair_s
 
 static crosshair_t crosshair;
 
-static const char* crosshair_nam[HU_CROSSHAIRS] =
+static const char* crosshair_nam[HudCrosshairCount] =
 	{nullptr, "CROSS1", "CROSS2", "CROSS3", "CROSS4", "CROSS5", "CROSS6", "CROSS7"};
 
 static int hudadd_crosshair;

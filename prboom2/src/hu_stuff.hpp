@@ -11,14 +11,15 @@
 #include "r_defs.hpp"
 #include "dsda/utility.hpp"
 
+// Tics a HUD message stays on screen (4 seconds).
+[[maybe_unused]] inline constexpr int32_t HudMessageTimeout = 4 * TicRate;
+// How many crosshairs there are to choose from, "none" included.
+inline constexpr int32_t HudCrosshairCount = 8;
+
 #ifdef __cplusplus
 extern "C"
 {
 #endif
-
-#define HU_MSGTIMEOUT   (4*TicRate)
-
-#define HU_CROSSHAIRS	8
 
 void HU_Start();
 

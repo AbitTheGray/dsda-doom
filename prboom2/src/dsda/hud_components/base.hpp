@@ -38,9 +38,9 @@ enum struct ColorRange : int32_t;
 
 // The size of a HUD text's buffer in characters, its colour codes and terminating null included.
 inline constexpr int32_t DsdaTextSize = 200;
-// The size of a character of HUD text, in pixels of the 320x200 screen; nothing uses these two.
-inline constexpr int32_t DsdaCharHeight = 8;
-inline constexpr int32_t DsdaCharWidth = 6;
+// The size of a character of HUD text, in pixels of the 320x200 screen.
+[[maybe_unused]] inline constexpr int32_t DsdaCharHeight = 8;
+[[maybe_unused]] inline constexpr int32_t DsdaCharWidth = 6;
 
 #ifdef __cplusplus
 extern "C"

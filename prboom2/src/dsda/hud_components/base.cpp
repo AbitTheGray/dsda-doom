@@ -100,7 +100,7 @@ static void dsda_DrawBigDigit(int x, int y, ColorRange cm, PatchTranslation vpt,
 		return;
 
 	snprintf(digit_lump, sizeof(digit_lump), digit_lump_format, digit);
-	V_DrawNamePatch(x, y, FG, digit_lump, cm, static_cast<PatchTranslation>((PatchTranslation)(vpt | ((sts_colored_numbers ? PatchTranslation::Trans : PatchTranslation::None)))));
+	V_DrawNamePatch(x, y, ForegroundScreen, digit_lump, cm, static_cast<PatchTranslation>((PatchTranslation)(vpt | ((sts_colored_numbers ? PatchTranslation::Trans : PatchTranslation::None)))));
 }
 
 static int digit_mod[6] = {1, 10, 100, 1000, 10000, 100000};

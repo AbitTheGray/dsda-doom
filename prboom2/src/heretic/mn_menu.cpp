@@ -14,11 +14,14 @@
 #include "heretic/mn_menu.hpp"
 #include "dsda/global.hpp"
 
-#define ITEM_HEIGHT 20
-#define SELECTOR_XOFFSET (-28)
-#define SELECTOR_YOFFSET (-4)
-#define SFX_VOL_INDEX 1
-#define MUS_VOL_INDEX 3
+// The height of a menu row, in pixels of the 320x200 screen.
+static constexpr int32_t MenuItemHeight = 20;
+// Where the selector is drawn, relative to the selected item.
+static constexpr int32_t MenuSelectorOffsetX = -28;
+static constexpr int32_t MenuSelectorOffsetY = -4;
+// The indices in `SoundMenu` of the empty items that the volume sliders are drawn in; each follows its volume item.
+static constexpr int32_t SfxVolumeIndex = 1;
+static constexpr int32_t MusicVolumeIndex = 3;
 
 static int FontABaseLump;
 static int FontAYellowBaseLump;
@@ -293,7 +296,7 @@ void MN_Init()
 
 		if(gamemode == GameMode::Retail)
 		{
-			EpiDef.y -= ITEM_HEIGHT;
+			EpiDef.y -= MenuItemHeight;
 		}
 	}
 	else
@@ -422,7 +425,7 @@ void MN_Drawer()
 		}
 		else if(text)
 			MN_DrTextBColor(text, x, y, color);
-		y += ITEM_HEIGHT;
+		y += MenuItemHeight;
 	}
 
 	// Don't draw selector on INFO screens for Heretic / Hexen
@@ -433,9 +436,9 @@ void MN_Drawer()
 
 	if(max)
 	{
-		y = currentMenu->y + (itemOn * ITEM_HEIGHT) + SELECTOR_YOFFSET;
+		y = currentMenu->y + (itemOn * MenuItemHeight) + MenuSelectorOffsetY;
 		selName = (MenuTime & 16 ? "M_SLCTR1" : "M_SLCTR2");
-		V_DrawNamePatch(x + SELECTOR_XOFFSET, y, 0, selName, ColorRange::Default, PatchTranslation::Stretch);
+		V_DrawNamePatch(x + MenuSelectorOffsetX, y, 0, selName, ColorRange::Default, PatchTranslation::Stretch);
 	}
 	// MenuItem_t *item;
 	// const char *message;
@@ -490,13 +493,13 @@ void MN_Drawer()
 	//       MN_DrTextB(item->text, x, y);
 	//     }
 	//
-	//     y += ITEM_HEIGHT;
+	//     y += MenuItemHeight;
 	//     item++;
 	//   }
 	//
-	//   y = CurrentMenu->y + (CurrentItPos * ITEM_HEIGHT) + SELECTOR_YOFFSET;
+	//   y = CurrentMenu->y + (CurrentItPos * MenuItemHeight) + MenuSelectorOffsetY;
 	//   selName = (MenuTime & 16 ? "M_SLCTR1" : "M_SLCTR2");
-	//   V_DrawPatch(x + SELECTOR_XOFFSET, y,
+	//   V_DrawPatch(x + MenuSelectorOffsetX, y,
 	//               W_LumpByName(selName));
 	// }
 }
@@ -564,13 +567,13 @@ void MN_DrawSound()
 {
 	char num[4];
 
-	M_DrawThermoBig(SoundDef.x - 8, SoundDef.y + ITEM_HEIGHT * SFX_VOL_INDEX, 16, 16, snd_SfxVolume, SFX_VOL_INDEX - 1);
+	M_DrawThermoBig(SoundDef.x - 8, SoundDef.y + MenuItemHeight * SfxVolumeIndex, 16, 16, snd_SfxVolume, SfxVolumeIndex - 1);
 	snprintf(num, sizeof(num), "%3d", snd_SfxVolume);
-	MN_DrTextA(num, SoundDef.x + 130, SoundDef.y + ITEM_HEIGHT * SFX_VOL_INDEX + 3);
+	MN_DrTextA(num, SoundDef.x + 130, SoundDef.y + MenuItemHeight * SfxVolumeIndex + 3);
 
-	M_DrawThermoBig(SoundDef.x - 8, SoundDef.y + ITEM_HEIGHT * MUS_VOL_INDEX, 16, 16, snd_MusicVolume, MUS_VOL_INDEX - 1);
+	M_DrawThermoBig(SoundDef.x - 8, SoundDef.y + MenuItemHeight * MusicVolumeIndex, 16, 16, snd_MusicVolume, MusicVolumeIndex - 1);
 	snprintf(num, sizeof(num), "%3d", snd_MusicVolume);
-	MN_DrTextA(num, SoundDef.x + 130, SoundDef.y + ITEM_HEIGHT * MUS_VOL_INDEX + 3);
+	MN_DrTextA(num, SoundDef.x + 130, SoundDef.y + MenuItemHeight * MusicVolumeIndex + 3);
 }
 
 static void MN_DrawFileSlots(int x, int y, SaveOrLoadMenu menu)
@@ -586,7 +589,7 @@ static void MN_DrawFileSlots(int x, int y, SaveOrLoadMenu menu)
 
 		V_DrawNamePatch(x, y, 0, "M_FSLOT", boxcolor, static_cast<PatchTranslation>(flags));
 		MN_DrTextAColor(savegamestrings[i], x + 5, y + 5, textcolor);
-		y += ITEM_HEIGHT;
+		y += MenuItemHeight;
 	}
 
 	M_DrawTabs(saves_pages, 5, 135);
@@ -619,7 +622,7 @@ void MN_DrawSave()
 		int i;
 
 		i = MN_TextAWidth(savegamestrings[saveSlot]);
-		MN_DrTextA("[", SaveDef.x + 5 + i, SaveDef.y + 5 + saveSlot * ITEM_HEIGHT); // [ is _ in font A
+		MN_DrTextA("[", SaveDef.x + 5 + i, SaveDef.y + 5 + saveSlot * MenuItemHeight); // [ is _ in font A
 	}
 
 	if(delete_verify)
@@ -756,9 +759,11 @@ void MN_DrawTitle(int y, const char* text, ColorRange cm)
 	MN_DrTextB(text, 160 - (MN_TextBWidth(text) / 2), y);
 }
 
-#define SLIDER_LIMIT 200
-#define SLIDER_WIDTH (SLIDER_LIMIT - 64)
-#define SLIDER_PATCH_COUNT (SLIDER_WIDTH / 8)
+// The layout of a slider in pixels: the most it can be wide, its width without the two 32 pixel wide ends,
+// and how many 8 pixel wide patches fill that.
+[[maybe_unused]] static constexpr int32_t MenuSliderLimit = 200;
+[[maybe_unused]] static constexpr int32_t MenuSliderWidth = MenuSliderLimit - 64;
+[[maybe_unused]] static constexpr int32_t MenuSliderPatchCount = MenuSliderWidth / 8;
 
 void MN_DrawSlider(int x, int y, int width, int range, int slot, ColorRange color)
 {

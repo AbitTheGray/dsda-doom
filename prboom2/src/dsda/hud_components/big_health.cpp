@@ -41,7 +41,7 @@ static void dsda_DrawComponent()
 
 	cm = player->health <= hud_health_red ? dsda_TextCR(TextColorIndex::StbarHealthBad) : player->health <= hud_health_yellow ? dsda_TextCR(TextColorIndex::StbarHealthWarning) : player->health <= hud_health_green ? dsda_TextCR(TextColorIndex::StbarHealthOk) : dsda_TextCR(TextColorIndex::StbarHealthSuper);
 
-	V_DrawNumPatch(x, y, FG,
+	V_DrawNumPatch(x, y, ForegroundScreen,
 		player->powers[std::to_underlying(PowerType::Strength)] ? strength_lump : health_lump,
 		ColorRange::Default, static_cast<PatchTranslation>((PatchTranslation)local->component.vpt));
 

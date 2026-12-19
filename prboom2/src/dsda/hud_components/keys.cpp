@@ -89,7 +89,7 @@ static void drawKey(player_t* player, int* x, int* y, const char* (*key)(player_
 	name = key(player);
 
 	if(name)
-		V_DrawNamePatch(*x, *y, FG, name, ColorRange::Default, static_cast<PatchTranslation>((PatchTranslation)local->component.vpt));
+		V_DrawNamePatch(*x, *y, ForegroundScreen, name, ColorRange::Default, static_cast<PatchTranslation>((PatchTranslation)local->component.vpt));
 
 	if(local->horizontal)
 		*x += KeyPatchDelta;

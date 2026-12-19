@@ -13,13 +13,16 @@ enum struct MenuMouseButton : uint8_t
 };
 ENUM_FLAGS_FUNC(MenuMouseButton)
 
-#define MENU_MOUSE_HEIGHT      200
-#define MENU_MOUSE_TAB_Y_PAD   4
-#define MENU_MOUSE_TAB_X_PAD   6
-#define MENU_MOUSE_MAIN_X_PAD  4
-#define MENU_MOUSE_MAIN_Y_PAD  2
-#define MENU_MOUSE_SETUP_X_PAD 3
-#define MENU_MOUSE_SETUP_Y_PAD 2
+// The height of the menu screen that the mouse position is scaled to; its width is `BaseWidth`.
+static constexpr int32_t MenuMouseHeight = 200;
+// How far outside something the mouse still hits it, in pixels of the menu screen:
+// the tabs of a setup page, the items of the other menus, and the items of a setup page.
+static constexpr int32_t MenuMouseTabPadY = 4;
+static constexpr int32_t MenuMouseTabPadX = 6;
+static constexpr int32_t MenuMouseMainPadX = 4;
+static constexpr int32_t MenuMouseMainPadY = 2;
+static constexpr int32_t MenuMouseSetupPadX = 3;
+static constexpr int32_t MenuMouseSetupPadY = 2;
 
 typedef struct
 {
@@ -31,7 +34,7 @@ typedef struct
 
 static MenuMouseButton menu_mouse_buttons;
 static int menu_mouse_x = BaseWidth / 2;
-static int menu_mouse_y = MENU_MOUSE_HEIGHT / 2;
+static int menu_mouse_y = MenuMouseHeight / 2;
 static dboolean menu_mouse_in_viewport;
 static int menu_mouse_drag_setup = -1;
 static int menu_mouse_drag_main = -1;
@@ -95,9 +98,9 @@ static void M_MouseResetButtons()
 static void M_MouseSetLogicalPosition(int x, int y)
 {
 	int viewport_w = viewport_rect.w > 0 ? viewport_rect.w : (SCREENWIDTH > 0 ? SCREENWIDTH : BaseWidth);
-	int viewport_h = viewport_rect.h > 0 ? viewport_rect.h : (SCREENHEIGHT > 0 ? SCREENHEIGHT : MENU_MOUSE_HEIGHT);
+	int viewport_h = viewport_rect.h > 0 ? viewport_rect.h : (SCREENHEIGHT > 0 ? SCREENHEIGHT : MenuMouseHeight);
 	int screen_w = SCREENWIDTH > 0 ? SCREENWIDTH : BaseWidth;
-	int screen_h = SCREENHEIGHT > 0 ? SCREENHEIGHT : MENU_MOUSE_HEIGHT;
+	int screen_h = SCREENHEIGHT > 0 ? SCREENHEIGHT : MenuMouseHeight;
 	stretch_param_t* stretch = dsda_StretchParams(PatchTranslation::Stretch);
 
 	menu_mouse_in_viewport = x >= 0 && y >= 0 && x < viewport_w && y < viewport_h;
@@ -112,16 +115,16 @@ static void M_MouseSetLogicalPosition(int x, int y)
 		stretch->video->width > 0 && stretch->video->height > 0)
 	{
 		x = (x - stretch->deltax1) * BaseWidth / stretch->video->width;
-		y = (y - stretch->deltay1) * MENU_MOUSE_HEIGHT / stretch->video->height;
+		y = (y - stretch->deltay1) * MenuMouseHeight / stretch->video->height;
 	}
 	else
 	{
 		x = x * BaseWidth / screen_w;
-		y = y * MENU_MOUSE_HEIGHT / screen_h;
+		y = y * MenuMouseHeight / screen_h;
 	}
 
 	menu_mouse_x = M_MouseClamp(x, 0, BaseWidth - 1);
-	menu_mouse_y = M_MouseClamp(y, 0, MENU_MOUSE_HEIGHT - 1);
+	menu_mouse_y = M_MouseClamp(y, 0, MenuMouseHeight - 1);
 }
 
 static void M_MouseReadPosition()
@@ -267,8 +270,8 @@ static dboolean M_MousePointInPaddedRect(const menu_mouse_rect_t* rect,
 static dboolean M_MousePointInRect(const menu_mouse_rect_t* rect)
 {
 	return M_MousePointInPaddedRect(rect,
-		MENU_MOUSE_MAIN_X_PAD,
-		MENU_MOUSE_MAIN_Y_PAD);
+		MenuMouseMainPadX,
+		MenuMouseMainPadY);
 }
 
 static dboolean M_MouseMainItemAtPointer(int* index)
@@ -487,8 +490,8 @@ static dboolean M_MouseSetupTextRangeAtPointer(const char* text, size_t len,
 	rect.bottom = y + menu_font->height;
 
 	return M_MousePointInPaddedRect(&rect,
-		MENU_MOUSE_SETUP_X_PAD,
-		MENU_MOUSE_SETUP_Y_PAD);
+		MenuMouseSetupPadX,
+		MenuMouseSetupPadY);
 }
 
 static dboolean M_MouseSetupTextAtPointer(const char* text, int x, int y)
@@ -560,8 +563,8 @@ static dboolean M_MouseSetupSettingAtPointer(const setup_menu_t* item, int y)
 			rect.right += M_MousePixelWidth(" <");
 
 		return M_MousePointInPaddedRect(&rect,
-			MENU_MOUSE_SETUP_X_PAD,
-			MENU_MOUSE_SETUP_Y_PAD);
+			MenuMouseSetupPadX,
+			MenuMouseSetupPadY);
 	}
 
 	if(!M_SetupSettingText(item, text, sizeof(text), false))
@@ -585,8 +588,8 @@ static dboolean M_MouseSetupSettingAtPointer(const setup_menu_t* item, int y)
 	}
 
 	return M_MousePointInPaddedRect(&rect,
-		MENU_MOUSE_SETUP_X_PAD,
-		MENU_MOUSE_SETUP_Y_PAD);
+		MenuMouseSetupPadX,
+		MenuMouseSetupPadY);
 }
 
 static dboolean M_MouseSetupItemAtVisibleText(const setup_menu_t* item,
@@ -602,8 +605,9 @@ static dboolean M_MouseSetupItemSelectable(const setup_menu_t* item)
 		SetupFlag::ResetY | SetupFlag::NoSelect)) == SetupFlag{};
 }
 
-#define MENU_LEVELTABLE_LEFT 8
-#define MENU_LEVELTABLE_RIGHT 309
+// The left and right end of a row of the level table, in pixels of the menu screen.
+static constexpr int32_t MenuLevelTableLeft = 8;
+static constexpr int32_t MenuLevelTableRight = 309;
 
 // [AR] Allow mouse to highlight full row for level table
 static dboolean M_MouseLevelTableRowAtPointer(int y)
@@ -613,12 +617,12 @@ static dboolean M_MouseLevelTableRowAtPointer(int y)
 	if(!level_table_active)
 		return false;
 
-	rect.left = MENU_LEVELTABLE_LEFT;
+	rect.left = MenuLevelTableLeft;
 	rect.top = y;
-	rect.right = MENU_LEVELTABLE_RIGHT;
+	rect.right = MenuLevelTableRight;
 	rect.bottom = y + menu_font->height;
 
-	return M_MousePointInPaddedRect(&rect, 0, MENU_MOUSE_SETUP_Y_PAD);
+	return M_MousePointInPaddedRect(&rect, 0, MenuMouseSetupPadY);
 }
 
 // [AR] Allow mouse select for color picker
@@ -728,7 +732,7 @@ static dboolean M_MouseTabAtPointer(const char** pages, int visible_tabs,
 	M_GetTabLayout(pages, visible_tabs, &layout);
 
 	if(!menu_mouse_in_viewport || !layout.page_count ||
-		menu_mouse_y < y - MENU_MOUSE_TAB_Y_PAD ||
+		menu_mouse_y < y - MenuMouseTabPadY ||
 		menu_mouse_y >= y + DefaultListY - TabsY - 1)
 		return false;
 
@@ -770,9 +774,9 @@ static dboolean M_MouseTabAtPointer(const char** pages, int visible_tabs,
 		right = x + w + MenuTabGap / 2;
 
 		if(i == layout.start_i && layout.start_i == 0)
-			left -= MENU_MOUSE_TAB_X_PAD;
+			left -= MenuMouseTabPadX;
 		if(i == layout.end_i && layout.end_i + 1 == layout.page_count)
-			right += MENU_MOUSE_TAB_X_PAD;
+			right += MenuMouseTabPadX;
 
 		if(menu_mouse_x >= left && menu_mouse_x < right)
 		{

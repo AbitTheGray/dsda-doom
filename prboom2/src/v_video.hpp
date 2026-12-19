@@ -18,6 +18,12 @@ enum struct PlaypalIndex : int32_t;
 #include "r_data.hpp"
 #include "gl_struct.hpp"
 
+// The foreground and background screens, as indices into `screens`.
+// The foreground is the screen that is shown. The background keeps the status bar without its numbers and icons,
+// to copy it over old ones.
+inline constexpr int32_t ForegroundScreen = 0;
+inline constexpr int32_t BackgroundScreen = 4;
+
 #ifdef __cplusplus
 extern "C"
 {

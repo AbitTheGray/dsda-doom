@@ -104,7 +104,7 @@ static void STlib_drawNum
 	clear_x = n->x - LittleShort(n->p[0].leftoffset) - numdigits * w;
 	clear_y = n->y - LittleShort(n->p[0].topoffset);
 
-	V_CopyRect(BG, FG, clear_x, clear_y, w * numdigits, h, PatchTranslation::Stretch | PatchTranslation::AlignBottom);
+	V_CopyRect(BackgroundScreen, ForegroundScreen, clear_x, clear_y, w * numdigits, h, PatchTranslation::Stretch | PatchTranslation::AlignBottom);
 
 	// if non-number, do not draw it
 	if(num == 1994)
@@ -114,7 +114,7 @@ static void STlib_drawNum
 	// in the special case of 0, you draw 0
 	if(!num)
 		// CPhipps - patch drawing updated, reformatted
-		V_DrawNumPatch(x - w, n->y, FG, n->p[0].lumpnum, cm,
+		V_DrawNumPatch(x - w, n->y, ForegroundScreen, n->p[0].lumpnum, cm,
 		static_cast<PatchTranslation>((((cm!=ColorRange::Default) && sts_colored_numbers) ? PatchTranslation::Trans : PatchTranslation::None) | PatchTranslation::AlignBottom));
 
 	// draw the new number
@@ -123,7 +123,7 @@ static void STlib_drawNum
 	{
 		// CPhipps - patch drawing updated, reformatted
 		x -= w;
-		V_DrawNumPatch(x, n->y, FG, n->p[num % 10].lumpnum, cm,
+		V_DrawNumPatch(x, n->y, ForegroundScreen, n->p[num % 10].lumpnum, cm,
 			static_cast<PatchTranslation>((((cm!=ColorRange::Default) && sts_colored_numbers) ? PatchTranslation::Trans : PatchTranslation::None) | PatchTranslation::AlignBottom));
 		num /= 10;
 	}
@@ -132,7 +132,7 @@ static void STlib_drawNum
 	//jff 2/16/98 add color translation to digit output
 	// cph - patch drawing updated, load by name instead of acquiring pointer earlier
 	if(neg)
-		V_DrawNamePatch(x - w, n->y, FG, "STTMINUS", cm,
+		V_DrawNamePatch(x - w, n->y, ForegroundScreen, "STTMINUS", cm,
 		static_cast<PatchTranslation>((((cm!=ColorRange::Default) && sts_colored_numbers) ? PatchTranslation::Trans : PatchTranslation::None) | PatchTranslation::AlignBottom));
 }
 
@@ -200,7 +200,7 @@ void STlib_updatePercent
 		// killough 2/21/98: fix percents not updated;
 		/* CPhipps - make %'s only be updated if number changed */
 		// CPhipps - patch drawing updated
-		V_DrawNumPatch(per->n.x, per->n.y, FG, per->p->lumpnum,
+		V_DrawNumPatch(per->n.x, per->n.y, ForegroundScreen, per->p->lumpnum,
 			sts_pct_always_gray ? ColorRange::Gray : cm,
 			static_cast<PatchTranslation>((sts_colored_numbers || sts_pct_always_gray ? PatchTranslation::Trans : PatchTranslation::None) | PatchTranslation::AlignBottom));
 	}
@@ -267,10 +267,10 @@ void STlib_updateMultIcon
 				Log::Fatal("STlib_updateMultIcon: y - ST_Y < 0");
 #endif
 
-			V_CopyRect(BG, FG, x, y, w, h, PatchTranslation::Stretch | PatchTranslation::AlignBottom);
+			V_CopyRect(BackgroundScreen, ForegroundScreen, x, y, w, h, PatchTranslation::Stretch | PatchTranslation::AlignBottom);
 		}
 		if(*mi->inum != -1) // killough 2/16/98: redraw only if != -1
-			V_DrawNumPatch(mi->x, mi->y, FG, mi->p[*mi->inum].lumpnum, ColorRange::Default, PatchTranslation::AlignBottom);
+			V_DrawNumPatch(mi->x, mi->y, ForegroundScreen, mi->p[*mi->inum].lumpnum, ColorRange::Default, PatchTranslation::AlignBottom);
 		mi->oldinum = *mi->inum;
 	}
 }

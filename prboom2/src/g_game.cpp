@@ -2490,7 +2490,7 @@ void G_DoLoadGame()
 	if(length <= 0)
 		Log::Fatal("Couldn't read file {}: {}", name, "(Unknown Error)");
 	Z_Free(name);
-	save_p = savebuffer + SAVESTRINGSIZE;
+	save_p = savebuffer + SaveStringSize;
 
 	P_LOAD_X(saveversion);
 	if(saveversion != SaveGameVersion && !forced_loadgame)
@@ -2577,7 +2577,7 @@ static void G_DoSaveGame(dboolean via_cmd)
 
 	P_InitSaveBuffer();
 
-	P_SAVE_SIZE(description, SAVESTRINGSIZE);
+	P_SAVE_SIZE(description, SaveStringSize);
 	P_SAVE_X(saveversion);
 
 	/* killough 3/16/98, 12/98: store lump name checksum */

@@ -620,7 +620,7 @@ A WAD's `OPTIONS` lump can set all of them except `mapcolor_trail_1` and `mapcol
 | `hud_displayed` | int | 0 to 1 | 0 |  | In the full-screen view (`screenblocks` 11), show the HUD. The view size keys toggle it. |
 | `hudadd_secretarea` | int | 0 to 1 | 1 |  | "Report Revealed Secrets". When the player enters a secret, show the "secret found" message for 2 seconds with a sound (`P_PlayerCollectSecret`). |
 | `hudadd_demoprogressbar` | int | 0 to 1 | 1 |  | "Playback Progress Bar". During demo playback, draw a thin bar at the bottom of the screen showing how far the demo has played. |
-| `hudadd_crosshair` | int | 0 to 7 (`HU_CROSSHAIRS - 1`) | 0 |  | "Enable Crosshair"; 0 none, 1 cross, 2 angle, 3 dot, 4 small, 5 slim, 6 tiny, 7 big. Lumps `CROSS1` to `CROSS7`; 0 draws none. |
+| `hudadd_crosshair` | int | 0 to 7 (`HudCrosshairCount - 1`) | 0 |  | "Enable Crosshair"; 0 none, 1 cross, 2 angle, 3 dot, 4 small, 5 slim, 6 tiny, 7 big. Lumps `CROSS1` to `CROSS7`; 0 draws none. |
 | `hudadd_crosshair_scale` | int | 0 to 1 | 0 |  | "Scale Crosshair". Scale the crosshair like the other menu and status bar graphics (`render_stretch_hud`) instead of drawing it at one screen pixel per pixel. |
 | `hudadd_crosshair_color` | int | 0 to 14 (`ColorRange::HudLimit` - 1) | 3 |  | "Default Color". 0 Default, 1 Brick, 2 Tan, 3 Gray, 4 Green, 5 Brown, 6 Gold, 7 Red, 8 Blue, 9 Orange, 10 Yellow, 11 Lightblue, 12 Black, 13 Purple, 14 White (`ColorRange`). Colour of the crosshair when neither `hudadd_crosshair_health` nor a target changes it. |
 | `hudadd_crosshair_health` | int | 0 to 1 | 0 |  | "Change Color By Player Health". Colour the crosshair by the player's health, in the bands of `hud_health_*`. |

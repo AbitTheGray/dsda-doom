@@ -86,7 +86,7 @@ Written by `G_DoSaveGame`.
 
 | Offset | Size | Type | Meaning |
 | --- | --- | --- | --- |
-| 0 | 24 | char[24] | Description (`SAVESTRINGSIZE`), normally NUL-terminated. The bytes after the NUL are whatever was left in `savedescription`. |
+| 0 | 24 | char[24] | Description (`SaveStringSize`), normally NUL-terminated. The bytes after the NUL are whatever was left in `savedescription`. |
 | 24 | 4 | int32 | Savegame version, `SaveGameVersion` (7). |
 | 28 | 8 | uint64 | WAD signature, `G_Signature` (see below). |
 | 36 | *n* | text | The loaded files: for each entry of `wadfiles`, its path and a `\n`. |

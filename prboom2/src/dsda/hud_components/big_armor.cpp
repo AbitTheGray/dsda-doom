@@ -60,7 +60,7 @@ static void dsda_DrawComponent()
 		}
 	}
 
-	V_DrawNumPatch(x, y, FG, lump, ColorRange::Default, static_cast<PatchTranslation>((PatchTranslation)local->component.vpt));
+	V_DrawNumPatch(x, y, ForegroundScreen, lump, ColorRange::Default, static_cast<PatchTranslation>((PatchTranslation)local->component.vpt));
 
 	x += patch_spacing;
 	y += patch_vertical_spacing;

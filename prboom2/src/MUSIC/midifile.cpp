@@ -23,7 +23,7 @@ typedef unsigned char byte;
 // The four characters that start the header of a MIDI file, and each of its tracks.
 static constexpr const char* MidiHeaderChunkId = "MThd";
 static constexpr const char* MidiTrackChunkId = "MTrk";
-// A buffer size limit of 64 KiB; nothing uses it.
+// The size limit of a buffer, in bytes: 64 KiB.
 [[maybe_unused]] static constexpr int32_t MidiMaxBufferSize = 0x10000;
 
 

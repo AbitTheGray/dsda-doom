@@ -20,12 +20,6 @@ extern "C"
 // We are referring to patches.
 
 //
-// Background and foreground screen numbers
-//
-#define BG 4
-#define FG 0
-
-//
 // Typedefs of widgets
 //
 

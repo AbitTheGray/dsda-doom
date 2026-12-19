@@ -857,7 +857,7 @@ static constinit EnumArray<dsda_config_t, ConfigId> dsda_config = {
 	}},
 	{At(ConfigId::HudaddCrosshair), {
 		"hudadd_crosshair", ConfigId::HudaddCrosshair,
-		ConfigType::Int, 0, HU_CROSSHAIRS - 1, {0}, nullptr, ConfigFlag::Feature | NOT_STRICT, HU_InitCrosshair
+		ConfigType::Int, 0, HudCrosshairCount - 1, {0}, nullptr, ConfigFlag::Feature | NOT_STRICT, HU_InitCrosshair
 	}},
 	{At(ConfigId::HudHealthRed), {
 		"hud_health_red", ConfigId::HudHealthRed,
