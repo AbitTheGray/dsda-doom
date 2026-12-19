@@ -23,6 +23,7 @@ enum struct LumpFlag : uint8_t
 ENUM_FLAGS_FUNC(LumpFlag)
 
 // The lump number that means "no such lump": lookups such as `W_CheckNumForName` return it for an unknown name.
+// Upstream's `LUMP_NOT_FOUND`, which it also uses for what is here `TextureNotFound`, `AnimDefListEnd` and `SwitchListEnd`.
 inline constexpr int32_t LumpNotFound = -1;
 
 #ifdef __cplusplus

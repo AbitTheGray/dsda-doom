@@ -48,6 +48,10 @@ const switchlist_t hexen_alphSwitchList[] = {
 
 // killough 2/8/98: Remove switch limit
 
+// Marks the end of `switchlist`. Nothing reads it: the loops count up to `numswitches`.
+// Upstream stores `LUMP_NOT_FOUND` (here `LumpNotFound`), which is also -1.
+static constexpr int32_t SwitchListEnd = -1;
+
 static int* switchlist;     // killough
 static int max_numswitches; // killough
 static int numswitches;     // killough
@@ -120,16 +124,16 @@ void P_InitSwitchList()
 			// Ignore switches referencing unknown texture names, instead of exiting.
 			// Warn if either one is missing, but only add if both are valid.
 			texture1 = R_CheckTextureNumForName(alphSwitchList[i].name1);
-			if(texture1 == LumpNotFound)
+			if(texture1 == TextureNotFound)
 				Log::Warn("P_InitSwitchList: unknown texture {}\n",
 					std::string_view(alphSwitchList[i].name1));
 
 			texture2 = R_CheckTextureNumForName(alphSwitchList[i].name2);
-			if(texture2 == LumpNotFound)
+			if(texture2 == TextureNotFound)
 				Log::Warn("P_InitSwitchList: unknown texture {}\n",
 					std::string_view(alphSwitchList[i].name2));
 
-			if(texture1 != LumpNotFound && texture2 != LumpNotFound)
+			if(texture1 != TextureNotFound && texture2 != TextureNotFound)
 			{
 				switchlist[index++] = texture1;
 				switchlist[index++] = texture2;
@@ -138,7 +142,7 @@ void P_InitSwitchList()
 	}
 
 	numswitches = index / 2;
-	switchlist[index] = LumpNotFound;
+	switchlist[index] = SwitchListEnd;
 }
 
 //

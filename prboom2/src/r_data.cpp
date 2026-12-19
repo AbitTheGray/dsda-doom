@@ -495,7 +495,7 @@ int R_CheckTextureNumForName(const char* name)
 int R_TextureNumForName(const char* name) // const added -- killough
 {
 	int i = R_CheckTextureNumForName(name);
-	if(i == -1)
+	if(i == TextureNotFound)
 	{
 		int lump;
 		const lumpinfo_t* info;
@@ -515,7 +515,7 @@ int R_TextureNumForName(const char* name) // const added -- killough
 int R_SafeTextureNumForName(const char* name, int snum)
 {
 	int i = R_CheckTextureNumForName(name);
-	if(i == -1)
+	if(i == TextureNotFound)
 	{
 		i = NoTexture; // e6y - return "no texture"
 		Log::Debug("bad texture '{}' in sidedef {}\n", W_LumpNameView(name), snum);

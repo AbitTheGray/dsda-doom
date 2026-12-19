@@ -91,7 +91,6 @@ The terminator only needs its first byte; the engine's own lump ends with the fo
 ## Quirks
 
 - A `speed` of 65536 or more skips the "bad cycle" check (a comment calls these SMMU swirling flats). The record is still added; such flats are not made to swirl here, they cycle very slowly or, with a count below 1, not at all.
-- The terminator test compares `istexture` with `LumpNotFound`, which is also -1.
 - A texture name that starts with `-` is not looked up: `R_CheckTextureNumForName` returns texture 0 (`NoTexture`) for it, so such a record is not skipped as missing.
 
 ## Checked against

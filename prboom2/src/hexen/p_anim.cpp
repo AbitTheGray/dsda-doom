@@ -375,7 +375,7 @@ void P_InitFTAnims()
 		else
 		{
 			// Texture
-			if(R_CheckTextureNumForName(sc_String) == -1)
+			if(R_CheckTextureNumForName(sc_String) == TextureNotFound)
 			{
 				ignore = true;
 			}

@@ -83,6 +83,10 @@ static void P_SpawnScrollers();
 static void P_SpawnFriction(); // phares 3/16/98
 static void P_SpawnPushers();  // phares 3/20/98
 
+// The `istexture` value of the entry that ends a list of animations (the ANIMATED lump and `heretic_animdefs`).
+// Upstream compares with `LUMP_NOT_FOUND` (here `LumpNotFound`), which is also -1.
+static constexpr int32_t AnimDefListEnd = -1;
+
 static const animdef_t heretic_animdefs[] = {
 	// false = flat
 	// true = texture
@@ -94,7 +98,7 @@ static const animdef_t heretic_animdefs[] = {
 	{false, "FLATHUH4", "FLATHUH1", 8}, // Super Lava
 	{true, "LAVAFL3", "LAVAFL1", 6},    // Texture: Lavaflow
 	{true, "WATRWAL3", "WATRWAL1", 4},  // Texture: Waterfall
-	{-1}
+	{AnimDefListEnd}
 };
 
 // heretic
@@ -181,7 +185,7 @@ void P_InitPicAnims()
 	}
 
 	lastanim = anims;
-	for(i = 0; animdefs[i].istexture != LumpNotFound; i++)
+	for(i = 0; animdefs[i].istexture != AnimDefListEnd; i++)
 	{
 		// 1/11/98 killough -- removed limit by array-doubling
 		if(lastanim >= anims + maxanims)
@@ -195,7 +199,7 @@ void P_InitPicAnims()
 		if(animdefs[i].istexture)
 		{
 			// different episode ?
-			if(R_CheckTextureNumForName(animdefs[i].startname) == LumpNotFound)
+			if(R_CheckTextureNumForName(animdefs[i].startname) == TextureNotFound)
 				continue;
 
 			lastanim->picnum = R_TextureNumForName(animdefs[i].endname);

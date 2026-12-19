@@ -13,6 +13,9 @@
 
 // The texture number that means "no texture" (texture "-" in the WAD file); the renderers do not draw it.
 inline constexpr int32_t NoTexture = 0;
+// What `R_CheckTextureNumForName` returns for a name that no texture has.
+// Upstream uses `LUMP_NOT_FOUND` (here `LumpNotFound`) or a bare -1 for this.
+inline constexpr int32_t TextureNotFound = -1;
 
 #ifdef __cplusplus
 extern "C"
