@@ -29,7 +29,7 @@ There is no block syntax: the parser looks for one token, the current map's lump
 1. Tokens are read until one equals the map's lump name (`E1M1`, `MAP01`; `SC_Compare`, without regard to case). Every token is compared, including the numbers and lump names of other maps' entries.
 2. From the token after the map name, each token is handled in turn:
    - A token whose first character is `E`, `e`, `M` or `m` ends the map's entries (it is taken as the next map's name). Parsing stops.
-   - A number from 0 to 64 (`MAX_MUS_ENTRIES` is 65) is an entry number. The next token is its lump.
+   - A number from 0 to 64 (`MaxMusEntries` is 65) is an entry number. The next token is its lump.
    - Anything else gives the error `Number not in range 0 to 64` and is dropped; the next token is handled as a new entry.
 
 | Element | Meaning |

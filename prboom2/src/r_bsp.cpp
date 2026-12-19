@@ -880,7 +880,7 @@ static void R_Subsector(int num)
 
 void R_RenderBSPNode(int bspnum)
 {
-	while(!(bspnum & NF_SUBSECTOR)) // Found a subsector?
+	while(!(bspnum & NodeSubsectorFlag)) // Found a subsector?
 	{
 		const node_t* bsp = &nodes[bspnum];
 
@@ -897,7 +897,7 @@ void R_RenderBSPNode(int bspnum)
 		bspnum = bsp->children[side ^ 1];
 	}
 	// e6y: support for extended nodes
-	R_Subsector(bspnum == -1 ? 0 : bspnum & ~NF_SUBSECTOR);
+	R_Subsector(bspnum == -1 ? 0 : bspnum & ~NodeSubsectorFlag);
 }
 
 void R_ForceRenderPolyObjs()

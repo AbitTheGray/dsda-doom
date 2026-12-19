@@ -189,7 +189,7 @@ void P_ArchiveWorld()
 		P_SAVE_X(li->alpha);
 
 		for(j = 0; j < 2; j++)
-			if(li->sidenum[j] != NO_INDEX)
+			if(li->sidenum[j] != NoSidedef)
 			{
 				si = &sides[li->sidenum[j]];
 
@@ -290,7 +290,7 @@ void P_UnArchiveWorld()
 			li->tranmap = dsda_TranMap(dsda_FloatToPercent(li->alpha));
 
 		for(j = 0; j < 2; j++)
-			if(li->sidenum[j] != NO_INDEX)
+			if(li->sidenum[j] != NoSidedef)
 			{
 				side_t* si = &sides[li->sidenum[j]];
 

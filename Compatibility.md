@@ -68,6 +68,28 @@ Demos ending in `.lmp` (in any case) never took this path.
 
 Code: `dsda_TextFileName` in `prboom2/src/dsda/text_file.cpp`.
 
+## Too many explicit polyobject segs no longer overrun a buffer
+
+`SpawnPolyobj` collects the segs of a polyobject whose lines are numbered explicitly (`PO_LINE_EXPLICIT`, here `k_PolyLineExplicit`) in an array of 64.
+Upstream stores each seg first and checks the count afterwards, so the 65th seg is written one entry past the end of the array, and only then does the game stop with its error.
+We check before storing.
+Maps that load are not affected: 64 segs still work, and more still stop with the same message.
+
+Code: `prboom2/src/hexen/po_man.cpp`.
+Upstream should move its check too.
+
+## `-setmem` only reads the arguments it was given
+
+`-setmem` tells the overrun emulation (the donut special reads it) what the start of DOS memory held: `dos622`, `dos71`, `dosbox` or a list of 1 to 10 bytes.
+Upstream reads past the end of the argument array in two cases:
+- **`dos622`:** an `else` is missing after its test, so upstream selects the DOS 6.22 bytes and then also reads the arguments as a list of 10 bytes, although only one was given. This crashed our build before the fix. Here it gives the DOS 6.22 bytes, which are also the default without `-setmem`.
+- **A list of fewer than 10 bytes:** upstream always reads 10. Here the bytes that were not given keep their DOS 6.22 values.
+
+`dos71`, `dosbox` and a full list of 10 bytes work as before.
+
+Code: `GetMemoryValue` in `prboom2/src/g_overflow.cpp`.
+Upstream should add the `else`, and stop the loop at the number of arguments.
+
 ## Forcing a mismatched savegame load works again
 
 Loading a savegame that fails its consistency check (made with other WADs, for example) asks whether to load it anyway.

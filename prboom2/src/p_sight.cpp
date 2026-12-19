@@ -831,7 +831,7 @@ dboolean P_CrossSubsector_Boom(int num)
 
 static dboolean P_CrossBSPNode_LxDoom(int bspnum)
 {
-	while(!(bspnum & NF_SUBSECTOR))
+	while(!(bspnum & NodeSubsectorFlag))
 	{
 		const node_t* bsp = nodes + bspnum;
 		int side, side2;
@@ -845,12 +845,12 @@ static dboolean P_CrossBSPNode_LxDoom(int bspnum)
 			else
 				bspnum = bsp->children[side ^ 1]; // cross the ending side
 	}
-	return P_CrossSubsector(bspnum == -1 ? 0 : bspnum & ~NF_SUBSECTOR);
+	return P_CrossSubsector(bspnum == -1 ? 0 : bspnum & ~NodeSubsectorFlag);
 }
 
 static dboolean P_CrossBSPNode_PrBoom(int bspnum)
 {
-	while(!(bspnum & NF_SUBSECTOR))
+	while(!(bspnum & NodeSubsectorFlag))
 	{
 		const node_t* bsp = nodes + bspnum;
 		int side, side2;
@@ -864,7 +864,7 @@ static dboolean P_CrossBSPNode_PrBoom(int bspnum)
 			else
 				bspnum = bsp->children[side ^ 1]; // cross the ending side
 	}
-	return P_CrossSubsector(bspnum == -1 ? 0 : bspnum & ~NF_SUBSECTOR);
+	return P_CrossSubsector(bspnum == -1 ? 0 : bspnum & ~NodeSubsectorFlag);
 }
 
 /* proff - Moved the compatibility check outside the functions

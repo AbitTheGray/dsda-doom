@@ -81,6 +81,9 @@ enum struct ArtiType : int32_t
 	HexenCount
 };
 
+// How many different artifacts an inventory can hold, sized for Hexen, which has the most.
+inline constexpr int32_t NumInventorySlots = std::to_underlying(ArtiType::HexenCount);
+
 // ticcmd_t::arti - which artifact to use this tic. It is a demo byte, so it stays a raw `byte`.
 // Heretic stores the artifact in the whole byte.
 // Hexen stores it in the low 6 bits and uses the top 2 bits as flags.
@@ -160,8 +163,6 @@ typedef struct
 	int type;
 	int count;
 } inventory_t;
-
-#define NUMINVENTORYSLOTS	std::to_underlying(ArtiType::HexenCount)
 
 //
 // Extended player object info: player_t
@@ -267,7 +268,7 @@ typedef struct player_s
 	int flyheight;
 	int lookdir;
 	dboolean centering;
-	inventory_t inventory[NUMINVENTORYSLOTS];
+	inventory_t inventory[NumInventorySlots];
 	ArtiType readyArtifact;
 	int artifactCount;
 	int inventorySlotNum;

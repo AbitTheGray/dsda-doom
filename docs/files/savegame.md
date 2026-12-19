@@ -287,7 +287,7 @@ int32 `ActiveSequences`, then for each running sequence: int32 sequence, int32 d
 
 | Part | Present | Content |
 | --- | --- | --- |
-| `AnimDefs` | `map_format.animdefs` | The whole array (`MAX_ANIM_DEFS` entries of `animDef_t`). |
+| `AnimDefs` | `map_format.animdefs` | The whole array (`MaxAnimDefs` entries of `animDef_t`). |
 | `localQuakeHappening` | `map_format.hexen` | `MaxMaxPlayers` (8) ints. |
 | `PlayerClass` | Hexen | The whole array. |
 | `NextLightningFlash`, `LightningFlash` | Hexen | Two ints. |

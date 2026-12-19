@@ -28,7 +28,7 @@ The lump is a list of tokens:
 - `;` starts a comment to the end of the line.
 - An unquoted token ends at a separator or at `;`, which then starts a comment: `tics 8;c` gives `tics` and `8`, and `c` is in the comment. A `"` does not end it: `abc"def"` is one token, quotes included.
 - `"..."` is one token; there are no escapes. A `"` starts a quoted token only at the start of a token. The token ends at the next `"` only, so it may hold blanks, `;` and line breaks; the next token may follow the closing `"` directly.
-- A token is at most 255 characters (`MAX_STRING_SIZE` is 256, `SC_GetString`). An unquoted token that is longer is split: its first 255 characters are one token, and the rest is read as the next token. A quoted token that is longer keeps its first 255 characters; the character after them is skipped (the code expects the closing `"` there), and reading goes on after it with the ordinary rules: the rest of the string is read as unquoted tokens, and its closing `"` stays part of the last of them, unless it starts a token (after a blank), in which case it opens a new quoted token.
+- A token is at most 255 characters (`ScriptMaxStringSize` is 256, `SC_GetString`). An unquoted token that is longer is split: its first 255 characters are one token, and the rest is read as the next token. A quoted token that is longer keeps its first 255 characters; the character after them is skipped (the code expects the closing `"` there), and reading goes on after it with the ordinary rules: the rest of the string is read as unquoted tokens, and its closing `"` stays part of the last of them, unless it starts a token (after a blank), in which case it opens a new quoted token.
 - Keywords are compared case-insensitively (`strcasecmp`).
 - A number is read with `strtol(..., 0)`: decimal, `0x` hex, or octal with a leading `0` (`010` is 8). Anything else where a number is expected stops the game (`SC_GetNumber: Bad numeric constant`).
 
@@ -73,7 +73,7 @@ This differs from [`ANIMATED`](animated.md), where every picture of the cycle is
 
 | Limit | Value | When exceeded |
 | --- | --- | --- |
-| Definitions (`MAX_ANIM_DEFS`, `hexen/p_anim.hpp`) | 20 | Game stops: `P_InitFTAnims: too many AnimDefs.` |
+| Definitions (`MaxAnimDefs`, `hexen/p_anim.hpp`) | 20 | Game stops: `P_InitFTAnims: too many AnimDefs.` |
 | Frames in all definitions together (`MaxFrameDefinitions`) | 96 | Game stops: `P_InitFTAnims: too many FrameDefs.` |
 | Frames in one definition | at least 2 | Game stops: `P_InitFTAnims: AnimDef has framecount < 2.` |
 

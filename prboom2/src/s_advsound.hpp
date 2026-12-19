@@ -9,6 +9,9 @@
 #include "p_mobj.hpp"
 #include "sounds.hpp"
 
+// How many music numbers a map can have in MUSINFO: 0 to 64.
+inline constexpr int32_t MaxMusEntries = 65;
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -18,15 +21,13 @@ extern "C"
 //MUSINFO lump
 //
 
-#define MAX_MUS_ENTRIES 65
-
 typedef struct musinfo_s
 {
 	mobj_t* mapthing;
 	mobj_t* lastmapthing;
 	int tics;
 	int current_item;
-	int items[MAX_MUS_ENTRIES];
+	int items[MaxMusEntries];
 } musinfo_t;
 
 extern musicinfo_t* mus_playing;

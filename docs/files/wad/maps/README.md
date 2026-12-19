@@ -79,7 +79,7 @@ What is checked (`P_VerifyLevelComponents`, `P_CheckLumpsForSameSource`):
 
 ### UDMF: by name, up to `ENDMAP`
 
-`P_CheckForUDMF` looks at the lump right after the marker (offset `ML_TEXTMAP`, which is 1).
+`P_CheckForUDMF` looks at the lump right after the marker (offset `UdmfTextMapOffset`, which is 1).
 If it is in the same WAD file and is named `TEXTMAP`, the map is UDMF: `TEXTMAP` is parsed at once (`dsda_ParseUDMF`, any error is fatal) and the UDMF loader is used.
 
 `P_UpdateUDMFLevelComponents` then scans the lumps after `TEXTMAP` by name until a lump named `ENDMAP` (or the end of the lump directory):

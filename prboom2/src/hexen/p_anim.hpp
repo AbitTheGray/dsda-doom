@@ -12,12 +12,13 @@ enum struct AnimType : int32_t
 	Texture = 1,
 };
 
+// How many animations ANIMDEFS can define; the savegame holds the whole array.
+inline constexpr int32_t MaxAnimDefs = 20;
+
 #ifdef __cplusplus
 extern "C"
 {
 #endif
-
-#define MAX_ANIM_DEFS 20
 
 typedef struct
 {
@@ -29,7 +30,7 @@ typedef struct
 	int endFrameDef;
 } animDef_t;
 
-extern animDef_t AnimDefs[MAX_ANIM_DEFS];
+extern animDef_t AnimDefs[MaxAnimDefs];
 
 extern int NextLightningFlash;
 extern int LightningFlash;

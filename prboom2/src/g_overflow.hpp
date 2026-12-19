@@ -12,6 +12,11 @@
 #include "doomdata.hpp"
 #include "p_maputl.hpp"
 
+// How many intercepts vanilla's array holds; any more overwrote the memory behind it.
+inline constexpr int32_t MaxInterceptsOriginal = 128;
+// The base address (a "magic" value) that the spechit overrun emulation uses unless `-spechit` gives another.
+inline constexpr uint32_t DefaultSpechitMagic = 0x01C09C98;
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -56,8 +61,6 @@ extern const char* overflow_cfgname[std::to_underlying(OverrunList::Max)];
 // overrun code so that it should work properly on big endian machines
 // as well as little endian machines.
 
-#define MAXINTERCEPTS_ORIGINAL 128
-
 typedef struct
 {
 	int len;
@@ -77,9 +80,6 @@ int PlayeringameOverrun(const mapthing_t* mthing);
 //
 // spechit overrun emulation
 //
-
-// Spechit overrun magic value.
-#define DEFAULT_SPECHIT_MAGIC 0x01C09C98
 
 typedef struct spechit_overrun_param_s
 {

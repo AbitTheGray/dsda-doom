@@ -31,7 +31,8 @@
 constexpr int32_t k_PolyLineStart = 1;
 constexpr int32_t k_PolyLineExplicit = 5;
 
-#define PO_MAXPOLYSEGS 64
+// The most segs of a polyobject whose lines are numbered explicitly (`k_PolyLineExplicit`); the line numbers stay below it.
+static constexpr int32_t MaxPolySegs = 64;
 
 static polyobj_t* GetPolyobj(int polyNum);
 static int GetPolyobjMirror(int poly);
@@ -1227,7 +1228,7 @@ static void SpawnPolyobj(int index, int tag, dboolean crush, dboolean hurt)
 	int j;
 	int psIndex;
 	int psIndexOld;
-	seg_t* polySegList[PO_MAXPOLYSEGS];
+	seg_t* polySegList[MaxPolySegs];
 
 	for(i = 0; i < numsegs; i++)
 	{
@@ -1268,7 +1269,7 @@ static void SpawnPolyobj(int index, int tag, dboolean crush, dboolean hurt)
 		// didn't find a polyobj through k_PolyLineStart
 		psIndex = 0;
 		polyobjs[index].numsegs = 0;
-		for(j = 1; j < PO_MAXPOLYSEGS; j++)
+		for(j = 1; j < MaxPolySegs; j++)
 		{
 			psIndexOld = psIndex;
 			for(i = 0; i < numsegs; i++)
@@ -1284,13 +1285,13 @@ static void SpawnPolyobj(int index, int tag, dboolean crush, dboolean hurt)
 					}
 					if(segs[i].linedef->special_args[1] == j)
 					{
-						polySegList[psIndex] = &segs[i];
-						polyobjs[index].numsegs++;
-						psIndex++;
-						if(psIndex > PO_MAXPOLYSEGS)
+						if(psIndex >= MaxPolySegs)
 						{
 							Log::Fatal("SpawnPolyobj:  psIndex > PO_MAXPOLYSEGS\n");
 						}
+						polySegList[psIndex] = &segs[i];
+						polyobjs[index].numsegs++;
+						psIndex++;
 					}
 				}
 			}

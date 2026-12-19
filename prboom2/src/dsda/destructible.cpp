@@ -26,9 +26,9 @@ typedef struct
 } health_group_entry_t;
 
 // The number of buckets in the health group hash.
-static constexpr int32_t HealthGroupHashMax = 128;
+static constexpr int32_t HealthGroupHashSize = 128;
 
-static health_group_entry_t* health_group_hash[HealthGroupHashMax];
+static health_group_entry_t* health_group_hash[HealthGroupHashSize];
 
 static health_group_t* dsda_HealthGroup(int id)
 {
@@ -36,7 +36,7 @@ static health_group_t* dsda_HealthGroup(int id)
 	int hash_id;
 	health_group_entry_t* list;
 
-	hash_id = (id % HealthGroupHashMax);
+	hash_id = (id % HealthGroupHashSize);
 	list = health_group_hash[hash_id];
 
 	if(!list)
@@ -74,7 +74,7 @@ void dsda_AddLineToHealthGroup(line_t* line)
 
 void dsda_ResetHealthGroups()
 {
-	memset(health_group_hash, 0, HealthGroupHashMax * sizeof(*health_group_hash));
+	memset(health_group_hash, 0, HealthGroupHashSize * sizeof(*health_group_hash));
 }
 
 static void dsda_DamageHealthGroup(int id, mobj_t* source, int damage)
@@ -130,7 +130,7 @@ static dboolean dsda_RadiusAttackLine(line_t* line)
 		return true;
 
 	bombside = P_PointOnLineSide(bomb.spot->x, bomb.spot->y, line);
-	if(line->sidenum[bombside] == NO_INDEX)
+	if(line->sidenum[bombside] == NoSidedef)
 		return true;
 
 	dist = dsda_FixedDistancePointToLine(line->v1->x, line->v1->y,
@@ -156,7 +156,7 @@ static dboolean dsda_RadiusAttackLine(line_t* line)
 	target.subsector = R_PointInSubsector(target.x, target.y);
 
 	frontsector = sides[line->sidenum[bombside]].sector;
-	if(line->sidenum[!bombside] != NO_INDEX)
+	if(line->sidenum[!bombside] != NoSidedef)
 		backsector = sides[line->sidenum[!bombside]].sector;
 	else
 		backsector = nullptr;

@@ -24,11 +24,14 @@
 
 #include "sc_man.hpp"
 
-// MACROS ------------------------------------------------------------------
+// CONSTANTS ---------------------------------------------------------------
 
-#define MAX_STRING_SIZE 256
-#define ASCII_COMMENT (';')
-#define ASCII_QUOTE (34)
+// The size of a token's buffer in characters, its terminating null included.
+static constexpr int32_t ScriptMaxStringSize = 256;
+// Starts a comment, which runs to the end of the line.
+static constexpr char ScriptCommentChar = ';';
+// Starts and ends a token that may contain spaces.
+static constexpr char ScriptQuoteChar = '"';
 
 // TYPES -------------------------------------------------------------------
 
@@ -60,7 +63,7 @@ static int ScriptLump;
 static const char* ScriptBuffer;
 static const char* ScriptPtr;
 static const char* ScriptEndPtr;
-static char StringBuffer[MAX_STRING_SIZE];
+static char StringBuffer[ScriptMaxStringSize];
 static dboolean ScriptOpen = false;
 static int ScriptSize;
 static dboolean AlreadyGot = false;
@@ -185,7 +188,7 @@ dboolean SC_GetString()
 			sc_End = true;
 			return false;
 		}
-		if(*ScriptPtr != ASCII_COMMENT)
+		if(*ScriptPtr != ScriptCommentChar)
 		{
 			// Found a token
 			foundToken = true;
@@ -206,14 +209,14 @@ dboolean SC_GetString()
 		}
 	}
 	text = sc_String;
-	if(*ScriptPtr == ASCII_QUOTE)
+	if(*ScriptPtr == ScriptQuoteChar)
 	{
 		// Quoted string
 		ScriptPtr++;
-		while(*ScriptPtr != ASCII_QUOTE)
+		while(*ScriptPtr != ScriptQuoteChar)
 		{
 			*text++ = *ScriptPtr++;
-			if(ScriptPtr == ScriptEndPtr || text == &sc_String[MAX_STRING_SIZE - 1])
+			if(ScriptPtr == ScriptEndPtr || text == &sc_String[ScriptMaxStringSize - 1])
 			{
 				break;
 			}
@@ -223,10 +226,10 @@ dboolean SC_GetString()
 	else
 	{
 		// Normal string
-		while((*ScriptPtr > 32) && (*ScriptPtr != ASCII_COMMENT))
+		while((*ScriptPtr > 32) && (*ScriptPtr != ScriptCommentChar))
 		{
 			*text++ = *ScriptPtr++;
-			if(ScriptPtr == ScriptEndPtr || text == &sc_String[MAX_STRING_SIZE - 1])
+			if(ScriptPtr == ScriptEndPtr || text == &sc_String[ScriptMaxStringSize - 1])
 			{
 				break;
 			}
@@ -350,7 +353,7 @@ dboolean SC_Check()
 			return false;
 		}
 	}
-	if(*text == ASCII_COMMENT)
+	if(*text == ScriptCommentChar)
 	{
 		return false;
 	}

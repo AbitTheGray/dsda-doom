@@ -294,7 +294,7 @@ int twoSided
 
 	return (comp[std::to_underlying(CompOption::Model)])
 		? ((sectors[sector].lines[line])->flags & LineFlag::TwoSided) != LineFlag{}
-		: (sectors[sector].lines[line])->sidenum[1] != NO_INDEX;
+		: (sectors[sector].lines[line])->sidenum[1] != NoSidedef;
 }
 
 

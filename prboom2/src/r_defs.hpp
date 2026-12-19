@@ -80,6 +80,11 @@ enum struct SectorFlag : uint32_t
 };
 ENUM_FLAGS_FUNC(SectorFlag)
 
+// How many arguments a line or thing special has (`special_args`).
+inline constexpr int32_t SpecialArgCount = 5;
+// The size of a `special_args` array, in bytes.
+inline constexpr size_t SpecialArgsSize = SpecialArgCount * sizeof(int32_t);
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -349,8 +354,6 @@ typedef struct line_s
 	float alpha;
 } line_t;
 
-#define LINE_ARG_COUNT 5
-#define SPECIAL_ARGS_SIZE (5 * sizeof(int))
 #define COLLAPSE_SPECIAL_ARGS(dest, source) { dest[0] = source[0]; \
                                               dest[1] = source[1]; \
                                               dest[2] = source[2]; \
@@ -440,8 +443,8 @@ typedef struct
 {
 	fixed_t x, y, dx, dy; // Partition line.
 	fixed_t bbox[2][4];   // Bounding box for each child.
-	//unsigned short children[2];    // If NF_SUBSECTOR its a subsector.
-	int children[2];      // If NF_SUBSECTOR its a subsector.
+	//unsigned short children[2];    // If NodeSubsectorFlag its a subsector.
+	int children[2];      // If NodeSubsectorFlag its a subsector.
 } node_t;
 
 //

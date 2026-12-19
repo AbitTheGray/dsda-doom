@@ -33,7 +33,8 @@
 #include <dpmi.h>
 #endif
 
-#define ZONE_SIGNATURE 0x931d4a11
+// Marks a block of memory as allocated by the zone; `Z_Free` stops the game when a block does not have it.
+static constexpr uint32_t ZoneSignature = 0x931d4a11u;
 
 enum struct ZoneTag : int32_t
 {
@@ -90,7 +91,7 @@ static void* Z_MallocTag(size_t size, ZoneTag tag)
 	}
 
 	block->size = size;
-	block->signature = ZONE_SIGNATURE;
+	block->signature = ZoneSignature;
 	block->tag = tag; // tag
 	block = (memblock_t*)((char*)block + HEADER_SIZE);
 
@@ -104,7 +105,7 @@ void Z_Free(void* p)
 	if(!p)
 		return;
 
-	if(block->signature != ZONE_SIGNATURE)
+	if(block->signature != ZoneSignature)
 		Log::Fatal("Z_Free: freed a non-zone pointer");
 	block->signature = 0; // Nullify signature so another free fails
 

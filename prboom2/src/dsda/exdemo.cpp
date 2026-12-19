@@ -390,7 +390,7 @@ static void DemoEx_AddParams(wadtbl_t* wadtbl)
 		}
 	}
 
-	if(spechit_baseaddr != 0 && spechit_baseaddr != DEFAULT_SPECHIT_MAGIC)
+	if(spechit_baseaddr != 0 && spechit_baseaddr != DefaultSpechitMagic)
 	{
 		snprintf(buf, sizeof(buf), "-spechit %d ", spechit_baseaddr);
 		dsda_StringCat(&files, buf);

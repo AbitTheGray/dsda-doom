@@ -85,7 +85,7 @@ The walkers follow this: `R_RenderBSPNode` (`r_bsp.cpp`) draws the viewer's side
 A point exactly on the partition line is not given a fixed side: it depends on the direction and on where the point lies (checked with a port of `R_CompatiblePointOnSide`). With `dx` and `dy` both 0 every point gets side 0.
 
 A child with bit 15 set (`0x8000`) is a subsector, index in bits 0 to 14; otherwise it is a node index.
-`P_LoadNodes` converts children to the internal 32-bit form, where `NF_SUBSECTOR` (`0x80000000`, `doomdata.hpp`) marks a subsector.
+`P_LoadNodes` converts children to the internal 32-bit form, where `NodeSubsectorFlag` (`0x80000000`, `doomdata.hpp`) marks a subsector.
 
 Limits and validation (`P_LoadNodes`):
 
@@ -105,7 +105,7 @@ The `SEGS` and `SSECTORS` lumps change too but have no header: see [segs.md](seg
 | --- | --- | --- | --- |
 | 0 | 8 | int16 x 4 | `x`, `y`, `dx`, `dy`, as in vanilla. |
 | 8 | 16 | int16 x 8 | `bbox[2][4]`, as in vanilla. |
-| 24 | 4 | int32 | `children[0]`: bit 31 (`NF_SUBSECTOR`) set = subsector. |
+| 24 | 4 | int32 | `children[0]`: bit 31 (`NodeSubsectorFlag`) set = subsector. |
 | 28 | 4 | int32 | `children[1]` |
 
 Count is `(lump length - 8) / 32`. No nodes: as in vanilla (trivial map or fatal `P_LoadNodes_V4: no nodes in level`).
@@ -191,7 +191,7 @@ Loading GL nodes sets `use_gl_nodes`; the OpenGL renderer then takes flat polygo
 
 ### Nodes: `XNOD` to `ZGL2`
 
-`mapnode_znod_t` (`doomdata.hpp`), 32 bytes: the same layout as the [DeePBSP V4 node](#deepbsp-v4). Coordinates and bounding boxes are 16-bit map units; children are int32 with bit 31 (`NF_SUBSECTOR`) marking a subsector.
+`mapnode_znod_t` (`doomdata.hpp`), 32 bytes: the same layout as the [DeePBSP V4 node](#deepbsp-v4). Coordinates and bounding boxes are 16-bit map units; children are int32 with bit 31 (`NodeSubsectorFlag`) marking a subsector.
 
 ### Nodes: `XGL3`, `ZGL3`
 
@@ -204,7 +204,7 @@ Loading GL nodes sets `use_gl_nodes`; the OpenGL renderer then takes flat polygo
 | 8 | 4 | int32 | `dx` |
 | 12 | 4 | int32 | `dy` |
 | 16 | 16 | int16 x 8 | `bbox[2][4]`: map units, as in vanilla. |
-| 32 | 4 | int32 | `children[0]`: bit 31 (`NF_SUBSECTOR`) set = subsector. |
+| 32 | 4 | int32 | `children[0]`: bit 31 (`NodeSubsectorFlag`) set = subsector. |
 | 36 | 4 | int32 | `children[1]` |
 
 ### Limits and validation (ZDoom nodes)

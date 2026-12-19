@@ -5463,7 +5463,7 @@ static dboolean P_UpdateMorphedMonster(mobj_t* actor, int tics)
 		mo->special1.i = 5 * TicRate; // Next try in 5 seconds
 		mo->special2.i = std::to_underlying(moType);
 		mo->tid = oldMonster.tid;
-		memcpy(mo->special_args, oldMonster.special_args, SPECIAL_ARGS_SIZE);
+		memcpy(mo->special_args, oldMonster.special_args, SpecialArgsSize);
 		map_format.add_mobj_thing_id(mo, oldMonster.tid);
 		dsda_WatchMorph(mo);
 		return (false);
@@ -5472,7 +5472,7 @@ static dboolean P_UpdateMorphedMonster(mobj_t* actor, int tics)
 	P_SetTarget(&mo->target, oldMonster.target);
 	mo->tid = oldMonster.tid;
 	mo->special = oldMonster.special;
-	memcpy(mo->special_args, oldMonster.special_args, SPECIAL_ARGS_SIZE);
+	memcpy(mo->special_args, oldMonster.special_args, SpecialArgsSize);
 	map_format.add_mobj_thing_id(mo, oldMonster.tid);
 	fog = P_SpawnMobj(x, y, z + TeleFogHeight, MobjType::HexenTfog);
 	S_StartMobjSound(fog, SfxId::HexenTeleport);

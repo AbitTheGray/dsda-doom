@@ -491,9 +491,9 @@ static void P_LoadSegs(int lump)
 		li->sidedef = &sides[ldef->sidenum[side]];
 
 		/* cph 2006/09/30 - our frontsector can be the second side of the
-		* linedef, so must check for NO_INDEX in case we are incorrectly
+		* linedef, so must check for NoSidedef in case we are incorrectly
 		* referencing the back of a 1S line */
-		if(ldef->sidenum[side] != NO_INDEX)
+		if(ldef->sidenum[side] != NoSidedef)
 			li->frontsector = sides[ldef->sidenum[side]].sector;
 		else
 		{
@@ -505,7 +505,7 @@ static void P_LoadSegs(int lump)
 		{
 			int sidenum = ldef->sidenum[side ^ 1];
 
-			if(sidenum == NO_INDEX)
+			if(sidenum == NoSidedef)
 			{
 				// this is wrong
 				li->backsector = GetSectorAtNullAddress();
@@ -621,9 +621,9 @@ static void P_LoadSegs_V4(int lump)
 		li->sidedef = &sides[ldef->sidenum[side]];
 
 		/* cph 2006/09/30 - our frontsector can be the second side of the
-		* linedef, so must check for NO_INDEX in case we are incorrectly
+		* linedef, so must check for NoSidedef in case we are incorrectly
 		* referencing the back of a 1S line */
-		if(ldef->sidenum[side] != NO_INDEX)
+		if(ldef->sidenum[side] != NoSidedef)
 		{
 			li->frontsector = sides[ldef->sidenum[side]].sector;
 		}
@@ -633,7 +633,7 @@ static void P_LoadSegs_V4(int lump)
 			Log::Debug("P_LoadSegs_V4: front of seg {} has no sidedef\n", i);
 		}
 
-		if((ldef->flags & LineFlag::TwoSided) != LineFlag{} && ldef->sidenum[side ^ 1] != NO_INDEX)
+		if((ldef->flags & LineFlag::TwoSided) != LineFlag{} && ldef->sidenum[side ^ 1] != NoSidedef)
 			li->backsector = sides[ldef->sidenum[side ^ 1]].sector;
 		else
 			li->backsector = nullptr;
@@ -996,7 +996,7 @@ static void P_LoadNodes(int lump)
 					no->children[j] = 0;
 				}
 
-				no->children[j] |= NF_SUBSECTOR;
+				no->children[j] |= NodeSubsectorFlag;
 			}
 
 			for(k = 0; k < 4; k++)
@@ -1158,9 +1158,9 @@ static void P_LoadZSegs(const byte* data)
 		li->sidedef = &sides[ldef->sidenum[side]];
 
 		/* cph 2006/09/30 - our frontsector can be the second side of the
-		* linedef, so must check for NO_INDEX in case we are incorrectly
+		* linedef, so must check for NoSidedef in case we are incorrectly
 		* referencing the back of a 1S line */
-		if(ldef->sidenum[side] != NO_INDEX)
+		if(ldef->sidenum[side] != NoSidedef)
 		{
 			li->frontsector = sides[ldef->sidenum[side]].sector;
 		}
@@ -1170,7 +1170,7 @@ static void P_LoadZSegs(const byte* data)
 			Log::Debug("P_LoadZSegs: front of seg {} has no sidedef\n", i);
 		}
 
-		if((ldef->flags & LineFlag::TwoSided) != LineFlag{} && (ldef->sidenum[side ^ 1] != NO_INDEX))
+		if((ldef->flags & LineFlag::TwoSided) != LineFlag{} && (ldef->sidenum[side ^ 1] != NoSidedef))
 			li->backsector = sides[ldef->sidenum[side ^ 1]].sector;
 		else
 			li->backsector = nullptr;
@@ -1262,9 +1262,9 @@ static void P_LoadGLZSegs(const byte* data, int type)
 				seg->sidedef = &sides[ldef->sidenum[side]];
 
 				/* cph 2006/09/30 - our frontsector can be the second side of the
-				* linedef, so must check for NO_INDEX in case we are incorrectly
+				* linedef, so must check for NoSidedef in case we are incorrectly
 				* referencing the back of a 1S line */
-				if(ldef->sidenum[side] != NO_INDEX)
+				if(ldef->sidenum[side] != NoSidedef)
 				{
 					seg->frontsector = sides[ldef->sidenum[side]].sector;
 				}
@@ -1274,7 +1274,7 @@ static void P_LoadGLZSegs(const byte* data, int type)
 					Log::Debug("P_LoadGLZSegs: front of seg {}, {} has no sidedef\n", i, j);
 				}
 
-				if((ldef->flags & LineFlag::TwoSided) != LineFlag{} && (ldef->sidenum[side ^ 1] != NO_INDEX))
+				if((ldef->flags & LineFlag::TwoSided) != LineFlag{} && (ldef->sidenum[side ^ 1] != NoSidedef))
 					seg->backsector = sides[ldef->sidenum[side ^ 1]].sector;
 				else
 					seg->backsector = nullptr;
@@ -1983,9 +1983,9 @@ static void P_CalculateLineDefProperties(line_t* ld)
 
 		for(j = 0; j < 2; j++)
 		{
-			if(ld->sidenum[j] != NO_INDEX && ld->sidenum[j] >= numsides)
+			if(ld->sidenum[j] != NoSidedef && ld->sidenum[j] >= numsides)
 			{
-				ld->sidenum[j] = NO_INDEX;
+				ld->sidenum[j] = NoSidedef;
 				Log::Debug("P_LoadLineDefs: linedef {}"
 					" has out-of-range sidedef number\n", ld->iLineID);
 			}
@@ -1993,12 +1993,12 @@ static void P_CalculateLineDefProperties(line_t* ld)
 
 		// killough 11/98: fix common wad errors (missing sidedefs):
 
-		if(ld->sidenum[0] == NO_INDEX)
+		if(ld->sidenum[0] == NoSidedef)
 		{
 			ld->sidenum[0] = 0; // Substitute dummy sidedef for missing right side
 		}
 
-		if((ld->sidenum[1] == NO_INDEX) && (ld->flags & LineFlag::TwoSided) != LineFlag{})
+		if((ld->sidenum[1] == NoSidedef) && (ld->flags & LineFlag::TwoSided) != LineFlag{})
 		{
 			// e6y
 			// LineFlag::TwoSided flag shouldn't be cleared for compatibility purposes
@@ -2016,7 +2016,7 @@ static void P_CalculateLineDefProperties(line_t* ld)
 	}
 
 	// killough 4/4/98: support special sidedef interpretation below
-	if(ld->sidenum[0] != NO_INDEX && ld->special)
+	if(ld->sidenum[0] != NoSidedef && ld->special)
 		sides[*ld->sidenum].special = ld->special;
 }
 
@@ -2078,10 +2078,10 @@ static void P_LoadLineDefs(int lump)
 		}
 
 		if((unsigned short)-1 == ld->sidenum[0])
-			ld->sidenum[0] = NO_INDEX;
+			ld->sidenum[0] = NoSidedef;
 
 		if((unsigned short)-1 == ld->sidenum[1])
-			ld->sidenum[1] = NO_INDEX;
+			ld->sidenum[1] = NoSidedef;
 
 		ld->flags = map_format.translate_line_flags(raw_flags, &ld->activation);
 
@@ -2401,8 +2401,8 @@ static void P_PostProcessLineDefs()
 
 	for(; i--; ld++)
 	{
-		ld->frontsector = sides[ld->sidenum[0]].sector; //e6y: Can't be NO_INDEX here
-		ld->backsector = ld->sidenum[1] != NO_INDEX ? sides[ld->sidenum[1]].sector : nullptr;
+		ld->frontsector = sides[ld->sidenum[0]].sector; //e6y: Can't be NoSidedef here
+		ld->backsector = ld->sidenum[1] != NoSidedef ? sides[ld->sidenum[1]].sector : nullptr;
 
 		map_format.post_process_line_special(ld);
 	}
@@ -2591,11 +2591,14 @@ static void P_LoadUDMFSideDefs(int lump)
 // Algorithm is order of nlines*(ncols+nrows) not nlines*ncols*nrows
 //
 
-#define blkshift 7               /* places to shift rel position for cell num */
-#define blkmask ((1<<blkshift)-1)/* mask for rel position within cell */
-#define blkmargin 0              /* size guardband around map used */
+// Shifts a position relative to the blockmap's origin, in map units, to its block number: a block is `MapBlockUnits` (128) wide.
+static constexpr int32_t MapBlockUnitsShift = 7;
+// The bits of such a position that are the position within its block.
+static constexpr int32_t MapBlockUnitsMask = (1 << MapBlockUnitsShift) - 1;
+// The empty border around the map that the blockmap covers too, in map units.
 // jff 10/8/98 use guardband>0
 // jff 10/12/98 0 ok with + 1 in rows,cols
+static constexpr int32_t BlockmapMargin = 0;
 
 typedef struct linelist_t // type used to list lines in each block
 {
@@ -2701,10 +2704,10 @@ static void P_CreateBlockMap()
 
 	// set up blockmap area to enclose level plus margin
 
-	xorg = map_minx - blkmargin;
-	yorg = map_miny - blkmargin;
-	ncols = (map_maxx + blkmargin - xorg + 1 + blkmask) >> blkshift; //jff 10/12/98
-	nrows = (map_maxy + blkmargin - yorg + 1 + blkmask) >> blkshift; //+1 needed for
+	xorg = map_minx - BlockmapMargin;
+	yorg = map_miny - BlockmapMargin;
+	ncols = (map_maxx + BlockmapMargin - xorg + 1 + MapBlockUnitsMask) >> MapBlockUnitsShift; //jff 10/12/98
+	nrows = (map_maxy + BlockmapMargin - yorg + 1 + MapBlockUnitsMask) >> MapBlockUnitsShift; //+1 needed for
 	NBlocks = ncols * nrows;                                         //map exactly 1 cell
 
 	// create the array of pointers on NBlocks to blocklists
@@ -2754,11 +2757,11 @@ static void P_CreateBlockMap()
 
 		// The line always belongs to the blocks containing its endpoints
 
-		bx = (x1 - xorg) >> blkshift;
-		by = (y1 - yorg) >> blkshift;
+		bx = (x1 - xorg) >> MapBlockUnitsShift;
+		by = (y1 - yorg) >> MapBlockUnitsShift;
 		AddBlockLine(blocklists, blockcount, blockdone, by * ncols + bx, i);
-		bx = (x2 - xorg) >> blkshift;
-		by = (y2 - yorg) >> blkshift;
+		bx = (x2 - xorg) >> MapBlockUnitsShift;
+		by = (y2 - yorg) >> MapBlockUnitsShift;
 		AddBlockLine(blocklists, blockcount, blockdone, by * ncols + bx, i);
 
 
@@ -2770,14 +2773,14 @@ static void P_CreateBlockMap()
 		{
 			for(j = 0; j < ncols; j++)
 			{
-				// intersection of Linedef with x=xorg+(j<<blkshift)
+				// intersection of Linedef with x=xorg+(j<<MapBlockUnitsShift)
 				// (y-y1)*dx = dy*(x-x1)
 				// y = dy*(x-x1)+y1*dx;
 
-				int x = xorg + (j << blkshift); // (x,y) is intersection
+				int x = xorg + (j << MapBlockUnitsShift); // (x,y) is intersection
 				int y = (dy * (x - x1)) / dx + y1;
-				int yb = (y - yorg) >> blkshift; // block row number
-				int yp = (y - yorg) & blkmask;   // y position within block
+				int yb = (y - yorg) >> MapBlockUnitsShift; // block row number
+				int yp = (y - yorg) & MapBlockUnitsMask;   // y position within block
 
 				if(yb < 0 || yb > nrows - 1) // outside blockmap, continue
 					continue;
@@ -2826,14 +2829,14 @@ static void P_CreateBlockMap()
 		{
 			for(j = 0; j < nrows; j++)
 			{
-				// intersection of Linedef with y=yorg+(j<<blkshift)
+				// intersection of Linedef with y=yorg+(j<<MapBlockUnitsShift)
 				// (x,y) on Linedef i satisfies: (y-y1)*dx = dy*(x-x1)
 				// x = dx*(y-y1)/dy+x1;
 
-				int y = yorg + (j << blkshift); // (x,y) is intersection
+				int y = yorg + (j << MapBlockUnitsShift); // (x,y) is intersection
 				int x = (dx * (y - y1)) / dy + x1;
-				int xb = (x - xorg) >> blkshift; // block column number
-				int xp = (x - xorg) & blkmask;   // x position within block
+				int xb = (x - xorg) >> MapBlockUnitsShift; // block column number
+				int xp = (x - xorg) & MapBlockUnitsMask;   // x position within block
 
 				if(xb < 0 || xb > ncols - 1) // outside blockmap, continue
 					continue;
@@ -3398,7 +3401,7 @@ static dboolean P_CheckLumpsForSameSource(int lump1, int lump2)
 
 static dboolean P_CheckForUDMF(int lumpnum)
 {
-	const int32_t textmap = lumpnum + ML_TEXTMAP;
+	const int32_t textmap = lumpnum + UdmfTextMapOffset;
 
 	if(P_CheckLumpsForSameSource(lumpnum, textmap))
 	{
@@ -3517,7 +3520,7 @@ static void P_UpdateUDMFLevelComponents(int lumpnum)
 	level_components.behavior = LUMP_NOT_FOUND;
 	level_components.znodes = LUMP_NOT_FOUND;
 
-	for(i = lumpnum + ML_TEXTMAP + 1; ; ++i)
+	for(i = lumpnum + UdmfTextMapOffset + 1; ; ++i)
 	{
 		const char* name;
 

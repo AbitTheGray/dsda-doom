@@ -142,13 +142,13 @@ static void InterceptsMemoryOverrun(int location, int value)
 void InterceptsOverrun(int num_intercepts, intercept_t* intercept)
 {
 
-	if(!hexen && num_intercepts > MAXINTERCEPTS_ORIGINAL && demo_compatibility && PROCESS(OverrunList::Intercept))
+	if(!hexen && num_intercepts > MaxInterceptsOriginal && demo_compatibility && PROCESS(OverrunList::Intercept))
 	{
 		ShowOverflowWarning(OverrunList::Intercept, false, "");
 
 		if(EMULATE(OverrunList::Intercept))
 		{
-			int location = (num_intercepts - MAXINTERCEPTS_ORIGINAL - 1) * 12;
+			int location = (num_intercepts - MaxInterceptsOriginal - 1) * 12;
 
 			// Overwrite memory that is overwritten in Vanilla Doom, using
 			// the values from the intercept structure.
@@ -241,7 +241,7 @@ void SpechitOverrun(spechit_overrun_param_t* params)
 				}
 				else
 				{
-					spechit_baseaddr = DEFAULT_SPECHIT_MAGIC;
+					spechit_baseaddr = DefaultSpechitMagic;
 				}
 			}
 
@@ -398,15 +398,16 @@ void RejectOverrun(unsigned int length, const byte** rejectmatrix, int totalline
 // DOSBox under XP:
 // 0000:0000  (00 00 00 F1) ?? ?? ?? 00-(07 00)
 
-#define DOS_MEM_DUMP_SIZE 10
+// How many bytes from the start of DOS memory (address 0:0) the emulation knows.
+static constexpr int32_t DosMemDumpSize = 10;
 
-static unsigned char mem_dump_dos622[DOS_MEM_DUMP_SIZE] = {
+static unsigned char mem_dump_dos622[DosMemDumpSize] = {
 	0x57, 0x92, 0x19, 0x00, 0xF4, 0x06, 0x70, 0x00, 0x16, 0x00
 };
-static unsigned char mem_dump_win98[DOS_MEM_DUMP_SIZE] = {
+static unsigned char mem_dump_win98[DosMemDumpSize] = {
 	0x9E, 0x0F, 0xC9, 0x00, 0x65, 0x04, 0x70, 0x00, 0x16, 0x00
 };
-static unsigned char mem_dump_dosbox[DOS_MEM_DUMP_SIZE] = {
+static unsigned char mem_dump_dosbox[DosMemDumpSize] = {
 	0x00, 0x00, 0x00, 0xF1, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00
 };
 
@@ -429,13 +430,13 @@ static int GetMemoryValue(unsigned int offset, void* value, int size)
 		{
 			if(!strcasecmp(arg->value.v_string_array[0], "dos622"))
 				dos_mem_dump = mem_dump_dos622;
-			if(!strcasecmp(arg->value.v_string_array[0], "dos71"))
+			else if(!strcasecmp(arg->value.v_string_array[0], "dos71"))
 				dos_mem_dump = mem_dump_win98;
 			else if(!strcasecmp(arg->value.v_string_array[0], "dosbox"))
 				dos_mem_dump = mem_dump_dosbox;
 			else
 			{
-				while(i < DOS_MEM_DUMP_SIZE)
+				while(i < DosMemDumpSize && i < arg->count)
 				{
 					M_StrToInt(arg->value.v_string_array[i], &val);
 					dos_mem_dump[i++] = (unsigned char)val;
@@ -467,7 +468,9 @@ static int GetMemoryValue(unsigned int offset, void* value, int size)
 // donut overrun emulation (linedef action #9)
 //
 
-#define DONUT_FLOORPIC_DEFAULT 0x16
+// The flat number used when the one read from DOS memory is not a valid flat.
+static constexpr int32_t DonutFloorpicDefault = 0x16;
+
 int DonutOverrun(fixed_t* pfloorheight, short* pfloorpic)
 {
 	if(demo_compatibility && PROCESS(OverrunList::Donut))
@@ -484,7 +487,7 @@ int DonutOverrun(fixed_t* pfloorheight, short* pfloorpic)
 				// bounds-check floorpic
 				if((*pfloorpic) <= 0 || (*pfloorpic) >= numflats)
 				{
-					*pfloorpic = MIN(numflats - 1, DONUT_FLOORPIC_DEFAULT);
+					*pfloorpic = MIN(numflats - 1, DonutFloorpicDefault);
 				}
 
 				return true;

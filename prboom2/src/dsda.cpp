@@ -55,7 +55,7 @@ static int dsda_session_attempts = 1;
 static int turbo_scale;
 static int start_in_build_mode;
 
-static int line_activation[2][LineActivationIndexMax + 1];
+static int line_activation[2][MaxLineActivations + 1];
 static int line_activation_frame;
 static int line_activation_index;
 
@@ -80,7 +80,7 @@ void dsda_WatchLineActivation(line_t* line, mobj_t* mo)
 {
 	if(mo && mo->player)
 	{
-		if(line_activation_index < LineActivationIndexMax)
+		if(line_activation_index < MaxLineActivations)
 		{
 			line_activation[line_activation_frame][line_activation_index] = line->iLineID;
 			++line_activation_index;

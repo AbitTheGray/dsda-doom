@@ -71,7 +71,7 @@ void S_ParseMusInfo(const char* mapid)
 				}
 
 				// Check number in range
-				if(M_StrToInt(sc_String, &num) && num >= 0 && num < MAX_MUS_ENTRIES)
+				if(M_StrToInt(sc_String, &num) && num >= 0 && num < MaxMusEntries)
 				{
 					if(SC_GetString())
 					{
@@ -89,7 +89,7 @@ void S_ParseMusInfo(const char* mapid)
 				}
 				else
 				{
-					Log::Error("S_ParseMusInfo: Number not in range 0 to {}", MAX_MUS_ENTRIES - 1);
+					Log::Error("S_ParseMusInfo: Number not in range 0 to {}", MaxMusEntries - 1);
 				}
 			}
 		}
@@ -134,7 +134,7 @@ void T_MAPMusic()
 		{
 			int arraypt = TIDNUM(musinfo.mapthing);
 
-			if(arraypt >= 0 && arraypt < MAX_MUS_ENTRIES)
+			if(arraypt >= 0 && arraypt < MaxMusEntries)
 			{
 				int lumpnum = musinfo.items[arraypt];
 

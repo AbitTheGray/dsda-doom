@@ -4059,7 +4059,8 @@ pushline:
 	return false;
 }
 
-#define USE_PUZZLE_ITEM_SPECIAL 129
+// The Hexen special of a line or thing that a puzzle item can be used on (UsePuzzleItem).
+static constexpr int32_t UsePuzzleItemSpecial = 129;
 
 static mobj_t* PuzzleItemUser;
 static int PuzzleItemType;
@@ -4076,7 +4077,7 @@ static dboolean PTR_PuzzleItemTraverse(intercept_t* in)
 	if(in->isaline)
 	{
 		// Check line
-		if(in->d.line->special != USE_PUZZLE_ITEM_SPECIAL)
+		if(in->d.line->special != UsePuzzleItemSpecial)
 		{
 			P_LineOpening(in->d.line, nullptr);
 			if(line_opening.range <= 0)
@@ -4130,7 +4131,7 @@ static dboolean PTR_PuzzleItemTraverse(intercept_t* in)
 	}
 	// Check thing
 	mobj = in->d.thing;
-	if(mobj->special != USE_PUZZLE_ITEM_SPECIAL)
+	if(mobj->special != UsePuzzleItemSpecial)
 	{
 		// Wrong special
 		return true;

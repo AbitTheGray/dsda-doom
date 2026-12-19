@@ -176,6 +176,14 @@ enum struct LineActivation : uint16_t
 };
 ENUM_FLAGS_FUNC(LineActivation)
 
+// Where a UDMF map's TEXTMAP lump is, counted from the map's label lump (`MapLump` is the order of the other formats).
+inline constexpr int32_t UdmfTextMapOffset = 1;
+// The sidedef index (`line_t::sidenum`) of a side of a line that has no sidedef: all bits set, which is -1 in that signed field.
+inline constexpr uint32_t NoSidedef = 0xffffffffu;
+// Set in a BSP node's child index when the child is a subsector, not another node (a leaf of the tree).
+// e6y: the top bit of 32 bits, to support extended nodes; 16-bit nodes are converted when loaded.
+inline constexpr uint32_t NodeSubsectorFlag = 0x80000000u;
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -206,8 +214,6 @@ enum struct MapLump : int32_t
 	Blockmap, // LUT, motion clipping, walls/grid element
 	Behavior
 };
-
-#define ML_TEXTMAP 1
 
 // The map lump structures below are read from WAD files as they are, so they are packed (no padding).
 // Packed: a member may be unaligned. Read and write members through the struct only - never take a member's address,
@@ -260,13 +266,10 @@ typedef struct
 	short tag;
 	// proff 07/23/2006 - support more than 32768 sidedefs
 	// use the unsigned value and special case the -1
-	// sidenum[1] will be -1 (NO_INDEX) if one sided
+	// sidenum[1] will be -1 (NoSidedef) if one sided
 	unsigned short sidenum[2];
 } doom_maplinedef_t;
 static_assert(sizeof(doom_maplinedef_t) == 14, "packed layout of doom_maplinedef_t must not change");
-
-// Updated to 32-bit
-#define NO_INDEX ((unsigned int)-1)
 
 // Sector definition, from editing.
 typedef struct
@@ -344,10 +347,6 @@ static_assert(sizeof(mapseg_znod2_t) == 13, "packed layout of mapseg_znod2_t mus
 
 // BSP node structure.
 
-// Indicate a leaf.
-// e6y: support for extended nodes
-#define NF_SUBSECTOR    0x80000000
-
 typedef struct
 {
 	short x; // Partition line from (x,y) to x+dx,y+dy)
@@ -356,7 +355,7 @@ typedef struct
 	short dy;
 	// Bounding box for each child, clip against view frustum.
 	short bbox[2][4];
-	// If NF_SUBSECTOR its a subsector, else it's a node of another subtree.
+	// If NodeSubsectorFlag its a subsector, else it's a node of another subtree.
 	unsigned short children[2];
 } mapnode_t;
 static_assert(sizeof(mapnode_t) == 28, "packed layout of mapnode_t must not change");
@@ -369,7 +368,7 @@ typedef struct
 	short dy;
 	// Bounding box for each child, clip against view frustum.
 	short bbox[2][4];
-	// If NF_SUBSECTOR its a subsector, else it's a node of another subtree.
+	// If NodeSubsectorFlag its a subsector, else it's a node of another subtree.
 	int children[2];
 } mapnode_v4_t;
 static_assert(sizeof(mapnode_v4_t) == 32, "packed layout of mapnode_v4_t must not change");
@@ -382,7 +381,7 @@ typedef struct
 	short dy;
 	// Bounding box for each child, clip against view frustum.
 	short bbox[2][4];
-	// If NF_SUBSECTOR its a subsector, else it's a node of another subtree.
+	// If NodeSubsectorFlag its a subsector, else it's a node of another subtree.
 	int children[2];
 } mapnode_znod_t;
 static_assert(sizeof(mapnode_znod_t) == 32, "packed layout of mapnode_znod_t must not change");
@@ -395,7 +394,7 @@ typedef struct
 	int dy;
 	// Bounding box for each child, clip against view frustum.
 	short bbox[2][4];
-	// If NF_SUBSECTOR its a subsector, else it's a node of another subtree.
+	// If NodeSubsectorFlag its a subsector, else it's a node of another subtree.
 	int children[2];
 } mapnode_znod2_t;
 static_assert(sizeof(mapnode_znod2_t) == 40, "packed layout of mapnode_znod2_t must not change");

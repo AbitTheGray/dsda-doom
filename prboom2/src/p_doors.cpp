@@ -647,7 +647,7 @@ int EV_VerticalDoor
 	}
 
 	// if the wrong side of door is pushed, give oof sound
-	if(line->sidenum[1] == NO_INDEX) // killough
+	if(line->sidenum[1] == NoSidedef) // killough
 	{
 		S_StartMobjSound(player->mo, SfxId::Oof); // killough 3/20/98
 		return 0;
@@ -1071,7 +1071,7 @@ int EV_DoZDoomDoor(VerticalDoorType type, line_t* line, mobj_t* mo, int tag, fix
 			return 0;
 
 		// if the wrong side of door is pushed, give oof sound
-		if(line->sidenum[1] == NO_INDEX)
+		if(line->sidenum[1] == NoSidedef)
 		{
 			if(mo->player) // is this check necessary?
 				S_StartMobjSound(mo, SfxId::Oof);

@@ -11,7 +11,7 @@
 #include "r_defs.hpp"
 
 // The most player line activations remembered for one tic.
-inline constexpr int32_t LineActivationIndexMax = 8;
+inline constexpr int32_t MaxLineActivations = 8;
 
 #ifdef __cplusplus
 extern "C"

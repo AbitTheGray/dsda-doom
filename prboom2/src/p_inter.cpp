@@ -1843,7 +1843,8 @@ void P_DamageMobj(mobj_t* target, mobj_t* inflictor, mobj_t* source, int damage)
 
 #include "p_user.hpp"
 
-#define CHICKENTICS (40*TicRate)
+// Tics a player stays a chicken (40 seconds), and the least a monster does.
+static constexpr int32_t ChickenMorphTics = 40 * TicRate;
 
 void A_RestoreArtifact(mobj_t* arti)
 {
@@ -2440,7 +2441,7 @@ dboolean P_ChickenMorphPlayer(player_t* player)
 
 	if(player->chickenTics)
 	{
-		if((player->chickenTics < CHICKENTICS - TicRate)
+		if((player->chickenTics < ChickenMorphTics - TicRate)
 			&& !player->powers[std::to_underlying(PowerType::WeaponLevel2)])
 		{
 			// Make a super chicken
@@ -2475,7 +2476,7 @@ dboolean P_ChickenMorphPlayer(player_t* player)
 	{
 		chicken->flags2 |= MobjFlag2::Fly;
 	}
-	player->chickenTics = CHICKENTICS;
+	player->chickenTics = ChickenMorphTics;
 	P_ActivateBeak(player);
 	return (true);
 }
@@ -2520,7 +2521,7 @@ dboolean P_ChickenMorph(mobj_t* actor)
 	S_StartMobjSound(fog, SfxId::HereticTelept);
 	chicken = P_SpawnMobj(x, y, z, MobjType::HereticChicken);
 	chicken->special2.i = std::to_underlying(moType);
-	chicken->special1.i = CHICKENTICS + P_Random(RandomClass::Heretic);
+	chicken->special1.i = ChickenMorphTics + P_Random(RandomClass::Heretic);
 	chicken->flags |= ghost;
 	P_SetTarget(&chicken->target, target);
 	chicken->angle = angle;
@@ -3645,7 +3646,7 @@ static dboolean P_MorphMonster(mobj_t* actor)
 	monster->tid = oldMonster.tid;
 	monster->special = oldMonster.special;
 	map_format.add_mobj_thing_id(monster, oldMonster.tid);
-	memcpy(monster->special_args, oldMonster.special_args, SPECIAL_ARGS_SIZE);
+	memcpy(monster->special_args, oldMonster.special_args, SpecialArgsSize);
 	dsda_WatchMorph(monster);
 
 	// check for turning off minotaur power for active icon

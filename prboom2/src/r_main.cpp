@@ -792,9 +792,9 @@ subsector_t* R_PointInSubsector(fixed_t x, fixed_t y)
 	if(numnodes == 0)
 		return subsectors;
 
-	while(!(nodenum & NF_SUBSECTOR))
+	while(!(nodenum & NodeSubsectorFlag))
 		nodenum = nodes[nodenum].children[R_PointOnSide(x, y, nodes + nodenum)];
-	return &subsectors[nodenum & ~NF_SUBSECTOR];
+	return &subsectors[nodenum & ~NodeSubsectorFlag];
 }
 
 sector_t* R_PointInSector(fixed_t x, fixed_t y)

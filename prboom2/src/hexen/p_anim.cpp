@@ -44,7 +44,7 @@ static void P_LightningFlash();
 fixed_t Sky1ScrollDelta;
 fixed_t Sky2ScrollDelta;
 
-animDef_t AnimDefs[MAX_ANIM_DEFS];
+animDef_t AnimDefs[MaxAnimDefs];
 static frameDef_t FrameDefs[MaxFrameDefinitions];
 static int AnimDefCount;
 static dboolean LevelHasLightning;
@@ -343,7 +343,7 @@ void P_InitFTAnims()
 	SC_OpenLump(AnimationScriptName);
 	while(SC_GetString())
 	{
-		if(AnimDefCount == MAX_ANIM_DEFS)
+		if(AnimDefCount == MaxAnimDefs)
 		{
 			Log::Fatal("P_InitFTAnims: too many AnimDefs.");
 		}
