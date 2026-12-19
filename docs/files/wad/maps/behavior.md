@@ -20,7 +20,7 @@ Read by: `P_LoadACScripts` (`hexen/p_acs.cpp`), called from `P_SetupLevel` when 
 | Hexen, binary map | yes | The lump at +11 is loaded, **without** checking that it is `BEHAVIOR` or that it exists. |
 | Doom with `BEHAVIOR` ("Doom in Hexen") | no | Not loaded: it only selects the format. ACS is not supported there (see [doom_in_hexen.md](../../../doom_in_hexen.md)). |
 | Heretic with `BEHAVIOR` | - | Fatal: `Hexen format maps are not supported in Heretic yet`. |
-| UDMF, `hexen` namespace | yes | `P_LoadACScripts` is called with no lump (`LUMP_NOT_FOUND`): UDMF maps never look for `BEHAVIOR`. See [Quirks](#quirks). |
+| UDMF, `hexen` namespace | yes | `P_LoadACScripts` is called with no lump (`LumpNotFound`): UDMF maps never look for `BEHAVIOR`. See [Quirks](#quirks). |
 | UDMF, other namespaces | no | Not loaded. |
 
 ## Layout
@@ -100,5 +100,5 @@ Open scripts start with a delay of one second (`TicRate` tics). Map variables ar
 
 - The header itself is not length-checked: a lump shorter than 8 bytes is read past its end when `infoOffset` is fetched.
 - Hexen binary maps load the lump at +11 even when `P_CheckForBehavior` found no `BEHAVIOR` there.
-- In the UDMF `hexen` namespace the loader gets `LUMP_NOT_FOUND` (-1) as the lump number; `W_LumpByNum` range-checks only in `RANGECHECK` builds. What happens at run time was not checked.
+- In the UDMF `hexen` namespace the loader gets `LumpNotFound` (-1) as the lump number; `W_LumpByNum` range-checks only in `RANGECHECK` builds. What happens at run time was not checked.
 - With a script count of 0 the string table and the map variables of the previous map are left in place (they are not reset).

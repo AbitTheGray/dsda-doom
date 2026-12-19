@@ -715,7 +715,7 @@ static void P_SpawnZDoomCeiling(sector_t* sec, CeilingKind type, line_t* line, i
 	ceiling->oldspeed = speed;
 	ceiling->speed2 = speed2;
 	ceiling->silent = (silent & ~4);
-	ceiling->texture = NO_TEXTURE;
+	ceiling->texture = NoTexture;
 
 	switch(type)
 	{

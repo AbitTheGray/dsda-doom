@@ -197,7 +197,7 @@ int dsda_UMapMusic(int* music_index, int* music_lump, int episode, int map)
 
 	lump = W_CheckNumForName(entry->music);
 
-	if(lump == LUMP_NOT_FOUND)
+	if(lump == LumpNotFound)
 		return false;
 
 	*music_index = -1;
@@ -223,7 +223,7 @@ int dsda_UInterMusic(int* music_index, int* music_lump)
 
 	lump = W_CheckNumForName(gamemapinfo->intermusic);
 
-	if(lump == LUMP_NOT_FOUND)
+	if(lump == LumpNotFound)
 		return false;
 
 	*music_index = -1;

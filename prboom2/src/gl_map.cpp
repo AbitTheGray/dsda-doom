@@ -67,7 +67,7 @@ void gld_InitMapPics()
 	{
 		lump = W_CheckNumForName2(am_icons[i].name, LumpNamespace::Prboom);
 		am_icons[i].lumpnum = lump;
-		if(lump != LUMP_NOT_FOUND)
+		if(lump != LumpNotFound)
 		{
 			SDL_Surface* surf = nullptr;
 #ifdef HAVE_LIBSDL2_IMAGE

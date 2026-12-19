@@ -77,7 +77,7 @@ static const switchlist_t* alphSwitchList; //jff 3/23/98 pointer to switch table
 //
 void P_InitSwitchList()
 {
-	int lump = LUMP_NOT_FOUND;
+	int lump = LumpNotFound;
 	int i, index = 0;
 	int episode = (gamemode == GameMode::Registered || gamemode == GameMode::Retail) ? 2 : gamemode == GameMode::Commercial ? 3 : 1;
 
@@ -120,16 +120,16 @@ void P_InitSwitchList()
 			// Ignore switches referencing unknown texture names, instead of exiting.
 			// Warn if either one is missing, but only add if both are valid.
 			texture1 = R_CheckTextureNumForName(alphSwitchList[i].name1);
-			if(texture1 == LUMP_NOT_FOUND)
+			if(texture1 == LumpNotFound)
 				Log::Warn("P_InitSwitchList: unknown texture {}\n",
 					std::string_view(alphSwitchList[i].name1));
 
 			texture2 = R_CheckTextureNumForName(alphSwitchList[i].name2);
-			if(texture2 == LUMP_NOT_FOUND)
+			if(texture2 == LumpNotFound)
 				Log::Warn("P_InitSwitchList: unknown texture {}\n",
 					std::string_view(alphSwitchList[i].name2));
 
-			if(texture1 != LUMP_NOT_FOUND && texture2 != LUMP_NOT_FOUND)
+			if(texture1 != LumpNotFound && texture2 != LumpNotFound)
 			{
 				switchlist[index++] = texture1;
 				switchlist[index++] = texture2;
@@ -138,7 +138,7 @@ void P_InitSwitchList()
 	}
 
 	numswitches = index / 2;
-	switchlist[index] = LUMP_NOT_FOUND;
+	switchlist[index] = LumpNotFound;
 }
 
 //

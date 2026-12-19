@@ -81,7 +81,7 @@ Textures are numbered in order: those of `TEXTURE1`, then those of `TEXTURE2`.
 Names are looked up case-insensitively over 8 characters, through a hash table; when two textures have the same name, the one with the lower number (the first defined) is found.
 The hash function differs from upstream's, with the same results; see [Compatibility.md](../../../../Compatibility.md#lump-and-texture-names-use-a-plain-hash).
 
-Texture number 0 (`NO_TEXTURE`) means "no texture": a name that starts with `-` gives 0, and the renderers do not draw texture 0, so the first texture of `TEXTURE1` is never drawn on walls.
+Texture number 0 (`NoTexture`) means "no texture": a name that starts with `-` gives 0, and the renderers do not draw texture 0, so the first texture of `TEXTURE1` is never drawn on walls.
 
 | Function | A name that is not found |
 | --- | --- |

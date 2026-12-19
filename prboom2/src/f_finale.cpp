@@ -766,13 +766,13 @@ void F_StartScroll(const char* right, const char* left, const char* music, dbool
 	finalecount = 0;
 	finalestage = FinaleScreen::Art;
 
-	end_patches_exist = W_CheckNumForName("END0") != LUMP_NOT_FOUND &&
-		W_CheckNumForName("END1") != LUMP_NOT_FOUND &&
-		W_CheckNumForName("END2") != LUMP_NOT_FOUND &&
-		W_CheckNumForName("END3") != LUMP_NOT_FOUND &&
-		W_CheckNumForName("END4") != LUMP_NOT_FOUND &&
-		W_CheckNumForName("END5") != LUMP_NOT_FOUND &&
-		W_CheckNumForName("END6") != LUMP_NOT_FOUND;
+	end_patches_exist = W_CheckNumForName("END0") != LumpNotFound &&
+		W_CheckNumForName("END1") != LumpNotFound &&
+		W_CheckNumForName("END2") != LumpNotFound &&
+		W_CheckNumForName("END3") != LumpNotFound &&
+		W_CheckNumForName("END4") != LumpNotFound &&
+		W_CheckNumForName("END5") != LumpNotFound &&
+		W_CheckNumForName("END6") != LumpNotFound;
 
 	F_StartScrollMusic(music, loop_music);
 }

@@ -55,7 +55,7 @@ void dsda_CyclePlayPal()
 
 		lump_num = W_CheckNumForName(playpal_data[std::to_underlying(cycle_playpal_index)].lump_name);
 	}
-	while(lump_num == LUMP_NOT_FOUND);
+	while(lump_num == LumpNotFound);
 
 	V_SetPlayPal(cycle_playpal_index);
 }
@@ -165,7 +165,7 @@ void dsda_InitPlayPal(PlaypalIndex playpal_i)
 	dsda_FreePlayPal(playpal_i);
 
 	lump = W_CheckNumForName(playpal_data[std::to_underlying(playpal_i)].lump_name);
-	if(lump == LUMP_NOT_FOUND)
+	if(lump == LumpNotFound)
 		return;
 
 	playpal = (const byte*)W_LumpByNum(lump);

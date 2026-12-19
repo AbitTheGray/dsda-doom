@@ -123,10 +123,10 @@ The scans looked for groups of 2 or more adjacent numeric `#define`s with a shar
 Go through all `#define`s and convert each one to either a variable or a function.
 A `#define` that only names a value (a size, a speed, a coordinate, like the `TALLY_` or `KORAX_` constants) becomes a `constexpr` variable.
 A function-like `#define` becomes an `inline` (or `constexpr`) function.
-Sentinel values that share an `int` with real indices stay integers, e.g. `MOBJ_NULL`/`MOBJ_XX_PLAYER` (`hexen/sv_save.cpp`, written into the savegame's mobj references) and `LUMP_NOT_FOUND` (`w_wad.hpp`).
+Sentinel values that share an `int` with real indices stay integers, e.g. `MOBJ_NULL`/`MOBJ_XX_PLAYER` (`hexen/sv_save.cpp`, written into the savegame's mobj references) and `LumpNotFound` (`w_wad.hpp`).
 Only what really has to be a macro (e.g. build configuration tested in `#if`, or text pasting) stays one.
 
-527 `#define`s are left (2026-12-19), many of them build switches and other macros that must stay.
+525 `#define`s are left (2026-12-19), many of them build switches and other macros that must stay.
 
 Method: add the new constant beside the old macro with a temporary `static_assert(std::is_same_v<decltype(OLD), std::remove_cv_t<decltype(New)>> && OLD == New)`, build, then switch the uses and delete both; the layout constants have no test coverage, so this is the proof that nothing changed.
 The assert cannot see precedence: a body without outer parentheses (e.g. `KORAX_BOLT_HEIGHT 48*FRACUNIT`) can bind differently as a variable, so read every use of such a macro.
@@ -209,7 +209,7 @@ For later.
 - **`byte`** -> `uint8_t` (`lighttable_t` too): a plain rename.
 - **`long` fields** in `state_t` (`frame`, `tics`, `misc1`, `misc2`, `info.hpp`): 64-bit on Linux, 32-bit with MSVC, so their range differs between platforms; give them a fixed-width type (DEHACKED writes them, and `FrameNumber`/`IsFullBright` take either type).
 - **The `signed`/`unsigned` keywords** (~800 lines, 2026-12-16: `unsigned int` variables, `signed char` fields, casts such as `(signed short)` in `g_game.cpp`): replace with the fixed-width type that is the same type (`int8_t`, `int16_t`, `uint32_t`, ...), so nothing changes but the spelling; `angle_t` itself goes with "`fixed_t` and `angle_t` as real types".
-- **Indices without their own type today**: tic counts (`gametic`, `leveltime`), lump numbers (`int` with the `LUMP_NOT_FOUND` sentinel), sector/line/side indices, trig-table indices made from `angle_t`. All `int`, so mixing them compiles; distinct types (`Tic`, `LumpId`, `SectorIndex`) would catch it, which matters more once gameplay is a library.
+- **Indices without their own type today**: tic counts (`gametic`, `leveltime`), lump numbers (`int` with the `LumpNotFound` sentinel), sector/line/side indices, trig-table indices made from `angle_t`. All `int`, so mixing them compiles; distinct types (`Tic`, `LumpId`, `SectorIndex`) would catch it, which matters more once gameplay is a library.
 
 ## Split gameplay into a library
 

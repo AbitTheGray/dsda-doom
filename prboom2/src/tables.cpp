@@ -67,7 +67,7 @@ void R_LoadTrigTables()
 	int lump;
 	{
 		lump = W_CheckNumForName2("SINETABL", LumpNamespace::Prboom);
-		if(lump == LUMP_NOT_FOUND)
+		if(lump == LumpNotFound)
 			Log::Fatal("Failed to locate trig tables");
 		if(W_LumpLength(lump) != sizeof(finesine))
 			Log::Fatal("R_LoadTrigTables: Invalid SINETABL");
@@ -75,7 +75,7 @@ void R_LoadTrigTables()
 	}
 	{
 		lump = W_CheckNumForName2("TANGTABL", LumpNamespace::Prboom);
-		if(lump == LUMP_NOT_FOUND)
+		if(lump == LumpNotFound)
 			Log::Fatal("Failed to locate trig tables");
 		if(W_LumpLength(lump) != sizeof(finetangent))
 			Log::Fatal("R_LoadTrigTables: Invalid TANGTABL");
@@ -83,7 +83,7 @@ void R_LoadTrigTables()
 	}
 	{
 		lump = W_CheckNumForName2("TANTOANG", LumpNamespace::Prboom);
-		if(lump == LUMP_NOT_FOUND)
+		if(lump == LumpNotFound)
 			Log::Fatal("Failed to locate trig tables");
 		if(W_LumpLength(lump) != sizeof(tantoangle))
 			Log::Fatal("R_LoadTrigTables: Invalid TANTOANG");

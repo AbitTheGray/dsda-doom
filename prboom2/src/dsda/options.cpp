@@ -267,7 +267,7 @@ void dsda_ParseOptionsLump()
 
 	lumpnum = W_CheckNumForName("OPTIONS");
 
-	if(lumpnum == LUMP_NOT_FOUND)
+	if(lumpnum == LumpNotFound)
 		return;
 
 	lump.length = W_LumpLength(lumpnum);

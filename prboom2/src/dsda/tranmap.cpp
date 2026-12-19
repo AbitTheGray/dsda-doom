@@ -194,7 +194,7 @@ const byte* dsda_DefaultTranMap()
 {
 	int lump = W_CheckNumForName("TRANMAP");
 
-	if(lump != LUMP_NOT_FOUND)
+	if(lump != LumpNotFound)
 		return (const byte*)W_LumpByNum(lump);
 
 	return dsda_TranMap(default_tranmap_alpha);

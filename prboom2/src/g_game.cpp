@@ -2309,7 +2309,7 @@ void G_DoWorldDone()
 static uint64_t G_UpdateSignature(uint64_t s, std::string_view name)
 {
 	int i, lump = W_CheckNumForName(name);
-	if(lump != LUMP_NOT_FOUND && (i = lump + 10) < numlumps)
+	if(lump != LumpNotFound && (i = lump + 10) < numlumps)
 		do
 		{
 			int size = W_LumpLength(i);
@@ -4012,10 +4012,10 @@ static int LoadDemo(const char* name, const byte** buffer, int* length)
 	// check ns_demos namespace first, then ns_global
 	num = W_CheckNumForName2(basename, LumpNamespace::Demos);
 
-	if(num == LUMP_NOT_FOUND)
+	if(num == LumpNotFound)
 		num = W_CheckNumForName(basename);
 
-	if(num == LUMP_NOT_FOUND)
+	if(num == LumpNotFound)
 		return false;
 
 	buf = static_cast<decltype(buf)>(W_LumpByNum(num));

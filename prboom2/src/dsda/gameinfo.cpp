@@ -41,7 +41,7 @@ void dsda_LoadGameInfo()
 
 	lump = W_CheckNumForName("GAMEINFO");
 
-	if(lump == LUMP_NOT_FOUND)
+	if(lump == LumpNotFound)
 		return;
 
 	Scanner scanner((const char*)W_LumpByNum(lump), W_LumpLength(lump));

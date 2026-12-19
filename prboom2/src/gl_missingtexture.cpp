@@ -94,13 +94,13 @@ static void gld_PrepareSectorSpecialEffects()
 				back = side0;
 			}
 
-			if(front->toptexture != NO_TEXTURE)
+			if(front->toptexture != NoTexture)
 				sectors[num].flags -= SectorFlag::NoTopTextures;
-			if(front->bottomtexture != NO_TEXTURE)
+			if(front->bottomtexture != NoTexture)
 				sectors[num].flags -= SectorFlag::NoBottomTextures;
-			if(back->toptexture != NO_TEXTURE)
+			if(back->toptexture != NoTexture)
 				sectors[num].flags -= SectorFlag::NoTopTextures;
-			if(back->bottomtexture != NO_TEXTURE)
+			if(back->bottomtexture != NoTexture)
 				sectors[num].flags -= SectorFlag::NoBottomTextures;
 
 			needs_front_lower =
@@ -111,14 +111,14 @@ static void gld_PrepareSectorSpecialEffects()
 				front->sector->ceilingheight > back->sector->ceilingheight;
 
 			/* now mark the sectors if they require flat bleed-through */
-			if(needs_front_upper && front->toptexture == NO_TEXTURE)
+			if(needs_front_upper && front->toptexture == NoTexture)
 			{
 				back->sector->flags |= SectorFlag::MissingTopTextures;
 				gld_RegisterBleedthroughSector(front->sector, back->sector, BleedType::Ceiling);
 				front->sector->flags |= SectorFlag::MissingTopTextures;
 				gld_RegisterBleedthroughSector(back->sector, front->sector, BleedType::Ceiling | BleedType::Occlude);
 			}
-			if(needs_front_lower && front->bottomtexture == NO_TEXTURE)
+			if(needs_front_lower && front->bottomtexture == NoTexture)
 			{
 				back->sector->flags |= SectorFlag::MissingBottomTextures;
 				gld_RegisterBleedthroughSector(front->sector, back->sector, BleedType::None);

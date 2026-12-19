@@ -755,7 +755,7 @@ GLTexture* gld_RegisterTexture(int texture_num, dboolean mipmap, dboolean force,
 	GLTexture* gltexture;
 
 	//e6y: textures with zero index should be loaded sometimes
-	if(texture_num == NO_TEXTURE && !force)
+	if(texture_num == NoTexture && !force)
 		return nullptr;
 
 	if(sky)
@@ -1166,7 +1166,7 @@ GLTexture* gld_RegisterSkyTexture(int texture_num, dboolean force)
 	GLTexture* gltexture;
 	int i;
 
-	if(texture_num == NO_TEXTURE && !force)
+	if(texture_num == NoTexture && !force)
 		return nullptr;
 
 	basetexture = gld_AddNewGLIndexedSkyTextures(texture_num);

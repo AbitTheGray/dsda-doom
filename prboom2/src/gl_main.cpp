@@ -1428,7 +1428,7 @@ void gld_AddWall(seg_t* seg)
 			else
 			{
 				if(bs->ceilingpic == skyflatnum && fs->ceilingpic != skyflatnum &&
-					toptexture == NO_TEXTURE && midtexture == NO_TEXTURE)
+					toptexture == NoTexture && midtexture == NoTexture)
 				{
 					wall.ybottom = (float)min_ceiling / MapScale;
 					if(bs->ceilingheight < fs->floorheight)
@@ -1439,7 +1439,7 @@ void gld_AddWall(seg_t* seg)
 				}
 				else
 				{
-					if(((backsector->ceilingpic != skyflatnum && toptexture != NO_TEXTURE) && midtexture == NO_TEXTURE) ||
+					if(((backsector->ceilingpic != skyflatnum && toptexture != NoTexture) && midtexture == NoTexture) ||
 						backsector->ceilingpic != skyflatnum ||
 						backsector->ceilingheight <= frontsector->floorheight)
 					{
@@ -1504,7 +1504,7 @@ void gld_AddWall(seg_t* seg)
 			// See spacelab.wad (http://www.doomworld.com/idgames/index.php?id=6826)
 			temptex = gld_RegisterTexture(midtexture, true, true, true, false);
 
-		if(temptex && seg->sidedef->midtexture != NO_TEXTURE && backsector->ceilingheight > frontsector->floorheight)
+		if(temptex && seg->sidedef->midtexture != NoTexture && backsector->ceilingheight > frontsector->floorheight)
 		{
 			int top, bottom;
 			fixed_t scaled_texheight;
@@ -1570,7 +1570,7 @@ void gld_AddWall(seg_t* seg)
 				if(frontsector->ceilingpic != skyflatnum ||
 					backsector->ceilingpic != skyflatnum)
 				{
-					if(toptexture == NO_TEXTURE)
+					if(toptexture == NoTexture)
 						// texture is missing - use the higher plane
 						top = MAX(f->ceilingheight, b->ceilingheight);
 					else
@@ -1584,7 +1584,7 @@ void gld_AddWall(seg_t* seg)
 					backsector->floorpic != skyflatnum ||
 					frontsector->floorheight != backsector->floorheight)
 				{
-					if(seg->sidedef->bottomtexture == NO_TEXTURE)
+					if(seg->sidedef->bottomtexture == NoTexture)
 						// texture is missing - use the lower plane
 						bottom = MIN(f->floorheight, b->floorheight);
 					else
@@ -1640,7 +1640,7 @@ void gld_AddWall(seg_t* seg)
 			if(
 				(backsector->ceilingheight == backsector->floorheight) &&
 				(backsector->floorpic == skyflatnum) &&
-				(bottomtexture == NO_TEXTURE)
+				(bottomtexture == NoTexture)
 			)
 			{
 				wall.ytop = (float)backsector->floorheight / MapScale;
@@ -1648,14 +1648,14 @@ void gld_AddWall(seg_t* seg)
 			}
 			else
 			{
-				if(bottomtexture == NO_TEXTURE && midtexture == NO_TEXTURE)
+				if(bottomtexture == NoTexture && midtexture == NoTexture)
 				{
 					wall.ytop = (float)max_floor / MapScale;
 					gld_AddSkyTexture(&wall, frontsector->floorsky, backsector->floorsky, SkyCap::Ceiling);
 				}
 				else
 				{
-					if((bottomtexture != NO_TEXTURE && midtexture == NO_TEXTURE) ||
+					if((bottomtexture != NoTexture && midtexture == NoTexture) ||
 						backsector->floorpic != skyflatnum ||
 						backsector->floorheight >= frontsector->ceilingheight)
 					{

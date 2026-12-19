@@ -641,7 +641,7 @@ dboolean S_ChangeMusicByName(const char* name, dboolean looping)
 {
 	int lump = W_CheckNumForName(name);
 
-	if(lump == LUMP_NOT_FOUND)
+	if(lump == LumpNotFound)
 	{
 		S_StopMusic();
 		return false;

@@ -121,7 +121,7 @@ void HU_InitCrosshair()
 		return;
 
 	crosshair.lump = W_CheckNumForNameInternal(crosshair_nam[hudadd_crosshair]);
-	if(crosshair.lump == LUMP_NOT_FOUND)
+	if(crosshair.lump == LumpNotFound)
 		return;
 
 	crosshair.w = R_NumPatchWidth(crosshair.lump);

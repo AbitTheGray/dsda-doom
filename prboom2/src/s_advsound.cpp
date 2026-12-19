@@ -77,7 +77,7 @@ void S_ParseMusInfo(const char* mapid)
 					{
 						lumpnum = W_CheckNumForName(sc_String);
 
-						if(lumpnum != LUMP_NOT_FOUND)
+						if(lumpnum != LumpNotFound)
 						{
 							musinfo.items[num] = lumpnum;
 						}

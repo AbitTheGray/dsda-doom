@@ -375,13 +375,13 @@ void dsda_CacheEndoom()
 	else
 	{
 		lump = W_CheckNumForName("ENDBOOM");
-		if(lump == LUMP_NOT_FOUND)
+		if(lump == LumpNotFound)
 			lump = W_CheckNumForName("ENDOOM");
 	}
 
 	pwad_only = (show_endoom == 2 && !W_PWADLumpNumExists(lump) && W_PWADMapsExist());
 
-	if(lump == LUMP_NOT_FOUND || W_LumpLength(lump) != 4000 || pwad_only)
+	if(lump == LumpNotFound || W_LumpLength(lump) != 4000 || pwad_only)
 		return;
 
 	endoom = static_cast<byte*>(Z_Malloc(4000));

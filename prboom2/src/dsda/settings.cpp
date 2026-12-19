@@ -80,7 +80,7 @@ static int dsda_WadCompatibilityLevel()
 		last_numwadfiles = numwadfiles;
 		int num = W_CheckNumForName("COMPLVL");
 
-		if(num != LUMP_NOT_FOUND)
+		if(num != LumpNotFound)
 		{
 			int length = W_LumpLength(num);
 			const char* data = (const char*)W_LumpByNum(num);

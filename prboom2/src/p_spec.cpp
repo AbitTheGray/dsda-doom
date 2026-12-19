@@ -154,7 +154,7 @@ void P_InitPicAnims()
 {
 	int i;
 	const animdef_t* animdefs; //jff 3/23/98 pointer to animation lump
-	int lump = LUMP_NOT_FOUND;
+	int lump = LumpNotFound;
 	//  Init animation
 
 	if(map_format.animdefs)
@@ -181,7 +181,7 @@ void P_InitPicAnims()
 	}
 
 	lastanim = anims;
-	for(i = 0; animdefs[i].istexture != LUMP_NOT_FOUND; i++)
+	for(i = 0; animdefs[i].istexture != LumpNotFound; i++)
 	{
 		// 1/11/98 killough -- removed limit by array-doubling
 		if(lastanim >= anims + maxanims)
@@ -195,7 +195,7 @@ void P_InitPicAnims()
 		if(animdefs[i].istexture)
 		{
 			// different episode ?
-			if(R_CheckTextureNumForName(animdefs[i].startname) == LUMP_NOT_FOUND)
+			if(R_CheckTextureNumForName(animdefs[i].startname) == LumpNotFound)
 				continue;
 
 			lastanim->picnum = R_TextureNumForName(animdefs[i].endname);
@@ -4848,7 +4848,7 @@ void P_InitTerrainTypes()
 	for(i = 0; TerrainTypeDefs[hexen][i].type != -1; i++)
 	{
 		lump = W_CheckNumForName2(TerrainTypeDefs[hexen][i].name, LumpNamespace::Flats);
-		if(lump != LUMP_NOT_FOUND)
+		if(lump != LumpNotFound)
 		{
 			TerrainTypes[lump - firstflat] = TerrainTypeDefs[hexen][i].type;
 		}
@@ -6957,8 +6957,8 @@ dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* line, int sid
 					{
 						line->flags -= (LineFlag::Blocking | LineFlag::BlockEverything);
 						line->special = 0;
-						sides[line->sidenum[0]].midtexture = NO_TEXTURE;
-						sides[line->sidenum[1]].midtexture = NO_TEXTURE;
+						sides[line->sidenum[0]].midtexture = NoTexture;
+						sides[line->sidenum[1]].midtexture = NoTexture;
 					}
 				}
 			}
@@ -7621,7 +7621,7 @@ dboolean P_ExecuteZDoomLineSpecial(int special, int* args, line_t* line, int sid
 			buttonSuccess = 1;
 			break;
 		case std::to_underlying(ZDoomLineSpecial::MusicChangeSong):
-			if(args[0] != LUMP_NOT_FOUND)
+			if(args[0] != LumpNotFound)
 			{
 				if(!args[1] || (mo->player && mo->player->mo == mo))
 				{

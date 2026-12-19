@@ -188,7 +188,7 @@ static void dsda_LoadCRLumps(byte* buffer)
 		int lump;
 
 		lump = W_CheckNumForName(blood_data[i].name);
-		if(lump != LUMP_NOT_FOUND && W_LumpLength(lump) == 256)
+		if(lump != LumpNotFound && W_LumpLength(lump) == 256)
 			memcpy(blood_buffer + i * 256, W_LumpByNum(lump), 256);
 		else
 			memcpy(blood_buffer + i * 256, buffer + std::to_underlying(blood_data[i].fallback) * 256, 256);

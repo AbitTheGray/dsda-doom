@@ -250,7 +250,7 @@ static int fl_init(int samplerate)
 
 		lumpnum = W_CheckNumForName("SNDFONT");
 
-		if(lumpnum != LUMP_NOT_FOUND)
+		if(lumpnum != LumpNotFound)
 		{
 			replaced_soundfont = !W_LumpNumInPortWad(lumpnum);
 		}

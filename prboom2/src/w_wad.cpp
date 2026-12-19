@@ -189,8 +189,8 @@ static void W_AddFile(wadfile_info_t* wadfile)
 	{
 		lump_p->flags = flags;
 		// Not hashed until W_HashLumps; lookups before that find nothing
-		lump_p->index = LUMP_NOT_FOUND;
-		lump_p->next = LUMP_NOT_FOUND;
+		lump_p->index = LumpNotFound;
+		lump_p->next = LumpNotFound;
 		lump_p->wadfile = wadfile; //  killough 4/25/98
 		lump_p->position = LittleLong(fileinfo->filepos);
 		lump_p->size = LittleLong(fileinfo->size);
@@ -322,7 +322,7 @@ uint32_t W_LumpNameHash(const char* s)
 
 //
 // W_CheckNumForName
-// Returns LUMP_NOT_FOUND if name not found.
+// Returns LumpNotFound if name not found.
 //
 // Rewritten by Lee Killough to use hash table for performance. Significantly
 // cuts down on time -- increases Doom performance over 300%. This is the
@@ -349,7 +349,7 @@ int W_FindNumFromName2(const char* name, LumpNamespace li_namespace, int i)
 
 	// proff 2001/09/07 - check numlumps==0, this happens when called before WAD loaded
 	if(numlumps == 0)
-		i = LUMP_NOT_FOUND;
+		i = LumpNotFound;
 	else
 	{
 		if(i < 0)
@@ -363,12 +363,12 @@ int W_FindNumFromName2(const char* name, LumpNamespace li_namespace, int i)
 		// worth the overhead, considering namespace collisions are rare in
 		// Doom wads.
 
-		while(i != LUMP_NOT_FOUND && (strncasecmp(lumpinfo[i].name, name, 8) ||
+		while(i != LumpNotFound && (strncasecmp(lumpinfo[i].name, name, 8) ||
 			lumpinfo[i].li_namespace != li_namespace))
 			i = lumpinfo[i].next;
 	}
 
-	// Return the matching lump, or LUMP_NOT_FOUND if none found.
+	// Return the matching lump, or LumpNotFound if none found.
 
 	return i;
 }
@@ -382,7 +382,7 @@ void W_HashLumps()
 	int i;
 
 	for(i = 0; i < numlumps; i++)
-		lumpinfo[i].index = LUMP_NOT_FOUND; // mark slots empty
+		lumpinfo[i].index = LumpNotFound; // mark slots empty
 
 	// Insert nodes to the beginning of each chain, in first-to-last
 	// lump order, so that the last lump of a given name appears first
@@ -407,7 +407,7 @@ void W_HashLumps()
 int W_GetNumForName(const char* name) // killough -- const added
 {
 	int i = W_CheckNumForName(name);
-	if(i == LUMP_NOT_FOUND)
+	if(i == LumpNotFound)
 		Log::Fatal("W_GetNumForName: {} not found", W_LumpNameView(name));
 	return i;
 }
@@ -426,14 +426,14 @@ const lumpinfo_t* W_GetLumpInfoByNum(int lump)
 int W_CheckNumForNameInternal(const char* name)
 {
 	int p;
-	for(p = LUMP_NOT_FOUND; (p = W_ListNumFromName(name, p)) != LUMP_NOT_FOUND;)
+	for(p = LumpNotFound; (p = W_ListNumFromName(name, p)) != LumpNotFound;)
 	{
 		if(lumpinfo[p].flags == LumpFlag::PrBoom)
 		{
 			return p;
 		}
 	}
-	return LUMP_NOT_FOUND;
+	return LumpNotFound;
 }
 
 // W_ListNumFromName
@@ -443,7 +443,7 @@ int W_ListNumFromName(const char* name, int lump)
 {
 	int i, next;
 
-	for(i = LUMP_NOT_FOUND; (next = W_FindNumFromName(name, i)) != LUMP_NOT_FOUND; i = next)
+	for(i = LumpNotFound; (next = W_FindNumFromName(name, i)) != LumpNotFound; i = next)
 		if(next == lump)
 			break;
 
@@ -597,7 +597,7 @@ int W_GetAnimatedOrSwitchesLump(const char* lumpname)
 	// If not PWAD lump, check if IWAD lump exists
 	if(W_LumpNumExists(lump) && W_LumpNumInPortWad(lump))
 	{
-		int iwad_lump = LUMP_NOT_FOUND;
+		int iwad_lump = LumpNotFound;
 
 		for(iwad_lump = 0; iwad_lump < numlumps; iwad_lump++)
 		{
@@ -614,7 +614,7 @@ int W_GetAnimatedOrSwitchesLump(const char* lumpname)
 
 int W_LumpNumExists(int lump)
 {
-	return lump != LUMP_NOT_FOUND && lump < numlumps;
+	return lump != LumpNotFound && lump < numlumps;
 }
 
 int W_PWADLumpNumExists(int lump)
@@ -634,7 +634,7 @@ int W_PWADLumpNumExists2(int lump)
 
 int W_LumpNameExists(const char* name)
 {
-	return W_CheckNumForName(name) != LUMP_NOT_FOUND;
+	return W_CheckNumForName(name) != LumpNotFound;
 }
 
 // The part of `name` the `const char*` lookups read: at most 8 characters, up to the first zero, terminated.
@@ -662,7 +662,7 @@ int W_LumpNameExists(const std::string_view name)
 
 int W_LumpNameExists2(const char* name, LumpNamespace ns)
 {
-	return W_CheckNumForName2(name, ns) != LUMP_NOT_FOUND;
+	return W_CheckNumForName2(name, ns) != LumpNotFound;
 }
 
 int W_PWADLumpNameExists(const char* name)

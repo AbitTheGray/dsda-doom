@@ -522,7 +522,7 @@ int I_GetSfxLumpNum(sfxinfo_t* sfx)
 		sfx = dsda_LinkedSFX(sfx->link);
 
 	if(!sfx->name)
-		return LUMP_NOT_FOUND;
+		return LumpNotFound;
 
 	return W_CheckNumForName(sfx->name); //e6y: make missing sounds non-fatal
 }

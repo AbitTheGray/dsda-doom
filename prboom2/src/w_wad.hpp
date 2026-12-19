@@ -22,6 +22,9 @@ enum struct LumpFlag : uint8_t
 };
 ENUM_FLAGS_FUNC(LumpFlag)
 
+// The lump number that means "no such lump": lookups such as `W_CheckNumForName` return it for an unknown name.
+inline constexpr int32_t LumpNotFound = -1;
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -44,8 +47,6 @@ typedef struct
 	int size;
 	char name[8];
 } filelump_t;
-
-#define LUMP_NOT_FOUND -1
 
 //
 // WADFILE I/O related stuff.
@@ -136,7 +137,7 @@ int W_FindNumFromName(const char* name, int lump)
 static inline
 int W_CheckNumForName2(const char* name, LumpNamespace ns)
 {
-	return W_FindNumFromName2(name, ns, LUMP_NOT_FOUND);
+	return W_FindNumFromName2(name, ns, LumpNotFound);
 }
 
 static inline
@@ -206,7 +207,7 @@ int W_LumpNameExists(std::string_view name);
 
 inline int W_CheckNumForName2(const std::string_view name, const LumpNamespace ns)
 {
-	return W_FindNumFromName2(name, ns, LUMP_NOT_FOUND);
+	return W_FindNumFromName2(name, ns, LumpNotFound);
 }
 
 inline int W_CheckNumForName(const std::string_view name)

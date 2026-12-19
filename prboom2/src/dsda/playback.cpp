@@ -80,7 +80,7 @@ void dsda_ExecutePlaybackOptions()
 {
 	if(playlump_arg)
 	{
-		if(W_CheckNumForName(playback_name) == LUMP_NOT_FOUND)
+		if(W_CheckNumForName(playback_name) == LumpNotFound)
 			Log::Fatal("Unable to find required internal demo lump \"{}\"", playback_name);
 	}
 

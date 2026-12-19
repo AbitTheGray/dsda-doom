@@ -316,7 +316,7 @@ static dboolean CheckClip(seg_t* seg, sector_t* frontsector, sector_t* backsecto
 	// check for closed sectors!
 	if(backsector->ceilingheight <= frontsector->floorheight)
 	{
-		if(seg->sidedef->toptexture == NO_TEXTURE)
+		if(seg->sidedef->toptexture == NoTexture)
 			return false;
 
 		if(backsector->ceilingpic == skyflatnum && frontsector->ceilingpic == skyflatnum)
@@ -327,7 +327,7 @@ static dboolean CheckClip(seg_t* seg, sector_t* frontsector, sector_t* backsecto
 
 	if(frontsector->ceilingheight <= backsector->floorheight)
 	{
-		if(seg->sidedef->bottomtexture == NO_TEXTURE)
+		if(seg->sidedef->bottomtexture == NoTexture)
 			return false;
 
 		// properly render skies (consider door "open" if both floors are sky):
@@ -342,12 +342,12 @@ static dboolean CheckClip(seg_t* seg, sector_t* frontsector, sector_t* backsecto
 		// preserve a kind of transparent door/lift special effect:
 		if(backsector->ceilingheight < frontsector->ceilingheight)
 		{
-			if(seg->sidedef->toptexture == NO_TEXTURE)
+			if(seg->sidedef->toptexture == NoTexture)
 				return false;
 		}
 		if(backsector->floorheight > frontsector->floorheight)
 		{
-			if(seg->sidedef->bottomtexture == NO_TEXTURE)
+			if(seg->sidedef->bottomtexture == NoTexture)
 				return false;
 		}
 		if(backsector->ceilingpic == skyflatnum && frontsector->ceilingpic == skyflatnum)
@@ -419,7 +419,7 @@ static void R_AddLine(seg_t* line)
 		{
 			if(line->frontsector == line->backsector)
 			{
-				if(texturetranslation[line->sidedef->midtexture] == NO_TEXTURE)
+				if(texturetranslation[line->sidedef->midtexture] == NoTexture)
 				{
 					//e6y: nothing to do here!
 					return;

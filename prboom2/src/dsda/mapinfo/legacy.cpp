@@ -83,7 +83,7 @@ int dsda_LegacyFirstMap(int* episode, int* map)
 		{
 			lump = W_CheckNumForName(VANILLA_MAP_LUMP_NAME(1, i));
 
-			if(lump != LUMP_NOT_FOUND && lumpinfo[lump].source == WadSource::Pwad)
+			if(lump != LumpNotFound && lumpinfo[lump].source == WadSource::Pwad)
 			{
 				*map = i;
 
@@ -97,7 +97,7 @@ int dsda_LegacyFirstMap(int* episode, int* map)
 			{
 				lump = W_CheckNumForName(VANILLA_MAP_LUMP_NAME(i, j));
 
-				if(lump != LUMP_NOT_FOUND && lumpinfo[lump].source == WadSource::Pwad)
+				if(lump != LumpNotFound && lumpinfo[lump].source == WadSource::Pwad)
 				{
 					*episode = i;
 					*map = j;

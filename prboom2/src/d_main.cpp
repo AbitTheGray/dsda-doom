@@ -2122,7 +2122,7 @@ static void D_DoomMainSetup()
 		if(bfgedition)
 		{
 			int lump = W_CheckNumForName2("BFGBEX", LumpNamespace::Prboom);
-			if(lump != LUMP_NOT_FOUND)
+			if(lump != LumpNotFound)
 			{
 				ProcessDehFile(nullptr, D_dehout(), lump);
 			}
@@ -2130,7 +2130,7 @@ static void D_DoomMainSetup()
 		if(gamemission == GameMission::PackNerve)
 		{
 			int lump = W_CheckNumForName2("NERVEBEX", LumpNamespace::Prboom);
-			if(lump != LUMP_NOT_FOUND)
+			if(lump != LumpNotFound)
 			{
 				ProcessDehFile(nullptr, D_dehout(), lump);
 			}
@@ -2138,7 +2138,7 @@ static void D_DoomMainSetup()
 		if(gamemission == GameMission::TcChex)
 		{
 			int lump = W_CheckNumForName2("CHEXDEH", LumpNamespace::Prboom);
-			if(lump != LUMP_NOT_FOUND)
+			if(lump != LumpNotFound)
 			{
 				ProcessDehFile(nullptr, D_dehout(), lump);
 			}

@@ -97,7 +97,7 @@ Example, `spec/support/wads/analysis_test.wad` (2,846 bytes): header `PWAD`, 11 
 - Every lookup is in one namespace. `W_CheckNumForName` uses the global namespace; `W_CheckNumForName2` takes one (see [Namespaces and marker lumps](#namespaces-and-marker-lumps)).
 - The hash table (`W_HashLumps`) chains the lumps of each bucket so that the last lump of a name comes first. `W_CheckNumForName` therefore returns the **last** lump of that name in the merged directory: a later file overrides an earlier one. `W_FindNumFromName` walks on to older lumps of the same name; `W_ListNumFromName` returns them oldest first (used to load every `DEHACKED` lump, not only the last).
 - The hash function, `W_LumpNameHash`, differs from upstream's but finds the same lumps; see [Lump and texture names use a plain hash](../../../Compatibility.md#lump-and-texture-names-use-a-plain-hash).
-- `W_GetNumForName` stops the game when the name is not found; `W_CheckNumForName` returns `LUMP_NOT_FOUND` (-1).
+- `W_GetNumForName` stops the game when the name is not found; `W_CheckNumForName` returns `LumpNotFound` (-1).
 
 Some lookups prefer a particular file:
 

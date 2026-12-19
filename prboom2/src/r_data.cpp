@@ -120,7 +120,7 @@ static dboolean R_IsPNGLump(int lump_num)
 
 static int R_FilterValidPatch(int lump_num, const char* name)
 {
-	if(lump_num != LUMP_NOT_FOUND)
+	if(lump_num != LumpNotFound)
 	{
 		if(R_IsPNGLump(lump_num))
 		{
@@ -165,7 +165,7 @@ static void R_InitTextures()
 	{
 		strncpy(name, name_p + i * 8, 8);
 		patchlookup[i] = W_CheckNumForName(name);
-		if(patchlookup[i] == LUMP_NOT_FOUND)
+		if(patchlookup[i] == LumpNotFound)
 		{
 			// killough 4/17/98:
 			// Some wads use sprites as wall patches, so repeat check and
@@ -414,7 +414,7 @@ int R_ColormapNumForName(const char* name)
 {
 	int i = 0;
 	if(strncasecmp(name, "COLORMAP", 8)) // COLORMAP predefined to return 0
-		if((i = W_CheckNumForName2(name, LumpNamespace::Colormaps)) != LUMP_NOT_FOUND)
+		if((i = W_CheckNumForName2(name, LumpNamespace::Colormaps)) != LumpNotFound)
 			i -= firstcolormaplump;
 	return i;
 }
@@ -447,14 +447,14 @@ void R_InitData()
 int R_FlatNumForName(const char* name) // killough -- const added
 {
 	int i = W_CheckNumForName2(name, LumpNamespace::Flats);
-	if(i == LUMP_NOT_FOUND)
+	if(i == LumpNotFound)
 	{
 		// e6y
 		// Ability to play wads with wrong flat names
 		// Unknown flats will be replaced with "NO TEXTURE" preset from dsda-doom.wad
 		Log::Debug("R_FlatNumForName: {} not found\n", W_LumpNameView(name));
 		i = W_CheckNumForName2("-N0_TEX-", LumpNamespace::Flats);
-		if(i == LUMP_NOT_FOUND)
+		if(i == LumpNotFound)
 		{
 			Log::Fatal("R_FlatNumForName: -N0_TEX- not found");
 		}
@@ -476,7 +476,7 @@ int R_FlatNumForName(const char* name) // killough -- const added
 
 int R_CheckTextureNumForName(const char* name)
 {
-	int i = NO_TEXTURE;
+	int i = NoTexture;
 	if(*name != '-') // "NoTexture" marker.
 	{
 		i = textures[W_LumpNameHash(name) % (unsigned)numtextures]->index;
@@ -511,13 +511,13 @@ int R_TextureNumForName(const char* name) // const added -- killough
 
 //
 // R_SafeTextureNumForName
-// Calls R_CheckTextureNumForName, and changes any error to NO_TEXTURE
+// Calls R_CheckTextureNumForName, and changes any error to NoTexture
 int R_SafeTextureNumForName(const char* name, int snum)
 {
 	int i = R_CheckTextureNumForName(name);
 	if(i == -1)
 	{
-		i = NO_TEXTURE; // e6y - return "no texture"
+		i = NoTexture; // e6y - return "no texture"
 		Log::Debug("bad texture '{}' in sidedef {}\n", W_LumpNameView(name), snum);
 	}
 	return i;
@@ -668,7 +668,7 @@ int R_SetSpriteByName(patchnum_t* patchnum, const char* name)
 {
 	int result = false;
 	patchnum->lumpnum = W_CheckNumForName2(name, LumpNamespace::Sprites);
-	if(patchnum->lumpnum != LUMP_NOT_FOUND)
+	if(patchnum->lumpnum != LumpNotFound)
 	{
 		R_SetSpriteByNum(patchnum, patchnum->lumpnum);
 		result = true;
@@ -680,7 +680,7 @@ int R_SetPatchByName(patchnum_t* patchnum, const char* name)
 {
 	int result = false;
 	int lump = W_CheckNumForName(name);
-	if(lump != LUMP_NOT_FOUND)
+	if(lump != LumpNotFound)
 	{
 		R_SetPatchNum(patchnum, name);
 		result = true;

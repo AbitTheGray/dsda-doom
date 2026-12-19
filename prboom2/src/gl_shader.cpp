@@ -145,7 +145,7 @@ static void glsl_ShaderLookup(const char* name, GLchar const** text, GLint* len)
 {
 	int lump = W_CheckNumForName2(name, LumpNamespace::Prboom);
 
-	if(lump == LUMP_NOT_FOUND)
+	if(lump == LumpNotFound)
 		Log::Fatal("Could not find shader source: {}\n", name);
 
 	*text = static_cast<GLchar const*>(W_LumpByNum(lump));

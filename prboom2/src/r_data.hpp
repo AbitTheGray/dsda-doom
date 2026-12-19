@@ -11,6 +11,9 @@
 #include "r_state.hpp"
 #include "r_patch.hpp"
 
+// The texture number that means "no texture" (texture "-" in the WAD file); the renderers do not draw it.
+inline constexpr int32_t NoTexture = 0;
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -56,10 +59,8 @@ void R_PrecacheLevel();
 // lookup by name. For animation?
 int R_FlatNumForName(const char* name); // killough -- const added
 
-// R_*TextureNumForName returns the texture number for the texture name, or NO_TEXTURE if
+// R_*TextureNumForName returns the texture number for the texture name, or NoTexture if
 //  there is no texture (i.e. "-") specified.
-/* cph 2006/07/23 - defined value for no-texture marker (texture "-" in the WAD file) */
-#define NO_TEXTURE 0
 // pure (intended): only reads, changes nothing - but it stops the game with Log::Fatal when the texture does not exist.
 [[nodiscard]]
 int R_TextureNumForName(const char* name); // killough -- const added

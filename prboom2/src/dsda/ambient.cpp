@@ -263,7 +263,7 @@ void dsda_LoadAmbientSndInfo()
 
 	lump = W_CheckNumForName("SNDINFO");
 
-	if(lump == LUMP_NOT_FOUND)
+	if(lump == LumpNotFound)
 		return;
 
 	Scanner scanner((const char*)W_LumpByNum(lump), W_LumpLength(lump));

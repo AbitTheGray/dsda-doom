@@ -275,7 +275,7 @@ static void P_GetNodesVersion()
 			level_components.znodes = level_components.ssectors;
 
 		if(dsda_Flag(ArgId::ForceOldZdoomNodes) && demoplayback)
-			level_components.znodes = LUMP_NOT_FOUND;
+			level_components.znodes = LumpNotFound;
 
 		if(CheckForIdentifier(level_components.znodes, "XGLN", 4))
 		{
@@ -1738,9 +1738,9 @@ static void P_LoadUDMFThings(int lump)
 			if(dmt->arg0str)
 				mt.special_args[0] = W_CheckNumForName(dmt->arg0str);
 			else
-				mt.special_args[0] = LUMP_NOT_FOUND;
+				mt.special_args[0] = LumpNotFound;
 
-			if(mt.special_args[0] == LUMP_NOT_FOUND)
+			if(mt.special_args[0] == LumpNotFound)
 			{
 				Log::Warn("Unknown song lump in thing {} action.\n", i);
 				mt.special = 0;
@@ -2176,9 +2176,9 @@ static void P_LoadUDMFLineDefs(int lump)
 			if(mld->arg0str)
 				ld->special_args[0] = W_CheckNumForName(mld->arg0str);
 			else
-				ld->special_args[0] = LUMP_NOT_FOUND;
+				ld->special_args[0] = LumpNotFound;
 
-			if(ld->special_args[0] == LUMP_NOT_FOUND)
+			if(ld->special_args[0] == LumpNotFound)
 			{
 				Log::Warn("Unknown song lump in line {} action.\n", i);
 				ld->special = 0;
@@ -2443,7 +2443,7 @@ void P_PostProcessCompatibleSidedefSpecial(side_t* sd, const char* bottom, const
 
 		case 260: // killough 4/11/98: apply translucency to 2s normal texture
 			sd->midtexture = strncasecmp("TRANMAP", mid, 8)
-				? (sd->special = W_CheckNumForName(mid)) == LUMP_NOT_FOUND ||
+				? (sd->special = W_CheckNumForName(mid)) == LumpNotFound ||
 				W_LumpLength(sd->special) != 65536
 				? sd->special = 0, R_TextureNumForName(mid)
 				: (sd->special++, 0)
@@ -3495,7 +3495,7 @@ static void P_UpdateLevelComponents(int lumpnum)
 	level_components.blockmap = lumpnum + std::to_underlying(MapLump::Blockmap);
 	level_components.behavior = lumpnum + std::to_underlying(MapLump::Behavior);
 
-	level_components.znodes = LUMP_NOT_FOUND;
+	level_components.znodes = LumpNotFound;
 
 	P_VerifyLevelComponents(lumpnum);
 
@@ -3507,18 +3507,18 @@ static void P_UpdateUDMFLevelComponents(int lumpnum)
 	int i;
 
 	level_components.label = lumpnum;
-	level_components.things = LUMP_NOT_FOUND;
-	level_components.linedefs = LUMP_NOT_FOUND;
-	level_components.sidedefs = LUMP_NOT_FOUND;
-	level_components.vertexes = LUMP_NOT_FOUND;
-	level_components.segs = LUMP_NOT_FOUND;
-	level_components.ssectors = LUMP_NOT_FOUND;
-	level_components.nodes = LUMP_NOT_FOUND;
-	level_components.sectors = LUMP_NOT_FOUND;
-	level_components.reject = LUMP_NOT_FOUND;
-	level_components.blockmap = LUMP_NOT_FOUND;
-	level_components.behavior = LUMP_NOT_FOUND;
-	level_components.znodes = LUMP_NOT_FOUND;
+	level_components.things = LumpNotFound;
+	level_components.linedefs = LumpNotFound;
+	level_components.sidedefs = LumpNotFound;
+	level_components.vertexes = LumpNotFound;
+	level_components.segs = LumpNotFound;
+	level_components.ssectors = LumpNotFound;
+	level_components.nodes = LumpNotFound;
+	level_components.sectors = LumpNotFound;
+	level_components.reject = LumpNotFound;
+	level_components.blockmap = LumpNotFound;
+	level_components.behavior = LumpNotFound;
+	level_components.znodes = LumpNotFound;
 
 	for(i = lumpnum + UdmfTextMapOffset + 1; ; ++i)
 	{
@@ -3535,7 +3535,7 @@ static void P_UpdateUDMFLevelComponents(int lumpnum)
 			level_components.reject = i;
 	}
 
-	if(level_components.znodes == LUMP_NOT_FOUND)
+	if(level_components.znodes == LumpNotFound)
 		Log::Fatal("P_SetupLevel: Level wad structure is incomplete. There is no ZNODES lump.");
 }
 
