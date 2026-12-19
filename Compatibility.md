@@ -23,6 +23,11 @@ The other demo upstream names, `dmn01m909.lmp` for `dmnsns.wad`, was not found.
 Both now wrap (`WrappingAbs`, `WrappingSub`, `WrappingAdd`), which gives the result GCC builds already had; upstream still has the original expressions.
 Verified with `jf267m1443.lmp` (`Junkfood2.wad`, MAP67), which desynced in clang builds only; it needs both fixes.
 
+`P_CheckPosition` and `P_CreateSecNodeList` (`prboom2/src/p_map.cpp`) and `P_XYMovement` (`prboom2/src/p_mobj.cpp`) overflowed for things near the edge of the coordinate range (+-32768 map units) or far from the blockmap's origin: in the thing's bounding box, its offset from the blockmap's origin, and its next position.
+They use the same wrapping helpers now.
+No behaviour changes: the compilers we use already wrapped here, this only stops relying on it.
+Verified with the same demo, which overflowed in 24 places there; the game state is the same on every tic.
+
 The UDMF thruster flags (`ThrustFlagsFromUdmf`, `prboom2/src/dsda/scroll.hpp`) are `thrustgroup + (thrustlocation << 5)`, which upstream computes in `int` and can overflow for absurd map values.
 We compute it in `uint32_t`; for every value that does not overflow the result is the same.
 

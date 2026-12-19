@@ -1268,10 +1268,10 @@ dboolean P_CheckPosition(mobj_t* thing, fixed_t x, fixed_t y)
 	tmx = x;
 	tmy = y;
 
-	tmbbox[std::to_underlying(BoxEdge::Top)] = y + tmthing->radius;
-	tmbbox[std::to_underlying(BoxEdge::Bottom)] = y - tmthing->radius;
-	tmbbox[std::to_underlying(BoxEdge::Right)] = x + tmthing->radius;
-	tmbbox[std::to_underlying(BoxEdge::Left)] = x - tmthing->radius;
+	tmbbox[std::to_underlying(BoxEdge::Top)] = WrappingAdd(y, tmthing->radius);
+	tmbbox[std::to_underlying(BoxEdge::Bottom)] = WrappingSub(y, tmthing->radius);
+	tmbbox[std::to_underlying(BoxEdge::Right)] = WrappingAdd(x, tmthing->radius);
+	tmbbox[std::to_underlying(BoxEdge::Left)] = WrappingSub(x, tmthing->radius);
 
 	newsec = R_PointInSector(x, y);
 	floorline = blockline = ceilingline = nullptr; // killough 8/1/98
@@ -1301,10 +1301,10 @@ dboolean P_CheckPosition(mobj_t* thing, fixed_t x, fixed_t y)
 	// based on their origin point, and can overlap
 	// into adjacent blocks by up to MaxRadius units.
 
-	xl = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Left)] - bmaporgx - MaxRadius);
-	xh = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Right)] - bmaporgx + MaxRadius);
-	yl = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy - MaxRadius);
-	yh = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Top)] - bmaporgy + MaxRadius);
+	xl = P_GetSafeBlockX(WrappingSub(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Left)], bmaporgx), MaxRadius));
+	xh = P_GetSafeBlockX(WrappingAdd(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Right)], bmaporgx), MaxRadius));
+	yl = P_GetSafeBlockY(WrappingSub(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Bottom)], bmaporgy), MaxRadius));
+	yh = P_GetSafeBlockY(WrappingAdd(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Top)], bmaporgy), MaxRadius));
 
 	BlockingMobj = nullptr;
 
@@ -1322,10 +1322,10 @@ dboolean P_CheckPosition(mobj_t* thing, fixed_t x, fixed_t y)
 
 	// check lines
 
-	xl = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Left)] - bmaporgx);
-	xh = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Right)] - bmaporgx);
-	yl = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy);
-	yh = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Top)] - bmaporgy);
+	xl = P_GetSafeBlockX(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Left)], bmaporgx));
+	xh = P_GetSafeBlockX(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Right)], bmaporgx));
+	yl = P_GetSafeBlockY(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Bottom)], bmaporgy));
+	yh = P_GetSafeBlockY(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Top)], bmaporgy));
 
 	// Fixes a vanilla bug where this is incremented in the wrong place
 	// Prevents edge cases where lines aren't checked when they should be
@@ -3434,17 +3434,17 @@ void P_CreateSecNodeList(mobj_t* thing, fixed_t x, fixed_t y)
 	tmx = x;
 	tmy = y;
 
-	tmbbox[std::to_underlying(BoxEdge::Top)] = y + tmthing->radius;
-	tmbbox[std::to_underlying(BoxEdge::Bottom)] = y - tmthing->radius;
-	tmbbox[std::to_underlying(BoxEdge::Right)] = x + tmthing->radius;
-	tmbbox[std::to_underlying(BoxEdge::Left)] = x - tmthing->radius;
+	tmbbox[std::to_underlying(BoxEdge::Top)] = WrappingAdd(y, tmthing->radius);
+	tmbbox[std::to_underlying(BoxEdge::Bottom)] = WrappingSub(y, tmthing->radius);
+	tmbbox[std::to_underlying(BoxEdge::Right)] = WrappingAdd(x, tmthing->radius);
+	tmbbox[std::to_underlying(BoxEdge::Left)] = WrappingSub(x, tmthing->radius);
 
 	validcount2++; // used to make sure we only process a line once
 
-	xl = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Left)] - bmaporgx);
-	xh = P_GetSafeBlockX(tmbbox[std::to_underlying(BoxEdge::Right)] - bmaporgx);
-	yl = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Bottom)] - bmaporgy);
-	yh = P_GetSafeBlockY(tmbbox[std::to_underlying(BoxEdge::Top)] - bmaporgy);
+	xl = P_GetSafeBlockX(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Left)], bmaporgx));
+	xh = P_GetSafeBlockX(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Right)], bmaporgx));
+	yl = P_GetSafeBlockY(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Bottom)], bmaporgy));
+	yh = P_GetSafeBlockY(WrappingSub(tmbbox[std::to_underlying(BoxEdge::Top)], bmaporgy));
 
 	for(bx = xl; bx <= xh; bx++)
 		for(by = yl; by <= yh; by++)

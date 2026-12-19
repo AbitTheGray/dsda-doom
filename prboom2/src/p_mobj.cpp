@@ -288,15 +288,15 @@ static void P_XYMovement(mobj_t* mo)
 			ymove > MaxMove / 2 ||
 			(!comp[std::to_underlying(CompOption::MoveBlock)] && (xmove < -MaxMove / 2 || ymove < -MaxMove / 2)))
 		{
-			ptryx = mo->x + xmove / 2;
-			ptryy = mo->y + ymove / 2;
+			ptryx = WrappingAdd(mo->x, xmove / 2);
+			ptryy = WrappingAdd(mo->y, ymove / 2);
 			xmove >>= 1;
 			ymove >>= 1;
 		}
 		else
 		{
-			ptryx = mo->x + xmove;
-			ptryy = mo->y + ymove;
+			ptryx = WrappingAdd(mo->x, xmove);
+			ptryy = WrappingAdd(mo->y, ymove);
 			xmove = ymove = 0;
 		}
 
