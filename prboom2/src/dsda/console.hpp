@@ -8,12 +8,13 @@
 #include "doomtype.hpp"
 #include "m_menu.hpp"
 
+// How many console scripts can be bound (`dsda_ExecuteConsoleScript` takes their index).
+inline constexpr int32_t ConsoleScriptCount = 10;
+
 #ifdef __cplusplus
 extern "C"
 {
 #endif
-
-#define CONSOLE_SCRIPT_COUNT 10
 
 extern menu_t dsda_ConsoleDef;
 

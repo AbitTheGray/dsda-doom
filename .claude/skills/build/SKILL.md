@@ -131,9 +131,11 @@ configuration compiles.
   a compiler upgrade or when the tree came from an older layout, delete that tree
   and configure it again.
 - The build output is long. Pipe it to a log in your scratchpad directory (or
-  `$CLAUDE_JOB_DIR/tmp` when that is set) and read the tail when it fails:
-  `... > <scratchpad>/build.log 2>&1; tail -n 80 <scratchpad>/build.log`.
-  Never write logs into the repository.
+  `$CLAUDE_JOB_DIR/tmp` when that is set, or else
+  `prboom2/.cmake-build/claude/work/`, which git ignores) and read the tail when
+  it fails: `... > <log dir>/build.log 2>&1; tail -n 80 <log dir>/build.log`.
+  Never write logs anywhere git tracks. `claude/work/` is also the place for
+  saved objects and other temporary files; it is not a build tree.
 - To see every diagnostic instead of the first twenty, add
   `-DCMAKE_CXX_FLAGS=-ferror-limit=0` when configuring the clang tree
   (`-fmax-errors=0` for GCC).

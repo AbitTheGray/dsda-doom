@@ -26,7 +26,7 @@ The data directory comes from `dsda_DataDir` (`dsda/data_organizer.cpp`):
 - `<parent>` is the `-data` argument if it is an existing directory, else the `DOOMDATADIR` environment variable, else the configuration directory (`I_ConfigDir`).
 - Each level is the file name of a loaded WAD without its directory and its `.wad` extension, in lower case: the IWAD first, then the PWADs in load order.
 - The PWADs are the files added as `WadSource::Pwad`: `-file`, a loose `*.wad` on the command line, or a `-file` taken from a demo's [footer](demo/footer.md). Autoloaded WADs and `dsda-doom.wad` add no level.
-- Only files whose name ends in `.wad` count; other files add no level. At most 9 levels (`DATA_DIR_LIMIT`): the IWAD and 8 PWADs.
+- Only files whose name ends in `.wad` count; other files add no level. At most 9 levels (`DataDirLimit`): the IWAD and 8 PWADs.
 - The directories are created when needed.
 
 The file name `stats.txt` is fixed. It is read at start-up and overwritten at exit.

@@ -43,7 +43,7 @@ The first line is `"%d %d\n"`:
 | Field | Meaning |
 | --- | --- |
 | attempts | How many attempts were started (`dsda_ResetSplits` adds one per recording or tracked playback). |
-| version | `1` (`SPLIT_VERSION`). |
+| version | `1` (`SplitVersion`). |
 
 Then one line per level finished in any attempt, `"%i %i %i %i %i %i %i\n"`:
 

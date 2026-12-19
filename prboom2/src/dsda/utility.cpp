@@ -157,12 +157,12 @@ void dsda_FixedToString(char* str, fixed_t x)
 	if(value.frac)
 	{
 		if(value.negative && !value.base)
-			snprintf(str, FIXED_STRING_LENGTH, "-%i.%05i", value.base, value.frac);
+			snprintf(str, FixedStringLength, "-%i.%05i", value.base, value.frac);
 		else
-			snprintf(str, FIXED_STRING_LENGTH, "%i.%05i", value.base, value.frac);
+			snprintf(str, FixedStringLength, "%i.%05i", value.base, value.frac);
 	}
 	else
-		snprintf(str, FIXED_STRING_LENGTH, "%i", value.base);
+		snprintf(str, FixedStringLength, "%i", value.base);
 }
 
 dsda_angle_t dsda_SplitAngle(angle_t x)

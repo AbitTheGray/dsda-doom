@@ -21,9 +21,10 @@
 
 #include "data_organizer.hpp"
 
-#define DATA_DIR_LIMIT 9
+// How many WAD names the data folder path is built from: the IWAD's, then the first eight PWADs'.
+static constexpr int32_t DataDirLimit = 9;
 static const char* dsda_data_root = "dsda_doom_data";
-static char* dsda_data_dir_strings[DATA_DIR_LIMIT];
+static char* dsda_data_dir_strings[DataDirLimit];
 static char* dsda_base_data_dir;
 static char* dsda_wad_data_dir;
 
@@ -100,7 +101,7 @@ static void dsda_InitWadDataDir()
 			else
 				dir_index = -1;
 
-			if(dir_index >= 0 && dir_index < DATA_DIR_LIMIT)
+			if(dir_index >= 0 && dir_index < DataDirLimit)
 			{
 				dsda_data_dir_strings[dir_index] = static_cast<char *>(Z_Malloc(length + 1));
 				strncpy(dsda_data_dir_strings[dir_index], start, length);
@@ -117,7 +118,7 @@ static void dsda_InitWadDataDir()
 
 	dsda_InitString(&str, dsda_base_data_dir);
 
-	for(i = 0; i < DATA_DIR_LIMIT; ++i)
+	for(i = 0; i < DataDirLimit; ++i)
 		if(dsda_data_dir_strings[i])
 		{
 			dsda_StringCatF(&str, "/%s", dsda_data_dir_strings[i]);

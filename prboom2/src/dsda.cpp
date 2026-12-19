@@ -34,7 +34,8 @@
 #include "dsda/wad_stats.hpp"
 #include "dsda.hpp"
 
-#define TELEFRAG_DAMAGE 10000
+// The damage a telefrag deals (the stomp in `p_map.cpp`).
+static constexpr int32_t TelefragDamage = 10000;
 
 // command-line toggles
 static int dsda_track_pacifist;
@@ -54,7 +55,7 @@ static int dsda_session_attempts = 1;
 static int turbo_scale;
 static int start_in_build_mode;
 
-static int line_activation[2][LINE_ACTIVATION_INDEX_MAX + 1];
+static int line_activation[2][LineActivationIndexMax + 1];
 static int line_activation_frame;
 static int line_activation_index;
 
@@ -79,7 +80,7 @@ void dsda_WatchLineActivation(line_t* line, mobj_t* mo)
 {
 	if(mo && mo->player)
 	{
-		if(line_activation_index < LINE_ACTIVATION_INDEX_MAX)
+		if(line_activation_index < LineActivationIndexMax)
 		{
 			line_activation[line_activation_frame][line_activation_index] = line->iLineID;
 			++line_activation_index;
@@ -290,7 +291,7 @@ void dsda_WatchDamage(mobj_t* target, mobj_t* inflictor, mobj_t* source, int dam
 {
 	if(
 		((source && source->player) || (inflictor && (inflictor->intflags & MobjIntFlag::PlayerDamagedBarrel) != MobjIntFlag{}))
-		&& damage != TELEFRAG_DAMAGE
+		&& damage != TelefragDamage
 	)
 	{
 		if(!target->player)

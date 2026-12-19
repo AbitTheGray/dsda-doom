@@ -33,7 +33,7 @@ Every number is written with `fwrite` straight from memory, so it has the byte o
 
 | Offset | Size | Type | Meaning |
 | --- | --- | --- | --- |
-| 0 | 4 | int32 | Version: 2 (`DSDA_GHOST_VERSION`) |
+| 0 | 4 | int32 | Version: 2 (`DsdaGhostVersion`) |
 | 4 | 4 | int32 | Number of players, n (version 2 only) |
 | 8 | 36 each | frames | n frames per tic, from the first tic after tic 0 |
 
@@ -83,7 +83,7 @@ The frames go to the file through the C library's buffer; the file is never clos
 
 | Version | Header | Ghosts in the file |
 | --- | --- | --- |
-| 1 (`DSDA_GHOST_MIN_VERSION`) | 4 bytes: the version only | 1 |
+| 1 (`DsdaGhostMinVersion`) | 4 bytes: the version only | 1 |
 | 2 | 8 bytes: the version and the player count | The player count |
 
 This game writes version 2 only.

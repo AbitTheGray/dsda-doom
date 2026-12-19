@@ -817,7 +817,7 @@ int dsda_ActorNameToType(const char* name)
 		if(!stricmp(name, actor_names[i]))
 			return heretic ? dsda_GetDehMobjIndex(std::to_underlying(MobjType::HereticZero) + i) : dsda_GetDehMobjIndex(i);
 
-	return NAME_NOT_FOUND;
+	return NameNotFound;
 }
 
 int dsda_ActionNameToNumber(const char* name)
@@ -840,5 +840,5 @@ int dsda_ActionNameToNumber(const char* name)
 	if(!stricmp(name, "Music_Stop"))
 		return 2704;
 
-	return NAME_NOT_FOUND;
+	return NameNotFound;
 }

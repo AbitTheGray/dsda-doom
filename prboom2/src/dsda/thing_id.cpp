@@ -8,9 +8,10 @@
 
 #include "thing_id.hpp"
 
-#define THING_ID_HASH_MAX 128
+// The number of buckets in the thing ID hash.
+static constexpr int32_t ThingIdHashMax = 128;
 
-static thing_id_list_t* thing_id_list_hash[THING_ID_HASH_MAX];
+static thing_id_list_t* thing_id_list_hash[ThingIdHashMax];
 
 static thing_id_list_t* dsda_NewThingIDList(short thing_id)
 {
@@ -26,7 +27,7 @@ static thing_id_list_t* dsda_ThingIDList(short thing_id)
 	thing_id_list_t* result;
 	short index;
 
-	index = thing_id % THING_ID_HASH_MAX;
+	index = thing_id % ThingIdHashMax;
 
 	result = thing_id_list_hash[index];
 	while(result && result->next && result->thing_id != thing_id)
@@ -116,7 +117,7 @@ static void dsda_WipeMobjThingIDList()
 {
 	int i;
 
-	for(i = 0; i < THING_ID_HASH_MAX; ++i)
+	for(i = 0; i < ThingIdHashMax; ++i)
 		thing_id_list_hash[i] = nullptr;
 }
 

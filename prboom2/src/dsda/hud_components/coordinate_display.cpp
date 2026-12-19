@@ -60,7 +60,7 @@ static double dsda_CalculateDistance()
 
 static void dsda_WriteCoordinate(dsda_text_t* text, fixed_t x, const char* ch)
 {
-	char str[FIXED_STRING_LENGTH];
+	char str[FixedStringLength];
 
 	dsda_FixedToString(str, x);
 

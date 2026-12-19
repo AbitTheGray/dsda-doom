@@ -9,9 +9,10 @@
 
 #include "spawn_number.hpp"
 
-#define SPAWN_NUMBER_MAX 155
+// One past the highest spawn number this table knows.
+static constexpr int32_t SpawnNumberMax = 155;
 
-static constinit DesignatedArray<MobjType, SPAWN_NUMBER_MAX> doom_spawn_numbers = {
+static constinit DesignatedArray<MobjType, SpawnNumberMax> doom_spawn_numbers = {
 	{At(0), MobjType::Null},
 	{At(1), MobjType::Shotguy},       // shotgun guy
 	{At(2), MobjType::Chainguy},      // chaingun guy
@@ -171,7 +172,7 @@ static constinit DesignatedArray<MobjType, SPAWN_NUMBER_MAX> doom_spawn_numbers 
 
 MobjType dsda_ThingTypeFromSpawnNumber(int spawn_number)
 {
-	if(spawn_number < 0 || spawn_number >= SPAWN_NUMBER_MAX)
+	if(spawn_number < 0 || spawn_number >= SpawnNumberMax)
 		return MobjType::Null;
 
 	return doom_spawn_numbers[spawn_number];

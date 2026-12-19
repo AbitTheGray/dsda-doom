@@ -15,8 +15,8 @@
 
 // TODO: move localQuakeHappening (hexen/a_action.cpp) here
 
-// The unit of quake distance is 64 (2^6)
-#define DISTBITS 6
+// Quake radii are measured in units of 64 map units (1 << QuakeDistanceBits).
+static constexpr int32_t QuakeDistanceBits = 6;
 
 void dsda_ResetQuakes()
 {
@@ -42,7 +42,7 @@ void dsda_UpdateQuake(quake_t* quake)
 
 		mo = players[i].mo;
 		dist = P_AproxDistance(quake->location->x - mo->x,
-			quake->location->y - mo->y) >> (FRACBITS + DISTBITS);
+			quake->location->y - mo->y) >> (FRACBITS + QuakeDistanceBits);
 
 		// TODO: This won't get changed until a quake ends if we leave the radius
 		if(dist < quake->tremor_radius)

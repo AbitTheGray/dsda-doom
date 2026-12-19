@@ -19,8 +19,9 @@
 
 #include "endoom.hpp"
 
-#define ENDOOM_W 80
-#define ENDOOM_H 25
+// The size of an ENDOOM screen, in characters.
+static constexpr int32_t EndoomWidth = 80;
+[[maybe_unused]] static constexpr int32_t EndoomHeight = 25;
 
 static const char* cp437_to_utf8[256] = {
 	" ",
@@ -479,12 +480,12 @@ void dsda_WindowEndoom()
 
 	screendata = TXT_GetScreenData();
 
-	indent = (ENDOOM_W - TXT_SCREEN_W) / 2;
+	indent = (EndoomWidth - TXT_SCREEN_W) / 2;
 
 	for(y = 0; y < TXT_SCREEN_H; ++y)
 	{
 		memcpy(screendata + (y * TXT_SCREEN_W * 2),
-			endoom + (y * ENDOOM_W + indent) * 2, TXT_SCREEN_W * 2);
+			endoom + (y * EndoomWidth + indent) * 2, TXT_SCREEN_W * 2);
 	}
 
 	// Wait for a keypress

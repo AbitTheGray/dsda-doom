@@ -10,6 +10,9 @@
 #include "d_player.hpp"
 #include "r_defs.hpp"
 
+// The most player line activations remembered for one tic.
+inline constexpr int32_t LineActivationIndexMax = 8;
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -24,8 +27,6 @@ typedef struct
 {
 	int h, m, s;
 } dsda_movie_time_t;
-
-#define LINE_ACTIVATION_INDEX_MAX 8
 
 // TODO: Probably want a command history object split from display
 void dsda_ResetCommandHistory();

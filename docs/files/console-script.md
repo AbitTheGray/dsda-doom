@@ -36,7 +36,7 @@ Each piece is then handled by `console_ScriptRunLine`:
 | Piece | Handling |
 | --- | --- |
 | First character `#`, `!` or `/` | A comment, skipped. `//` comments work because they start with `/`. |
-| 64 characters or more (`CONSOLE_ENTRY_SIZE`) | Error `Script line too long`, the script stops. |
+| 64 characters or more (`ConsoleEntrySize`) | Error `Script line too long`, the script stops. |
 | Anything else | Run as a console command. |
 
 A command is `<command> <arguments>`: `dsda_ExecuteConsole` reads the first word as the command name and the rest of the piece, after the spaces, as the arguments.

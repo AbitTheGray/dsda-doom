@@ -18,7 +18,7 @@
 
 struct TrackerComponent
 {
-	dsda_text_t component[TRACKER_LIMIT];
+	dsda_text_t component[TrackerLimit];
 };
 
 static TrackerComponent* local;
@@ -30,7 +30,7 @@ void dsda_InitTrackerHC(int x_offset, int y_offset, PatchTranslation vpt, int* a
 	*data = Z_Calloc(1, sizeof(TrackerComponent));
 	local = static_cast<decltype(local)>(*data);
 
-	for(i = 0; i < TRACKER_LIMIT; ++i)
+	for(i = 0; i < TrackerLimit; ++i)
 		dsda_InitTextHC(&local->component[i], x_offset, y_offset + i * 8, vpt);
 }
 
@@ -40,7 +40,7 @@ void dsda_UpdateTrackerHC(void* data)
 
 	local = static_cast<TrackerComponent*>(data);
 
-	for(i = 0; i < TRACKER_LIMIT; ++i)
+	for(i = 0; i < TrackerLimit; ++i)
 	{
 		switch(dsda_tracker[i].type)
 		{
@@ -74,6 +74,6 @@ void dsda_DrawTrackerHC(void* data)
 
 	local = static_cast<TrackerComponent*>(data);
 
-	for(i = 0; i < TRACKER_LIMIT; ++i)
+	for(i = 0; i < TrackerLimit; ++i)
 		dsda_DrawBasicText(&local->component[i]);
 }

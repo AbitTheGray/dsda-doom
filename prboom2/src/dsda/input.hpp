@@ -9,14 +9,17 @@
 #include "doomtype.hpp"
 #include "d_event.hpp"
 
+// How many input profiles (complete sets of key, mouse and joystick bindings) the config holds.
+inline constexpr int32_t DsdaInputProfileCount = 3;
+// How many mouse buttons can be bound.
+inline constexpr int32_t MaxMouseButtons = 8;
+// How many joystick buttons can be bound.
+inline constexpr int32_t MaxJoyButtons = 23;
+
 #ifdef __cplusplus
 extern "C"
 {
 #endif
-
-#define DSDA_INPUT_PROFILE_COUNT 3
-#define MAX_MOUSE_BUTTONS 8
-#define MAX_JOY_BUTTONS 23
 
 enum struct InputId : int32_t
 {
@@ -227,7 +230,7 @@ dboolean dsda_InputTickActivated(InputId identifier);
 dboolean dsda_InputDeactivated(InputId identifier);
 dsda_input_t* dsda_Input(InputId identifier);
 void dsda_InputFlush();
-void dsda_InputCopy(InputId identifier, dsda_input_t* input[DSDA_INPUT_PROFILE_COUNT]);
+void dsda_InputCopy(InputId identifier, dsda_input_t* input[DsdaInputProfileCount]);
 int dsda_InputMatchKey(InputId identifier, KeyCode value);
 int dsda_InputMatchMouseB(InputId identifier, int value);
 int dsda_InputMatchJoyB(InputId identifier, int value);

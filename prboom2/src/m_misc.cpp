@@ -619,12 +619,12 @@ void M_SaveDefaults()
 	for(i = 0; i < input_def_count; ++i)
 	{
 		int a, j;
-		dsda_input_t* input[DSDA_INPUT_PROFILE_COUNT];
+		dsda_input_t* input[DsdaInputProfileCount];
 		dsda_InputCopy(input_defs[i].identifier, input);
 
 		fprintf(f, "%-*s", maxlen, input_defs[i].name);
 
-		for(a = 0; a < DSDA_INPUT_PROFILE_COUNT; ++a)
+		for(a = 0; a < DsdaInputProfileCount; ++a)
 		{
 			if(input[a]->num_keys)
 			{
@@ -639,7 +639,7 @@ void M_SaveDefaults()
 
 			fprintf(f, " %i %i", input[a]->mouseb, input[a]->joyb);
 
-			if(a != DSDA_INPUT_PROFILE_COUNT - 1)
+			if(a != DsdaInputProfileCount - 1)
 				fprintf(f, " |");
 		}
 
@@ -675,7 +675,7 @@ void M_LoadDefaults()
 	{
 		int c;
 
-		for(c = 0; c < DSDA_INPUT_PROFILE_COUNT; ++c)
+		for(c = 0; c < DsdaInputProfileCount; ++c)
 			dsda_InputSetSpecific(c, input_defs[i].identifier, input_defs[i].input);
 	}
 
@@ -787,7 +787,7 @@ void M_LoadDefaults()
 								if(config_scan_p)
 									config_scan_p++;
 							}
-							while(config_scan_p && index < DSDA_INPUT_PROFILE_COUNT);
+							while(config_scan_p && index < DsdaInputProfileCount);
 
 							break;
 						}

@@ -45,7 +45,8 @@
 static dboolean auto_kf_timed_out;
 static int auto_kf_timeout_count;
 
-#define TIMEOUT_LIMIT 1
+// How many automatic key frames in a row may take longer than the timeout; one more turns rewind off.
+static constexpr int32_t AutoKeyFrameTimeoutLimit = 1;
 
 static dsda_key_frame_t first_kf;
 static dsda_key_frame_t temp_kf;
@@ -440,7 +441,7 @@ void dsda_UpdateAutoKeyFrames()
 				{
 					++auto_kf_timeout_count;
 
-					if(auto_kf_timeout_count > TIMEOUT_LIMIT)
+					if(auto_kf_timeout_count > AutoKeyFrameTimeoutLimit)
 					{
 						auto_kf_timed_out = true;
 						Message::Add("Slow key framing: rewind disabled");

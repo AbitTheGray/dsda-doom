@@ -55,8 +55,10 @@
 
 #define target_player players[consoleplayer]
 
-#define CONSOLE_TEXT_FLAGS (PatchTranslation::AlignTop | PatchTranslation::ExText)
-#define CONSOLE_ENTRY_SIZE 64
+// How the console's text is drawn.
+static constexpr PatchTranslation ConsoleTextFlags = PatchTranslation::AlignTop | PatchTranslation::ExText;
+// The size of a console line in characters, its terminating null included.
+static constexpr int32_t ConsoleEntrySize = 64;
 
 // Where a console command may run besides normal play: in demo playback or recording, and in strict mode.
 enum struct ConsoleCommandFlag : uint8_t
@@ -70,7 +72,7 @@ ENUM_FLAGS_FUNC(ConsoleCommandFlag)
 
 typedef struct console_entry_s
 {
-	char text[CONSOLE_ENTRY_SIZE];
+	char text[ConsoleEntrySize];
 	struct console_entry_s* prev;
 	struct console_entry_s* next;
 } console_entry_t;
@@ -78,12 +80,12 @@ typedef struct console_entry_s
 static console_entry_t* console_history_head;
 static console_entry_t* console_entry;
 static int console_entry_index;
-static char console_message[CONSOLE_ENTRY_SIZE + 2] = {' ', ' '};
+static char console_message[ConsoleEntrySize + 2] = {' ', ' '};
 static char* console_message_entry = console_message + 2;
 static hu_textline_t hu_console_prompt;
 static hu_textline_t hu_console_message;
 
-static char** dsda_console_script_lines[CONSOLE_SCRIPT_COUNT];
+static char** dsda_console_script_lines[ConsoleScriptCount];
 
 static int console_height;
 
@@ -94,7 +96,7 @@ int dsda_ConsoleHeight()
 
 static void dsda_DrawConsole()
 {
-	console_height = V_FillHeightVPT(0, 0, 16, 0, static_cast<PatchTranslation>(CONSOLE_TEXT_FLAGS));
+	console_height = V_FillHeightVPT(0, 0, 16, 0, ConsoleTextFlags);
 	HUlib_drawTextLine(&hu_console_prompt, false);
 	HUlib_drawTextLine(&hu_console_message, false);
 }
@@ -152,8 +154,8 @@ dboolean dsda_OpenConsole()
 			8,
 			&exhud_font,
 			ColorRange::Gray,
-			static_cast<PatchTranslation>(CONSOLE_TEXT_FLAGS
-		));
+			ConsoleTextFlags
+		);
 
 		HUlib_initTextLine(
 			&hu_console_message,
@@ -161,8 +163,8 @@ dboolean dsda_OpenConsole()
 			0,
 			&exhud_font,
 			ColorRange::Gray,
-			static_cast<PatchTranslation>(CONSOLE_TEXT_FLAGS
-		));
+			ConsoleTextFlags
+		);
 
 		console_history_head = static_cast<console_entry_t *>(Z_Calloc(sizeof(console_entry_t), 1));
 		console_entry = console_history_head;
@@ -625,7 +627,7 @@ static dboolean console_PlayerRoundAngle(const char* command, const char* args)
 
 static dboolean console_DemoExport(const char* command, const char* args)
 {
-	char name[CONSOLE_ENTRY_SIZE];
+	char name[ConsoleEntrySize];
 
 	if(sscanf(args, "%s", name) == 1)
 	{
@@ -638,7 +640,7 @@ static dboolean console_DemoExport(const char* command, const char* args)
 
 static dboolean console_DemoStart(const char* command, const char* args)
 {
-	char name[CONSOLE_ENTRY_SIZE];
+	char name[ConsoleEntrySize];
 
 	if(sscanf(args, "%s", name) == 1)
 		return dsda_StartDemoSegment(name);
@@ -994,7 +996,7 @@ static dboolean console_BruteForceStart(const char* command, const char* args)
 	int forwardmove_min, forwardmove_max;
 	int sidemove_min, sidemove_max;
 	int angleturn_min, angleturn_max;
-	char condition_args[CONSOLE_ENTRY_SIZE];
+	char condition_args[ConsoleEntrySize];
 	int arg_count;
 
 	dsda_ResetBruteForceConditions();
@@ -1200,9 +1202,9 @@ static dboolean console_ScriptRunLine(const char* line)
 {
 	if(strlen(line) && line[0] != '#' && line[0] != '!' && line[0] != '/')
 	{
-		if(strlen(line) >= CONSOLE_ENTRY_SIZE)
+		if(strlen(line) >= ConsoleEntrySize)
 		{
-			Log::Error("Script line too long: \"{}\" (limit {})\n", line, CONSOLE_ENTRY_SIZE);
+			Log::Error("Script line too long: \"{}\" (limit {})\n", line, ConsoleEntrySize);
 			return false;
 		}
 
@@ -1218,7 +1220,7 @@ static dboolean console_ScriptRunLine(const char* line)
 
 static dboolean console_ScriptRun(const char* command, const char* args)
 {
-	char name[CONSOLE_ENTRY_SIZE];
+	char name[ConsoleEntrySize];
 	dboolean ret = true;
 
 	if(sscanf(args, "%s", name))
@@ -1265,7 +1267,7 @@ static dboolean console_ScriptRun(const char* command, const char* args)
 
 static dboolean console_Check(const char* command, const char* args)
 {
-	char name[CONSOLE_ENTRY_SIZE];
+	char name[ConsoleEntrySize];
 
 	if(sscanf(args, "%s", name))
 	{
@@ -1286,8 +1288,8 @@ static dboolean console_Check(const char* command, const char* args)
 
 static dboolean console_ChangeConfig(const char* command, const char* args, dboolean persist)
 {
-	char name[CONSOLE_ENTRY_SIZE];
-	char value_string[CONSOLE_ENTRY_SIZE];
+	char name[ConsoleEntrySize];
+	char value_string[ConsoleEntrySize];
 
 	if(sscanf(args, "%s %s", name, value_string))
 	{
@@ -1332,7 +1334,7 @@ static dboolean console_Update(const char* command, const char* args)
 
 static dboolean console_ToggleConfig(const char* command, const char* args, dboolean persist)
 {
-	char name[CONSOLE_ENTRY_SIZE];
+	char name[ConsoleEntrySize];
 
 	if(sscanf(args, "%s", name))
 	{
@@ -1633,7 +1635,7 @@ static dboolean console_TargetAddFlags(const char* command, const char* args)
 	mobj_t* target;
 	MobjFlag flags;
 	MobjFlag2 flags2;
-	char flag_str[CONSOLE_ENTRY_SIZE];
+	char flag_str[ConsoleEntrySize];
 
 	if(sscanf(args, "%s", flag_str) != 1)
 		return false;
@@ -1656,7 +1658,7 @@ static dboolean console_TargetRemoveFlags(const char* command, const char* args)
 	mobj_t* target;
 	MobjFlag flags;
 	MobjFlag2 flags2;
-	char flag_str[CONSOLE_ENTRY_SIZE];
+	char flag_str[ConsoleEntrySize];
 
 	if(sscanf(args, "%s", flag_str) != 1)
 		return false;
@@ -1679,7 +1681,7 @@ static dboolean console_TargetSetFlags(const char* command, const char* args)
 	mobj_t* target;
 	MobjFlag flags;
 	MobjFlag2 flags2;
-	char flag_str[CONSOLE_ENTRY_SIZE];
+	char flag_str[ConsoleEntrySize];
 
 	if(sscanf(args, "%s", flag_str) != 1)
 		return false;
@@ -1902,7 +1904,7 @@ static dboolean console_MobjAddFlags(const char* command, const char* args)
 	mobj_t* target;
 	MobjFlag flags;
 	MobjFlag2 flags2;
-	char flag_str[CONSOLE_ENTRY_SIZE];
+	char flag_str[ConsoleEntrySize];
 
 	if(sscanf(args, "%d %s", &index, flag_str) != 2)
 		return false;
@@ -1926,7 +1928,7 @@ static dboolean console_MobjRemoveFlags(const char* command, const char* args)
 	mobj_t* target;
 	MobjFlag flags;
 	MobjFlag2 flags2;
-	char flag_str[CONSOLE_ENTRY_SIZE];
+	char flag_str[ConsoleEntrySize];
 
 	if(sscanf(args, "%d %s", &index, flag_str) != 2)
 		return false;
@@ -1950,7 +1952,7 @@ static dboolean console_MobjSetFlags(const char* command, const char* args)
 	mobj_t* target;
 	MobjFlag flags;
 	MobjFlag2 flags2;
-	char flag_str[CONSOLE_ENTRY_SIZE];
+	char flag_str[ConsoleEntrySize];
 
 	if(sscanf(args, "%d %s", &index, flag_str) != 2)
 		return false;
@@ -1996,7 +1998,7 @@ static dboolean console_Spawn(const char* command, const char* args)
 
 	type = dsda_FindDehMobjIndex(type - 1);
 
-	if(type == DEH_INDEX_NOT_FOUND)
+	if(type == DehIndexNotFound)
 		return false;
 
 	return P_SpawnMobj(x, y, z, static_cast<MobjType>(type)) != nullptr;
@@ -2016,7 +2018,7 @@ static dboolean console_SpawnRelative(const char* command, const char* args)
 
 	type = dsda_FindDehMobjIndex(type - 1);
 
-	if(type == DEH_INDEX_NOT_FOUND)
+	if(type == DehIndexNotFound)
 		return false;
 
 	return P_SpawnMobj(target_player.mo->x + x,
@@ -2177,7 +2179,7 @@ static dboolean console_MobjInfoSetHealth(const char* command, const char* args)
 
 	type = dsda_FindDehMobjIndex(type - 1);
 
-	if(type == DEH_INDEX_NOT_FOUND)
+	if(type == DehIndexNotFound)
 		return false;
 
 	mobjinfo[type].spawnhealth = value;
@@ -2195,7 +2197,7 @@ static dboolean console_MobjInfoSetRadius(const char* command, const char* args)
 
 	type = dsda_FindDehMobjIndex(type - 1);
 
-	if(type == DEH_INDEX_NOT_FOUND)
+	if(type == DehIndexNotFound)
 		return false;
 
 	value <<= FRACBITS;
@@ -2215,7 +2217,7 @@ static dboolean console_MobjInfoSetHeight(const char* command, const char* args)
 
 	type = dsda_FindDehMobjIndex(type - 1);
 
-	if(type == DEH_INDEX_NOT_FOUND)
+	if(type == DehIndexNotFound)
 		return false;
 
 	value <<= FRACBITS;
@@ -2235,7 +2237,7 @@ static dboolean console_MobjInfoSetMass(const char* command, const char* args)
 
 	type = dsda_FindDehMobjIndex(type - 1);
 
-	if(type == DEH_INDEX_NOT_FOUND)
+	if(type == DehIndexNotFound)
 		return false;
 
 	mobjinfo[type].mass = value;
@@ -2253,7 +2255,7 @@ static dboolean console_MobjInfoSetDamage(const char* command, const char* args)
 
 	type = dsda_FindDehMobjIndex(type - 1);
 
-	if(type == DEH_INDEX_NOT_FOUND)
+	if(type == DehIndexNotFound)
 		return false;
 
 	mobjinfo[type].damage = value;
@@ -2271,7 +2273,7 @@ static dboolean console_MobjInfoSetSpeed(const char* command, const char* args)
 
 	type = dsda_FindDehMobjIndex(type - 1);
 
-	if(type == DEH_INDEX_NOT_FOUND)
+	if(type == DehIndexNotFound)
 		return false;
 
 	mobjinfo[type].speed = value;
@@ -2289,7 +2291,7 @@ static dboolean console_MobjInfoSetFastSpeed(const char* command, const char* ar
 
 	type = dsda_FindDehMobjIndex(type - 1);
 
-	if(type == DEH_INDEX_NOT_FOUND)
+	if(type == DehIndexNotFound)
 		return false;
 
 	mobjinfo[type].altspeed = value;
@@ -2307,7 +2309,7 @@ static dboolean console_MobjInfoSetMeleeRange(const char* command, const char* a
 
 	type = dsda_FindDehMobjIndex(type - 1);
 
-	if(type == DEH_INDEX_NOT_FOUND)
+	if(type == DehIndexNotFound)
 		return false;
 
 	value <<= FRACBITS;
@@ -2327,7 +2329,7 @@ static dboolean console_MobjInfoSetReactionTime(const char* command, const char*
 
 	type = dsda_FindDehMobjIndex(type - 1);
 
-	if(type == DEH_INDEX_NOT_FOUND)
+	if(type == DehIndexNotFound)
 		return false;
 
 	mobjinfo[type].reactiontime = value;
@@ -2345,7 +2347,7 @@ static dboolean console_MobjInfoSetPainChance(const char* command, const char* a
 
 	type = dsda_FindDehMobjIndex(type - 1);
 
-	if(type == DEH_INDEX_NOT_FOUND)
+	if(type == DehIndexNotFound)
 		return false;
 
 	mobjinfo[type].painchance = value;
@@ -2363,7 +2365,7 @@ static dboolean console_MobjInfoSetInfightingGroup(const char* command, const ch
 
 	type = dsda_FindDehMobjIndex(type - 1);
 
-	if(type == DEH_INDEX_NOT_FOUND)
+	if(type == DehIndexNotFound)
 		return false;
 
 	if(value < 0)
@@ -2386,7 +2388,7 @@ static dboolean console_MobjInfoSetProjectileGroup(const char* command, const ch
 
 	type = dsda_FindDehMobjIndex(type - 1);
 
-	if(type == DEH_INDEX_NOT_FOUND)
+	if(type == DehIndexNotFound)
 		return false;
 
 	if(value < 0)
@@ -2409,7 +2411,7 @@ static dboolean console_MobjInfoSetSplashGroup(const char* command, const char* 
 
 	type = dsda_FindDehMobjIndex(type - 1);
 
-	if(type == DEH_INDEX_NOT_FOUND)
+	if(type == DehIndexNotFound)
 		return false;
 
 	if(value < 0)
@@ -2425,14 +2427,14 @@ static dboolean console_MobjInfoSetSplashGroup(const char* command, const char* 
 static dboolean console_MobjInfoAddFlags(const char* command, const char* args)
 {
 	int type;
-	char flag_str[CONSOLE_ENTRY_SIZE];
+	char flag_str[ConsoleEntrySize];
 
 	if(sscanf(args, "%d %s", &type, flag_str) != 2 || type < 0)
 		return false;
 
 	type = dsda_FindDehMobjIndex(type - 1);
 
-	if(type == DEH_INDEX_NOT_FOUND)
+	if(type == DehIndexNotFound)
 		return false;
 
 	mobjinfo[type].flags |= deh_stringToMobjFlags(flag_str);
@@ -2444,14 +2446,14 @@ static dboolean console_MobjInfoAddFlags(const char* command, const char* args)
 static dboolean console_MobjInfoRemoveFlags(const char* command, const char* args)
 {
 	int type;
-	char flag_str[CONSOLE_ENTRY_SIZE];
+	char flag_str[ConsoleEntrySize];
 
 	if(sscanf(args, "%d %s", &type, flag_str) != 2 || type < 0)
 		return false;
 
 	type = dsda_FindDehMobjIndex(type - 1);
 
-	if(type == DEH_INDEX_NOT_FOUND)
+	if(type == DehIndexNotFound)
 		return false;
 
 	mobjinfo[type].flags -= deh_stringToMobjFlags(flag_str);
@@ -2463,14 +2465,14 @@ static dboolean console_MobjInfoRemoveFlags(const char* command, const char* arg
 static dboolean console_MobjInfoSetFlags(const char* command, const char* args)
 {
 	int type;
-	char flag_str[CONSOLE_ENTRY_SIZE];
+	char flag_str[ConsoleEntrySize];
 
 	if(sscanf(args, "%d %s", &type, flag_str) != 2 || type < 0)
 		return false;
 
 	type = dsda_FindDehMobjIndex(type - 1);
 
-	if(type == DEH_INDEX_NOT_FOUND)
+	if(type == DehIndexNotFound)
 		return false;
 
 	mobjinfo[type].flags = deh_stringToMobjFlags(flag_str);
@@ -2763,7 +2765,7 @@ static console_command_entry_t console_commands[] = {
 
 static void dsda_AddConsoleMessage(const char* message)
 {
-	strncpy(console_message_entry, message, CONSOLE_ENTRY_SIZE - 1);
+	strncpy(console_message_entry, message, ConsoleEntrySize - 1);
 }
 
 static dboolean dsda_AuthorizeCommand(console_command_entry_t* entry)
@@ -2791,8 +2793,8 @@ static dboolean dsda_AuthorizeCommand(console_command_entry_t* entry)
 
 static dboolean dsda_ExecuteConsole(const char* command_line, dboolean noise)
 {
-	char command[CONSOLE_ENTRY_SIZE];
-	char args[CONSOLE_ENTRY_SIZE];
+	char command[ConsoleEntrySize];
+	char args[ConsoleEntrySize];
 	int scan_count;
 	dboolean ret = true;
 
@@ -2865,8 +2867,8 @@ void dsda_UpdateConsoleText(char* text)
 		if(text[i] < 32 || text[i] > 126)
 			continue;
 
-		if(console_entry_index > CONSOLE_ENTRY_SIZE - 2)
-			console_entry_index = CONSOLE_ENTRY_SIZE - 2;
+		if(console_entry_index > ConsoleEntrySize - 2)
+			console_entry_index = ConsoleEntrySize - 2;
 
 		for(shift_i = strlen(console_entry->text) - 1; shift_i > console_entry_index; --shift_i)
 			console_entry->text[shift_i] = console_entry->text[shift_i - 1];
@@ -2896,7 +2898,7 @@ static void dsda_UpdateConsoleHistory()
 		console_history_head = new_head;
 	}
 	else
-		memset(console_history_head->text, 0, CONSOLE_ENTRY_SIZE);
+		memset(console_history_head->text, 0, ConsoleEntrySize);
 
 	console_entry = console_history_head;
 }
@@ -2967,7 +2969,7 @@ void dsda_ExecuteConsoleScript(int i)
 {
 	int line;
 
-	if(gamestate != GameState::Level || i < 0 || i >= CONSOLE_SCRIPT_COUNT)
+	if(gamestate != GameState::Level || i < 0 || i >= ConsoleScriptCount)
 		return;
 
 	if(!dsda_console_script_lines[i])

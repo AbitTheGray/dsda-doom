@@ -9,6 +9,11 @@
 #include "d_ticcmd.hpp"
 #include "tables.hpp"
 
+// The size of a buffer for a fixed-point or integer value written as text, its terminating null included.
+inline constexpr int32_t FixedStringLength = 16;
+// The size of a buffer for a tic command's movement written as text (`dsda_PrintCommandMovement`), its terminating null included.
+inline constexpr int32_t CommandMovementStringLength = 18;
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -17,9 +22,6 @@ extern "C"
 #if !defined(__GNUC__) && !defined(__clang__)
 #define __attribute__(x)
 #endif
-
-#define FIXED_STRING_LENGTH 16
-#define COMMAND_MOVEMENT_STRING_LENGTH 18
 
 #define ZERO_DATA(item) memset(&item, 0, sizeof(item))
 

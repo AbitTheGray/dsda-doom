@@ -157,7 +157,7 @@ So a byte in the vector only counts from the level at which its option became op
 | 17 | 1 | uint8 | `help_friends`: monsters help friends (`A_Chase`) |
 | 18 | 1 | uint8 | `dog_jumping`: helper dogs may jump down ledges towards a target (`P_SmartMove`) |
 | 19 | 1 | uint8 | `monkeys`: changes the 24-unit drop-off test for monsters (`P_TryMove`) |
-| 20 | 1 | uint8 | n, the number of compatibility bytes that follow (`MBF21_COMP_TOTAL`, 25, when written) |
+| 20 | 1 | uint8 | n, the number of compatibility bytes that follow (`Mbf21CompTotal`, 25, when written) |
 | 21 | n | uint8[n] | Compatibility switches, in the order below |
 
 `variable_friction` and `allow_pushers` are always 1 and `demo_insurance` is always 0 in MBF21; they are not stored.

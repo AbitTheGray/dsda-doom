@@ -15,13 +15,13 @@ int dsda_FindDehIndex(int index, deh_index_hash_t* hash)
 	if(index < hash->start_index)
 		return index;
 
-	entry = &hash->table[index % DEH_INDEX_HASH_SIZE];
+	entry = &hash->table[index % DehIndexHashSize];
 
 	while(entry->next && entry->index_in != index)
 		entry = entry->next;
 
 	if(entry->index_in != index)
-		return DEH_INDEX_NOT_FOUND;
+		return DehIndexNotFound;
 
 	return entry->index_out;
 }
@@ -34,7 +34,7 @@ int dsda_GetDehIndex(int index, deh_index_hash_t* hash)
 	if(index < hash->start_index)
 		return index;
 
-	entry = &hash->table[index % DEH_INDEX_HASH_SIZE];
+	entry = &hash->table[index % DehIndexHashSize];
 
 	while(entry->next && entry->index_in != index)
 		entry = entry->next;

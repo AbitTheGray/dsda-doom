@@ -7,12 +7,13 @@
 
 #include "doomtype.hpp"
 
+// What `dsda_CompatibilityLevel` returns when nothing has set a compatibility level.
+inline constexpr CompLevel UnspecifiedCompLevel = static_cast<CompLevel>(-2);
+
 #ifdef __cplusplus
 extern "C"
 {
 #endif
-
-#define UNSPECIFIED_COMPLEVEL -2
 
 void dsda_InitSettings();
 CompLevel dsda_CompatibilityLevel();

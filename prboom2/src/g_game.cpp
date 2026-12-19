@@ -2775,7 +2775,7 @@ void G_ReloadDefaults()
 	{
 		CompLevel l;
 		l = dsda_CompatibilityLevel();
-		if(l != static_cast<CompLevel>(UNSPECIFIED_COMPLEVEL))
+		if(l != UnspecifiedCompLevel)
 			compatibility_level = l;
 		else
 			dsda_MarkCompatibilityLevelUnspecified();

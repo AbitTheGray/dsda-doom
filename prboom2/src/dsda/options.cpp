@@ -229,7 +229,8 @@ typedef struct
 
 static dsda_parsed_option_t parsed_option_list[arrlen(option_list)];
 
-#define OPTIONS_LINE_LENGTH 80
+// The longest piece of an OPTIONS lump line read at once, its terminating null included; a longer line is read in pieces.
+static constexpr int32_t OptionsLineLength = 80;
 
 typedef struct
 {
@@ -258,8 +259,8 @@ static const char* dsda_ReadOption(char* buf, size_t size, options_lump_t* lump)
 void dsda_ParseOptionsLump()
 {
 	options_lump_t lump;
-	char buf[OPTIONS_LINE_LENGTH];
-	char key[OPTIONS_LINE_LENGTH];
+	char buf[OptionsLineLength];
+	char key[OptionsLineLength];
 	char* scan;
 	int lumpnum;
 	int i, value, count;
@@ -272,7 +273,7 @@ void dsda_ParseOptionsLump()
 	lump.length = W_LumpLength(lumpnum);
 	lump.data = (const char*)W_LumpByNum(lumpnum);
 
-	while(dsda_ReadOption(buf, OPTIONS_LINE_LENGTH, &lump))
+	while(dsda_ReadOption(buf, OptionsLineLength, &lump))
 	{
 		if(buf[0] == '#')
 			continue;
@@ -285,7 +286,7 @@ void dsda_ParseOptionsLump()
 
 		for(i = 0; option_list[i].key; ++i)
 		{
-			if(!strncmp(key, option_list[i].key, OPTIONS_LINE_LENGTH))
+			if(!strncmp(key, option_list[i].key, OptionsLineLength))
 			{
 				if(option_list[i].value)
 				{
@@ -332,9 +333,10 @@ const dsda_options_t* dsda_Options()
 	return dsda_MBFOptions();
 }
 
-#define MBF21_COMP_TOTAL 25
+// The number of comp options in the MBF21 game options, in the order of `mbf21_comp_translation`.
+static constexpr int32_t Mbf21CompTotal = 25;
 
-static int mbf21_comp_translation[MBF21_COMP_TOTAL] = {
+static int mbf21_comp_translation[Mbf21CompTotal] = {
 	std::to_underlying(CompOption::Telefrag),
 	std::to_underlying(CompOption::DropOff),
 	std::to_underlying(CompOption::Vile),
@@ -362,13 +364,14 @@ static int mbf21_comp_translation[MBF21_COMP_TOTAL] = {
 	std::to_underlying(CompOption::ReservedLineFlag),
 };
 
-// killough 5/2/98: number of bytes reserved for saving options
-#define MBF_GAME_OPTION_SIZE 64
-#define MBF21_GAME_OPTION_SIZE (21 + MBF21_COMP_TOTAL)
+// Bytes reserved for game options in a demo header or savegame before MBF21 (killough 5/2/98).
+static constexpr int32_t MbfGameOptionSize = 64;
+// Bytes reserved for game options in a demo header or savegame from MBF21 on: 21, plus one per comp option.
+static constexpr int32_t Mbf21GameOptionSize = 21 + Mbf21CompTotal;
 
 int dsda_GameOptionSize()
 {
-	return mbf21 ? MBF21_GAME_OPTION_SIZE : MBF_GAME_OPTION_SIZE;
+	return mbf21 ? Mbf21GameOptionSize : MbfGameOptionSize;
 }
 
 byte* dsda_WriteOptions21(byte* demo_p)
@@ -402,8 +405,8 @@ byte* dsda_WriteOptions21(byte* demo_p)
 	*demo_p++ = dog_jumping;
 	*demo_p++ = monkeys;
 
-	*demo_p++ = MBF21_COMP_TOTAL;
-	for(i = 0; i < MBF21_COMP_TOTAL; i++)
+	*demo_p++ = Mbf21CompTotal;
+	for(i = 0; i < Mbf21CompTotal; i++)
 		*demo_p++ = comp[mbf21_comp_translation[i]] != 0;
 
 	if(demo_p != target)
@@ -452,7 +455,7 @@ const byte* dsda_ReadOptions21(const byte* demo_p)
 
 	count = *demo_p++;
 
-	if(count > MBF21_COMP_TOTAL)
+	if(count > Mbf21CompTotal)
 		Log::Fatal("Encountered unknown mbf21 compatibility options!");
 
 	for(i = 0; i < count; i++)

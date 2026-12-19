@@ -16,23 +16,24 @@
 
 static char** temp_dirs;
 
-/* Allow a maximum of 1GB to be uncompressed to prevent zip-bombs */
-#define UNZIPPED_BYTES_LIMIT 1000000000ULL
+// The most bytes one archive may decompress to (1 GB), so a zip bomb cannot fill the disk.
+static constexpr zip_uint64_t UnzippedBytesLimit = 1'000'000'000;
 
 static zip_uint64_t total_bytes_read;
 
-#define CHUNK_SIZE 4 * 1024U
+// How many bytes are copied out of an archive at a time.
+static constexpr uint32_t ZipChunkSize = 4 * 1024;
 
 static void dsda_WriteContentToFile(zip_file_t* input_file, FILE* dest_file, zip_uint64_t data_size)
 {
-	byte buffer[CHUNK_SIZE];
+	byte buffer[ZipChunkSize];
 
 	while(data_size != 0)
 	{
 		zip_uint64_t chunk_size;
 		zip_int64_t bytes_read;
 
-		chunk_size = MIN(data_size, CHUNK_SIZE);
+		chunk_size = MIN(data_size, ZipChunkSize);
 		bytes_read = zip_fread(input_file, buffer, chunk_size);
 		if(bytes_read == -1)
 			Log::Fatal("dsda_WriteContentToFile: Unable to read data from archive.");
@@ -42,7 +43,7 @@ static void dsda_WriteContentToFile(zip_file_t* input_file, FILE* dest_file, zip
 
 		data_size -= bytes_read;
 		total_bytes_read += bytes_read;
-		if(total_bytes_read >= UNZIPPED_BYTES_LIMIT)
+		if(total_bytes_read >= UnzippedBytesLimit)
 			Log::Fatal("dsda_WriteContentToFile: Too much data to decompress.");
 	}
 }

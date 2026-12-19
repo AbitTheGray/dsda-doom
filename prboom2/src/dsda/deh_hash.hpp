@@ -5,13 +5,17 @@
 
 #pragma once
 
+#include <cstdint>
+
+// The number of buckets in a DEHACKED index hash.
+inline constexpr int32_t DehIndexHashSize = 128;
+// What `dsda_FindDehIndex` returns for an index in the hash's range that was never added.
+inline constexpr int32_t DehIndexNotFound = -1;
+
 #ifdef __cplusplus
 extern "C"
 {
 #endif
-
-#define DEH_INDEX_HASH_SIZE 128
-#define DEH_INDEX_NOT_FOUND -1
 
 typedef struct deh_index_entry_s
 {
@@ -22,7 +26,7 @@ typedef struct deh_index_entry_s
 
 typedef struct
 {
-	deh_index_entry_t table[DEH_INDEX_HASH_SIZE];
+	deh_index_entry_t table[DehIndexHashSize];
 	int start_index;
 	int end_index;
 } deh_index_hash_t;

@@ -360,7 +360,7 @@ static int ParseStandardProperty(Scanner& scanner, MapEntry* mape)
 
 			type = dsda_ActorNameToType(scanner.string);
 
-			if(type == NAME_NOT_FOUND)
+			if(type == NameNotFound)
 			{
 				scanner.ErrorF("Unknown thing type {}", scanner.string);
 				return 0;

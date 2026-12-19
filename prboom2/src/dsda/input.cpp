@@ -14,7 +14,7 @@
 #include "input.hpp"
 
 int dsda_input_profile;
-static dsda_input_t dsda_input[DSDA_INPUT_PROFILE_COUNT][std::to_underlying(InputId::Count)];
+static dsda_input_t dsda_input[DsdaInputProfileCount][std::to_underlying(InputId::Count)];
 
 typedef struct
 {
@@ -29,9 +29,9 @@ typedef struct
 static int dsda_input_counter;      // +1 for each event
 static int dsda_input_tick_counter; // +1 for each game tick
 static EnumArray<dsda_input_state_t, KeyCode> gamekeys;
-static dsda_input_state_t mousearray[MAX_MOUSE_BUTTONS + 1];
+static dsda_input_state_t mousearray[MaxMouseButtons + 1];
 static dsda_input_state_t* mousebuttons = &mousearray[1]; // allow [-1]
-static dsda_input_state_t joyarray[MAX_JOY_BUTTONS + 1];
+static dsda_input_state_t joyarray[MaxJoyButtons + 1];
 static dsda_input_state_t* joybuttons = &joyarray[1]; // allow [-1]
 
 static void dsda_InputTrackButtons(dsda_input_state_t* buttons, int max, event_t* ev)
@@ -90,10 +90,10 @@ void dsda_InputTrackEvent(event_t* ev)
 			dsda_InputTrackKeyUp(ev);
 			break;
 		case EventType::Mouse:
-			dsda_InputTrackButtons(mousebuttons, MAX_MOUSE_BUTTONS, ev);
+			dsda_InputTrackButtons(mousebuttons, MaxMouseButtons, ev);
 			break;
 		case EventType::Joystick:
-			dsda_InputTrackButtons(joybuttons, MAX_JOY_BUTTONS, ev);
+			dsda_InputTrackButtons(joybuttons, MaxJoyButtons, ev);
 			break;
 		default:
 			break;
@@ -149,10 +149,10 @@ void dsda_InputTrackGameEvent(event_t* ev)
 			dsda_InputTrackGameKeyUp(ev);
 			break;
 		case EventType::Mouse:
-			dsda_InputTrackGameButtons(mousebuttons, MAX_MOUSE_BUTTONS, ev);
+			dsda_InputTrackGameButtons(mousebuttons, MaxMouseButtons, ev);
 			break;
 		case EventType::Joystick:
-			dsda_InputTrackGameButtons(joybuttons, MAX_JOY_BUTTONS, ev);
+			dsda_InputTrackGameButtons(joybuttons, MaxJoyButtons, ev);
 			break;
 		default:
 			break;
@@ -226,11 +226,11 @@ dsda_input_t* dsda_Input(InputId identifier)
 	return &dsda_input[dsda_input_profile][std::to_underlying(identifier)];
 }
 
-void dsda_InputCopy(InputId identifier, dsda_input_t* input[DSDA_INPUT_PROFILE_COUNT])
+void dsda_InputCopy(InputId identifier, dsda_input_t* input[DsdaInputProfileCount])
 {
 	int i;
 
-	for(i = 0; i < DSDA_INPUT_PROFILE_COUNT; ++i)
+	for(i = 0; i < DsdaInputProfileCount; ++i)
 	{
 		input[i] = &dsda_input[i][std::to_underlying(identifier)];
 	}
@@ -322,7 +322,7 @@ void dsda_InputAddKey(InputId identifier, const KeyCode value)
 
 void dsda_InputAddSpecificMouseB(int config_index, InputId identifier, int value)
 {
-	if(value < -1 || value >= MAX_MOUSE_BUTTONS) return;
+	if(value < -1 || value >= MaxMouseButtons) return;
 
 	dsda_input[config_index][std::to_underlying(identifier)].mouseb = value;
 }
@@ -334,7 +334,7 @@ void dsda_InputAddMouseB(InputId identifier, int value)
 
 void dsda_InputAddSpecificJoyB(int config_index, InputId identifier, int value)
 {
-	if(value < -1 || value >= MAX_JOY_BUTTONS) return;
+	if(value < -1 || value >= MaxJoyButtons) return;
 
 	dsda_input[config_index][std::to_underlying(identifier)].joyb = value;
 }

@@ -33,7 +33,8 @@
 #include "dsda/sprite.hpp"
 #include "dsda/state.hpp"
 
-#define IGNORE_VALUE -1
+// Marks a game value as unused; upstream once gave it to `g_special_friction_low`, and nothing uses it now.
+[[maybe_unused]] static constexpr int32_t IgnoreValue = -1;
 
 const demostate_t (*demostates)[4];
 

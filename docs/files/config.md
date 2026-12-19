@@ -112,7 +112,7 @@ Strict mode (`dsda_strict_mode` while a demo is recorded) does not change the fi
 
 ## Bindings
 
-Each name in `input_defs` (`input_forward`, ...) holds one binding for each of the `DSDA_INPUT_PROFILE_COUNT` (3) input profiles; `input_profile` selects the profile in use.
+Each name in `input_defs` (`input_forward`, ...) holds one binding for each of the `DsdaInputProfileCount` (3) input profiles; `input_profile` selects the profile in use.
 The value is one group per profile, separated by `|`:
 
 ```
@@ -122,8 +122,8 @@ The value is one group per profile, separated by `|`:
 | Part | Format | Meaning |
 | --- | --- | --- |
 | Keys | Decimal numbers separated by `,` (no spaces), or `0` for none | [Key codes](#key-codes). Codes outside 1 to 511 and repeated codes are ignored; reading the list stops at the first part that is not a number. |
-| Mouse button | Decimal number | A [mouse button number](#mouse-buttons), 0 to 7 (`MAX_MOUSE_BUTTONS` is 8), -1 for none. Other values are ignored. |
-| Controller button | Decimal number | A [controller button code](#controller-buttons), 0 to 22 (`MAX_JOY_BUTTONS` is 23), -1 for none. Other values are ignored. |
+| Mouse button | Decimal number | A [mouse button number](#mouse-buttons), 0 to 7 (`MaxMouseButtons` is 8), -1 for none. Other values are ignored. |
+| Controller button | Decimal number | A [controller button code](#controller-buttons), 0 to 22 (`MaxJoyButtons` is 23), -1 for none. Other values are ignored. |
 
 Reading (`M_LoadDefaults`): for each group, `sscanf` `%79s %d %d` must read all three parts, or reading stops and the remaining profiles keep their defaults.
 A group that is read replaces that profile's binding: the keys, mouse button and controller button are cleared first.
@@ -774,7 +774,7 @@ At complevel 7 and above, the order also decides whether the `1` key gives the c
 
 | Key | Type | Range | Default | Strict mode | Meaning |
 | --- | --- | --- | --- | --- | --- |
-| `input_profile` | int | 0 to 2 (`DSDA_INPUT_PROFILE_COUNT - 1`) | 0 |  | "INPUT PROFILE". The profile whose bindings are in use (see [Bindings](#bindings)) |
+| `input_profile` | int | 0 to 2 (`DsdaInputProfileCount - 1`) | 0 |  | "INPUT PROFILE". The profile whose bindings are in use (see [Bindings](#bindings)) |
 
 ## Bindings list
 

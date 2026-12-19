@@ -7,12 +7,13 @@
 
 #include "p_mobj.hpp"
 
+// How many trackers can be set at once.
+inline constexpr int32_t TrackerLimit = 16;
+
 #ifdef __cplusplus
 extern "C"
 {
 #endif
-
-#define TRACKER_LIMIT 16
 
 enum struct TrackerType : int32_t
 {
@@ -49,4 +50,4 @@ mobj_t* dsda_FindMobj(int id);
 }
 #endif
 
-extern dsda_tracker_t dsda_tracker[TRACKER_LIMIT];
+extern dsda_tracker_t dsda_tracker[TrackerLimit];

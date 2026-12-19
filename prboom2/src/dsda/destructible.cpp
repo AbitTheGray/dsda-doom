@@ -25,9 +25,10 @@ typedef struct
 	health_group_t group;
 } health_group_entry_t;
 
-#define HEALTH_GROUP_HASH_MAX 128
+// The number of buckets in the health group hash.
+static constexpr int32_t HealthGroupHashMax = 128;
 
-static health_group_entry_t* health_group_hash[HEALTH_GROUP_HASH_MAX];
+static health_group_entry_t* health_group_hash[HealthGroupHashMax];
 
 static health_group_t* dsda_HealthGroup(int id)
 {
@@ -35,7 +36,7 @@ static health_group_t* dsda_HealthGroup(int id)
 	int hash_id;
 	health_group_entry_t* list;
 
-	hash_id = (id % HEALTH_GROUP_HASH_MAX);
+	hash_id = (id % HealthGroupHashMax);
 	list = health_group_hash[hash_id];
 
 	if(!list)
@@ -73,7 +74,7 @@ void dsda_AddLineToHealthGroup(line_t* line)
 
 void dsda_ResetHealthGroups()
 {
-	memset(health_group_hash, 0, HEALTH_GROUP_HASH_MAX * sizeof(*health_group_hash));
+	memset(health_group_hash, 0, HealthGroupHashMax * sizeof(*health_group_hash));
 }
 
 static void dsda_DamageHealthGroup(int id, mobj_t* source, int damage)

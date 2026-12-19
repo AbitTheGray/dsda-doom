@@ -23,8 +23,10 @@
 
 #include "ghost.hpp"
 
-#define DSDA_GHOST_MIN_VERSION 1
-#define DSDA_GHOST_VERSION 2
+// The oldest ghost file version this game reads.
+static constexpr int32_t DsdaGhostMinVersion = 1;
+// The ghost file version this game writes, and the newest it reads.
+static constexpr int32_t DsdaGhostVersion = 2;
 
 typedef struct
 {
@@ -101,7 +103,7 @@ void dsda_InitGhostExport(const char* name)
 	if(dsda_ghost_export == nullptr)
 		Log::Fatal("dsda_InitGhostExport: failed to open {}", name);
 
-	version = DSDA_GHOST_VERSION;
+	version = DsdaGhostVersion;
 	fwrite(&version, sizeof(int), 1, dsda_ghost_export);
 
 	Z_Free(filename);
@@ -123,8 +125,8 @@ static void dsda_OpenGhostFile(const char* ghost_name, dsda_ghost_file_t* ghost_
 		Log::Fatal("dsda_OpenGhostImport: failed to open {}", ghost_name);
 
 	read_result = fread(&ghost_file->version, sizeof(int), 1, ghost_file->fstream);
-	if(ghost_file->version < DSDA_GHOST_MIN_VERSION ||
-		ghost_file->version > DSDA_GHOST_VERSION ||
+	if(ghost_file->version < DsdaGhostMinVersion ||
+		ghost_file->version > DsdaGhostVersion ||
 		read_result != 1)
 		Log::Fatal("dsda_OpenGhostImport: unsupported ghost version {}", ghost_name);
 

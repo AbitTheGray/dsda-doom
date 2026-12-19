@@ -136,7 +136,7 @@ CompLevel dsda_CompatibilityLevel()
 			return static_cast<CompLevel>(level);
 	}
 
-	return static_cast<CompLevel>(UNSPECIFIED_COMPLEVEL);
+	return UnspecifiedCompLevel;
 }
 
 void dsda_SetTas(dboolean t)

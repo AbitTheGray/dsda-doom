@@ -20,7 +20,8 @@
 
 #include "split_tracker.hpp"
 
-#define SPLIT_VERSION 1
+// The format version of the split file, written after the attempt count on its first line.
+static constexpr int32_t SplitVersion = 1;
 
 static dsda_split_t* dsda_splits;
 static size_t dsda_splits_count;
@@ -188,7 +189,7 @@ void dsda_WriteSplits()
 		return;
 	path = dsda_SplitTrackerPath();
 
-	p += snprintf(p, 22, "%d %d\n", attempts, SPLIT_VERSION);
+	p += snprintf(p, 22, "%d %d\n", attempts, SplitVersion);
 
 	for(i = 0; i < dsda_splits_count; ++i)
 	{

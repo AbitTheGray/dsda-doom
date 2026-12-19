@@ -14,7 +14,7 @@
 
 #include "tracker.hpp"
 
-dsda_tracker_t dsda_tracker[TRACKER_LIMIT];
+dsda_tracker_t dsda_tracker[TrackerLimit];
 
 static int tracker_map;
 static int tracker_episode;
@@ -23,7 +23,7 @@ static int dsda_FindTracker(TrackerType type, int id)
 {
 	int i;
 
-	for(i = 0; i < TRACKER_LIMIT; ++i)
+	for(i = 0; i < TrackerLimit; ++i)
 		if(dsda_tracker[i].type == type && dsda_tracker[i].id == id)
 			return i;
 
@@ -60,7 +60,7 @@ void dsda_WipeTrackers()
 {
 	int i;
 
-	for(i = 0; i < TRACKER_LIMIT; ++i)
+	for(i = 0; i < TrackerLimit; ++i)
 		if(dsda_tracker[i].type != TrackerType::Player)
 			dsda_WipeTracker(i);
 }
@@ -69,12 +69,12 @@ static void dsda_ConsolidateTrackers()
 {
 	int i;
 
-	for(i = 0; i < TRACKER_LIMIT; ++i)
+	for(i = 0; i < TrackerLimit; ++i)
 		if(dsda_tracker[i].type == TrackerType::Nothing)
 		{
 			int j;
 
-			for(j = i + 1; j < TRACKER_LIMIT; ++j)
+			for(j = i + 1; j < TrackerLimit; ++j)
 				if(dsda_tracker[j].type != TrackerType::Nothing)
 				{
 					dsda_tracker[i] = dsda_tracker[j];
@@ -82,7 +82,7 @@ static void dsda_ConsolidateTrackers()
 					break;
 				}
 
-			if(j == TRACKER_LIMIT)
+			if(j == TrackerLimit)
 				return;
 		}
 }
@@ -91,7 +91,7 @@ static void dsda_RefreshTrackers()
 {
 	int i;
 
-	for(i = 0; i < TRACKER_LIMIT; ++i)
+	for(i = 0; i < TrackerLimit; ++i)
 	{
 		switch(dsda_tracker[i].type)
 		{

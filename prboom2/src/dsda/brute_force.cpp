@@ -28,8 +28,10 @@
 
 #include "brute_force.hpp"
 
-#define MAX_BF_DEPTH 35
-#define MAX_BF_CONDITIONS 16
+// The most tics one brute force search can cover.
+static constexpr int32_t BruteForceMaxDepth = 35;
+// The most conditions one brute force search can test.
+static constexpr int32_t BruteForceMaxConditions = 16;
 
 typedef struct
 {
@@ -64,21 +66,21 @@ typedef struct
 	dboolean evaluated;
 	fixed_t best_value;
 	int best_depth;
-	bf_t best_bf[MAX_BF_DEPTH];
+	bf_t best_bf[BruteForceMaxDepth];
 } bf_target_t;
 
-static bf_t brute_force[MAX_BF_DEPTH];
+static bf_t brute_force[BruteForceMaxDepth];
 static int bf_depth;
 static int bf_logictic;
 static int bf_condition_count;
-static bf_condition_t bf_condition[MAX_BF_CONDITIONS];
+static bf_condition_t bf_condition[BruteForceMaxConditions];
 static long long bf_volume;
 static long long bf_volume_max;
 static dboolean bf_mode;
 static dboolean bf_nomonsters;
 static dsda_key_frame_t nomo_key_frame;
 static bf_target_t bf_target;
-static ticcmd_t bf_result[MAX_BF_DEPTH];
+static ticcmd_t bf_result[BruteForceMaxDepth];
 
 constinit EnumArray<const char*, BruteForceAttribute, BruteForceAttribute::AttributeMax> dsda_bf_attribute_names = {
 	{At(BruteForceAttribute::X), "x"},
@@ -211,8 +213,8 @@ static void dsda_CopyBFResult(bf_t* bf, int depth)
 	for(i = 0; i < depth; ++i)
 		dsda_CopyBFCommandDepth(&bf_result[i], &bf[i]);
 
-	if(i != MAX_BF_DEPTH)
-		memset(&bf_result[i], 0, sizeof(ticcmd_t) * (MAX_BF_DEPTH - i));
+	if(i != BruteForceMaxDepth)
+		memset(&bf_result[i], 0, sizeof(ticcmd_t) * (BruteForceMaxDepth - i));
 }
 
 static void dsda_RestoreBFKeyFrame(int frame)
@@ -411,8 +413,8 @@ static dboolean dsda_BFConditionReached(int i)
 static void dsda_BFUpdateBestResult(fixed_t value)
 {
 	int i;
-	char str[FIXED_STRING_LENGTH];
-	char cmd_str[COMMAND_MOVEMENT_STRING_LENGTH];
+	char str[FixedStringLength];
+	char cmd_str[CommandMovementStringLength];
 
 	bf_target.evaluated = true;
 	bf_target.best_value = value;
@@ -426,7 +428,7 @@ static void dsda_BFUpdateBestResult(fixed_t value)
 	if(fixed_point_attribute[bf_target.attribute])
 		dsda_FixedToString(str, value);
 	else
-		snprintf(str, FIXED_STRING_LENGTH, "%i", value);
+		snprintf(str, FixedStringLength, "%i", value);
 
 	Log::Info("New best: {} = {}\n", dsda_bf_attribute_names[bf_target.attribute], std::string_view(str));
 
@@ -499,7 +501,7 @@ void dsda_ResetBruteForceConditions()
 
 void dsda_AddMiscBruteForceCondition(BruteForceAttribute attribute, fixed_t value)
 {
-	if(bf_condition_count == MAX_BF_CONDITIONS)
+	if(bf_condition_count == BruteForceMaxConditions)
 		return;
 
 	bf_condition[bf_condition_count].attribute = attribute;
@@ -529,7 +531,7 @@ void dsda_AddBruteForceCondition(
 	fixed_t value
 )
 {
-	if(bf_condition_count == MAX_BF_CONDITIONS)
+	if(bf_condition_count == BruteForceMaxConditions)
 		return;
 
 	bf_condition[bf_condition_count].attribute = attribute;
@@ -611,7 +613,7 @@ int dsda_AddBruteForceFrame(int i,
 	int angleturn_min, int angleturn_max,
 	byte buttons)
 {
-	if(i < 0 || i >= MAX_BF_DEPTH)
+	if(i < 0 || i >= BruteForceMaxDepth)
 		return false;
 
 	dsda_SortIntPair(&forwardmove_min, &forwardmove_max);
@@ -652,7 +654,7 @@ dboolean dsda_StartBruteForce(int depth)
 		return false;
 	}
 
-	if(depth <= 0 || depth > MAX_BF_DEPTH)
+	if(depth <= 0 || depth > BruteForceMaxDepth)
 		return false;
 
 	dsda_TrackFeature(FeatureFlag::Bruteforce);

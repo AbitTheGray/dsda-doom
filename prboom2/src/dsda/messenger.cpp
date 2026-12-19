@@ -14,7 +14,8 @@
 
 // hexen_note: use FONTAY_S for yellow messages (new font, y_message, etc)
 
-#define MESSAGE_LIFETIME 140
+// Tics a message stays on screen (4 seconds).
+static constexpr int32_t MessageLifetime = 140;
 
 enum struct MessagePriority : int32_t
 {
@@ -82,7 +83,7 @@ static void dsda_QueueMessage(const char* str, MessagePriority priority)
 			Z_Free(current_message->str);
 
 			current_message->str = Z_Strdup(str);
-			current_message->tics = MESSAGE_LIFETIME;
+			current_message->tics = MessageLifetime;
 
 			return;
 		}
@@ -91,7 +92,7 @@ static void dsda_QueueMessage(const char* str, MessagePriority priority)
 	new_message = static_cast<message_t*>(Z_Calloc(1, sizeof(*new_message)));
 	new_message->str = Z_Strdup(str);
 	new_message->priority = priority;
-	new_message->tics = MESSAGE_LIFETIME;
+	new_message->tics = MessageLifetime;
 
 	dsda_AppendMessage(new_message);
 }

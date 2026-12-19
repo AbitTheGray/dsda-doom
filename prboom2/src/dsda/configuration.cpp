@@ -226,7 +226,7 @@ static constinit EnumArray<dsda_config_t, ConfigId> dsda_config = {
 	}},
 	{At(ConfigId::InputProfile), {
 		"input_profile", ConfigId::InputProfile,
-		ConfigType::Int, 0, DSDA_INPUT_PROFILE_COUNT - 1, {0}, &dsda_input_profile
+		ConfigType::Int, 0, DsdaInputProfileCount - 1, {0}, &dsda_input_profile
 	}},
 	{At(ConfigId::WeaponChoice1), {
 		"weapon_choice_1", ConfigId::WeaponChoice1,

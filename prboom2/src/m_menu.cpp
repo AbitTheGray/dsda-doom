@@ -4927,7 +4927,7 @@ static dboolean M_KeyBndResponder(const std::optional<KeyCode> ch, const std::op
 			// that belong to the same group as the one you're changing.
 
 			group = ptr1->m_group;
-			const int button = GetButtons(MAX_JOY_BUTTONS, ev->data1.i);
+			const int button = GetButtons(MaxJoyButtons, ev->data1.i);
 			if(button == -1)
 				return true;
 
@@ -4963,7 +4963,7 @@ static dboolean M_KeyBndResponder(const std::optional<KeyCode> ch, const std::op
 			// that belong to the same group as the one you're changing.
 
 			group = ptr1->m_group;
-			const int button = GetButtons(MAX_MOUSE_BUTTONS, ev->data1.i);
+			const int button = GetButtons(MaxMouseButtons, ev->data1.i);
 			if(button == -1)
 				return true;
 
@@ -5774,7 +5774,7 @@ static dboolean M_InactiveMenuResponder(const std::optional<KeyCode> ch, const s
 	{
 		int i;
 
-		for(i = 0; i < CONSOLE_SCRIPT_COUNT; ++i)
+		for(i = 0; i < ConsoleScriptCount; ++i)
 			if(dsda_InputActivated(static_cast<InputId>(std::to_underlying(InputId::Script0) + i)))
 			{
 				dsda_ExecuteConsoleScript(i);

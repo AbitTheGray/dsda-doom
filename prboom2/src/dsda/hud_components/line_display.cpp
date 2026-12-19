@@ -9,7 +9,7 @@
 
 struct LineDisplayComponent
 {
-	dsda_text_t line_display[LINE_ACTIVATION_INDEX_MAX];
+	dsda_text_t line_display[LineActivationIndexMax];
 };
 
 static LineDisplayComponent* local;
@@ -21,7 +21,7 @@ void dsda_InitLineDisplayHC(int x_offset, int y_offset, PatchTranslation vpt, in
 	*data = Z_Calloc(1, sizeof(LineDisplayComponent));
 	local = static_cast<decltype(local)>(*data);
 
-	for(i = 0; i < LINE_ACTIVATION_INDEX_MAX; ++i)
+	for(i = 0; i < LineActivationIndexMax; ++i)
 		dsda_InitTextHC(&local->line_display[i], x_offset, y_offset + i * 8, vpt);
 }
 
@@ -41,7 +41,7 @@ void dsda_UpdateLineDisplayHC(void* data)
 		dsda_RefreshHudText(&local->line_display[i]);
 	}
 
-	if(line_ids[0] != -1 && i < LINE_ACTIVATION_INDEX_MAX)
+	if(line_ids[0] != -1 && i < LineActivationIndexMax)
 	{
 		local->line_display[i].msg[0] = '\0';
 		dsda_RefreshHudText(&local->line_display[i]);
@@ -54,7 +54,7 @@ void dsda_DrawLineDisplayHC(void* data)
 
 	local = static_cast<LineDisplayComponent*>(data);
 
-	for(i = 0; i < LINE_ACTIVATION_INDEX_MAX; ++i)
+	for(i = 0; i < LineActivationIndexMax; ++i)
 	{
 		if(!local->line_display[i].msg[0])
 			break;
