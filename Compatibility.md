@@ -18,6 +18,11 @@ We do the subtraction in `uint32_t` instead, which wraps exactly as vanilla did,
 Verified with `competn/doom/movie/e2fa3655.zip` (`fp2-3655.lmp`), which desyncs in E2M3 without either fix.
 The other demo upstream names, `dmn01m909.lmp` for `dmnsns.wad`, was not found.
 
+`FixedDiv` (`prboom2/src/m_fixed.hpp`) and `P_InterceptVector2` (`prboom2/src/p_maputl.hpp`) also overflowed, and clang's optimised builds gave a different line of sight over long distances.
+`FixedDiv` took `abs` of `INT_MIN`, a value it returns itself when it saturates; `P_InterceptVector2` overflowed in the subtraction for its denominator.
+Both now wrap (`WrappingAbs`, `WrappingSub`, `WrappingAdd`), which gives the result GCC builds already had; upstream still has the original expressions.
+Verified with `jf267m1443.lmp` (`Junkfood2.wad`, MAP67), which desynced in clang builds only; it needs both fixes.
+
 The UDMF thruster flags (`ThrustFlagsFromUdmf`, `prboom2/src/dsda/scroll.hpp`) are `thrustgroup + (thrustlocation << 5)`, which upstream computes in `int` and can overflow for absurd map values.
 We compute it in `uint32_t`; for every value that does not overflow the result is the same.
 

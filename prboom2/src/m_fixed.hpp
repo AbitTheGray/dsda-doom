@@ -48,6 +48,28 @@ typedef unsigned int ufixed_t;
 
 #define D_abs abs
 
+// Vanilla's fixed-point arithmetic wraps around on overflow, and demos depend on the result.
+// Signed overflow is undefined behaviour (the optimiser assumes it cannot happen), so these compute in uint32_t.
+
+[[nodiscard]]
+inline constexpr fixed_t WrappingAdd(const fixed_t left, const fixed_t right)
+{
+	return static_cast<fixed_t>(static_cast<uint32_t>(left) + static_cast<uint32_t>(right));
+}
+
+[[nodiscard]]
+inline constexpr fixed_t WrappingSub(const fixed_t left, const fixed_t right)
+{
+	return static_cast<fixed_t>(static_cast<uint32_t>(left) - static_cast<uint32_t>(right));
+}
+
+// The absolute value, except that INT32_MIN (which has no positive counterpart) stays INT32_MIN.
+[[nodiscard]]
+inline constexpr fixed_t WrappingAbs(const fixed_t value)
+{
+	return value < 0 ? WrappingSub(0, value) : value;
+}
+
 /*
  * Fixed Point Multiplication
  */
@@ -77,7 +99,8 @@ inline constexpr int64_t FixedMul64(int64_t a, int64_t b)
 [[nodiscard]]
 inline fixed_t FixedDiv(fixed_t a, fixed_t b)
 {
-	return (D_abs(a) >> 14) >= D_abs(b) ? ((a ^ b) >> 31) ^ INT_MAX : (fixed_t)(((int64_t)a << FRACBITS) / b);
+	// Either operand can be INT32_MIN: that is what this function returns when it saturates below zero.
+	return (WrappingAbs(a) >> 14) >= WrappingAbs(b) ? ((a ^ b) >> 31) ^ INT_MAX : (fixed_t)(((int64_t)a << FRACBITS) / b);
 }
 
 /* CPhipps -

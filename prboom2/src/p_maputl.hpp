@@ -210,11 +210,15 @@ inline int P_BoxOnLineSide(const fixed_t* tmbox, const line_t* ld)
 [[nodiscard]]
 inline fixed_t P_InterceptVector2(const divline_t* v2, const divline_t* v1)
 {
-	fixed_t den;
-	return (den = FixedMul(v1->dy >> 8, v2->dx) - FixedMul(v1->dx >> 8, v2->dy))
-		? FixedDiv(FixedMul((v1->x - v2->x) >> 8, v1->dy) +
-			FixedMul((v2->y - v1->y) >> 8, v1->dx), den)
-		: 0;
+	const fixed_t den = WrappingSub(FixedMul(v1->dy >> 8, v2->dx), FixedMul(v1->dx >> 8, v2->dy));
+	if(den == 0)
+		return 0;
+
+	const fixed_t num = WrappingAdd(
+		FixedMul(WrappingSub(v1->x, v2->x) >> 8, v1->dy),
+		FixedMul(WrappingSub(v2->y, v1->y) >> 8, v1->dx)
+	);
+	return FixedDiv(num, den);
 }
 
 // pure: only reads its arguments and memory; changes nothing.
