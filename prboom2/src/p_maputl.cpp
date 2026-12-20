@@ -19,6 +19,7 @@
 #include "lprintf.hpp"
 #include "g_game.hpp"
 #include "g_overflow.hpp"
+#include "am_map.hpp"
 #include "e6y.hpp"//e6y
 #include "hexen/po_man.hpp"
 #include "p_pspr.hpp"
@@ -730,9 +731,6 @@ static dboolean P_TraverseIntercepts(traverser_t func, fixed_t maxfrac)
 	return true; // everything was traversed
 }
 
-amlinetrace_t amlinetraces[NumAutomapLineTraces] = {};
-unsigned int cur_amlinetrace = 0;
-
 //
 // P_PathTraverse
 // Traces a line from x1,y1 to x2,y2,
@@ -756,14 +754,7 @@ dboolean P_PathTraverse(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2,
 	int count;
 
 	if(dsda_IntConfig(ConfigId::MapTraces))
-	{
-		amlinetraces[cur_amlinetrace].x1 = x1;
-		amlinetraces[cur_amlinetrace].x2 = x2;
-		amlinetraces[cur_amlinetrace].y1 = y1;
-		amlinetraces[cur_amlinetrace].y2 = y2;
-		amlinetraces[cur_amlinetrace].when = leveltime;
-		cur_amlinetrace = (cur_amlinetrace + 1) % NumAutomapLineTraces;
-	}
+		AM_addLineTrace(x1, y1, x2, y2);
 
 	validcount++;
 	intercept_p = intercepts;

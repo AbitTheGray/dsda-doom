@@ -8,6 +8,7 @@
 #include "config.h"
 #endif
 
+#include <inplace_vector>
 #include <iterator>
 #include <numbers>
 #include <utility>
@@ -2864,34 +2865,64 @@ static void AM_drawCrosshair(int color)
 	V_DrawLine(&line, color);
 }
 
+// A line shown on the automap for a moment.
+// bes 01/20/24: foul hacks to draw these lines on automap
+typedef struct
+{
+	fixed_t x1, y1, x2, y2;
+	int32_t when; // the `leveltime` it was made
+} amlinetrace_t;
+
+// The most line traces remembered at once; a new one then displaces the earliest.
+static constexpr int32_t MaxAutomapLineTraces = 64;
+
+// The earliest first.
+static std::inplace_vector<amlinetrace_t, MaxAutomapLineTraces> amlinetraces;
+
+void AM_addLineTrace(const fixed_t x1, const fixed_t y1, const fixed_t x2, const fixed_t y2)
+{
+	if(amlinetraces.size() == amlinetraces.capacity())
+		amlinetraces.erase(amlinetraces.begin());
+
+	amlinetraces.push_back({x1, y1, x2, y2, leveltime});
+}
+
+void AM_clearLineTraces()
+{
+	amlinetraces.clear();
+}
+
 static void AM_drawLineTraces()
 {
-	for(unsigned short i = 0; i < NumAutomapLineTraces; i++)
-	{
-		amlinetrace_t* p = &amlinetraces[(cur_amlinetrace + i) % NumAutomapLineTraces];
-		int fade = (leveltime - p->when) << 1;
-		if(fade < 24 && (p->x1 != p->x2 || p->y1 != p->y2))
-		{
-			int color;
-			mline_t pathline = {
-				{p->x1 >> FRACTOMAPBITS, p->y1 >> FRACTOMAPBITS},
-				{p->x2 >> FRACTOMAPBITS, p->y2 >> FRACTOMAPBITS}
-			};
+	const auto fade_of = [](const amlinetrace_t& trace) { return (leveltime - trace.when) << 1; };
 
-			if(automap_rotate)
-			{
-				AM_rotatePoint(&pathline.a);
-				AM_rotatePoint(&pathline.b);
-			}
-			else
-			{
-				AM_SetMPointFloatValue(&pathline.a);
-				AM_SetMPointFloatValue(&pathline.b);
-			}
-			// red to fading gray
-			color = leveltime <= p->when + 1 ? 176 : 78 + fade;
-			AM_drawMline(&pathline, color);
+	// A trace from the future was made before a rewind.
+	std::erase_if(amlinetraces, [&fade_of](const amlinetrace_t& trace)
+	{
+		return trace.when > leveltime || fade_of(trace) >= 24 || (trace.x1 == trace.x2 && trace.y1 == trace.y2);
+	});
+
+	for(const amlinetrace_t& trace : amlinetraces)
+	{
+		mline_t pathline = {
+			{trace.x1 >> FRACTOMAPBITS, trace.y1 >> FRACTOMAPBITS},
+			{trace.x2 >> FRACTOMAPBITS, trace.y2 >> FRACTOMAPBITS}
+		};
+
+		if(automap_rotate)
+		{
+			AM_rotatePoint(&pathline.a);
+			AM_rotatePoint(&pathline.b);
 		}
+		else
+		{
+			AM_SetMPointFloatValue(&pathline.a);
+			AM_SetMPointFloatValue(&pathline.b);
+		}
+
+		// red to fading gray
+		const int32_t color = leveltime <= trace.when + 1 ? 176 : 78 + fade_of(trace);
+		AM_drawMline(&pathline, color);
 	}
 }
 

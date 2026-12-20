@@ -179,6 +179,10 @@ extern MapTrailMode map_trail_mode;
 void AM_updatePlayerTrail(fixed_t x, fixed_t y);
 void AM_RefreshMinimap();
 
+// Remembers the line of a shot or a use, which the automap then shows for a moment ("Show Line Traces").
+void AM_addLineTrace(fixed_t x1, fixed_t y1, fixed_t x2, fixed_t y2);
+void AM_clearLineTraces();
+
 void AM_initPlayerTrail();
 void AM_InitParams();
 

@@ -28,9 +28,6 @@ inline constexpr int32_t MapBlockShift = FRACBITS + 7;
 [[maybe_unused]] inline constexpr fixed_t MapBlockMask = MapBlockSize - 1;
 inline constexpr int32_t MapBlockToFrac = MapBlockShift - FRACBITS;
 
-inline constexpr int32_t NumAutomapLineTraces = 64;
-inline constexpr int32_t NumAutomapRectangleTraces = 64;
-
 #ifdef __cplusplus
 extern "C"
 {
@@ -113,29 +110,8 @@ extern divline_t trace;
 
 dboolean P_GetMidTexturePosition(const line_t* line, int sideno, fixed_t* top, fixed_t* bottom);
 
-// bes 01/20/24: foul hacks to draw these lines on automap
-//  bes 02/28/24: moved this to maputl.h and renamed pathtrace to amlinetrace
-typedef struct
-{
-	fixed_t x1, y1, x2, y2;
-	int when;
-} amlinetrace_t;
-
 void P_ResetTeleptFromSector(int i);
 void P_ResetTeleptList();
-
-extern amlinetrace_t amlinetraces[NumAutomapLineTraces];
-extern unsigned int cur_amlinetrace;
-
-// bes 02/28/24: automap rectangle traces for blocks (itc ovf blockmap tiles)
-typedef struct
-{
-	fixed_t x1, y1, x2, y2;
-	int when;
-} amrecttrace_t;
-
-extern amrecttrace_t amrecttraces[NumAutomapRectangleTraces];
-extern unsigned int cur_amrecttrace;
 
 #ifdef __cplusplus
 }

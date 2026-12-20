@@ -3951,6 +3951,8 @@ void P_SetupLevel(int episode, int map, int skill)
 
 	dsda_HandleMapPreferences();
 
+	AM_clearLineTraces();
+
 	dsda_ApplyFadeTable();
 
 	// preload graphics
