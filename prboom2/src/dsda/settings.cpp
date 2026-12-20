@@ -5,6 +5,7 @@
 
 #include <utility>
 
+#include <ctype.h>
 #include <errno.h>
 #include <stdlib.h>
 
@@ -46,7 +47,7 @@ void dsda_InitSettings()
 	gld_ResetAutomapTransparency();
 }
 
-static int dsda_ComplvlStrToNum(const char* data, int length)
+static int dsda_ComplvlStrToNum(const char* data, const size_t length)
 {
 	if(length == 7 && !strncasecmp("vanilla", data, 7))
 	{
@@ -107,10 +108,25 @@ CompLevel dsda_CompatibilityLevel()
 	if(complevel_arg->count)
 	{
 		const char* arg_val = complevel_arg->value.v_string;
+
+		// Allow spaces before and after the value
+		const char* value_start = arg_val;
+		while(isspace(static_cast<uint8_t>(*value_start)))
+			++value_start;
+
+		size_t value_len = strlen(value_start);
+		while(value_len > 0 && isspace(static_cast<uint8_t>(value_start[value_len - 1])))
+			--value_len;
+
 		char* str_end;
 		errno = 0;
-		level = strtol(arg_val, &str_end, 0);
-		if(errno == 0 && *str_end == '\0')
+		level = strtol(value_start, &str_end, 10);
+		const bool parsed_number = str_end != value_start;
+
+		while(isspace(static_cast<uint8_t>(*str_end)))
+			++str_end;
+
+		if(errno == 0 && parsed_number && *str_end == '\0')
 		{
 			if(level >= -1 && level < std::to_underlying(CompLevel::Max))
 			{
@@ -119,7 +135,7 @@ CompLevel dsda_CompatibilityLevel()
 		}
 		else
 		{
-			level = dsda_ComplvlStrToNum(arg_val, strlen(arg_val));
+			level = dsda_ComplvlStrToNum(value_start, value_len);
 			if(level != -1)
 			{
 				return static_cast<CompLevel>(level);
