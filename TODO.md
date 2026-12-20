@@ -272,6 +272,9 @@ A Hexen or UDMF player start names a slot (`arg1`) of `playerstarts`, which has 
 - **Slot 0**: stored in slot 0, so players 2 to 8 have a start there in co-op. That is how older versions with upstream's PR 982 behave; only development builds between 2026-09-15 and 2026-09-28 (and ours of that time) had it, no release.
 A compatibility flag should bring the slot 0 behaviour back. Decide with it what happens when both a normal start and one outside the slots want slot 0 for the same player (PR 982: the later one wins).
 
+Level exits belong to it: an exit names the slot to arrive at, and in Hexen one outside the 8 arrives at slot 0 now (`G_DoTeleportNewMap`, `g_game.cpp`). Not decided yet whether that shares the flag or gets its own.
+An exit and a start that both use 99 match, so a map could mean it. In Hexen the two do not find each other (in Doom and Heretic they do, see `Compatibility.md`); storing the starts by their number instead of in 8 slots would allow any number. `HEXEN.WAD` and `HEXDD.WAD` have no line that exits to a slot above 5.
+
 ## Remove the `extern "C"` blocks
 
 For later; see the rule in `CLAUDE.md`.

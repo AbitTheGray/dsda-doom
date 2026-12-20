@@ -2345,10 +2345,10 @@ static void P_TrySpawnPlayer(const mapthing_t* mthing, int player)
 	* the version with this field set */
 	player_start.options = MapThingFlag::Easy;
 
-	// The slot comes from the map and may not exist: HEXDD MAP36 has starts with slot 99.
-	const int32_t slot = mthing->special_args[0];
-	if(slot >= 0 && slot < MaxPlayerStarts)
-		playerstarts[slot][player] = player_start;
+	// The position comes from the map and may not exist: HEXDD MAP36 has starts with position 99.
+	const int32_t position = mthing->special_args[0];
+	if(IsPlayerStartPosition(position))
+		playerstarts[position][player] = player_start;
 
 	if(P_ShouldSpawnPlayer(mthing))
 		P_SpawnPlayer(player, &player_start);

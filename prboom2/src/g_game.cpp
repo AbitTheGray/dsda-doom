@@ -4384,6 +4384,10 @@ void G_Completed(int map, int position, const LeaveFlag flags, angle_t angle)
 
 static void G_DoTeleportNewMap()
 {
+	// The position comes from the map and may not exist, so use the default one.
+	if(!IsPlayerStartPosition(leave_data.position))
+		leave_data.position = 0;
+
 	SV_MapTeleport(leave_data.map, leave_data.position);
 	gamestate = GameState::Level;
 	gameaction = GameAction::Nothing;

@@ -135,6 +135,24 @@ Upstream should skip them too.
 
 Code: `P_TrySpawnPlayer` in `prboom2/src/p_mobj.cpp`.
 
+## Hexen level exits to a slot that does not exist use slot 0
+
+A level exit names the slot of player starts to arrive at (see the section above). In Hexen the game looks the start up in `playerstarts` with that number, for the arrival and later for every rebirth in co-op; upstream does not check it, so a number outside the 8 slots reads outside the array.
+What happens depends on what lies there. Leaving `MAP01` for `MAP02`, in the 0.30.0 build and in ours without this fix:
+
+- **99 and -5**: no player is placed. The player keeps pointing to the deleted object from `MAP01`, whose memory another thing of `MAP02` uses by then.
+- **8**: the game stops with `P_SpawnPlayer: Unknown class type`.
+
+Here the players arrive at slot 0, the default one, and are reborn there.
+No line in `HEXEN.WAD` or `HEXDD.WAD` exits to a slot above 5.
+
+In Hexen an exit to 99 ignores a start with slot 99, even where the map has both. In upstream such a pair can work by luck: the start is written outside the array and read back from the same place.
+On ZDoom-format maps in Doom and Heretic such a pair works, here and upstream: there the level start compares the two numbers (`P_ShouldSpawnPlayer`) and does not use the array.
+
+Upstream should check the number too.
+
+Code: `G_DoTeleportNewMap` in `prboom2/src/g_game.cpp`.
+
 ## The `ANG*` (here `Angle*`) angle constants have one type
 
 The binary-angle constants in `tables.hpp` used to have mixed types: `ANG45`, `ANG90`, `ANG135` (and so `ANG1 = ANG45/45`; here `Angle45`, `Angle90`, `Angle135`, `Angle1`) were `int`, while `ANG180`...`ANG315`, `ANG60` and `ANGLE_MAX` (here `Angle180`...`Angle315`, `Angle60`, `AngleMax`) were `unsigned int`, because a hex literal is `unsigned` only when it does not fit in an `int`.

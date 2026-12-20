@@ -31,6 +31,13 @@ inline constexpr int32_t LeaveVictory = -1;
 // and a level exit names the position the players arrive at (`leave_data_t::position`).
 inline constexpr int32_t MaxPlayerStarts = 8;
 
+// Whether a start position given by a map exists.
+[[nodiscard]]
+inline constexpr bool IsPlayerStartPosition(const int32_t position)
+{
+	return position >= 0 && position < MaxPlayerStarts;
+}
+
 // How many tics of player input can be queued: the input for a tic is read ahead of the game (by at most half this
 // many tics) and kept until the game runs that tic.
 inline constexpr int32_t BackupTics = 12;
