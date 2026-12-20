@@ -387,6 +387,17 @@ set(SPRITEP
 
 set(SPRITES
     ${SPRITES}
+    sprites/bon3a0.ppm
+    sprites/bon4a0.ppm
+)
+set(SPRITEP
+    ${SPRITEP}
+    "4,47,sprites/bon3a0.ppm"
+    "19,19,sprites/bon4a0.ppm"
+)
+
+set(SPRITES
+    ${SPRITES}
     sprites/pls1a0.ppm
     sprites/pls1b0.ppm
     sprites/pls1c0.ppm

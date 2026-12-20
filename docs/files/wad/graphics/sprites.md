@@ -188,4 +188,4 @@ The naming rules are the same in Doom, Heretic and Hexen; only the list of sprit
 
 ## Checked against
 
-`dsda-doom.wad`, between `SS_START` and `SS_END`: `DOGS` has frames `A`...`H` with rotations 1...8 and frames `I`...`N` with rotation 0; `PLS1` (frames `A`...`G`), `PLS2` (`A`...`E`) and `TNT1` (`A`) use rotation 0 only. No lump there uses characters 7 and 8.
+`dsda-doom.wad`, between `SS_START` and `SS_END`: `DOGS` has frames `A`...`H` with rotations 1...8 and frames `I`...`N` with rotation 0; `PLS1` (frames `A`...`G`), `PLS2` (`A`...`E`), `BON3`, `BON4` (the beta version's bonus items) and `TNT1` (`A` each) use rotation 0 only. No lump there uses characters 7 and 8.

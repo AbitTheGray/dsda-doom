@@ -356,3 +356,13 @@ Kept as it is for now; fixing it is in [TODO.md](TODO.md), with a check of the o
 Upstream could return 0 when there is no line, as most other specials do.
 
 Code: `EV_SilentLineTeleport` in `prboom2/src/p_telept.cpp`, called by `P_ExecuteZDoomLineSpecial` in `prboom2/src/p_spec.cpp`.
+
+## The beta sprites are listed twice and misnamed in `.gitattributes`
+
+[PR 948](https://github.com/kraflab/dsda-doom/pull/948) (0.30.0) added `bon3a0.ppm` and `bon4a0.ppm` with two slips, both still in v0.30.2:
+
+- `prboom2/data/CMakeLists.txt` has them in `SPRITES` twice: after the dog sprites and in a group of their own. They are only dependencies there, so `dsda-doom.wad` is the same.
+- `.gitattributes` calls them `.lmp` instead of `.ppm`, so `-text` does not apply to them and git decides by itself whether they are text. That does no harm today: both contain zero bytes, so git takes them for binary. It also lists them in `sprites/free/`, a folder that does not exist (nor do the dog sprites listed there).
+
+Here they are listed once, with the right names. `dsda-doom.wad` has the same lumps as the one from 0.30.0.
+Upstream could do the same.
