@@ -1950,7 +1950,7 @@ dboolean P_RaiseThing(mobj_t* corpse, mobj_t* raiser)
 		&& dsda_IntConfig(ConfigId::TranslucentGhosts))
 		corpse->flags |= MobjFlag::Translucent;
 
-	if(((corpse->flags ^ MobjFlag::CountKill) & (MobjFlag::Friend | MobjFlag::CountKill)) == MobjFlag{})
+	if(dsda_IsCountedKill(corpse))
 		totallive++;
 
 	corpse->health = P_MobjSpawnHealth(corpse);
@@ -2033,7 +2033,7 @@ static dboolean P_HealCorpse(mobj_t* actor, int radius, StateId healstate, SfxId
 						&& dsda_IntConfig(ConfigId::TranslucentGhosts))
 						corpsehit->flags |= MobjFlag::Translucent;
 
-					if(((corpsehit->flags ^ MobjFlag::CountKill) & (MobjFlag::Friend | MobjFlag::CountKill)) == MobjFlag{})
+					if(dsda_IsCountedKill(corpsehit))
 						totallive++;
 
 					corpsehit->health = P_MobjSpawnHealth(corpsehit);
@@ -3931,6 +3931,7 @@ static dboolean P_UpdateChicken(mobj_t* actor, int tics)
 	oldChicken = *actor;
 	P_SetMobjState(actor, StateId::HereticFreetargmobj);
 	mo = P_SpawnMobj(x, y, z, moType);
+	mo->intflags |= oldChicken.intflags & MobjIntFlag::SpawnedByDSparil;
 	dsda_WatchUnMorph(mo);
 	if(P_TestMobjLocation(mo) == false)
 	{
@@ -4148,6 +4149,7 @@ void A_SorcererRise(mobj_t* actor)
 
 	actor->flags -= MobjFlag::Solid;
 	mo = P_SpawnMobj(actor->x, actor->y, actor->z, MobjType::HereticSorcerer2);
+	dsda_WatchDSparilPhaseSpawn(mo);
 	P_SetMobjState(mo, StateId::HereticSor2Rise1);
 	mo->angle = actor->angle;
 	P_SetTarget(&mo->target, actor->target);
@@ -4263,9 +4265,11 @@ void A_GenWizard(mobj_t* actor)
 	if(P_TestMobjLocation(mo) == false)
 	{
 		// Didn't fit
+		dsda_WatchFailedSpawn(mo);
 		P_RemoveMobj(mo);
 		return;
 	}
+	dsda_WatchDSparilSpawn(mo);
 	actor->momx = actor->momy = actor->momz = 0;
 	P_SetMobjState(actor, static_cast<StateId>(mobjinfo[std::to_underlying(actor->type)].deathstate));
 	actor->flags -= MobjFlag::Missile;
@@ -8103,6 +8107,7 @@ void A_SpawnBishop(mobj_t* actor)
 	{
 		if(!P_TestMobjLocation(mo))
 		{
+			dsda_WatchFailedSpawn(mo);
 			P_SetMobjState(mo, StateId::HexenNull);
 		}
 	}

@@ -316,3 +316,17 @@ the table above. Upstream could resolve links through `S_sfx`, so that a link al
 
 Code: `dsda_LinkedSFX` and `dsda_PrepAllocation` in `prboom2/src/dsda/sfx.cpp`, `I_GetSfxLumpNum` in
 `prboom2/src/SDL/i_sound.cpp`.
+
+## A chicken that cannot turn back loses its D'Sparil mark
+
+Since 0.30.0 ([PR 989](https://github.com/kraflab/dsda-doom/pull/989)) the wizards D'Sparil summons do not count towards the maximum kills.
+They carry a mark for it (`MobjIntFlag::SpawnedByDSparil`, upstream `MIF_SPAWNED_BY_DSPARIL`), which is passed on when one is turned into a chicken and when the chicken turns back.
+
+When there is no room to turn back, `P_UpdateChicken` replaces the chicken with a new one, which does not get the mark.
+Killing it, or the wizard it turns into later, then counts as a normal kill, so the HUD and `levelstat.txt` can show more kills than the maximum.
+Only the statistics are affected, not the game.
+
+Kept as it is; upstream's v0.30.2 still has it.
+Upstream could copy the mark to the new chicken too, as it already does for the monster a few lines above.
+
+Code: `P_UpdateChicken` in `prboom2/src/p_enemy.cpp`.

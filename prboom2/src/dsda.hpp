@@ -61,6 +61,8 @@ void dsda_WatchMorph(mobj_t* morphed);
 void dsda_WatchUnMorph(mobj_t* morphed);
 void dsda_WatchSpawn(mobj_t* spawned);
 void dsda_WatchIconSpawn(mobj_t* spawned);
+void dsda_WatchDSparilSpawn(mobj_t* spawned);
+void dsda_WatchDSparilPhaseSpawn(mobj_t* spawned);
 void dsda_WatchCommand();
 void dsda_WatchLedgeImpact(mobj_t* thing, int target_z);
 void dsda_WatchBeforeLevelSetup();
@@ -75,12 +77,37 @@ void dsda_WatchLevelReload(int* reloaded);
 void dsda_WatchLineActivation(line_t* line, mobj_t* mo);
 void dsda_WatchPTickCompleted();
 
+// Whether killing the thing counts towards the kills of the map: it is a monster and not a friend.
+// killough 7/20/98: exclude friends
+[[nodiscard]]
+bool dsda_IsCountedKill(const mobj_t* mo);
+
 dboolean dsda_ILComplete();
 dboolean dsda_MovieComplete();
 void dsda_DecomposeILTime(dsda_level_time_t* level_time);
 void dsda_DecomposeMovieTime(dsda_movie_time_t* total_time);
 int dsda_MaxKillRequirement();
 int* dsda_PlayerActivatedLines();
+
+// The kills, items and secrets of all players on this map, and how many of each a player can get.
+[[nodiscard]]
+int32_t dsda_GetCurrentKills();
+[[nodiscard]]
+int32_t dsda_GetCurrentItems();
+[[nodiscard]]
+int32_t dsda_GetCurrentSecrets();
+[[nodiscard]]
+int32_t dsda_GetMaxKills();
+[[nodiscard]]
+int32_t dsda_GetMaxItems();
+[[nodiscard]]
+int32_t dsda_GetMaxSecrets();
+[[nodiscard]]
+bool dsda_IsAllKills();
+[[nodiscard]]
+bool dsda_IsAllItems();
+[[nodiscard]]
+bool dsda_IsAllSecrets();
 
 int dsda_TurboScale();
 int dsda_StartInBuildMode();

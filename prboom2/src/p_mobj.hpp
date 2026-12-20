@@ -25,9 +25,11 @@ enum struct MobjIntFlag : uint32_t
 	Scrolling             = (1 << 2), // Object is affected by scroller / pusher / puller
 	PlayerDamagedBarrel = (1 << 3),
 	SpawnedByIcon       = (1 << 4),
-	Fake                  = (1 << 5), // Not a real thing, transient (e.g., for cheats)
-	Linedone              = (1 << 6), // Object has activated W1 or S1 linedef via DEH frame
-	InterpCapture        = (1 << 7), // [AR] Capture interpolation once per tic
+	SpawnedByDSparil      = (1 << 5),
+	DSparilFirstPhase     = (1 << 6), // [AR] Skip the double kill of D'Sparil's phases
+	Fake                  = (1 << 7), // Not a real thing, transient (e.g., for cheats)
+	Linedone              = (1 << 8), // Object has activated W1 or S1 linedef via DEH frame
+	InterpCapture        = (1 << 9), // [AR] Capture interpolation once per tic
 };
 ENUM_FLAGS_FUNC(MobjIntFlag)
 

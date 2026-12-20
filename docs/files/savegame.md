@@ -271,6 +271,23 @@ After the `End` byte:
 | Friends, Enemies | Always | For each of the two thinker class lists: int32 count, then that many thing numbers (*ptr*), in list order. |
 | Sector thing lists | Always | `dsda_ArchiveMSecNodes` (`dsda/msecnode.cpp`): for each sector, int32 count, then the thing numbers (*ptr*) of its `touching_thinglist`. |
 
+##### Internal flags of a thing
+
+`mobj_t::intflags` (`MobjIntFlag`, `p_mobj.hpp`) is stored as its number. Version 7 (v0.30.0) added four flags and moved `Fake`:
+
+| Flag | Bit in version 6 | Bit in version 7 |
+| --- | --- | --- |
+| `Falling` | 0 | 0 |
+| `Armed` | 1 | 1 |
+| `Scrolling` | 2 | 2 |
+| `PlayerDamagedBarrel` | 3 | 3 |
+| `SpawnedByIcon` | 4 | 4 |
+| `SpawnedByDSparil` | - | 5 |
+| `DSparilFirstPhase` | - | 6 |
+| `Fake` | 5 | 7 |
+| `Linedone` | - | 8 |
+| `InterpCapture` | - | 9 |
+
 #### 7. Scripts (`P_ArchiveScripts`)
 
 `ACSInfo` (`ACScriptCount` entries) and `MapVars` (`MaxAcsMapVariables`, 32 ints), as raw arrays.

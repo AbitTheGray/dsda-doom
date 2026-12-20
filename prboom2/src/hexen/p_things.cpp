@@ -11,6 +11,7 @@
 #include "p_inter.hpp"
 #include "p_tick.hpp"
 
+#include "dsda.hpp"
 #include "hexen/a_action.hpp"
 
 #include "p_things.hpp"
@@ -218,6 +219,7 @@ dboolean EV_ThingSpawn(byte* args, dboolean fog)
 		if(P_TestMobjLocation(newMobj) == false)
 		{
 			// Didn't fit
+			dsda_WatchFailedSpawn(newMobj);
 			P_RemoveMobj(newMobj);
 		}
 		else

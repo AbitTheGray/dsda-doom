@@ -3,9 +3,10 @@
 // DESCRIPTION:
 //	DSDA Map Totals HUD Component
 
-#include "dsda/skill_info.hpp"
+#include <format>
 
 #include "base.hpp"
+#include "stat_totals.hpp"
 
 #include "map_totals.hpp"
 
@@ -18,104 +19,34 @@ struct MapTotalsComponent
 
 static MapTotalsComponent* local;
 
-static void dsda_UpdateComponentText(char* str, size_t max_size)
+static std::string dsda_LevelStats()
 {
-	int i;
-	size_t length;
-	int fullkillcount, fullitemcount, fullsecretcount;
-	const char* killcolor;
-	const char* itemcolor;
-	const char* secretcolor;
-	int kill_percent_count;
-	int max_kill_requirement;
+	const auto color = [](const bool all) { return dsda_TextColor(all ? TextColorIndex::MapTotalsMax : TextColorIndex::MapTotalsValue); };
+	std::string text;
 
-	length = 0;
-	fullkillcount = 0;
-	fullitemcount = 0;
-	fullsecretcount = 0;
-	kill_percent_count = 0;
-	max_kill_requirement = dsda_MaxKillRequirement();
-
-	for(i = 0; i < g_maxplayers; ++i)
+	const auto add = [&text, &color](const std::string_view label, const int32_t count, const int32_t total, const bool all)
 	{
-		if(playeringame[i])
-		{
-			fullkillcount += players[i].killcount - players[i].maxkilldiscount;
-			fullitemcount += players[i].itemcount;
-			fullsecretcount += players[i].secretcount;
-			kill_percent_count += players[i].killcount;
-		}
-	}
-
-	if(skill_info.respawn_time)
-	{
-		fullkillcount = kill_percent_count;
-		max_kill_requirement = totalkills;
-	}
-
-	killcolor = (fullkillcount >= max_kill_requirement ? dsda_TextColor(TextColorIndex::MapTotalsMax) : dsda_TextColor(TextColorIndex::MapTotalsValue));
-	itemcolor = (fullitemcount >= totalitems ? dsda_TextColor(TextColorIndex::MapTotalsMax) : dsda_TextColor(TextColorIndex::MapTotalsValue));
-	secretcolor = (fullsecretcount >= totalsecret ? dsda_TextColor(TextColorIndex::MapTotalsMax) : dsda_TextColor(TextColorIndex::MapTotalsValue));
+		if(!text.empty())
+			text += "\n";
+		text += dsda_PrintStats(label, color(all), count, total, !local->hide_totals || all);
+	};
 
 	if(local->include_kills)
-	{
-		if(!local->hide_totals || fullkillcount >= max_kill_requirement)
-			length += snprintf(
-				str,
-				max_size,
-				"%sMonsters: %s%d/%d\n",
-				dsda_TextColor(TextColorIndex::MapTotalsLabel),
-				killcolor, fullkillcount, max_kill_requirement
-			);
-		else
-			length += snprintf(
-				str,
-				max_size,
-				"%sMonsters: %s%d\n",
-				dsda_TextColor(TextColorIndex::MapTotalsLabel),
-				killcolor, fullkillcount
-			);
-	}
-
+		add(std::format("{}Monsters: ", dsda_TextColor(TextColorIndex::MapTotalsLabel)), dsda_GetCurrentKills(), dsda_GetMaxKills(), dsda_IsAllKills());
 	if(local->include_items)
-	{
-		if(!local->hide_totals || fullitemcount >= totalitems)
-			length += snprintf(
-				str + length,
-				max_size - length,
-				"%sItems: %s%d/%d\n",
-				dsda_TextColor(TextColorIndex::MapTotalsLabel),
-				itemcolor, fullitemcount, totalitems
-			);
-		else
-			length += snprintf(
-				str + length,
-				max_size - length,
-				"%sItems: %s%d\n",
-				dsda_TextColor(TextColorIndex::MapTotalsLabel),
-				itemcolor, fullitemcount
-			);
-	}
-
+		add(std::format("{}Items: ", dsda_TextColor(TextColorIndex::MapTotalsLabel)), dsda_GetCurrentItems(), dsda_GetMaxItems(), dsda_IsAllItems());
 	if(local->include_secrets)
-	{
-		if(!local->hide_totals || fullsecretcount >= totalsecret)
-			snprintf(
-				str + length,
-				max_size - length,
-				"%sSecrets: %s%d/%d",
-				dsda_TextColor(TextColorIndex::MapTotalsLabel),
-				secretcolor, fullsecretcount, totalsecret
-			);
-		else
-			snprintf(
-				str + length,
-				max_size - length,
-				"%sSecrets: %s%d",
-				dsda_TextColor(TextColorIndex::MapTotalsLabel),
-				secretcolor, fullsecretcount
-			);
-	}
+		add(std::format("{}Secrets: ", dsda_TextColor(TextColorIndex::MapTotalsLabel)), dsda_GetCurrentSecrets(), dsda_GetMaxSecrets(), dsda_IsAllSecrets());
+
+	return text;
+}
+
+static void dsda_UpdateComponentText(char* str, size_t max_size)
+{
+	dsda_CopyHudText(
+		deathmatch ? dsda_PrintDMStats(TextColorIndex::MapTotalsMax, TextColorIndex::MapTotalsValue, " ") : dsda_LevelStats(),
+		str, max_size
+	);
 }
 
 void dsda_InitMapTotalsHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)

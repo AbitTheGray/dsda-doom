@@ -13,6 +13,7 @@
 #include "p_inter.hpp"
 #include "p_enemy.hpp"
 #include "p_tick.hpp"
+#include "dsda.hpp"
 #include "hexen/a_action.hpp"
 #include "p_mobj.hpp"
 
@@ -380,6 +381,7 @@ void A_Summon(mobj_t* actor)
 		if(P_TestMobjLocation(mo) == false || !actor->special1.m)
 		{
 			// Didn't fit - change back to artifact
+			dsda_WatchFailedSpawn(mo);
 			P_SetMobjState(mo, StateId::HexenNull);
 			mo = P_SpawnMobj(actor->x, actor->y, actor->z, MobjType::HexenSummonmaulator);
 			if(mo)

@@ -47,7 +47,7 @@ You can find the current default configuration [here](../prboom2/data/lumps/dsda
 
 Unless otherwise specified, argument values are integers. For toggles, a 1 means on and a 0 means off. For example, `stat_totals 2 8 bottom_left 1 0 1` would turn off items but keep kills and secrets enabled.
 
-- `stat_totals`: shows the kills / secrets / items on the current map
+- `stat_totals`: shows the kills / secrets / items on the current map; in a deathmatch, the frags of every player (scored/suffered)
   - Supports 6 arguments: `show_kills show_items show_secrets vertical show_labels hide_totals`
   - `show_kills`: shows kills in the component
   - `show_items`: shows items in the component
@@ -101,7 +101,7 @@ Unless otherwise specified, argument values are integers. For toggles, a 1 means
   - Clear the text in the console with `free_text.clear`
   - Use `\n` to create a new line
   - Use `\cXY` to change to color `XY`
-- `map_totals`: shows the kills / items / secrets on the current map
+- `map_totals`: shows the kills / items / secrets on the current map; in a deathmatch, the frags of every player (scored/suffered)
   - Uses the message font with word labels
   - Supports 4 arguments: `show_kills show_items show_secrets hide_totals`
   - `show_kills`: shows kills in the component

@@ -841,10 +841,14 @@ static void P_KillMobj(mobj_t* source, mobj_t* target)
 		P_UpdateThinker(&target->thinker);
 	}
 
-	if(((target->flags ^ MobjFlag::CountKill) & (MobjFlag::Friend | MobjFlag::CountKill)) == MobjFlag{})
+	if(dsda_IsCountedKill(target))
 		totallive--;
 
 	dsda_WatchDeath(target);
+
+	// Transfer kill to the second phase
+	if(heretic && P_MobjHasDeathAction(target, reinterpret_cast<actionf_t>(A_SorcererRise)))
+		target->intflags |= MobjIntFlag::DSparilFirstPhase;
 
 	if(map_format.hexen && target->special)
 	{
@@ -1839,6 +1843,35 @@ void P_DamageMobj(mobj_t* target, mobj_t* inflictor, mobj_t* source, int damage)
 			target->flags |= MobjFlag::JustHit; // fight back!
 }
 
+// [AR] Whether a chain of states, starting at `state`, runs the action.
+[[nodiscard]]
+static bool P_StateChainHasAction(StateId state, const actionf_t action)
+{
+	// The states can form a loop, so stop after as many as there are.
+	for(int32_t count = 0; count < num_states; ++count)
+	{
+		const int32_t index = std::to_underlying(state);
+		if(state == g_s_null || index < 0 || index >= num_states)
+			return false;
+
+		if(states[index].action == action)
+			return true;
+
+		state = states[index].nextstate;
+	}
+
+	return false;
+}
+
+bool P_MobjHasDeathAction(const mobj_t* mo, const actionf_t action)
+{
+	if(!mo->info)
+		return false;
+
+	return P_StateChainHasAction(mo->info->deathstate, action) ||
+		P_StateChainHasAction(mo->info->xdeathstate, action);
+}
+
 // heretic
 
 #include "p_user.hpp"
@@ -2520,6 +2553,7 @@ dboolean P_ChickenMorph(mobj_t* actor)
 	fog = P_SpawnMobj(x, y, z + TeleFogHeight, MobjType::HereticTfog);
 	S_StartMobjSound(fog, SfxId::HereticTelept);
 	chicken = P_SpawnMobj(x, y, z, MobjType::HereticChicken);
+	chicken->intflags |= actor->intflags & MobjIntFlag::SpawnedByDSparil;
 	chicken->special2.i = std::to_underlying(moType);
 	chicken->special1.i = ChickenMorphTics + P_Random(RandomClass::Heretic);
 	chicken->flags |= ghost;

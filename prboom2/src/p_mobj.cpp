@@ -1854,7 +1854,7 @@ mobj_t* P_SpawnMobj(fixed_t x, fixed_t y, fixed_t z, MobjType type)
 
 	mobj->target = mobj->tracer = mobj->lastenemy = nullptr;
 	P_AddThinker(&mobj->thinker);
-	if(((mobj->flags ^ MobjFlag::CountKill) & (MobjFlag::Friend | MobjFlag::CountKill)) == MobjFlag{})
+	if(dsda_IsCountedKill(mobj))
 		totallive++;
 
 	dsda_WatchSpawn(mobj);
@@ -2692,7 +2692,7 @@ spawnit:
 	}
 
 	/* killough 7/20/98: exclude friends */
-	if(((mobj->flags ^ MobjFlag::CountKill) & (MobjFlag::Friend | MobjFlag::CountKill)) == MobjFlag{})
+	if(dsda_IsCountedKill(mobj))
 		totalkills++;
 
 	if((mobj->flags & MobjFlag::CountItem) != MobjFlag{})

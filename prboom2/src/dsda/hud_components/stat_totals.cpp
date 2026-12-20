@@ -3,7 +3,7 @@
 // DESCRIPTION:
 //	DSDA Stat Totals HUD Component
 
-#include "dsda/skill_info.hpp"
+#include <format>
 
 #include "base.hpp"
 
@@ -22,114 +22,84 @@ struct StatTotalsComponent
 
 static StatTotalsComponent* local;
 
-static void dsda_UpdateComponentText(char* str, size_t max_size)
+std::string dsda_PrintStats(const std::string_view label, const std::string_view color, const int32_t count, const int32_t total, const bool show_total)
 {
-	int i;
-	size_t length;
-	int fullkillcount, fullitemcount, fullsecretcount;
-	const char* killcolor;
-	const char* itemcolor;
-	const char* secretcolor;
-	int kill_percent_count;
-	int max_kill_requirement;
+	if(show_total)
+		return std::format("{}{}{}/{}", label, color, count, total);
 
-	length = 0;
-	fullkillcount = 0;
-	fullitemcount = 0;
-	fullsecretcount = 0;
-	kill_percent_count = 0;
-	max_kill_requirement = dsda_MaxKillRequirement();
+	return std::format("{}{}{}", label, color, count);
+}
 
-	for(i = 0; i < g_maxplayers; ++i)
+std::string dsda_PrintDMStats(const TextColorIndex own_color, const TextColorIndex color, const std::string_view separator)
+{
+	std::string text;
+
+	for(int32_t i = 0; i < g_maxplayers; ++i)
 	{
-		if(playeringame[i])
+		if(!playeringame[i])
+			continue;
+
+		int32_t result = 0;
+		int32_t others = 0;
+
+		for(int32_t p = 0; p < g_maxplayers; ++p)
 		{
-			fullkillcount += players[i].killcount - players[i].maxkilldiscount;
-			fullitemcount += players[i].itemcount;
-			fullsecretcount += players[i].secretcount;
-			kill_percent_count += players[i].killcount;
+			if(!playeringame[p])
+				continue;
+
+			if(i != p)
+			{
+				result += players[i].frags[p];
+				others -= players[p].frags[i];
+			}
+			else
+			{
+				result -= players[i].frags[p];
+			}
 		}
+
+		if(!text.empty())
+			text += separator;
+		text += std::format("{}{}/{}", dsda_TextColor(i == displayplayer ? own_color : color), result, others);
 	}
 
-	if(skill_info.respawn_time)
+	return text;
+}
+
+void dsda_CopyHudText(const std::string_view text, char* str, const size_t max_size)
+{
+	const size_t length = text.copy(str, max_size - 1);
+	str[length] = '\0';
+}
+
+static std::string dsda_LevelStats()
+{
+	const auto color = [](const bool all) { return dsda_TextColor(all ? TextColorIndex::ExhudTotalsMax : TextColorIndex::ExhudTotalsValue); };
+	std::string text;
+
+	const auto add = [&text, &color](const std::string_view label, const int32_t count, const int32_t total, const bool all)
 	{
-		fullkillcount = kill_percent_count;
-		max_kill_requirement = totalkills;
-	}
-
-	killcolor = (fullkillcount >= max_kill_requirement ? dsda_TextColor(TextColorIndex::ExhudTotalsMax) : dsda_TextColor(TextColorIndex::ExhudTotalsValue));
-	secretcolor = (fullsecretcount >= totalsecret ? dsda_TextColor(TextColorIndex::ExhudTotalsMax) : dsda_TextColor(TextColorIndex::ExhudTotalsValue));
-	itemcolor = (fullitemcount >= totalitems ? dsda_TextColor(TextColorIndex::ExhudTotalsMax) : dsda_TextColor(TextColorIndex::ExhudTotalsValue));
+		if(!text.empty())
+			text += local->stat_separator;
+		text += dsda_PrintStats(label, color(all), count, total, !local->hide_totals || all);
+	};
 
 	if(local->include_kills)
-	{
-		if(!local->hide_totals || fullkillcount >= max_kill_requirement)
-			length += snprintf(
-				str,
-				max_size,
-				"%s%s%s%d/%d%s",
-				dsda_TextColor(TextColorIndex::ExhudTotalsLabel),
-				local->label_k,
-				killcolor, fullkillcount, max_kill_requirement,
-				local->stat_separator
-			);
-		else
-			length += snprintf(
-				str,
-				max_size,
-				"%s%s%s%d%s",
-				dsda_TextColor(TextColorIndex::ExhudTotalsLabel),
-				local->label_k,
-				killcolor, fullkillcount,
-				local->stat_separator
-			);
-	}
-
+		add(std::format("{}{}", dsda_TextColor(TextColorIndex::ExhudTotalsLabel), local->label_k), dsda_GetCurrentKills(), dsda_GetMaxKills(), dsda_IsAllKills());
 	if(local->include_items)
-	{
-		if(!local->hide_totals || fullitemcount >= totalitems)
-			length += snprintf(
-				str + length,
-				max_size - length,
-				"%s%s%s%d/%d%s",
-				dsda_TextColor(TextColorIndex::ExhudTotalsLabel),
-				local->label_i,
-				itemcolor, fullitemcount, totalitems,
-				local->stat_separator
-			);
-		else
-			length += snprintf(
-				str + length,
-				max_size - length,
-				"%s%s%s%d%s",
-				dsda_TextColor(TextColorIndex::ExhudTotalsLabel),
-				local->label_i,
-				itemcolor, fullitemcount,
-				local->stat_separator
-			);
-	}
-
+		add(std::format("{}{}", dsda_TextColor(TextColorIndex::ExhudTotalsLabel), local->label_i), dsda_GetCurrentItems(), dsda_GetMaxItems(), dsda_IsAllItems());
 	if(local->include_secrets)
-	{
-		if(!local->hide_totals || fullsecretcount >= totalsecret)
-			snprintf(
-				str + length,
-				max_size - length,
-				"%s%s%s%d/%d",
-				dsda_TextColor(TextColorIndex::ExhudTotalsLabel),
-				local->label_s,
-				secretcolor, fullsecretcount, totalsecret
-			);
-		else
-			snprintf(
-				str + length,
-				max_size - length,
-				"%s%s%s%d",
-				dsda_TextColor(TextColorIndex::ExhudTotalsLabel),
-				local->label_s,
-				secretcolor, fullsecretcount
-			);
-	}
+		add(std::format("{}{}", dsda_TextColor(TextColorIndex::ExhudTotalsLabel), local->label_s), dsda_GetCurrentSecrets(), dsda_GetMaxSecrets(), dsda_IsAllSecrets());
+
+	return text;
+}
+
+static void dsda_UpdateComponentText(char* str, size_t max_size)
+{
+	dsda_CopyHudText(
+		deathmatch ? dsda_PrintDMStats(TextColorIndex::ExhudTotalsMax, TextColorIndex::ExhudTotalsValue, local->stat_separator) : dsda_LevelStats(),
+		str, max_size
+	);
 }
 
 void dsda_InitStatTotalsHC(int x_offset, int y_offset, PatchTranslation vpt, int* args, int arg_count, void** data)

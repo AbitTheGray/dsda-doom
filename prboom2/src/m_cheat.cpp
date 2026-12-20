@@ -740,7 +740,7 @@ static void cheat_cycle_mobj(mobj_t** last_mobj, int* last_count, MobjFlag flags
 
 			mobj = (mobj_t*)th;
 
-			if((mobj->intflags & MobjIntFlag::SpawnedByIcon) != MobjIntFlag{})
+			if((mobj->intflags & (MobjIntFlag::SpawnedByIcon | MobjIntFlag::SpawnedByDSparil)) != MobjIntFlag{})
 			{
 				continue;
 			}

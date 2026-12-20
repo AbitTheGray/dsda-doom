@@ -29,6 +29,7 @@
 #include "dsda/messenger.hpp"
 #include "dsda/mouse.hpp"
 #include "dsda/settings.hpp"
+#include "dsda/skill_info.hpp"
 #include "dsda/split_tracker.hpp"
 #include "dsda/tracker.hpp"
 #include "dsda/wad_stats.hpp"
@@ -284,6 +285,29 @@ void dsda_WatchCard(Card card)
 		}
 }
 
+[[nodiscard]]
+static bool dsda_IsIconSpawn(const mobj_t* mo)
+{
+	return (mo->intflags & MobjIntFlag::SpawnedByIcon) != MobjIntFlag{};
+}
+
+[[nodiscard]]
+static bool dsda_IsDSparilSpawn(const mobj_t* mo)
+{
+	return (mo->intflags & MobjIntFlag::SpawnedByDSparil) != MobjIntFlag{};
+}
+
+[[nodiscard]]
+static bool dsda_IsDSparilPhaseSpawn(const mobj_t* mo)
+{
+	return (mo->intflags & MobjIntFlag::DSparilFirstPhase) != MobjIntFlag{};
+}
+
+bool dsda_IsCountedKill(const mobj_t* mo)
+{
+	return ((mo->flags ^ MobjFlag::CountKill) & (MobjFlag::Friend | MobjFlag::CountKill)) == MobjFlag{};
+}
+
 static int player_damage_leveltime;
 int player_damage_last_tic;
 
@@ -335,7 +359,8 @@ void dsda_WatchDeath(mobj_t* thing)
 void dsda_WatchKill(player_t* player, mobj_t* target)
 {
 	player->killcount++;
-	if((target->intflags & MobjIntFlag::SpawnedByIcon) != MobjIntFlag{}) player->maxkilldiscount++;
+	if(dsda_IsIconSpawn(target) || dsda_IsDSparilSpawn(target) || dsda_IsDSparilPhaseSpawn(target))
+		player->maxkilldiscount++;
 	dsda_WadStatsKill();
 }
 
@@ -343,13 +368,10 @@ void dsda_WatchResurrection(mobj_t* target, mobj_t* raiser)
 {
 	int i;
 
-	if(raiser && (raiser->intflags & MobjIntFlag::SpawnedByIcon) != MobjIntFlag{})
+	if(raiser && dsda_IsIconSpawn(raiser))
 		target->intflags |= MobjIntFlag::SpawnedByIcon;
 
-	if(
-		((target->flags ^ MobjFlag::CountKill) &
-			(MobjFlag::Friend | MobjFlag::CountKill)) != MobjFlag{} || (target->intflags & MobjIntFlag::SpawnedByIcon) != MobjIntFlag{}
-	)
+	if(!dsda_IsCountedKill(target) || dsda_IsIconSpawn(target))
 		return;
 
 	for(i = 0; i < g_maxplayers; ++i)
@@ -392,28 +414,28 @@ void dsda_WatchSpawn(mobj_t* spawned)
 
 	if(!dsda_run_stats.anyWeapons) dsda_run_stats.anyWeapons = dsda_IsWeapon(spawned);
 
-	if(((spawned->flags ^ MobjFlag::CountKill) & (MobjFlag::Friend | MobjFlag::CountKill)) == MobjFlag{})
+	if(dsda_IsCountedKill(spawned))
 		++dsda_max_kill_requirement;
 }
 
 void dsda_WatchFailedSpawn(mobj_t* spawned)
 {
 	// Fix count from dsda_WatchSpawn
-	if(((spawned->flags ^ MobjFlag::CountKill) & (MobjFlag::Friend | MobjFlag::CountKill)) == MobjFlag{})
+	if(dsda_IsCountedKill(spawned))
 		--dsda_max_kill_requirement;
 }
 
 void dsda_WatchMorph(mobj_t* morphed)
 {
 	// Fix count from dsda_WatchSpawn
-	if(((morphed->flags ^ MobjFlag::CountKill) & (MobjFlag::Friend | MobjFlag::CountKill)) == MobjFlag{})
+	if(dsda_IsCountedKill(morphed))
 		--dsda_max_kill_requirement;
 }
 
 void dsda_WatchUnMorph(mobj_t* morphed)
 {
 	// Fix count from dsda_WatchSpawn
-	if(((morphed->flags ^ MobjFlag::CountKill) & (MobjFlag::Friend | MobjFlag::CountKill)) == MobjFlag{})
+	if(dsda_IsCountedKill(morphed))
 		--dsda_max_kill_requirement;
 }
 
@@ -424,13 +446,98 @@ void dsda_WatchIconSpawn(mobj_t* spawned)
 	// Fix count from dsda_WatchSpawn
 	// We can't know inside P_SpawnMobj what the source is
 	// This is less invasive than introducing a spawn source concept
-	if(((spawned->flags ^ MobjFlag::CountKill) & (MobjFlag::Friend | MobjFlag::CountKill)) == MobjFlag{})
+	if(dsda_IsCountedKill(spawned))
+		--dsda_max_kill_requirement;
+}
+
+void dsda_WatchDSparilSpawn(mobj_t* spawned)
+{
+	spawned->intflags |= MobjIntFlag::SpawnedByDSparil;
+
+	// Fix count from dsda_WatchSpawn, see dsda_WatchIconSpawn
+	if(dsda_IsCountedKill(spawned))
+		--dsda_max_kill_requirement;
+}
+
+// Remove the kill from D'Sparil's first phase
+void dsda_WatchDSparilPhaseSpawn(mobj_t* spawned)
+{
+	if(dsda_IsCountedKill(spawned))
 		--dsda_max_kill_requirement;
 }
 
 int dsda_MaxKillRequirement()
 {
 	return dsda_max_kill_requirement;
+}
+
+int32_t dsda_GetCurrentKills()
+{
+	int32_t kills = 0;
+
+	for(int32_t i = 0; i < g_maxplayers; ++i)
+		if(playeringame[i])
+		{
+			kills += players[i].killcount;
+
+			// With respawning monsters every kill counts, see dsda_GetMaxKills.
+			if(!skill_info.respawn_time)
+				kills -= players[i].maxkilldiscount;
+		}
+
+	return kills;
+}
+
+int32_t dsda_GetCurrentItems()
+{
+	int32_t items = 0;
+
+	for(int32_t i = 0; i < g_maxplayers; ++i)
+		if(playeringame[i])
+			items += players[i].itemcount;
+
+	return items;
+}
+
+int32_t dsda_GetCurrentSecrets()
+{
+	int32_t secrets = 0;
+
+	for(int32_t i = 0; i < g_maxplayers; ++i)
+		if(playeringame[i])
+			secrets += players[i].secretcount;
+
+	return secrets;
+}
+
+int32_t dsda_GetMaxKills()
+{
+	return skill_info.respawn_time ? totalkills : dsda_MaxKillRequirement();
+}
+
+int32_t dsda_GetMaxItems()
+{
+	return totalitems;
+}
+
+int32_t dsda_GetMaxSecrets()
+{
+	return totalsecret;
+}
+
+bool dsda_IsAllKills()
+{
+	return dsda_GetCurrentKills() >= dsda_GetMaxKills();
+}
+
+bool dsda_IsAllItems()
+{
+	return dsda_GetCurrentItems() >= dsda_GetMaxItems();
+}
+
+bool dsda_IsAllSecrets()
+{
+	return dsda_GetCurrentSecrets() >= dsda_GetMaxSecrets();
 }
 
 void dsda_WatchPTickCompleted()
@@ -527,8 +634,10 @@ void dsda_WatchLevelCompletion()
 
 		// max rules: everything dead that affects kill counter except icon spawns
 		if(
-			((mobj->flags ^ MobjFlag::CountKill) & (MobjFlag::Friend | MobjFlag::CountKill)) == MobjFlag{}
-			&& (mobj->intflags & MobjIntFlag::SpawnedByIcon) == MobjIntFlag{}
+			dsda_IsCountedKill(mobj)
+			&& !dsda_IsIconSpawn(mobj)
+			&& !dsda_IsDSparilSpawn(mobj)
+			&& !dsda_IsDSparilPhaseSpawn(mobj)
 			&& mobj->health > 0
 		)
 		{
