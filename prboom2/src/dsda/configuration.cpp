@@ -723,6 +723,10 @@ static constinit EnumArray<dsda_config_t, ConfigId> dsda_config = {
 		"snd_soundfont", ConfigId::SndSoundfont,
 		CONF_STRING("")
 	}},
+	{At(ConfigId::SndDevice), {
+		"snd_device", ConfigId::SndDevice,
+		CONF_STRING("Default"), nullptr, NOT_STRICT, I_ChangeAudioDevice
+	}},
 	{At(ConfigId::MusFluidsynthChorus), {
 		"mus_fluidsynth_chorus", ConfigId::MusFluidsynthChorus,
 		CONF_BOOL(0)

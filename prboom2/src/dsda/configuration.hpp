@@ -148,6 +148,7 @@ enum struct ConfigId : int32_t
 	SndMidiplayer,
 	SndMididev,
 	SndSoundfont,
+	SndDevice,
 	MusFluidsynthChorus,
 	MusFluidsynthReverb,
 	MusFluidsynthGain,

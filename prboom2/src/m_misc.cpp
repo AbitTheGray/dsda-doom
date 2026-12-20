@@ -100,6 +100,7 @@ static cfg_def_t cfg_defs[] =
 	MIGRATED_SETTING(ConfigId::SndMidiplayer),
 	MIGRATED_SETTING(ConfigId::SndMididev),
 	MIGRATED_SETTING(ConfigId::SndSoundfont),
+	MIGRATED_SETTING(ConfigId::SndDevice),
 	MIGRATED_SETTING(ConfigId::MusFluidsynthChorus),
 	MIGRATED_SETTING(ConfigId::MusFluidsynthReverb),
 	MIGRATED_SETTING(ConfigId::MusFluidsynthGain),

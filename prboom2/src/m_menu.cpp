@@ -1864,6 +1864,21 @@ static void M_AppendText(char* dest, size_t dest_size, const char* src)
 		snprintf(dest + len, dest_size - len, "%s", src);
 }
 
+// Cuts the text off with "..." if it is wider than `max_width`.
+static void M_TruncateTextToWidth(char* text, const size_t text_size, const int32_t max_width)
+{
+	size_t len = strlen(text);
+
+	if(len == 0 || M_GetPixelWidth(text) <= max_width)
+		return;
+
+	while(len > 0 && M_GetPixelWidth(text) + M_GetPixelWidth("...") > max_width)
+		text[--len] = 0;
+
+	if(len > 0)
+		M_AppendText(text, text_size, "...");
+}
+
 static void M_TrimSetupString(char* text, dboolean update_entry_index)
 {
 	while(text[0] && M_GetPixelWidth(text) >= MaxEntryWidth)
@@ -2175,6 +2190,21 @@ static void M_DrawSetting(const setup_menu_t* s, int y)
 
 	if(!M_SetupSettingText(s, text, sizeof(text), true))
 		return;
+
+	// The names of audio output devices can be longer than the screen: cut them off, but keep the arrow at the end.
+	if((flags & SetupFlag::Choice) != SetupFlag{} && (flags & SetupFlag::StringChoice) != SetupFlag{})
+	{
+		constexpr std::string_view arrow = " <";
+
+		if(std::string_view(text).ends_with(arrow))
+		{
+			text[strlen(text) - arrow.size()] = 0;
+			M_TruncateTextToWidth(text, sizeof(text), BaseWidth - x - M_GetPixelWidth(arrow.data()));
+			M_AppendText(text, sizeof(text), arrow.data());
+		}
+		else
+			M_TruncateTextToWidth(text, sizeof(text), BaseWidth - x);
+	}
 
 	if((flags & SetupFlag::String) != SetupFlag{} && setup_select && (flags & (SetupFlag::Highlight | SetupFlag::Select)) != SetupFlag{})
 		M_DrawSetupStringCursor(x, y, text);
@@ -3466,6 +3496,7 @@ setup_menu_t gen_audio_settings[] = {
 	{"Parallel Same-Sound Window", SetupFlag::Number, SetupGroup::Conf, GeneralX, ConfigId::ParallelSfxWindow},
 	SetupEmptyLine,
 	{"Preferred MIDI player", SetupFlag::Choice | SetupFlag::StringChoice, SetupGroup::Conf, GeneralX, ConfigId::SndMidiplayer, InputId::Null, midiplayers},
+	{"Audio Output Device", SetupFlag::Choice | SetupFlag::StringChoice, SetupGroup::Conf, GeneralX, ConfigId::SndDevice, InputId::Null, audio_devices_list.data()},
 
 	SetupPrevPage(gen_video_settings),
 	SetupNextPage(gen_mouse_settings),

@@ -8,10 +8,13 @@
 #include "config.h"
 #endif
 
+#include <algorithm>
 #include <array>
 #include <iterator>
+#include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include <math.h>
 #ifdef HAVE_UNISTD_H
@@ -824,6 +827,126 @@ static void I_UpdateSound(void* unused, Uint8* stream, int len)
 
 static dboolean sound_was_initialized;
 
+// The name in `snd_device` that stands for the system's default device.
+static constexpr const char* AudioDeviceDefault = "Default";
+
+std::array<const char*, MaxAudioDevices + 1> audio_devices_list {};
+
+// Owns the names that `audio_devices_list` points to.
+static std::vector<std::string> audio_device_names;
+
+// The name of the open device; empty for the default device.
+static std::string current_audio_device;
+
+// The list is built once at startup, so anything plugged in afterward will need a restart
+static void I_ListAudioDevices()
+{
+	audio_device_names.clear();
+
+	const int32_t count = SDL_GetNumAudioDevices(0);
+	for(int32_t i = 0; i < count && audio_device_names.size() + 1 < MaxAudioDevices; ++i)
+	{
+		const char* name = SDL_GetAudioDeviceName(i, 0);
+		if(name)
+			audio_device_names.emplace_back(name);
+	}
+
+	audio_devices_list.fill(nullptr);
+	audio_devices_list[0] = AudioDeviceDefault;
+	for(size_t i = 0; i < audio_device_names.size(); ++i)
+		audio_devices_list[i + 1] = audio_device_names[i].c_str();
+}
+
+[[nodiscard]]
+static bool I_DeviceInList(const char* name)
+{
+	return name[0] && std::ranges::any_of(
+		audio_device_names,
+		[name](const std::string& device) { return !strcasecmp(device.c_str(), name); }
+	);
+}
+
+// The configured device, or null for the default one. A device that does not exist resets the setting for this session.
+[[nodiscard]]
+static const char* I_ResolveAudioDevice()
+{
+	const char* configured = dsda_StringConfig(ConfigId::SndDevice);
+
+	if(configured && strcasecmp(configured, AudioDeviceDefault) && I_DeviceInList(configured))
+		return configured;
+
+	if(!configured || strcmp(configured, AudioDeviceDefault))
+		dsda_HackStringConfig(ConfigId::SndDevice, AudioDeviceDefault, false);
+
+	return nullptr;
+}
+
+// Opens the device (null: the default one), or the default device if that fails.
+[[nodiscard]]
+static bool I_OpenAudioDevice(const int32_t audio_rate, const int32_t audio_channels, const int32_t audio_buffers, const char* snd_device)
+{
+	const auto open = [=](const char* device)
+	{
+		return Mix_OpenAudioDevice(audio_rate, MIX_DEFAULT_FORMAT, audio_channels, audio_buffers, device, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE) >= 0;
+	};
+
+	if(open(snd_device))
+		return true;
+
+	Log::Warn("couldn't open audio device \"{}\" ({})\n", snd_device ? snd_device : "default", SDL_GetError());
+
+	if(snd_device)
+	{
+		Log::Warn("falling back to default audio device\n");
+		if(open(nullptr))
+			return true;
+	}
+
+	Log::Warn("couldn't open audio with desired format ({})\n", SDL_GetError());
+	return false;
+}
+
+void I_ChangeAudioDevice()
+{
+	if(!sound_was_initialized || dumping_sound)
+		return;
+
+	const char* snd_device = I_ResolveAudioDevice();
+
+	if(!strcasecmp(snd_device ? snd_device : "", current_audio_device.c_str()))
+		return;
+
+	S_StopMusic();
+
+	SDL_LockMutex(sfxmutex);
+	for(int32_t i = 0; i < MaxSoundChannels; ++i)
+		stopchan(i);
+	SDL_UnlockMutex(sfxmutex);
+
+	Mix_HaltMusic();
+	Mix_CloseAudio();
+	SDL_CloseAudio();
+
+	if(!I_OpenAudioDevice(snd_samplerate, 2, getSliceSize(), snd_device))
+	{
+		Log::Error("audio device switch failed, sound disabled\n");
+		sound_was_initialized = false;
+		return;
+	}
+
+	Mix_QuerySpec(&snd_samplerate, nullptr, nullptr);
+
+	Mix_SetPostMix(I_UpdateSound, nullptr);
+
+	SDL_PauseAudio(0);
+
+	current_audio_device = snd_device ? snd_device : "";
+
+	S_RestartMusic();
+
+	Log::Info("switched audio output to \"{}\"\n", current_audio_device);
+}
+
 void I_ShutdownSound()
 {
 	if(sound_was_initialized)
@@ -867,10 +990,15 @@ void I_InitSound()
 	audio_channels = 2;
 	audio_buffers = getSliceSize();
 
-	if(Mix_OpenAudioDevice(audio_rate, MIX_DEFAULT_FORMAT, audio_channels, audio_buffers,
-		nullptr, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE) < 0)
+	I_ListAudioDevices();
+
+	const char* snd_device = I_ResolveAudioDevice();
+
+	if(snd_device)
+		Log::Debug("opening configured audio device \"{}\"\n", snd_device);
+
+	if(!I_OpenAudioDevice(audio_rate, audio_channels, audio_buffers, snd_device))
 	{
-		Log::Debug("couldn't open audio with desired format ({})\n", SDL_GetError());
 		nosfxparm = true;
 		nomusicparm = true;
 		return;
@@ -880,6 +1008,8 @@ void I_InitSound()
 	Mix_QuerySpec(&snd_samplerate, nullptr, nullptr);
 
 	sound_was_initialized = true;
+
+	current_audio_device = snd_device ? snd_device : "";
 
 	Mix_SetPostMix(I_UpdateSound, nullptr);
 

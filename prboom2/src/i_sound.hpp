@@ -7,8 +7,17 @@
 #pragma once
 
 #include <stddef.h>
+
+#include <array>
+
 #include "sounds.hpp"
 #include "doomtype.hpp"
+
+// The most audio output devices offered in the menu, "Default" included.
+inline constexpr int32_t MaxAudioDevices = 64;
+
+// The names of the audio output devices, as choices for the menu: "Default" first, a null pointer after the last one.
+extern std::array<const char*, MaxAudioDevices + 1> audio_devices_list;
 
 #ifdef __cplusplus
 extern "C"
@@ -110,6 +119,9 @@ enum struct MidiPlayerName : int32_t
 extern const char* midiplayers[];
 
 void M_ChangeMIDIPlayer();
+
+// Switches to the audio output device of the `snd_device` setting.
+void I_ChangeAudioDevice();
 
 void I_InitSoundParams();
 void I_ResetMusicVolume();

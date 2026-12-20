@@ -444,6 +444,7 @@ Recording a demo at 10, 12 or 18 to 20 stops the game with a fatal error ("compa
 | `snd_midiplayer` | string |  | `"fluidsynth"` |  | "Preferred MIDI player". `fluidsynth`, `opl` or `portmidi` (case-insensitive) is tried first for MIDI music; another value keeps the built-in order. |
 | `snd_mididev` | string |  | `""` |  | PortMidi output device: the last device whose `<interface>:<name>` (cut to 63 bytes) contains this text, case-sensitive (`strstr`, in `pm_init`). Empty or no match: the default output device. |
 | `snd_soundfont` | string |  | `""` |  | SoundFont file for FluidSynth, found like other files, with `.sf2` added when needed (`I_FindFile2`). Empty or failing to load: the `SNDFONT` lump. Not used when a WAD other than `dsda-doom.wad` has a `SNDFONT` lump. |
+| `snd_device` | string |  | `"Default"` |  | "Audio Output Device". The name of the sound device to use, ignoring case; the names come from SDL when the game starts, so a device plugged in later needs a restart. `Default`, or a name that does not exist (the setting is then back to `Default` for the session), uses the system's default device, and so does a device that cannot be opened (`I_OpenAudioDevice`). |
 | `mus_fluidsynth_chorus` | int | 0 to 1 | 0 |  | FluidSynth chorus on (`synth.chorus.active`). |
 | `mus_fluidsynth_reverb` | int | 0 to 1 | 0 |  | FluidSynth reverb on (`synth.reverb.active`). |
 | `mus_fluidsynth_gain` | int | 0 to 1000 | 50 |  | FluidSynth `synth.gain`, in hundredths (50 is 0.5). |
