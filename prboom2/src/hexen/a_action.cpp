@@ -649,8 +649,9 @@ void A_Quake(mobj_t* actor)
 	}
 }
 
-// How many more times `A_CheckTeleRing` keeps a teleport-other ring alive.
-static constexpr int32_t TeleRingLife = 1;
+// How long a ring in the trail of the Banishment Device's shot lives (the "teleport other" artifact, which sends away
+// the monster or player it hits): how many more times it plays its animation after the first (`A_CheckTeleRing`).
+static constexpr int32_t TeleportLife = 1;
 
 void A_TeloSpawnA(mobj_t* actor)
 {
@@ -659,7 +660,7 @@ void A_TeloSpawnA(mobj_t* actor)
 	mo = P_SpawnMobj(actor->x, actor->y, actor->z, MobjType::HexenTelotherFx2);
 	if(mo)
 	{
-		mo->special1.i = TeleRingLife; // Lifetime countdown
+		mo->special1.i = TeleportLife; // Lifetime countdown
 		mo->angle = actor->angle;
 		P_SetTarget(&mo->target, actor->target);
 		mo->momx = actor->momx >> 1;
@@ -675,7 +676,7 @@ void A_TeloSpawnB(mobj_t* actor)
 	mo = P_SpawnMobj(actor->x, actor->y, actor->z, MobjType::HexenTelotherFx3);
 	if(mo)
 	{
-		mo->special1.i = TeleRingLife; // Lifetime countdown
+		mo->special1.i = TeleportLife; // Lifetime countdown
 		mo->angle = actor->angle;
 		P_SetTarget(&mo->target, actor->target);
 		mo->momx = actor->momx >> 1;
@@ -691,7 +692,7 @@ void A_TeloSpawnC(mobj_t* actor)
 	mo = P_SpawnMobj(actor->x, actor->y, actor->z, MobjType::HexenTelotherFx4);
 	if(mo)
 	{
-		mo->special1.i = TeleRingLife; // Lifetime countdown
+		mo->special1.i = TeleportLife; // Lifetime countdown
 		mo->angle = actor->angle;
 		P_SetTarget(&mo->target, actor->target);
 		mo->momx = actor->momx >> 1;
@@ -707,7 +708,7 @@ void A_TeloSpawnD(mobj_t* actor)
 	mo = P_SpawnMobj(actor->x, actor->y, actor->z, MobjType::HexenTelotherFx5);
 	if(mo)
 	{
-		mo->special1.i = TeleRingLife; // Lifetime countdown
+		mo->special1.i = TeleportLife; // Lifetime countdown
 		mo->angle = actor->angle;
 		P_SetTarget(&mo->target, actor->target);
 		mo->momx = actor->momx >> 1;

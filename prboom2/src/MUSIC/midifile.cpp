@@ -24,7 +24,7 @@ typedef unsigned char byte;
 static constexpr const char* MidiHeaderChunkId = "MThd";
 static constexpr const char* MidiTrackChunkId = "MTrk";
 // The size limit of a buffer, in bytes: 64 KiB.
-[[maybe_unused]] static constexpr int32_t MidiMaxBufferSize = 0x10000;
+[[maybe_unused]] static constexpr int32_t MaxMidiBufferSize = 0x10000;
 
 
 

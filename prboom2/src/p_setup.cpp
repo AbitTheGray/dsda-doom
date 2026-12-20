@@ -3401,7 +3401,7 @@ static dboolean P_CheckLumpsForSameSource(int lump1, int lump2)
 
 static dboolean P_CheckForUDMF(int lumpnum)
 {
-	const int32_t textmap = lumpnum + UdmfTextMapOffset;
+	const int32_t textmap = lumpnum + MapLumpTextMap;
 
 	if(P_CheckLumpsForSameSource(lumpnum, textmap))
 	{
@@ -3520,7 +3520,7 @@ static void P_UpdateUDMFLevelComponents(int lumpnum)
 	level_components.behavior = LumpNotFound;
 	level_components.znodes = LumpNotFound;
 
-	for(i = lumpnum + UdmfTextMapOffset + 1; ; ++i)
+	for(i = lumpnum + MapLumpTextMap + 1; ; ++i)
 	{
 		const char* name;
 

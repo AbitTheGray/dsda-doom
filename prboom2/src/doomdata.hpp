@@ -177,7 +177,7 @@ enum struct LineActivation : uint16_t
 ENUM_FLAGS_FUNC(LineActivation)
 
 // Where a UDMF map's TEXTMAP lump is, counted from the map's label lump (`MapLump` is the order of the other formats).
-inline constexpr int32_t UdmfTextMapOffset = 1;
+inline constexpr int32_t MapLumpTextMap = 1;
 // The sidedef index (`line_t::sidenum`) of a side of a line that has no sidedef: all bits set, which is -1 in that signed field.
 inline constexpr uint32_t NoIndex = 0xffffffffu;
 // Set in a BSP node's child index when the child is a subsector, not another node (a leaf of the tree).

@@ -27,7 +27,7 @@
 // CONSTANTS ---------------------------------------------------------------
 
 // The size of a token's buffer in characters, its terminating null included.
-static constexpr int32_t ScriptMaxStringSize = 256;
+static constexpr int32_t MaxScriptStringSize = 256;
 // Starts a comment, which runs to the end of the line.
 static constexpr char ScriptCommentChar = ';';
 // Starts and ends a token that may contain spaces.
@@ -63,7 +63,7 @@ static int ScriptLump;
 static const char* ScriptBuffer;
 static const char* ScriptPtr;
 static const char* ScriptEndPtr;
-static char StringBuffer[ScriptMaxStringSize];
+static char StringBuffer[MaxScriptStringSize];
 static dboolean ScriptOpen = false;
 static int ScriptSize;
 static dboolean AlreadyGot = false;
@@ -216,7 +216,7 @@ dboolean SC_GetString()
 		while(*ScriptPtr != ScriptQuoteChar)
 		{
 			*text++ = *ScriptPtr++;
-			if(ScriptPtr == ScriptEndPtr || text == &sc_String[ScriptMaxStringSize - 1])
+			if(ScriptPtr == ScriptEndPtr || text == &sc_String[MaxScriptStringSize - 1])
 			{
 				break;
 			}
@@ -229,7 +229,7 @@ dboolean SC_GetString()
 		while((*ScriptPtr > 32) && (*ScriptPtr != ScriptCommentChar))
 		{
 			*text++ = *ScriptPtr++;
-			if(ScriptPtr == ScriptEndPtr || text == &sc_String[ScriptMaxStringSize - 1])
+			if(ScriptPtr == ScriptEndPtr || text == &sc_String[MaxScriptStringSize - 1])
 			{
 				break;
 			}

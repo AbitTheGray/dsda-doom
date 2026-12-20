@@ -54,7 +54,7 @@ The standard formats themselves are not described here.
 
 ## Fade in and out
 
-`I_CacheSounds` fades the first and last 1 ms of every sound (`SoundFadeMicroseconds`, `FadeInOutMono8`, `FadeInOutMono16`): `rate / 1000` samples at each end, scaled linearly from 0.
+`I_CacheSounds` fades the first and last 1 ms of every sound (`SoundFadeTime`, `FadeInOutMono8`, `FadeInOutMono16`): `rate / 1000` samples at each end, scaled linearly from 0.
 
 - An end is faded only when its outermost sample is not silence (128 for 8-bit, 0 for 16-bit).
 - A sound shorter than the fade is left as it is.

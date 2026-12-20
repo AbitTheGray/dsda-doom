@@ -238,11 +238,11 @@ static snd_data_t* GetSndData(SfxId sfxid, const unsigned char* data, size_t len
 }
 
 // How long each sound fades in at its start and out at its end, in microseconds.
-static constexpr int32_t SoundFadeMicroseconds = 1000;
+static constexpr int32_t SoundFadeTime = 1000;
 
 static void FadeInOutMono16(short* data, int len, int rate)
 {
-	const int fadelen = rate * SoundFadeMicroseconds / 1000000;
+	const int fadelen = rate * SoundFadeTime / 1000000;
 	int i;
 
 	if(len < fadelen)
@@ -267,7 +267,7 @@ static void FadeInOutMono16(short* data, int len, int rate)
 
 static void FadeInOutMono8(byte* data, int len, int rate)
 {
-	const int fadelen = rate * SoundFadeMicroseconds / 1000000;
+	const int fadelen = rate * SoundFadeTime / 1000000;
 	int i;
 
 	if(len < fadelen)
