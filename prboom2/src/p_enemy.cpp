@@ -7694,7 +7694,7 @@ void A_SorcBallOrbit(mobj_t* actor)
 		case SorcererBallMode::Stopping: // Balls stopping
 			if((parent->special2.i == std::to_underlying(actor->type)) &&
 				(parent->special_args[1] > SorcBallSpeedRotations) &&
-				(abs((int)angle - (int)(parent->angle >> AngleToFineShift)) <
+				(AngleAbs(AngleDifference(angle, parent->angle >> AngleToFineShift)) <
 					(30 << 5)))
 			{
 				// Can stop now

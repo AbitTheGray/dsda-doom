@@ -1267,7 +1267,7 @@ void A_WeaponProjectile(player_t* player, pspdef_t* psp)
 void A_WeaponBulletAttack(player_t* player, pspdef_t* psp)
 {
 	int hspread, vspread, numbullets, damagebase, damagemod;
-	int i, damage, angle, slope;
+	int i, damage, slope;
 
 	CHECK_WEAPON_CODEPOINTER("A_WeaponBulletAttack", player);
 
@@ -1285,7 +1285,7 @@ void A_WeaponBulletAttack(player_t* player, pspdef_t* psp)
 	for(i = 0; i < numbullets; i++)
 	{
 		damage = (P_Random(RandomClass::Mbf21) % damagemod + 1) * damagebase;
-		angle = player->mo->angle + static_cast<angle_t>(P_RandomHitscanAngle(RandomClass::Mbf21, hspread));
+		const angle_t angle = player->mo->angle + static_cast<angle_t>(P_RandomHitscanAngle(RandomClass::Mbf21, hspread));
 		slope = bulletslope + P_RandomHitscanSlope(RandomClass::Mbf21, vspread);
 
 		P_LineAttack(player->mo, angle, MissileRange, slope, damage);
