@@ -85,6 +85,7 @@ enum struct ExitPriority : int32_t
 {
 	First,
 	Normal,
+	Quit,
 	Last,
 	Max,
 };

@@ -195,7 +195,6 @@ static void I_Quit()
 {
 	M_SaveDefaults();
 	dsda_DumpEndoom();
-	dsda_Shutdown();
 }
 
 //
@@ -293,7 +292,7 @@ int main(int argc, char** argv)
 	*/
 
 	I_AtExit(I_EssentialQuit, true, "I_EssentialQuit", ExitPriority::First);
-	I_AtExit(I_Quit, false, "I_Quit", ExitPriority::Last);
+	I_AtExit(I_Quit, false, "I_Quit", ExitPriority::Quit);
 #ifndef PRBOOM_DEBUG
 	if(!dsda_Flag(ArgId::Sigsegv))
 	{

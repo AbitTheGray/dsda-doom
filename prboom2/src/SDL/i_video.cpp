@@ -676,11 +676,6 @@ static void I_ShutdownSDL()
 	return;
 }
 
-void dsda_Shutdown()
-{
-	I_AtExit(I_ShutdownSDL, true, "I_ShutdownSDL", ExitPriority::Normal);
-}
-
 void I_PreInitGraphics()
 {
 	int p;
@@ -699,7 +694,11 @@ void I_PreInitGraphics()
 		Log::Fatal("Could not initialize SDL [{}]", SDL_GetError());
 	}
 
-	// No longer call `I_ShutdownSDL()` here cuz we need window/renderer info for ENDOOM later on
+	// `I_Quit` shows ENDOOM in a window and needs SDL for it.
+	// When it goes to the terminal instead, the game window closes first.
+	const dboolean endoom_export = dsda_IntConfig(ConfigId::ExportEndoom);
+
+	I_AtExit(I_ShutdownSDL, true, "I_ShutdownSDL", endoom_export ? ExitPriority::Normal : ExitPriority::Last);
 }
 
 // e6y: resolution limitation is removed

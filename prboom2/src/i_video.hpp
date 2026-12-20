@@ -41,7 +41,6 @@ void I_ShutdownGraphics();
 
 SDL_Window* I_GetSDLWindow();
 SDL_Renderer* I_GetSDLRenderer();
-void dsda_Shutdown();
 
 /* Takes full 8 bit values. */
 void I_SetPalette(int pal); /* CPhipps - pass down palette number */
