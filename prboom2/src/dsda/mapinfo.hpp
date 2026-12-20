@@ -11,6 +11,7 @@
 #include "p_mobj.hpp"
 #include "cpp/Util.hpp"
 #include "dsda/utility.hpp"
+#include "umapinfo.hpp"
 
 // What the intermission does after the stats screen.
 enum struct ShowNextLocFlag : uint8_t
@@ -85,6 +86,19 @@ short dsda_Sky2Texture();
 void dsda_InitSky();
 
 void dsda_ResetAirControl();
+
+[[nodiscard]]
+PlayerMovement dsda_MapAllowsJumping();
+[[nodiscard]]
+PlayerMovement dsda_MapAllowsFreeaim();
+
+// Whether an explosion measures the distance to a thing up and down too, instead of only to the sides.
+[[nodiscard]]
+bool dsda_ExplodeIn3D();
+
+// Whether an explosion also pushes a thing up or down.
+[[nodiscard]]
+bool dsda_VerticalExplosionThrust();
 
 #ifdef __cplusplus
 }

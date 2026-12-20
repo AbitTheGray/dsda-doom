@@ -798,7 +798,7 @@ void G_BuildTiccmd(ticcmd_t* cmd)
 		}
 	}
 
-	if(players[consoleplayer].mo && players[consoleplayer].mo->pitch && !dsda_MouseLook())
+	if(players[consoleplayer].mo && players[consoleplayer].mo->pitch && !dsda_FreeAim())
 		dsda_QueueExCmdLook(k_ExCmdLookReset);
 
 	if(dsda_FreeAim())
@@ -1408,7 +1408,7 @@ dboolean G_Responder(event_t* ev)
 
 			value = mouse_sensitivity_horiz * AccelerateMouse(ev->data1.i);
 			mousex += G_CarryDouble(DoubleCarry::MouseX, value);
-			if(dsda_MouseLook())
+			if(dsda_FreeAim())
 			{
 				value = mouse_sensitivity_mlook * AccelerateMouse(ev->data2.i);
 				if(dsda_IntConfig(ConfigId::MovementMouseinvert))
@@ -1436,7 +1436,7 @@ dboolean G_Responder(event_t* ev)
 			dsda_WatchGameControllerEvent();
 
 			mousex += AccelerateAnalog(ev->data1.f);
-			if(dsda_MouseLook())
+			if(dsda_FreeAim())
 			{
 				if(dsda_IntConfig(ConfigId::InvertAnalogLook))
 					mlooky += AccelerateAnalog(ev->data2.f);
@@ -1647,7 +1647,7 @@ void G_Ticker()
 						M_CheatNoClip();
 					}
 
-					if((ex->actions & ExCmdAction::Look) != ExCmdAction{} && ex->look != k_ExCmdLookReset && !dsda_MouseLook())
+					if((ex->actions & ExCmdAction::Look) != ExCmdAction{} && ex->look != k_ExCmdLookReset && !dsda_FreeAim())
 					{
 						dsda_UpdateIntConfig(ConfigId::Freelook, 1, false);
 					}
@@ -4193,7 +4193,7 @@ void P_WalkTicker()
 	G_ConvertAnalogMotion(speed, &forward, &side);
 
 	walkcamera.angle += ((angturn / 8) << AngleToFineShift);
-	if(dsda_MouseLook())
+	if(dsda_FreeAim())
 	{
 		walkcamera.pitch += ((mlooky / 8) << AngleToFineShift);
 		CheckPitch((signed int*)&walkcamera.pitch);

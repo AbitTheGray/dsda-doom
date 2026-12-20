@@ -54,7 +54,7 @@ Other instances of the same kinds remain throughout the code and should be remov
 
 Make sure our tests get a demo for each of these:
 - **The Doom 1.2 sight check** (`P_CheckSight_12` and `P_SightPathTraverse`, `p_sight.cpp`): needs a demo recorded with Doom 1.2 (`CompLevel::Doom12`).
-- **The vertical push of explosions on ZDoom-format maps** (`PIT_RadiusAttack`, `p_map.cpp`): needs a demo on such a map where an explosion hits something.
+- **3D explosions and their vertical push** (`PIT_RadiusAttack`, `p_map.cpp`): needs a demo on a map whose `UMAPINFO` sets `DSDADoom_ExplodeIn3D` and `DSDADoom_VerticalExplosionThrust`, where an explosion hits something.
 
 ## Bugs found while documenting the file formats
 
@@ -65,6 +65,11 @@ Confirmed (read in the code, and present in upstream at the merge base `08d0369c
 - **`VerifySequencePtr` (`hexen/sn_sonix.cpp`)**: the SNDSEQ compile buffer is `SoundSequenceTemporaryBufferSize` (1024) **bytes**, 256 `int`s, but the check compares the pointer distance in **`int`s** with 1024, so a sound sequence script of more than 256 entries writes past the heap buffer; `stopsound` and `end` are not checked at all.
 - **`M_CheckWritableDir` (`m_misc.cpp`)**: allocates `len + 1` bytes, copies the directory name and appends `"/"`, one byte past the buffer when the name has no trailing slash; it also leaks the previous buffer.
 - **`G_WriteDemoTiccmd` (`g_game.cpp`)**: `buf[10]` holds a Heretic or Hexen command of 6 bytes (7 with long tics, which a continued long-tics Heretic demo would use; to verify), and `dsda_WriteExCmd` can add 5 (actions, save slot, load slot, two look bytes): 11 or 12 bytes on the stack.
+- **`EV_SilentLineTeleport` (`p_telept.cpp`)**: uses its line without a check, but the special can run without one, and the game then crashes (tested; see `Compatibility.md`). Return 0 when there is no line.
+  Then look deeper for other crashes of this kind:
+  - Run every special of `P_ExecuteZDoomLineSpecial` (`p_spec.cpp`), and of Hexen's `P_ExecuteHexenLineSpecial`, without a line. Only a quick read was done; it found one more place, the error message of `P_SpawnDonut` (`p_floor.cpp`).
+  - Do the same without a thing: `p_inter.cpp` runs an artifact's special with neither a line nor a thing.
+  - Try arguments a map author can get wrong, now that `DSDADoom_SpecialAction` in `UMAPINFO` takes any action with any arguments, in every map format (polyobject specials on a Doom-format map, for example).
 - **`dsda_EvaluateDemoStartPoint` (`dsda/demo.cpp`)**: for a DSDA demo recorded from a key frame, the key frame is stored as a 4-byte length followed by its data, but `key_frame.buffer` is set to the position of the length instead of the data, so `dsda_RestoreKeyFrame` reads the length as the first 4 bytes of the key frame. Read from the code only (same in upstream): verify by recording and playing back such a demo before treating it as a fault.
 - **`DemoEx_GetFeatures` (`dsda/exdemo.cpp`)**: since upstream widened the feature bitmap to 128 bits (#613), a footer with the older 16-digit bitmap is read into the wrong feature slots (its slot 0 becomes slot 8); the signature check is not affected.
 

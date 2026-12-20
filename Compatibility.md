@@ -35,7 +35,7 @@ Verified with the same demo, which overflowed in 24 places there; the game state
 More places that overflow on large maps, with huge damage or in very long games wrap now too:
 - **`P_PathTraverse`** (`prboom2/src/p_maputl.cpp`), which finds what a shot or a use hits, and its copy for Doom 1.2 demos, `P_SightPathTraverse` (`prboom2/src/p_sight.cpp`). **This changes clang builds:** on maps more than 32768 units wide or high, a line that crosses the point 32768 units from the blockmap's origin could hit other walls than in GCC builds and vanilla, because clang compared the two ends instead of taking the sign of the wrapped difference. Upstream's code does the same when built with clang. In a test of the compiled `P_PathTraverse`, 1.3% of such shots differed before the fix and none after it.
 - **`P_AproxDistance`** (`prboom2/src/p_maputl.hpp`), for things more than 32768 map units apart. **This changes clang builds** for a distance of exactly `INT_MIN`, because `abs(INT_MIN)` is undefined.
-- **`P_DamageMobj`** (`prboom2/src/p_inter.cpp`) and `PIT_RadiusAttack` (`prboom2/src/p_map.cpp`, the vertical push on ZDoom-format maps), the knockback of very high damage: a telefrag (10000) overflows, so it pushes by a wrapped, often negative amount.
+- **`P_DamageMobj`** (`prboom2/src/p_inter.cpp`) and `PIT_RadiusAttack` (`prboom2/src/p_map.cpp`, the vertical push, where the map asks for it), the knockback of very high damage: a telefrag (10000) overflows, so it pushes by a wrapped, often negative amount.
 - **`A_PosAttack`, `A_SPosAttack`, `A_CPosAttack`** (`prboom2/src/p_enemy.cpp`), the angle of the shot. It is an `angle_t` now (upstream: `int`), which may wrap.
 - **Scrolling walls, floors and ceilings** (`prboom2/src/dsda/scroll.cpp`), whose offsets grow for as long as the level runs.
 - **The remaining sums of the same kinds:** bounding boxes and their offset from the blockmap's origin (`p_map.cpp`, `p_enemy.cpp`, `p_spec.cpp`, `p_setup.cpp`, `p_maputl.cpp`, `hexen/po_man.cpp`), the ends of traced lines, and the line differences of the normal sight check (`p_sight.cpp`). No demo was seen to overflow in these; clang compiles them to the same code as before.
@@ -330,3 +330,29 @@ Kept as it is; upstream's v0.30.2 still has it.
 Upstream could copy the mark to the new chicken too, as it already does for the monster a few lines above.
 
 Code: `P_UpdateChicken` in `prboom2/src/p_enemy.cpp`.
+
+## `-dsdademo` demos depend on the viewer's "Allow Jumping"
+
+Steering in the air is allowed when jumping is (`dsda_LegacyAirControl`).
+In demos recorded with `-dsdademo` jumping used to be always allowed. Since 0.30.0 ([PR 1006](https://github.com/kraflab/dsda-doom/pull/1006)) it needs the "Allow Jumping" setting (`dsda_allow_jumping`, off by default) there too, or a map whose `UMAPINFO` has `jumping = require`.
+
+The setting is the viewer's and is not stored in the demo, so such a demo goes out of sync when the player steers in the air and the viewer's setting differs from what it was recorded with. That includes demos from v0.29.4, where it was always on.
+The jumps recorded in the demo still happen with the setting off (playback does not ask for it, `P_PlayerThink`); only the steering during them is lost.
+Verified with a demo made for it: in 0.30.0 and here the player ends in another place with the setting off.
+
+Kept as it is; upstream's v0.30.2 still has it. (The demo format promises no compatibility between versions for these demos, see [docs/dsda_demo_format.md](docs/dsda_demo_format.md).)
+Upstream could let the setting decide only about the jump key, and keep the air control of `-dsdademo` demos always on.
+
+Code: `dsda_AllowJumping` in `prboom2/src/dsda/excmd.cpp`, `dsda_LegacyAirControl` in `prboom2/src/dsda/mapinfo/legacy.cpp`.
+
+## The silent line teleport special crashes without a line
+
+`Teleport_Line` (215) moves a thing from the line that was used to another one, so `EV_SilentLineTeleport` reads that line without checking that there is one.
+A ZDoom special can also run without a line: a monster's death special, a picked up item's special, and since 0.30.0 a boss action (`DSDADoom_SpecialAction` in `UMAPINFO`).
+The game then crashes if a two-sided line with the tag exists.
+Verified by calling the special without a line in 0.30.0 and here: both crash.
+
+Kept as it is for now; fixing it is in [TODO.md](TODO.md), with a check of the other specials.
+Upstream could return 0 when there is no line, as most other specials do.
+
+Code: `EV_SilentLineTeleport` in `prboom2/src/p_telept.cpp`, called by `P_ExecuteZDoomLineSpecial` in `prboom2/src/p_spec.cpp`.

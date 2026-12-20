@@ -61,6 +61,7 @@
 
 #include "e6y.hpp"
 
+#include "dsda/excmd.hpp"
 #include "dsda/settings.hpp"
 
 typedef struct
@@ -339,7 +340,7 @@ void gld_DrawSkyCaps()
 {
 	if(SkyBox.type != SkyCap::None && SkyBox.wall.gltexture)
 	{
-		if(dsda_MouseLook())
+		if(dsda_FreeAim())
 		{
 			gld_BindSkyTexture(SkyBox.wall.gltexture);
 

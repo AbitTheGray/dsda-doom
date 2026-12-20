@@ -58,6 +58,15 @@ int dsda_UAirControl(fixed_t* air_control);
 int dsda_UInitSky();
 int dsda_UMapColorMap(int* colormap);
 
+[[nodiscard]]
+PlayerMovement dsda_UMapAllowsJumping();
+[[nodiscard]]
+PlayerMovement dsda_UMapAllowsFreeAim();
+[[nodiscard]]
+bool dsda_UExplodeIn3D();
+[[nodiscard]]
+bool dsda_UVerticalExplosionThrust();
+
 #ifdef __cplusplus
 }
 #endif

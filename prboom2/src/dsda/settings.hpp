@@ -23,7 +23,6 @@ int dsda_WeaponBob();
 dboolean dsda_FixViewBobFloorJolt();
 dboolean dsda_ShowMessages();
 dboolean dsda_AutoRun();
-dboolean dsda_MouseLook();
 dboolean dsda_VertMouse();
 dboolean dsda_StrictMode();
 dboolean dsda_MuteSfx();

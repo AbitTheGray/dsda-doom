@@ -185,11 +185,6 @@ dboolean dsda_AutoRun()
 	return dsda_IntConfig(ConfigId::Autorun);
 }
 
-dboolean dsda_MouseLook()
-{
-	return dsda_IntConfig(ConfigId::Freelook);
-}
-
 dboolean dsda_VertMouse()
 {
 	return dsda_IntConfig(ConfigId::Vertmouse);

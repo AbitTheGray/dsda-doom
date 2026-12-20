@@ -103,6 +103,12 @@ It uppercases the name (at most 8 characters), reads the numbers with `sscanf` a
 | `endpalette` | lump name | Palette for the end picture. |
 | `episode` | lump name, then optional string and key string, separated by `,`; or `clear` | Adds an episode to the new game menu that starts at this level: the picture, a text used instead, and the shortcut key (the first character of the string, lowercased). `clear` removes all episodes, including the game's own. Example: `episode = "M_EPI1", "Knee-Deep in the Dead", "k"`. All three parts are quoted strings; the key string may be longer, only its first character is used. |
 | `bossaction` | thing name, special, tag; or `clear` | When all things of that type are dead, run the line special with the tag. Several may be given. `clear` turns off the level's built-in boss action. |
+| `jumping` | `disallow`, `allow` or `require` | Whether the player can jump, see [below](#jumping-freeaim-and-crouching). |
+| `freeaim` | `disallow`, `allow` or `require` | Whether the player can look and aim up and down with free look. |
+| `crouching` | `disallow`, `allow` or `require` | Read, but the game has no crouching. `require` prints a warning. |
+| `DSDADoom_SpecialAction` | thing name, action name, then up to 5 integers, separated by `,` | As `bossaction`, for a ZDoom line special with all its arguments, see [below](#dsdadoom_specialaction). |
+| `DSDADoom_ExplodeIn3D` | boolean | Explosions measure the distance to a thing up and down too. Without it only the distance to the sides counts, as in the original game (`PIT_RadiusAttack`). |
+| `DSDADoom_VerticalExplosionThrust` | boolean | Explosions also push things up and down (`PIT_RadiusAttack`). |
 
 `endpic`, `endcast`, `endbunny`, `enddemon` and `endgame` replace each other: the last one wins.
 
@@ -132,6 +138,26 @@ The form is `bossaction = Name, special, tag`, separated by `,`.
 As the name is an identifier, it may only hold letters, digits, `_`, `/` and `\`.
 A special with tag 0 is accepted only for the specials that need no tag: 11, 51, 52 (exits), 124 (Doom) or 105 (Heretic), and 515 (Heretic); other tag-0 boss actions are dropped without a message.
 
+### `DSDADoom_SpecialAction`
+
+The form is `DSDADoom_SpecialAction = "Thing", "Action", arg1, arg2, arg3, arg4, arg5`.
+The names may be quoted or not; missing arguments are 0.
+The thing names are those of `bossaction`. The action names are those of ZDoom's line specials, such as `Floor_LowerByValue` (`dsda_ActionNameToNumber`, `dsda/name.cpp`), ignoring case.
+An entry with an unknown thing or action name is dropped without a message, unlike an unknown name in `bossaction`.
+
+It is added to the same list as `bossaction`, so the two can be mixed, they run in the order given, and `bossaction = clear` removes both.
+The special runs (`P_ExecuteZDoomLineSpecial`) in every map format, without a line: one that needs its own line does nothing (a door, floor or ceiling with tag 0).
+
+### `jumping`, `freeaim` and `crouching`
+
+| Value | Meaning |
+| --- | --- |
+| not given, `allow` | The player's setting decides (`dsda_allow_jumping`, `allow_freelook`). |
+| `disallow` | Never. |
+| `require` | Always, whatever the setting. |
+
+In demos, jumping and free aim are off whatever the map says, except in demos recorded with `-dsdademo` (`dsda_AllowMovement`, `dsda/excmd.cpp`).
+
 ## Variants
 
 | Game | Difference |
@@ -150,6 +176,9 @@ A special with tag 0 is accepted only for the specials that need no tag: 11, 51,
 | A boolean key with a number (`1`, `0`) | Game stops: only `true` and `false` (any case) are booleans. |
 | Lump name longer than 8 characters | Game stops. |
 | Unknown thing name in `bossaction` | Game stops. |
+| Unknown thing or action name in `DSDADoom_SpecialAction` | The entry is dropped without a message. |
+| More than 5 arguments in `DSDADoom_SpecialAction` | Game stops. |
+| Another word than `disallow`, `allow` or `require` in `jumping`, `freeaim` or `crouching` | Game stops. |
 | Unknown key | Its value is skipped: one or more values separated by `,`, each an identifier, string, number (with sign) or boolean. Other tokens stop the game. |
 
 ## Quirks

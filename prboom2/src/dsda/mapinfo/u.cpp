@@ -12,10 +12,7 @@
 #include "lprintf.hpp"
 #include "p_enemy.hpp"
 #include "p_spec.hpp"
-#include "p_tick.hpp"
 #include "r_state.hpp"
-#include "s_sound.hpp"
-#include "sounds.hpp"
 #include "umapinfo.hpp"
 #include "v_video.hpp"
 #include "w_wad.hpp"
@@ -26,7 +23,6 @@
 #include "dsda/map_format.hpp"
 #include "dsda/mapinfo.hpp"
 #include "dsda/palette.hpp"
-#include "dsda/preferences.hpp"
 
 #include "u.hpp"
 
@@ -405,11 +401,18 @@ int dsda_UBossAction(mobj_t* mo)
 		{
 			junk = *lines;
 			junk.special = (short)gamemapinfo->bossactions[i].special;
-			junk.special_args[0] = (short)gamemapinfo->bossactions[i].tag;
+			COLLAPSE_SPECIAL_ARGS(junk.special_args, gamemapinfo->bossactions[i].args);
 
-			// use special semantics for line activation to block problem types.
-			if(!P_UseSpecialLine(mo, &junk, 0, true))
-				map_format.cross_special_line(&junk, 0, mo, true);
+			if(gamemapinfo->bossactions[i].is_param)
+			{
+				P_ExecuteZDoomLineSpecial(junk.special, junk.special_args, nullptr, 0, mo);
+			}
+			else
+			{
+				// use special semantics for line activation to block problem types.
+				if(!P_UseSpecialLine(mo, &junk, 0, true))
+					map_format.cross_special_line(&junk, 0, mo, true);
+			}
 		}
 	}
 
@@ -679,4 +682,24 @@ int dsda_UInitSky()
 int dsda_UMapColorMap(int* colormap)
 {
 	return false;
+}
+
+PlayerMovement dsda_UMapAllowsJumping()
+{
+	return gamemapinfo ? gamemapinfo->jumping : PlayerMovement::Unset;
+}
+
+PlayerMovement dsda_UMapAllowsFreeAim()
+{
+	return gamemapinfo ? gamemapinfo->freeaim : PlayerMovement::Unset;
+}
+
+bool dsda_UExplodeIn3D()
+{
+	return gamemapinfo && (gamemapinfo->flags & UMapinfoFlags::ExplodeIn3D) != UMapinfoFlags{};
+}
+
+bool dsda_UVerticalExplosionThrust()
+{
+	return gamemapinfo && (gamemapinfo->flags & UMapinfoFlags::VerticalExplosionThrust) != UMapinfoFlags{};
 }

@@ -50,18 +50,25 @@ dboolean dsda_AllowCasualExCmdFeatures()
 	return casual_excmd_features;
 }
 
+// Whether the player may use a movement: the map can decide it, otherwise the player's setting does.
+// Never in demos, except those recorded with `-dsdademo`.
+[[nodiscard]]
+static bool dsda_AllowMovement(const PlayerMovement map, const ConfigId setting)
+{
+	if(!allow_incompatibility && !dsda_AllowCasualExCmdFeatures())
+		return false;
+
+	return map == PlayerMovement::Require || (map != PlayerMovement::Disallow && dsda_IntConfig(setting));
+}
+
 dboolean dsda_AllowJumping()
 {
-	return (allow_incompatibility && dsda_IntConfig(ConfigId::AllowJumping))
-		// TODO: possible "allow jumping" mapinfo flag
-		|| dsda_AllowCasualExCmdFeatures();
+	return dsda_AllowMovement(dsda_MapAllowsJumping(), ConfigId::AllowJumping);
 }
 
 dboolean dsda_FreeAim()
 {
-	return ((allow_incompatibility || dsda_AllowCasualExCmdFeatures())
-		// TODO: possible "allow freelook" mapinfo flag
-		&& dsda_IntConfig(ConfigId::Freelook));
+	return dsda_AllowMovement(dsda_MapAllowsFreeaim(), ConfigId::Freelook);
 }
 
 void dsda_ReadExCmd(ticcmd_t* cmd, const byte** p)

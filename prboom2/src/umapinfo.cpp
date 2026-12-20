@@ -34,6 +34,7 @@
 #include "doomstat.hpp"
 #include "dsda/episode.hpp"
 #include "dsda/name.hpp"
+#include "lprintf.hpp"
 
 extern "C"
 {
@@ -132,6 +133,35 @@ static int ParseLumpName(Scanner& scanner, char* buffer)
 	buffer[8] = 0;
 	M_Strupr(buffer);
 	return 1;
+}
+
+// -----------------------------------------------
+//
+// Parses an advanced player movement option
+//
+// -----------------------------------------------
+
+[[nodiscard]]
+static PlayerMovement ParsePlayerMovement(Scanner& scanner)
+{
+	scanner.MustGetToken(TokenType::Identifier);
+
+	if(scanner.StringMatch("disallow"))
+		return PlayerMovement::Disallow;
+	if(scanner.StringMatch("allow"))
+		return PlayerMovement::Allow;
+	if(scanner.StringMatch("require"))
+		return PlayerMovement::Require;
+
+	scanner.ErrorF("Expected 'disallow', 'allow' or 'require', got {}", scanner.string);
+	return PlayerMovement::Unset;
+}
+
+static void AddBossAction(MapEntry* mape, const BossAction& action)
+{
+	mape->numbossactions++;
+	mape->bossactions = static_cast<BossAction*>(Z_Realloc(mape->bossactions, sizeof(BossAction) * mape->numbossactions));
+	mape->bossactions[mape->numbossactions - 1] = action;
 }
 
 // -----------------------------------------------
@@ -367,12 +397,65 @@ static int ParseStandardProperty(Scanner& scanner, MapEntry* mape)
 				(heretic ? special == 105 : special == 124) ||
 				(heretic && special == 515))
 			{
-				mape->numbossactions++;
-				mape->bossactions = (struct BossAction*)Z_Realloc(mape->bossactions, sizeof(struct BossAction) * mape->numbossactions);
-				mape->bossactions[mape->numbossactions - 1].type = static_cast<MobjType>(type);
-				mape->bossactions[mape->numbossactions - 1].special = special;
-				mape->bossactions[mape->numbossactions - 1].tag = tag;
+				AddBossAction(mape, {.type = static_cast<MobjType>(type), .special = special, .args = {tag}});
 			}
+		}
+	}
+	else if(!stricmp(pname, "jumping"))
+	{
+		mape->jumping = ParsePlayerMovement(scanner);
+	}
+	else if(!stricmp(pname, "crouching"))
+	{
+		mape->crouching = ParsePlayerMovement(scanner);
+
+		if(mape->crouching == PlayerMovement::Require)
+			Log::Warn(
+				"Parsing UMAPINFO found a 'crouching = require' entry, but crouching is not supported, map {} may not work correctly.",
+				mape->lumpname
+			);
+	}
+	else if(!stricmp(pname, "freeaim"))
+	{
+		mape->freeaim = ParsePlayerMovement(scanner);
+	}
+	else if(!stricmp(pname, "DSDADoom_VerticalExplosionThrust"))
+	{
+		scanner.MustGetToken(TokenType::BoolConst);
+		if(scanner.boolean)
+			mape->flags |= UMapinfoFlags::VerticalExplosionThrust;
+		else
+			mape->flags -= UMapinfoFlags::VerticalExplosionThrust;
+	}
+	else if(!stricmp(pname, "DSDADoom_ExplodeIn3D"))
+	{
+		scanner.MustGetToken(TokenType::BoolConst);
+		if(scanner.boolean)
+			mape->flags |= UMapinfoFlags::ExplodeIn3D;
+		else
+			mape->flags -= UMapinfoFlags::ExplodeIn3D;
+	}
+	else if(!stricmp(pname, "DSDADoom_SpecialAction"))
+	{
+		scanner.MustGetString();
+		const int32_t type = dsda_ActorNameToType(scanner.string);
+		scanner.MustGetToken(static_cast<TokenType>(','));
+		scanner.MustGetString();
+		const int32_t special = dsda_ActionNameToNumber(scanner.string);
+
+		BossAction action {.is_param = true, .type = static_cast<MobjType>(type), .special = special};
+		for(int32_t& arg : action.args)
+		{
+			if(!scanner.CheckToken(static_cast<TokenType>(',')))
+				break;
+			scanner.MustGetInteger();
+			arg = scanner.number;
+		}
+
+		if(type != NameNotFound && special != NameNotFound)
+		{
+			mape->flags -= UMapinfoFlags::BossActionClear;
+			AddBossAction(mape, action);
 		}
 	}
 	else

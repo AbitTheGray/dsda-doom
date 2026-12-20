@@ -706,7 +706,7 @@ fixed_t P_MobjGravity(mobj_t* mo)
 
 static void P_AutoCorrectLookDir(player_t* player)
 {
-	if(allow_incompatibility && dsda_MouseLook())
+	if(allow_incompatibility && dsda_FreeAim())
 	{
 		return;
 	}

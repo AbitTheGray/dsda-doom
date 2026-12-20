@@ -23,12 +23,12 @@
 
 #include <stdint.h>
 
+#include <array>
 #include <functional>
 #include <string_view>
 
 #include "cpp/Util.hpp"
-
-enum struct MobjType : int32_t;
+#include "r_defs.hpp"
 
 // How a map ends the game.
 enum struct MapinfoFinale : int32_t
@@ -51,8 +51,21 @@ enum struct UMapinfoFlags : uint32_t
 	InterTextSecretClear = Bit<uint32_t>(3u),
 
 	BossActionClear = Bit<uint32_t>(4u),
+
+	// Keys of our own (`DSDADoom_...`).
+	ExplodeIn3D             = Bit<uint32_t>(5u), // explosions reach up and down only as far as to the sides
+	VerticalExplosionThrust = Bit<uint32_t>(6u), // explosions also push things up and down
 };
 ENUM_FLAGS_FUNC(UMapinfoFlags)
+
+// Whether a map lets the player use a movement the original game does not have (jumping, free aim, crouching).
+enum struct PlayerMovement : int32_t
+{
+	Unset,    // the map does not say: the player's setting applies
+	Disallow, // never
+	Allow,    // the player's setting applies
+	Require,  // always, whatever the player's setting
+};
 
 #ifdef __cplusplus
 extern "C"
@@ -61,9 +74,12 @@ extern "C"
 
 	struct BossAction
 	{
+		// Given with `DSDADoom_SpecialAction`: the special is a ZDoom one, run with all its arguments.
+		// Otherwise (`bossaction`) it is one of the map's own format, and only the first argument is used, as the tag.
+		bool is_param;
 		MobjType type;
-		int special;
-		int tag;
+		int32_t special;
+		std::array<int32_t, LineArgCount> args;
 	};
 
 	struct MapEntry
@@ -91,6 +107,10 @@ extern "C"
 
 		int numbossactions;
 		struct BossAction* bossactions;
+
+		PlayerMovement jumping;
+		PlayerMovement freeaim;
+		PlayerMovement crouching;
 	};
 
 	struct MapList

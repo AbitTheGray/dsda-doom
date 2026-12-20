@@ -42,6 +42,7 @@
 #include "xs_Float.hpp"
 
 #include "dsda/configuration.hpp"
+#include "dsda/excmd.hpp"
 #include "dsda/exhud.hpp"
 #include "dsda/features.hpp"
 #include "dsda/map_format.hpp"
@@ -854,7 +855,7 @@ static void R_SetupFreelook()
 		int i;
 
 		centery = viewheight / 2;
-		if(raven || dsda_MouseLook())
+		if(raven || dsda_FreeAim())
 		{
 			dy = FixedMul(focallengthy, finetangent[(Angle90 - viewpitch) >> AngleToFineShift]);
 			centery += dy >> FRACBITS;

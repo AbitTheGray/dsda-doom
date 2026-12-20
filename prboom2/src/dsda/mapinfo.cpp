@@ -182,6 +182,26 @@ void dsda_ResetAirControl()
 	map_aircontrol = dsda_AirControl();
 }
 
+PlayerMovement dsda_MapAllowsJumping()
+{
+	return dsda_UMapAllowsJumping();
+}
+
+PlayerMovement dsda_MapAllowsFreeaim()
+{
+	return dsda_UMapAllowsFreeAim();
+}
+
+bool dsda_ExplodeIn3D()
+{
+	return dsda_UExplodeIn3D();
+}
+
+bool dsda_VerticalExplosionThrust()
+{
+	return dsda_UVerticalExplosionThrust();
+}
+
 void dsda_ResetLeaveData()
 {
 	memset(&leave_data, 0, sizeof(leave_data));
