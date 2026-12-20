@@ -66,6 +66,7 @@ same set of people, the ranges have been merged into the widest one.
   Copyright (C) 2023      Pierre Wendling
   Copyright (C) 2025      ceski
   Copyright (C) 2025-2026 Andrik Powell
+  Copyright (C) 2026      El-Juancho, Andrik Powell
 
 Third-party components under their own licences carry their own copyright
 lines; see "Third-party code" below.
@@ -86,6 +87,9 @@ holds Heretic, Hexen, MBF21 and UDMF support together.
 Andrik Powell
 Heretic and Hexen fixes, UMAPINFO work for Heretic, game info handling
 (src/dsda/gameinfo) and the mouse input code (src/m_mouse.inl).
+
+El-Juancho
+Mouse navigation in the menus (src/m_mouse.inl).
 
 Pierre Wendling
 Zip file handling (src/dsda/zipfile), and portability fixes.
