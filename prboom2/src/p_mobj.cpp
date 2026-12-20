@@ -1841,7 +1841,10 @@ mobj_t* P_SpawnMobj(fixed_t x, fixed_t y, fixed_t z, MobjType type)
 	mobj->PrevY = mobj->y;
 	mobj->PrevZ = mobj->z;
 
-	if(mobj_interp_capture)
+	// Not captured yet in this tic, so that `P_MobjInterpolation` still does it.
+	// Prevents projectiles from rendering close to the player's camera:
+	// they are moved forward right after they spawn.
+	if(!mobj_interp_capture)
 		mobj->intflags |= MobjIntFlag::InterpCapture;
 
 	mobj->thinker.function = reinterpret_cast<think_t>(P_MobjThinker);
