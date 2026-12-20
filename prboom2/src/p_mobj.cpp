@@ -1558,7 +1558,7 @@ dboolean P_SpawnProjectile(short thing_id, mobj_t* source, int spawn_num, angle_
 
 	is_monster = (type == MobjType::Skull || (mobjinfo[std::to_underlying(type)].flags & MobjFlag::CountKill) != MobjFlag{});
 
-	if(nomonsters && is_monster)
+	if((skill_info.flags & SkillFlag::NoMonsters) != SkillFlag{} && is_monster)
 		return false;
 
 	dsda_ResetThingIDSearch(&search);
@@ -1660,7 +1660,7 @@ dboolean P_SpawnThing(short thing_id, mobj_t* source, int spawn_num,
 	if(std::to_underlying(type) == num_mobj_types)
 		return false;
 
-	if(nomonsters && (type == MobjType::Skull || (mobjinfo[std::to_underlying(type)].flags & MobjFlag::CountKill) != MobjFlag{}))
+	if((skill_info.flags & SkillFlag::NoMonsters) != SkillFlag{} && (type == MobjType::Skull || (mobjinfo[std::to_underlying(type)].flags & MobjFlag::CountKill) != MobjFlag{}))
 		return false;
 
 	dsda_ResetThingIDSearch(&search);
@@ -2575,7 +2575,7 @@ mobj_t* P_SpawnMapThing(const mapthing_t* mthing, int index)
 
 	// don't spawn any monsters if -nomonsters
 
-	if(nomonsters && (i == MobjType::Skull || (mobjinfo[std::to_underlying(i)].flags & MobjFlag::CountKill) != MobjFlag{}))
+	if((skill_info.flags & SkillFlag::NoMonsters) != SkillFlag{} && (i == MobjType::Skull || (mobjinfo[std::to_underlying(i)].flags & MobjFlag::CountKill) != MobjFlag{}))
 		return nullptr;
 
 	// spawn it

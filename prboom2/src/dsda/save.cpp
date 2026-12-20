@@ -27,6 +27,7 @@
 #include "dsda/music.hpp"
 #include "dsda/options.hpp"
 #include "dsda/settings.hpp"
+#include "dsda/skill_info.hpp"
 
 #include "hexen/sv_save.hpp"
 
@@ -139,6 +140,39 @@ static void dsda_UnArchiveContext()
 	true_basetic = gametic - true_logictic_value;
 }
 
+// The last skill is the custom one, if it is offered. (Otherwise this stores the hardest skill, as upstream does.)
+[[nodiscard]]
+static bool dsda_IsCustomSkillGame()
+{
+	return gameskill == num_skills - 1;
+}
+
+static void dsda_ArchiveCustomSkill()
+{
+	// don't store info if normal skill
+	if(!dsda_IsCustomSkillGame())
+		return;
+
+	P_SAVE_X(skill_infos[gameskill]);
+}
+
+static void dsda_UnArchiveCustomSkill()
+{
+	// don't store info if normal skill
+	if(!dsda_IsCustomSkillGame())
+		return;
+
+	skill_info_t saved;
+	P_LOAD_X(saved);
+
+	// The saved pointers belong to the process that wrote the savegame.
+	skill_info_t& skill = skill_infos[gameskill];
+	saved.must_confirm = skill.must_confirm;
+	saved.name = skill.name;
+	saved.pic_name = skill.pic_name;
+	skill = saved;
+}
+
 static int saved_pistolstart;
 static int saved_respawnparm;
 static int saved_fastparm;
@@ -214,6 +248,7 @@ void dsda_ArchiveAll()
 		SV_StoreHexenMapStats();
 
 	dsda_ArchiveGameModifiers();
+	dsda_ArchiveCustomSkill();
 	dsda_ArchiveInternal();
 }
 
@@ -239,6 +274,7 @@ void dsda_UnArchiveAll()
 		SV_RestoreHexenMapStats();
 
 	dsda_UnArchiveGameModifiers();
+	dsda_UnArchiveCustomSkill();
 	dsda_UnArchiveInternal();
 }
 

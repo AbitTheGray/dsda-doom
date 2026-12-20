@@ -50,7 +50,7 @@ A map line is written with `"%s %d %d %d %d %d %d %d %d %d %d %d %d %d %d\n"` an
 | 1 | `lump` | Map lump name, up to 8 characters. |
 | 2 | `episode` | Episode: from `ExMy`, `1` for `MAPxx`, `-1` for other names. |
 | 3 | `map` | Map number, `-1` for other names. |
-| 4 | `best_skill` | Highest skill (1-based) the map was finished on without `-nomonsters`; `0` if never. |
+| 4 | `best_skill` | Highest skill (1-based) the map was finished on with monsters; `0` if never. The custom skill does not count. |
 | 5 | `best_time` | Best time of a counted exit (see the update rules), in tics; `-1` if none. |
 | 6 | `best_max_time` | Best time with no monster missed and every secret found; `-1` if none. |
 | 7 | `best_nm_time` | Best time on the highest skill (Nightmare); `-1` if none. |
@@ -84,7 +84,7 @@ MAP01 1 1 4 1043 1190 -1 3 25 20 6 2 20 8 2
 `dsda_WadStatsExitMap` runs when a level is finished:
 
 - Nothing is recorded during demo playback, or for a map not in the list.
-- `total_exits` always goes up. With `-nomonsters` nothing else changes.
+- `total_exits` always goes up. Without monsters (`-nomonsters`) and on the custom skill nothing else changes.
 - A higher skill than `best_skill` becomes the new `best_skill`; when the old one was below the second-highest skill, the times and best counts are cleared first.
 - The other fields are only updated on a skill at least `best_skill`, or on the second-highest skill (Ultra-Violence).
 - Times only count when the map was the first level finished since `levels_completed` was last reset (by `G_InitNew` or `G_PlayerReborn`), so they are single-level times.

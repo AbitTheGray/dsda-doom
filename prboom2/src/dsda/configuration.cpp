@@ -991,6 +991,70 @@ static constinit EnumArray<dsda_config_t, ConfigId> dsda_config = {
 		"dsda_coop_spawns", ConfigId::CoopSpawns,
 		CONF_BOOL(0), nullptr, NOT_STRICT, dsda_AlterGameFlags
 	}},
+	{At(ConfigId::SkillSpawnFilter), {
+		"dsda_skill_spawn_filter", ConfigId::SkillSpawnFilter,
+		ConfigType::Int, 0, 2, {1}, &cskill_spawn_filter
+	}},
+	{At(ConfigId::SkillCoopSpawns), {
+		"dsda_skill_coop_spawns", ConfigId::SkillCoopSpawns,
+		CONF_BOOL(0), &cskill_coop_spawns
+	}},
+	{At(ConfigId::SkillAmmoFactor), {
+		"dsda_skill_ammo_factor", ConfigId::SkillAmmoFactor,
+		ConfigType::Int, 0, 4, {1}, &cskill_ammo_factor
+	}},
+	{At(ConfigId::SkillDamageFactor), {
+		"dsda_skill_damage_factor", ConfigId::SkillDamageFactor,
+		ConfigType::Int, 0, 4, {1}, &cskill_damage_factor
+	}},
+	{At(ConfigId::SkillArmorFactor), {
+		"dsda_skill_armor_factor", ConfigId::SkillArmorFactor,
+		ConfigType::Int, 0, 4, {1}, &cskill_armor_factor
+	}},
+	{At(ConfigId::SkillHealthFactor), {
+		"dsda_skill_health_factor", ConfigId::SkillHealthFactor,
+		ConfigType::Int, 0, 4, {1}, &cskill_health_factor
+	}},
+	{At(ConfigId::SkillMonsterHealthFactor), {
+		"dsda_skill_monster_health_factor", ConfigId::SkillMonsterHealthFactor,
+		ConfigType::Int, 0, 4, {1}, &cskill_monster_hp_factor
+	}},
+	{At(ConfigId::SkillFriendHealthFactor), {
+		"dsda_skill_friend_health_factor", ConfigId::SkillFriendHealthFactor,
+		ConfigType::Int, 0, 4, {1}, &cskill_friend_hp_factor
+	}},
+	{At(ConfigId::SkillRespawnMonsters), {
+		"dsda_skill_respawn_monsters", ConfigId::SkillRespawnMonsters,
+		CONF_BOOL(0), &cskill_respawn
+	}},
+	{At(ConfigId::SkillRespawnTime), {
+		"dsda_skill_respawn_time", ConfigId::SkillRespawnTime,
+		ConfigType::Int, 1, 32, {12}, &cskill_respawn_time
+	}},
+	{At(ConfigId::SkillNoMonsters), {
+		"dsda_skill_no_monsters", ConfigId::SkillNoMonsters,
+		CONF_BOOL(0), &cskill_no_monsters
+	}},
+	{At(ConfigId::SkillFastMonsters), {
+		"dsda_skill_fast_monsters", ConfigId::SkillFastMonsters,
+		CONF_BOOL(0), &cskill_fast_monsters
+	}},
+	{At(ConfigId::SkillAggressiveMonsters), {
+		"dsda_skill_aggressive_monsters", ConfigId::SkillAggressiveMonsters,
+		CONF_BOOL(0), &cskill_aggressive
+	}},
+	{At(ConfigId::SkillEasyBrain), {
+		"dsda_skill_easy_brain", ConfigId::SkillEasyBrain,
+		CONF_BOOL(0), &cskill_easy_brain
+	}},
+	{At(ConfigId::SkillAutoUseHealth), {
+		"dsda_skill_auto_use_health", ConfigId::SkillAutoUseHealth,
+		CONF_BOOL(0), &cskill_auto_use_hp
+	}},
+	{At(ConfigId::SkillNoPain), {
+		"dsda_skill_no_pain", ConfigId::SkillNoPain,
+		CONF_BOOL(0), &cskill_no_pain
+	}},
 	{At(ConfigId::ParallelSfxLimit), {
 		"dsda_parallel_sfx_limit", ConfigId::ParallelSfxLimit,
 		ConfigType::Int, 0, 32, {0}, nullptr, NOT_STRICT, dsda_InitParallelSFXFilter

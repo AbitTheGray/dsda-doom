@@ -275,6 +275,13 @@ A compatibility flag should bring the slot 0 behaviour back. Decide with it what
 Level exits belong to it: an exit names the slot to arrive at, and in Hexen one outside the 8 arrives at slot 0 now (`G_DoTeleportNewMap`, `g_game.cpp`). Not decided yet whether that shares the flag or gets its own.
 An exit and a start that both use 99 match, so a map could mean it. In Hexen the two do not find each other (in Doom and Heretic they do, see `Compatibility.md`); storing the starts by their number instead of in 8 slots would allow any number. `HEXEN.WAD` and `HEXDD.WAD` have no line that exits to a slot above 5.
 
+## Custom skill: savegames and settings
+
+For later. These are upstream's problems too (v0.30.2), described in `Compatibility.md`; here they can be fixed.
+- **The custom skill is lost after loading in a new process**: probably one line, a `dsda_RefreshGameSkill()` after `dsda_UnArchiveCustomSkill()` in `dsda_UnArchiveAll` (`dsda/save.cpp`). Not tried yet. The file format stays the same.
+- **Nightmare savegames do not move between normal and `-solo-net` games**: `dsda_IsCustomSkillGame` (`dsda/save.cpp`) should ask for the custom skill, not for the last one. This changes what is in a Nightmare savegame from a net game, and upstream's savegames have the same version number.
+- **The settings are not saved**: the `dsda_skill_...` options are missing in `cfg_defs` (`m_misc.cpp`), so they are back to the defaults after a restart. Find out first whether upstream means it that way, as for the other game modifiers.
+
 ## Remove the `extern "C"` blocks
 
 For later; see the rule in `CLAUDE.md`.

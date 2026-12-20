@@ -9,6 +9,7 @@
 
 #include "dsda/args.hpp"
 #include "dsda/configuration.hpp"
+#include "dsda/global.hpp"
 #include "dsda/utility.hpp"
 
 #include "skill_info.hpp"
@@ -117,6 +118,7 @@ const skill_info_t hexen_skill_infos[5] = {
 // TODO: possible future cross-port standard for custom skill definitions
 // one day... maybe, one day...
 int num_skills = 5;
+int num_og_skills = 5;
 skill_info_t* skill_infos;
 
 static void dsda_CopyFactor(fixed_t* dest, const char* source)
@@ -134,11 +136,105 @@ void dsda_InitSkills()
 {
 	const skill_info_t* original_skill_infos;
 
+	num_og_skills = 5;
+	num_skills = num_og_skills + (customskill ? 1 : 0);
+
 	skill_infos = static_cast<skill_info_t*>(Z_Calloc(num_skills, sizeof(*skill_infos)));
 
 	original_skill_infos = hexen ? hexen_skill_infos : heretic ? heretic_skill_infos : doom_skill_infos;
-	for(int i = 0; i < 5; ++i)
+	for(int i = 0; i < num_og_skills; ++i)
 		skill_infos[i] = original_skill_infos[i];
+
+	// Add label for skill cheat
+	if(customskill)
+		skill_infos[num_og_skills].name = "Custom Skill";
+}
+
+/////////////////////////////////////////
+//
+// Add Custom Skill Properties
+//
+
+int32_t cskill_spawn_filter;
+int32_t cskill_ammo_factor;
+int32_t cskill_damage_factor;
+int32_t cskill_armor_factor;
+int32_t cskill_health_factor;
+int32_t cskill_monster_hp_factor;
+int32_t cskill_friend_hp_factor;
+int32_t cskill_respawn;
+int32_t cskill_respawn_time;
+int32_t cskill_coop_spawns;
+int32_t cskill_no_monsters;
+int32_t cskill_fast_monsters;
+int32_t cskill_aggressive;
+int32_t cskill_no_pain;
+int32_t cskill_easy_brain;
+int32_t cskill_auto_use_hp;
+
+// The thing spawns of the setting (easy, medium, hard) as the skill whose things appear.
+[[nodiscard]]
+static int32_t dsda_GetCustomSpawnFilter(const int32_t config)
+{
+	switch(config)
+	{
+		case 0: return 1; // if "easy",   skill 1
+		case 1: return 3; // if "medium", skill 3
+		case 2: return 4; // if "hard",   skill 4
+		default: return 0;
+	}
+}
+
+[[nodiscard]]
+static fixed_t dsda_GetCustomFactor(const int32_t config)
+{
+	switch(config)
+	{
+		case 0: return FRACUNIT / 2;     // Half
+		case 1: return FRACUNIT;         // Default
+		case 2: return FRACUNIT * 3 / 2; // 1.5x - Raven games use this
+		case 3: return FRACUNIT * 2;     // Double
+		case 4: return FRACUNIT * 4;     // Quad
+		default: return 0;
+	}
+}
+
+void dsda_UpdateCustomSkill(const int32_t custom_skill_num)
+{
+	skill_info_t& skill = skill_infos[custom_skill_num];
+
+	skill.spawn_filter = dsda_GetCustomSpawnFilter(cskill_spawn_filter);
+
+	// Get multiplier factors
+	skill.ammo_factor = dsda_GetCustomFactor(cskill_ammo_factor);
+	skill.damage_factor = dsda_GetCustomFactor(cskill_damage_factor);
+	skill.armor_factor = dsda_GetCustomFactor(cskill_armor_factor);
+	skill.health_factor = dsda_GetCustomFactor(cskill_health_factor);
+	skill.monster_health_factor = dsda_GetCustomFactor(cskill_monster_hp_factor);
+	skill.friend_health_factor = dsda_GetCustomFactor(cskill_friend_hp_factor);
+
+	// Get respawn time (if respawn is enabled)
+	skill.respawn_time = cskill_respawn ? cskill_respawn_time : 0;
+
+	skill.flags = {};
+	if(cskill_coop_spawns) skill.flags |= SkillFlag::SpawnMulti;
+	if(cskill_no_monsters) skill.flags |= SkillFlag::NoMonsters;
+	if(cskill_fast_monsters) skill.flags |= SkillFlag::FastMonsters;
+	if(cskill_aggressive) skill.flags |= SkillFlag::InstantReaction;
+	if(cskill_no_pain) skill.flags |= SkillFlag::NoPain;
+	if(cskill_easy_brain && !raven) skill.flags |= SkillFlag::EasyBossBrain;
+	if(cskill_auto_use_hp && raven) skill.flags |= SkillFlag::AutoUseHealth;
+
+	// Update the skill
+	dsda_UpdateGameSkill(custom_skill_num);
+}
+
+void dsda_CheckCustomSkill()
+{
+	if(!allow_incompatibility || netgame)
+		return;
+
+	customskill = true;
 }
 
 // At startup, set-up temp game modifier configs based off args / persistent cfgs
@@ -213,6 +309,9 @@ void dsda_RefreshGameSkill()
 
 	if(respawnparm && !skill_info.respawn_time)
 		skill_info.respawn_time = 12;
+
+	if(nomonsters)
+		skill_info.flags |= SkillFlag::NoMonsters;
 
 	if(fastparm)
 		skill_info.flags |= SkillFlag::FastMonsters;

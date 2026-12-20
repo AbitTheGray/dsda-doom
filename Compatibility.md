@@ -235,6 +235,19 @@ The full descriptions are in `docs/files` (`demo/dsda.md`, `wad/definitions/dsda
 
 The test data had a macOS AppleDouble file, `spec/support/lmps/heretic/54391/._e3m1-02614.lmp` (metadata that macOS writes beside a file it copies to a non-Mac disk, not a demo); it is removed here, and upstream still has it.
 
+## The custom skill does not use pointers from a savegame
+
+A savegame of the custom skill (since v0.30.2, [PR 750](https://github.com/kraflab/dsda-doom/pull/750)) holds its `skill_info_t` as it is in memory, with the pointers to its texts.
+Upstream uses them after loading. In another run of the game they point anywhere, so asking for the skill's name (the skill cheat) reads invalid memory and can crash.
+Verified in v0.30.2: after loading in a new process the name cannot be read.
+Here the numbers are taken from the savegame and the texts from the running game. The file format is the same.
+
+Hexen has names for its own five skills only (`hexen_skill_fighter` and the others); upstream reads past their end for the custom skill, here it is called "Custom Skill" as in the other games.
+
+Upstream should do the same.
+
+Code: `dsda_UnArchiveCustomSkill` in `prboom2/src/dsda/save.cpp`, `dsda_skill_str` in `prboom2/src/m_cheat.cpp`.
+
 # To report upstream
 
 Behaviour that looks like an upstream bug, kept as it is here for compatibility.
@@ -443,3 +456,33 @@ Kept as it is.
 Upstream could have increased the format version and kept the old behaviour for the older ones.
 
 Code: `G_Ticker` and `G_BuildTiccmd` in `prboom2/src/g_game.cpp`.
+
+## The custom skill is lost when its savegame is loaded in a new game process
+
+The current skill (`skill_info`) is a copy, made while the savegame is being loaded, before the custom skill in it is read.
+After a start of the game its settings are still empty at that point, so the loaded game runs without them: no fast or respawning monsters, normal damage and ammo.
+It lasts until something sets the skill up again, such as loading the savegame a second time.
+Verified in v0.30.2 and here with fast, respawning monsters, half damage and four times the ammo: all of them are gone after loading.
+
+Kept as it is. Upstream could call `dsda_RefreshGameSkill` after `dsda_UnArchiveCustomSkill`.
+
+Code: `dsda_UnArchiveAll` in `prboom2/src/dsda/save.cpp`.
+
+## Nightmare savegames do not move between normal and `-solo-net` games
+
+The custom skill is stored if the game is on the last skill. Net games (also `-solo-net`) do not have the custom skill, so there the last one is the hardest of the game's own, and its data is stored and expected instead.
+A savegame on that skill (Nightmare in Doom) from a normal game, loaded with `-solo-net`, is therefore read wrongly and stops the game with "G_DoLoadGame: Bad savegame".
+Verified in v0.30.2 and here.
+
+Kept as it is. Upstream could store the skill only if `customskill` is set, and store a marker that says so.
+
+Code: `dsda_ArchiveCustomSkill` in `prboom2/src/dsda/save.cpp`.
+
+## The custom skill settings are not saved
+
+The options of the custom skill (`dsda_skill_...`) are not in the list of options written to the configuration file (`cfg_defs`), so after a restart the custom skill builder shows the defaults again.
+The other game modifiers (`dsda_fast_monsters` and so on) are not saved either, so this may be on purpose.
+
+Kept as it is. Upstream could add them to the list.
+
+Code: `cfg_defs` in `prboom2/src/m_misc.cpp`.

@@ -21,7 +21,9 @@
 #include <time.h>
 
 #include <array>
+#include <format>
 #include <optional>
+#include <string>
 #include <utility>
 
 #include "SDL.h"
@@ -99,6 +101,7 @@ static dboolean set_keybnd_active = false; // in key binding setup screens
 static dboolean set_display_active = false;
 static dboolean set_demos_active = false; // in demos setup screen
 static dboolean set_compatibility_active = false;
+static dboolean set_skill_builder_active = false;
 static dboolean set_weapon_active = false; // in weapons setup screen
 static dboolean set_auto_active = false;   // in automap setup screen
 static dboolean level_table_active = false;
@@ -228,10 +231,15 @@ static void M_DrawKeybnd();
 static void M_DrawDisplay();
 static void M_DrawDemos();
 static void M_DrawCompatibility();
+static void M_DrawSkillBuilder();
 static void M_DrawWeapons();
 static void M_DrawAutoMap();
 static void M_DrawLevelTable();
 static void M_DrawExtHelp();
+
+static void CSNewGame();
+static void CSPistolStart();
+static void CSCurrentLoadout();
 
 static int M_GetPixelWidth(const char*);
 static void M_DrawString(int cx, int cy, ColorRange color, const char* ch);
@@ -1763,6 +1771,16 @@ static menu_t CompatibilityDef = // killough 10/98
 	0
 };
 
+static menu_t SkillBuilderDef =
+{
+	std::to_underlying(GenericSetupItem::End),
+	&SkillDef,
+	Generic_Setup,
+	M_DrawSkillBuilder,
+	34, 5, // skull drawn here
+	0
+};
+
 static menu_t WeaponDef =
 {
 	std::to_underlying(GenericSetupItem::End),
@@ -1823,6 +1841,10 @@ static dboolean M_ItemDisabled(const setup_menu_t* s)
 {
 	// Strict Mode
 	if(dsda_StrictMode() && dsda_IsStrictConfig(s->config_id))
+		return true;
+
+	// Hexen doesn't allow pistolstart + loadout doesn't work due to key management
+	if(hexen && (s->action == CSPistolStart || s->action == CSCurrentLoadout))
 		return true;
 
 	return false;
@@ -1949,7 +1971,10 @@ static void M_DrawItem(const setup_menu_t* s, int y)
 	* This supports multiline items on horizontally-crowded menus.
 	*/
 
-	for(p = t = Z_Strdup(s->m_text); (p = strtok(p, "\n")); y += 8, p = nullptr)
+	const bool isFunction = (flags & SetupFlag::Function) != SetupFlag{};
+	const std::string text = std::format("{}{}", s->m_text, isFunction ? ". . ." : "");
+
+	for(p = t = Z_Strdup(text.c_str()); (p = strtok(p, "\n")); y += 8, p = nullptr)
 	{
 		/* killough 10/98: support left-justification: */
 		int w = M_GetPixelWidth(p);
@@ -1965,6 +1990,10 @@ static void M_DrawItem(const setup_menu_t* s, int y)
 		// print a blinking "arrow" next to the currently highlighted menu item
 		if(M_ItemSelected(s))
 			M_DrawString(x - offset - 8, y, color, ">");
+
+		// print a blinking right "arrow" after highlighted function
+		if(isFunction && M_ItemSelected(s) && !setup_select)
+			M_DrawString(x - offset + w, y, color, " <");
 	}
 	Z_Free(t);
 }
@@ -2560,6 +2589,8 @@ static void M_DrawInstructions()
 	{
 		if((flags & SetupFlag::Input) != SetupFlag{})
 			M_DrawInstructionString(cr_info_highlight, "Press Enter to Change, Del to Clear");
+		else if((flags & SetupFlag::Function) != SetupFlag{})
+			M_DrawInstructionString(cr_info_highlight, "Press Enter to Select");
 		else
 			M_DrawInstructionString(cr_info_highlight, "Press Enter to Change");
 	}
@@ -2592,6 +2623,15 @@ static constexpr setup_menu_t SetupPrevPage(setup_menu_t* const page)
 	return entry;
 }
 
+// An item that does something when it is selected, instead of changing a setting.
+[[nodiscard]]
+static constexpr setup_menu_t SetupFunction(const char* const name, const int16_t offsetX, void (*const action)())
+{
+	setup_menu_t entry{name, SetupFlag::Function | SetupFlag::LeftJustify, SetupGroup::Null, offsetX};
+	entry.action = action;
+	return entry;
+}
+
 // The end of a page's table.
 static constexpr setup_menu_t SetupFinalEntry{nullptr, SetupFlag::Skip | SetupFlag::End, SetupGroup::Null};
 static constexpr setup_menu_t SetupEmptyLine{nullptr, SetupFlag::Skip, SetupGroup::Null};
@@ -2605,6 +2645,7 @@ static void M_ClearSetupMenuState()
 	set_display_active = false;
 	set_demos_active = false;
 	set_compatibility_active = false;
+	set_skill_builder_active = false;
 	set_weapon_active = false;
 	set_auto_active = false;
 	level_table_active = false;
@@ -3818,6 +3859,129 @@ static void M_DrawCompatibility()
 
 /////////////////////////////
 //
+// Custom Skill Functions [based off Nugget]
+
+// How the game goes on with the custom skill.
+enum struct CustomSkillStart : int32_t
+{
+	NewGame,
+	PistolStart,   // the current map again, with a pistol start
+	CurrentLoadout // the current map again, with what the player carries
+};
+
+static void M_StartCustomSkill(const CustomSkillStart mode)
+{
+	// Use custom skill (-1 to match gameskill)
+	chosen_skill = num_skills - 1;
+
+	dsda_UpdateCustomSkill(chosen_skill);
+
+	if(mode == CustomSkillStart::NewGame || gamestate == GameState::Demoscreen)
+		M_FinishGameSelection();
+	else if(mode == CustomSkillStart::PistolStart || !in_game)
+		G_DeferedInitNew(chosen_skill, gameepisode, gamemap);
+	else
+		G_RestartWithLoadout(chosen_skill);
+
+	M_LeaveSetupMenu();
+	M_ClearMenus();
+}
+
+static void CSNewGame()
+{
+	M_StartCustomSkill(CustomSkillStart::NewGame);
+}
+
+static void CSPistolStart()
+{
+	M_StartCustomSkill(CustomSkillStart::PistolStart);
+}
+
+static void CSCurrentLoadout()
+{
+	M_StartCustomSkill(CustomSkillStart::CurrentLoadout);
+}
+
+/////////////////////////////
+//
+// Custom Skill Builder.
+
+static const char* skill_pages[] = {"Basic", "Advanced", nullptr};
+
+extern setup_menu_t skill_options_builder[], skill_options_start[];
+
+static setup_menu_t* skill_options[] = {
+	skill_options_builder,
+	skill_options_start,
+	nullptr
+};
+
+static const char* skill_spawn_filter[] = {"Easy", "Medium", "Hard", nullptr};
+static const char* skill_ammo_multiplier[] = {"Half", "Default", "1.5x - Raven", "Double - ITYTD/NM", "Quad", nullptr};
+static const char* skill_damage_multiplier[] = {"Half - ITYTD", "Default", "1.5x", "Double", "Quad", nullptr};
+static const char* skill_multiplier[] = {"Half", "Default", "1.5x", "Double", "Quad", nullptr};
+
+// The horizontal positions of the settings and of the functions below them.
+static constexpr int16_t SkillX = 200;
+static constexpr int16_t SkillX2 = 50;
+
+setup_menu_t skill_options_builder[] = {
+	{"Thing Spawns", SetupFlag::Choice, SetupGroup::Conf, SkillX, ConfigId::SkillSpawnFilter, InputId::Null, skill_spawn_filter},
+	{"Multiplayer Spawns", SetupFlag::YesNo, SetupGroup::Conf, SkillX, ConfigId::SkillCoopSpawns},
+	SetupEmptyLine,
+	{"Damage to Player", SetupFlag::Choice, SetupGroup::Conf, SkillX, ConfigId::SkillDamageFactor, InputId::Null, skill_damage_multiplier},
+	{"Ammo Pickups %", SetupFlag::Choice, SetupGroup::Conf, SkillX, ConfigId::SkillAmmoFactor, InputId::Null, skill_ammo_multiplier},
+	{"Auto Use Health", SetupFlag::YesNo, SetupGroup::Conf, SkillX, ConfigId::SkillAutoUseHealth},
+	SetupEmptyLine,
+	{"Respawn Monsters", SetupFlag::YesNo, SetupGroup::Conf, SkillX, ConfigId::SkillRespawnMonsters},
+	{"Fast Monsters", SetupFlag::YesNo, SetupGroup::Conf, SkillX, ConfigId::SkillFastMonsters},
+	{"Aggressive Monsters", SetupFlag::YesNo, SetupGroup::Conf, SkillX, ConfigId::SkillAggressiveMonsters},
+	{"No Monsters", SetupFlag::YesNo, SetupGroup::Conf, SkillX, ConfigId::SkillNoMonsters},
+	SetupEmptyLine,
+	{"Pistol Start", SetupFlag::YesNo, SetupGroup::Conf, SkillX, ConfigId::PistolStart},
+	SetupEmptyLine,
+	SetupFunction("Start New Game", SkillX2, CSNewGame),
+	SetupFunction("Restart Map -- Pistol Start", SkillX2, CSPistolStart),
+	SetupFunction("Restart Map -- Current Loadout", SkillX2, CSCurrentLoadout),
+
+	SetupNextPage(skill_options_start),
+	SetupFinalEntry
+};
+
+setup_menu_t skill_options_start[] = {
+	{"Respawn Time", SetupFlag::Number, SetupGroup::Conf, SkillX, ConfigId::SkillRespawnTime},
+	{"Slow Spawn-Cube Spitter", SetupFlag::YesNo, SetupGroup::Conf, SkillX, ConfigId::SkillEasyBrain},
+	{"Disable Pain States", SetupFlag::YesNo, SetupGroup::Conf, SkillX, ConfigId::SkillNoPain},
+	SetupEmptyLine,
+	{"Armor Pickups %", SetupFlag::Choice, SetupGroup::Conf, SkillX, ConfigId::SkillArmorFactor, InputId::Null, skill_multiplier},
+	{"Health Pickups %", SetupFlag::Choice, SetupGroup::Conf, SkillX, ConfigId::SkillHealthFactor, InputId::Null, skill_multiplier},
+	{"Monster Health", SetupFlag::Choice, SetupGroup::Conf, SkillX, ConfigId::SkillMonsterHealthFactor, InputId::Null, skill_multiplier},
+	{"Friend Health", SetupFlag::Choice, SetupGroup::Conf, SkillX, ConfigId::SkillFriendHealthFactor, InputId::Null, skill_multiplier},
+
+	SetupPrevPage(skill_options_builder),
+	SetupFinalEntry
+};
+
+static void M_SkillBuilder(int choice)
+{
+	M_EnterSetup(&SkillBuilderDef, &set_skill_builder_active, skill_options[0],
+		skill_pages, arrlen(skill_pages), skill_options);
+}
+
+static void M_DrawSkillBuilder()
+{
+	M_ChangeMenu(nullptr, static_cast<MenuActive>(MenuActive::Full));
+
+	M_DrawBackground(g_menu_flat, 0);
+
+	M_DrawTitle(2, "CUSTOM SKILL BUILDER", cr_title); // M_CSTSKL
+	M_DrawInstructions();
+	M_DrawSetupTabs(TabsY);
+	M_DrawScreenItems(current_setup_menu, DefaultListY);
+}
+
+/////////////////////////////
+//
 // The level table.
 //
 
@@ -4048,7 +4212,7 @@ static void M_BuildLevelTable()
 		{
 			dsda_StringPrintF(&m_text, "%d", map->best_skill);
 			entry->m_text = m_text.string;
-			if(map->best_skill == num_skills)
+			if(map->best_skill == num_og_skills)
 				entry->m_flags |= SetupFlag::SelectedColor;
 		}
 		else
@@ -5251,11 +5415,27 @@ static dboolean M_LevelTableResponder(const std::optional<KeyCode> ch, const std
 
 static dboolean M_SetupCommonSelectResponder(const std::optional<KeyCode> ch, const std::optional<MenuAction> action, event_t* ev)
 {
+	setup_menu_t* ptr1 = current_setup_menu + set_menu_itemon;
+
+	// Execute functions
+	if((ptr1->m_flags & SetupFlag::Function) != SetupFlag{} && action == MenuAction::Enter)
+	{
+		if(M_ItemDisabled(ptr1))
+		{
+			S_StartOptionalSound(g_sfx_mnuerr, g_sfx_oof, true);
+			return true;
+		}
+
+		if(ptr1->action)
+			ptr1->action();
+
+		S_StartOptionalSound(g_sfx_mnuact, g_sfx_pistol, true);
+		return true;
+	}
+
 	// changing an entry
 	if(setup_select)
 	{
-		setup_menu_t* ptr1 = current_setup_menu + set_menu_itemon;
-
 		if(action == MenuAction::Escape) // Exit key = no change
 		{
 			M_SelectDone(ptr1);   // phares 4/17/98
@@ -5503,7 +5683,7 @@ static dboolean M_SetupNavigationResponder(const std::optional<KeyCode> ch, cons
 	{
 		const SetupFlag flags = ptr1->m_flags;
 
-		if(dsda_StrictMode() && dsda_IsStrictConfig(ptr1->config_id))
+		if(M_ItemDisabled(ptr1))
 			return true;
 
 		// You've selected an item to change. Highlight it, post a new
@@ -6427,10 +6607,15 @@ static void M_InitializeSkillMenu()
 
 	SkillDef.lastOn = dsda_IntConfig(ConfigId::DefaultSkill) - 1;
 
-	SkillDef.numitems = num_skills;
-	SkillDef.menuitems = static_cast<decltype(SkillDef.menuitems)>(Z_Calloc(num_skills, sizeof(*SkillDef.menuitems)));
+	// A space before the custom skill, if the list has room for it (looks bad in raven)
+	const int32_t cskill_space = num_og_skills < 7 && !raven ? 1 : 0;
+	// Where the custom skill is in the menu
+	const int32_t num_cskill = num_og_skills + cskill_space;
 
-	for(i = 0; i < num_skills; ++i)
+	SkillDef.numitems = customskill ? num_cskill + 1 : num_og_skills;
+	SkillDef.menuitems = static_cast<decltype(SkillDef.menuitems)>(Z_Calloc(SkillDef.numitems, sizeof(*SkillDef.menuitems)));
+
+	for(i = 0; i < num_og_skills; ++i)
 	{
 		SkillDef.menuitems[i].status = MenuItemType::Action;
 
@@ -6445,6 +6630,17 @@ static void M_InitializeSkillMenu()
 
 		if((skill_infos[i].flags & SkillFlag::DefaultSkill) != SkillFlag{})
 			SkillDef.lastOn = i;
+	}
+
+	// Add Custom Skill
+	if(customskill)
+	{
+		if(cskill_space)
+			SkillDef.menuitems[num_og_skills].status = MenuItemType::Skip; // Disable selection for space
+
+		SkillDef.menuitems[num_cskill] = {
+			MenuItemType::Action, "M_CSTSKL", M_SkillBuilder, KeyCode::C, "Custom Skill...", ColorRange{}, MenuFlag::OptLump
+		};
 	}
 
 	if(SkillDef.lastOn >= num_skills)

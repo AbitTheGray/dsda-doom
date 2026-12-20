@@ -115,6 +115,9 @@ extern MobjFlag g_mf_shadow;
 
 extern const char* g_skyflatname;
 
+// Whether the custom skill is offered (`dsda_CheckCustomSkill`).
+extern dboolean customskill;
+
 void dsda_InitGlobal();
 
 #ifdef __cplusplus

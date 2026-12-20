@@ -273,19 +273,19 @@ void dsda_WadStatsEnterMap()
 
 void dsda_WadStatsExitMap(int missed_monsters)
 {
-	int skill;
-	int nightmare_skill;
-	int best_normal_skill;
-
 	if(!current_map_stats || demoplayback)
 		return;
 
-	nightmare_skill = num_skills;
-	best_normal_skill = num_skills - 1;
+	const int32_t skill = gameskill + 1;
+	const int32_t nightmare_skill = num_og_skills;
+	const int32_t best_normal_skill = num_og_skills - 1;
 
-	if(!nomonsters)
+	// Get conditions for recording wad stats
+	const bool extra_skill = skill > num_og_skills;
+	const bool no_monsters = (skill_info.flags & SkillFlag::NoMonsters) != SkillFlag{};
+
+	if(!extra_skill && !no_monsters)
 	{
-		skill = gameskill + 1;
 		if(skill > current_map_stats->best_skill)
 		{
 			if(current_map_stats->best_skill < best_normal_skill)

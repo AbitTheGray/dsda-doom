@@ -332,7 +332,7 @@ Options and bindings for one game only (for example `input_hexen_arti_*`) are st
 
 ## Options
 
-Nine options are read but never written (they are in `dsda_config` but not in `cfg_defs`).
+25 options are read but never written (they are in `dsda_config` but not in `cfg_defs`).
 A line for one of them in the file is read at startup like any other, but it is gone after the game writes the file:
 
 | Key | Type | Range | Default | Strict mode | Meaning |
@@ -345,6 +345,22 @@ A line for one of them in the file is read at startup like any other, but it is 
 | `dsda_fast_monsters` | int | 0 to 1 | 0 |  | Fast monsters outside demos (`fastparm`); set to 1 by `-fast`. |
 | `dsda_no_monsters` | int | 0 to 1 | 0 |  | No monsters outside demos (`nomonsters`); set to 1 by `-nomonsters`. |
 | `dsda_coop_spawns` | int | 0 to 1 | 0 |  | Co-op things in single player outside demos (`coop_spawns`); set to 1 by `-coop_spawns`. |
+| `dsda_skill_spawn_filter` | int | 0 to 2 | 1 |  | "Thing Spawns". The custom skill: which things appear; 0 those of skill 1, 1 of skill 3, 2 of skill 4. This and the following `dsda_skill_` options are the custom skill of the skill menu (`dsda_UpdateCustomSkill`); they take effect when a game is started from its page. |
+| `dsda_skill_coop_spawns` | int | 0 to 1 | 0 |  | "Multiplayer Spawns". The custom skill: also the multiplayer things. |
+| `dsda_skill_ammo_factor` | int | 0 to 4 | 1 |  | "Ammo Pickups %". The custom skill: ammo from pickups; 0 half, 1 default, 2 one and a half times, 3 double, 4 four times. |
+| `dsda_skill_damage_factor` | int | 0 to 4 | 1 |  | "Damage to Player". The custom skill; values as `dsda_skill_ammo_factor`. |
+| `dsda_skill_armor_factor` | int | 0 to 4 | 1 |  | "Armor Pickups %". The custom skill; values as `dsda_skill_ammo_factor`. |
+| `dsda_skill_health_factor` | int | 0 to 4 | 1 |  | "Health Pickups %". The custom skill; values as `dsda_skill_ammo_factor`. |
+| `dsda_skill_monster_health_factor` | int | 0 to 4 | 1 |  | "Monster Health". The custom skill; values as `dsda_skill_ammo_factor`. |
+| `dsda_skill_friend_health_factor` | int | 0 to 4 | 1 |  | "Friend Health". The custom skill; values as `dsda_skill_ammo_factor`. |
+| `dsda_skill_respawn_monsters` | int | 0 to 1 | 0 |  | "Respawn Monsters". The custom skill: monsters come back after `dsda_skill_respawn_time`. |
+| `dsda_skill_respawn_time` | int | 1 to 32 | 12 |  | "Respawn Time". The custom skill: seconds until a dead monster can come back. |
+| `dsda_skill_no_monsters` | int | 0 to 1 | 0 |  | "No Monsters". The custom skill. |
+| `dsda_skill_fast_monsters` | int | 0 to 1 | 0 |  | "Fast Monsters". The custom skill. |
+| `dsda_skill_aggressive_monsters` | int | 0 to 1 | 0 |  | "Aggressive Monsters". The custom skill: monsters attack without the delay after they wake up. |
+| `dsda_skill_easy_brain` | int | 0 to 1 | 0 |  | "Slow Spawn-Cube Spitter". The custom skill, only Doom: the Icon of Sin shoots only every other cube. |
+| `dsda_skill_auto_use_health` | int | 0 to 1 | 0 |  | "Auto Use Health". The custom skill, only Heretic and Hexen: health artifacts are used by themselves when damage would kill the player. |
+| `dsda_skill_no_pain` | int | 0 to 1 | 0 |  | "Disable Pain States". The custom skill: monsters do not flinch. |
 | `show_alive_monsters` | int | 0 to 2 | 0 | fixed to 0 | OpenGL only: 1 draws living monsters through walls, pulsing; 2 does the same and hides every other thing. `input_showalive` cycles it. |
 
 The tables below were generated from `cfg_defs` (`m_misc.cpp`) and `dsda_config` (`dsda/configuration.cpp`) by a script; the code is the reference if they differ.

@@ -12,6 +12,7 @@
 #include "p_tick.hpp"
 
 #include "dsda.hpp"
+#include "dsda/skill_info.hpp"
 #include "hexen/a_action.hpp"
 
 #include "p_things.hpp"
@@ -148,7 +149,7 @@ dboolean EV_ThingProjectile(byte* args, dboolean gravity)
 	searcher = -1;
 	tid = args[0];
 	moType = TranslateThingType[args[1]];
-	if(nomonsters && (mobjinfo[std::to_underlying(moType)].flags & MobjFlag::CountKill) != MobjFlag{})
+	if((skill_info.flags & SkillFlag::NoMonsters) != SkillFlag{} && (mobjinfo[std::to_underlying(moType)].flags & MobjFlag::CountKill) != MobjFlag{})
 	{
 		// Don't spawn monsters if -nomonsters
 		return false;
@@ -199,7 +200,7 @@ dboolean EV_ThingSpawn(byte* args, dboolean fog)
 	searcher = -1;
 	tid = args[0];
 	moType = TranslateThingType[args[1]];
-	if(nomonsters && (mobjinfo[std::to_underlying(moType)].flags & MobjFlag::CountKill) != MobjFlag{})
+	if((skill_info.flags & SkillFlag::NoMonsters) != SkillFlag{} && (mobjinfo[std::to_underlying(moType)].flags & MobjFlag::CountKill) != MobjFlag{})
 	{
 		// Don't spawn monsters if -nomonsters
 		return false;

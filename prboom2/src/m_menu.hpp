@@ -58,11 +58,12 @@ enum struct SetupFlag : uint32_t
 	StringChoice = Bit<uint32_t>(26u), // A Choice stored as a string config (need to refactor things...)
 	NoClear = Bit<uint32_t>(27u),
 	Disabled = Bit<uint32_t>(28u), // disabled / darken options
+	Function = Bit<uint32_t>(29u), // Selecting the item runs its `action`
 
 	// The set of items whose description should be displayed.
-	ShowDesc = Label | Title | YesNo | TextColor | Color | Prev | Next | Input | Weapon | Number | File | Credit | Choice | Thermo | Name,
+	ShowDesc = Label | Title | YesNo | TextColor | Color | Prev | Next | Input | Weapon | Number | File | Credit | Choice | Function | Thermo | Name,
 	// The set of items whose setting should be displayed.
-	ShowSet = YesNo | TextColor | Color | Input | Weapon | Number | File | Choice | Thermo | Name,
+	ShowSet = YesNo | TextColor | Color | Input | Weapon | Number | File | Choice | Function | Thermo | Name,
 	// The set of items whose settings are strings -- killough 10/98.
 	String = File | Name,
 	// The set of items whose var field points to default array.
@@ -209,6 +210,7 @@ typedef struct setup_menu_s
 	InputId input;              // composite input identifier
 	const char** selectstrings; /* list of strings for choice value */
 	struct setup_menu_s* menu;  /* next or prev menu */
+	void (*action)();           // what a `SetupFlag::Function` item does
 } setup_menu_t;
 
 //

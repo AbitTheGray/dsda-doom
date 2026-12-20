@@ -14,6 +14,7 @@
 #include "p_enemy.hpp"
 #include "p_tick.hpp"
 #include "dsda.hpp"
+#include "dsda/skill_info.hpp"
 #include "hexen/a_action.hpp"
 #include "p_mobj.hpp"
 
@@ -108,7 +109,7 @@ void A_PotteryExplode(mobj_t* actor)
 	if(actor->special_args[0])
 	{
 		// Spawn an item
-		if(!nomonsters
+		if((skill_info.flags & SkillFlag::NoMonsters) == SkillFlag{}
 			|| (mobjinfo[std::to_underlying(TranslateThingType[actor->special_args[0]])].
 				flags & MobjFlag::CountKill) == MobjFlag{})
 		{
@@ -832,7 +833,7 @@ void A_SoAExplode(mobj_t* actor)
 		// Spawn an item
 		// TODO: should this be on or off?
 #if 0 // Checks are not present in version 1.1
-		if(!nomonsters
+		if((skill_info.flags & SkillFlag::NoMonsters) == SkillFlag{}
 			|| (mobjinfo[std::to_underlying(TranslateThingType[actor->special_args[0]])].
 				flags & MobjFlag::CountKill) == MobjFlag{})
 #endif

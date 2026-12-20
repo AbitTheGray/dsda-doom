@@ -564,7 +564,8 @@ static void cheat_comp(char buf[3])
 // Get skill strings
 static const char* dsda_skill_str()
 {
-	if(hexen)
+	// The custom skill has no name of its own for each class.
+	if(hexen && gameskill < num_og_skills)
 	{
 		if(PlayerClass[consoleplayer] == PClass::Fighter)
 			return hexen_skill_fighter[gameskill];
@@ -591,7 +592,7 @@ static void cheat_skill(char buf[1])
 {
 	int skill = buf[0] - '0';
 
-	if(skill >= 1 && skill <= num_skills)
+	if(skill >= 1 && skill <= num_og_skills)
 	{
 		gameskill = skill - 1;
 

@@ -42,6 +42,7 @@ dboolean G_CheckDemoStatus();
 void G_DeathMatchSpawnPlayer(int playernum);
 void G_InitNew(int skill, int episode, int map, dboolean prepare);
 void G_DeferedInitNew(int skill, int episode, int map);
+void G_RestartWithLoadout(int32_t skill);
 void G_DeferedPlayDemo(const char* demo);            // CPhipps - const
 void G_LoadGame(int slot, dboolean via_commandline); // killough 5/15/98
 void G_ForcedLoadGame();                         // killough 5/15/98: forced loadgames

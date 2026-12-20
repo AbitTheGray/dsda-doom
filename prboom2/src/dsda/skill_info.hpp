@@ -10,7 +10,7 @@
 
 #include "cpp/Util.hpp"
 
-// Properties of a skill level (bit 6 is unused, as upstream).
+// Properties of a skill level (bits 6 and 11 are unused, as upstream).
 enum struct SkillFlag : uint16_t
 {
 	SpawnMulti = Bit<uint16_t>(0u),
@@ -23,6 +23,7 @@ enum struct SkillFlag : uint16_t
 	EasyBossBrain = Bit<uint16_t>(8u),
 	MustConfirm = Bit<uint16_t>(9u),
 	AutoUseHealth = Bit<uint16_t>(10u),
+	NoMonsters = Bit<uint16_t>(12u),
 };
 ENUM_FLAGS_FUNC(SkillFlag)
 
@@ -53,11 +54,37 @@ typedef struct
 extern skill_info_t skill_info;
 extern skill_info_t* skill_infos;
 
+// How many skills there are, the custom skill included.
 extern int num_skills;
+// How many of them are the game's own.
+extern int num_og_skills;
+
+// The settings of the custom skill (`dsda_skill_...`), which `dsda_UpdateCustomSkill` turns into a skill.
+extern int32_t cskill_spawn_filter;
+extern int32_t cskill_ammo_factor;
+extern int32_t cskill_damage_factor;
+extern int32_t cskill_armor_factor;
+extern int32_t cskill_health_factor;
+extern int32_t cskill_monster_hp_factor;
+extern int32_t cskill_friend_hp_factor;
+extern int32_t cskill_respawn;
+extern int32_t cskill_respawn_time;
+extern int32_t cskill_coop_spawns;
+extern int32_t cskill_no_monsters;
+extern int32_t cskill_fast_monsters;
+extern int32_t cskill_aggressive;
+extern int32_t cskill_no_pain;
+extern int32_t cskill_easy_brain;
+extern int32_t cskill_auto_use_hp;
 
 void dsda_InitSkills();
 void dsda_RefreshGameSkill();
 void dsda_UpdateGameSkill(int skill);
+
+// Fills in the custom skill from its settings and switches the game to it.
+void dsda_UpdateCustomSkill(int32_t custom_skill_num);
+// Offers the custom skill, except in demos and net games.
+void dsda_CheckCustomSkill();
 
 void dsda_AlterGameFlags();
 void dsda_InitGameModifiers();

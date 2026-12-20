@@ -113,7 +113,8 @@ Written by `G_DoSaveGame`.
 | 12 | `P_ArchiveMap` | Always | Automap state and marks. |
 | 13 | `SV_StoreHexenMapStats` | Hexen | Kill counts of the hub's maps. Since v0.30.1. |
 | 14 | `dsda_ArchiveGameModifiers` | Always | Game modifiers. |
-| 15 | `dsda_ArchiveInternal` | Always | Kill requirement, damage tic, used features. |
+| 15 | `dsda_ArchiveCustomSkill` | Custom skill | The custom skill. Since v0.30.2. |
+| 16 | `dsda_ArchiveInternal` | Always | Kill requirement, damage tic, used features. |
 
 The file ends with one byte, `0xE6`, the consistency marker.
 
@@ -332,7 +333,14 @@ Five int32: pistol start, respawn monsters, fast monsters, no monsters, co-op sp
 On load they are copied back into the configuration (`dsda_pistol_start` and the others) only when `allow_incompatibility` is set; the code comment says this keeps demos from touching the configuration.
 `dsda_pistol_start` is left alone when `dsda_always_pistol_start` is on.
 
-#### 15. Internal (`dsda_ArchiveInternal`)
+#### 15. Custom skill (`dsda_ArchiveCustomSkill`)
+
+The `skill_info_t` of the skill, copied as it is, only if the game is on the last skill (`gameskill` is `num_skills - 1`).
+That is the custom skill (5), or, where there is none (a net game, `-solo-net` included, or a demo), the hardest of the game's own (4).
+So a game on skill 4 is stored without this section normally and with it in a net game or while recording; the file does not say which.
+The three text pointers in it (`must_confirm`, `name`, `pic_name`) belong to the process that wrote the file and are ignored on load.
+
+#### 16. Internal (`dsda_ArchiveInternal`)
 
 int32 `dsda_max_kill_requirement`, int32 `player_damage_last_tic`, then `FEATURE_SLOTS` (16) bytes of used-feature flags.
 On load the feature flags are merged into the current ones (`dsda_MergeFeatures`), not replaced.

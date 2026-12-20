@@ -29,12 +29,14 @@
 #include "dsda/configuration.hpp"
 #include "dsda/data_organizer.hpp"
 #include "dsda/excmd.hpp"
+#include "dsda/global.hpp"
 #include "dsda/exdemo.hpp"
 #include "dsda/features.hpp"
 #include "dsda/key_frame.hpp"
 #include "dsda/map_format.hpp"
 #include "dsda/preferences.hpp"
 #include "dsda/settings.hpp"
+#include "dsda/skill_info.hpp"
 #include "dsda/split_tracker.hpp"
 #include "dsda/utility.hpp"
 
@@ -302,6 +304,9 @@ void dsda_InitDemoRecording()
 
 	if(dsda_Flag(ArgId::PistolStart))
 		Log::Fatal("The -pistolstart option is not allowed when recording a demo!");
+
+	if(customskill && dsda_Flag(ArgId::Skill) && dsda_Arg(ArgId::Skill)->value.v_int > num_og_skills)
+		Log::Fatal("Custom Skill is not allowed when recording a demo!\n");
 
 	demorecording = true;
 

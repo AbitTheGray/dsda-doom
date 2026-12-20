@@ -178,6 +178,9 @@ dboolean coop_spawns;
 // but without having to be recording every time.
 int shorttics;
 
+// The level is restarted with what the player carries, instead of a pistol start (`G_RestartWithLoadout`).
+static bool skill_loadout;
+
 //
 // controls (have defaults)
 //
@@ -1241,9 +1244,12 @@ static void G_DoLoadLevel()
 	}
 
 	// automatic pistol start when advancing from one level to the next
-	if(pistolstart)
+	if(pistolstart && !skill_loadout)
 		if(allow_incompatibility)
 			G_PlayerReborn(0);
+
+	// Custom Skill - Reset Pistol Start from Loadout
+	skill_loadout = false;
 
 	// Forget the sector node pools: P_SetupLevel frees the level memory they are in (Z_FreeLevel).
 	P_FreeSecNodeList();
@@ -1490,7 +1496,7 @@ void G_Ticker()
 		{
 			case GameAction::LoadLevel:
 				// force players to be initialized on level reload
-				if(!hexen)
+				if(!hexen && !skill_loadout)
 					for(i = 0; i < g_maxplayers; i++)
 						players[i].playerstate = PlayerState::Reborn;
 				G_DoLoadLevel();
@@ -2638,6 +2644,20 @@ void G_DeferedInitNew(int skill, int episode, int map)
 	gameaction = GameAction::NewGame;
 
 	dsda_WatchDeferredInitNew(skill, episode, map);
+}
+
+// Custom Skill - Restart with loadout [Nugget]
+void G_RestartWithLoadout(const int32_t skill)
+{
+	gameaction = GameAction::LoadLevel;
+
+	G_PlayerFinishLevel(consoleplayer);
+	dsda_UpdateGameSkill(skill);
+
+	automap_full = false;
+	AM_clearMarks();
+
+	skill_loadout = true;
 }
 
 /* cph -
