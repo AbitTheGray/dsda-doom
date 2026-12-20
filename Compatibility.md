@@ -4,7 +4,7 @@ Deliberate differences in behaviour from upstream dsda-doom.
 Anything not listed here should behave exactly as upstream does.
 
 ## Fix signed integer overflow
-From official [MR 999](https://github.com/kraflab/dsda-doom/pull/999).
+The first fixes of this kind are in upstream too since v0.30.1 ([PR 999](https://github.com/kraflab/dsda-doom/pull/999) for angles, [PR 1007](https://github.com/kraflab/dsda-doom/pull/1007) for the side of a line); the rest of this section goes further than upstream.
 
 Overly-active compiler could optimize integer overflow, causing a demo desync for one of tested demo files.
 The fix is somewhat simple (use unsigned `angle_t` and convert it to signed only at the end) but necessary.
@@ -13,8 +13,8 @@ There are other similar Undefined Behaviors throughout the code. We fixed just e
 
 `R_CompatiblePointOnSide` and `R_ZDoomPointOnSide` (`prboom2/src/r_main.cpp`) had the same kind of bug.
 `x - node->x` overflows once the two points are 32768 map units apart, and clang used that UB to keep the difference in 64 bits for the multiplication, while vanilla wrapped it to 32 bits.
-Upstream works around it by making the parameters `volatile` (only under clang); that is deprecated in C++20.
-We do the subtraction in `uint32_t` instead, which wraps exactly as vanilla did, so the results should match upstream's.
+Up to v0.30.0 upstream worked around it by making the parameters `volatile` (only under clang); that is deprecated in C++20.
+The subtraction is done in `uint32_t` instead, here and in upstream since v0.30.1, which wraps exactly as vanilla did.
 Verified with `competn/doom/movie/e2fa3655.zip` (`fp2-3655.lmp`), which desyncs in E2M3 without either fix.
 The other demo upstream names, `dmn01m909.lmp` for `dmnsns.wad`, was not found.
 
@@ -108,16 +108,6 @@ Here the game stops with an error that names the argument, when the emulation fi
 
 Code: `GetMemoryValue` in `prboom2/src/g_overflow.cpp`.
 Upstream should add the `else`, stop the loop at the number of arguments (as it did until commit `e6745a8f2`, 2022) and check the result of `M_StrToInt`.
-
-## Forcing a mismatched savegame load works again
-
-Loading a savegame that fails its consistency check (made with other WADs, for example) asks whether to load it anyway.
-Upstream's answer handler, `M_VerifyForcedLoadGame`, still tests `ch == 'y'`, but since v0.27.0 (commit `0e510b2bb`, "Allow non-keyboard confirmations") message handlers receive the confirmation (1 for yes) instead of the key.
-The test can never pass, so every answer acted as "no" and the savegame was never loaded.
-It now takes the confirmation like the other three handlers (`M_VerifySkill`, `M_QuitResponse`, `M_EndGameResponse`), so "yes" loads the savegame as it did before v0.27.0.
-Demos are not affected.
-
-Code: `M_VerifyForcedLoadGame` in `prboom2/src/m_menu.cpp`.
 
 ## Player starts outside the 8 slots are not stored
 
@@ -400,3 +390,18 @@ Code: `EV_SilentLineTeleport` in `prboom2/src/p_telept.cpp`, called by `P_Execut
 
 Here they are listed once, with the right names. `dsda-doom.wad` has the same lumps as the one from 0.30.0.
 Upstream could do the same.
+
+## `-skiptic` and `-skipsec` count from the start of each level
+
+They skip to a moment of a demo. Until v0.30.0 that was counted from the start of the demo; since v0.30.1 ([PR 1016](https://github.com/kraflab/dsda-doom/pull/1016)) it is counted from the start of the current level.
+That makes them work together with `-warp` (`-warp 3 -skiptic 500` now stops 500 tics into `MAP03`; before, the 500 tics had already passed), but it changes them without `-warp` in a demo of several levels:
+
+| `30uv1755.lmp` (54312 tics, 30 levels) | v0.30.0 | v0.30.1 and here |
+| --- | --- | --- |
+| `-skiptic 500` | stops at tic 500 | stops at tic 727, 500 tics into the second level |
+| `-skiptic 20000` | stops at tic 20000 | never stops: no level is that long, so the whole demo is skipped and the game exits |
+
+Kept as it is; upstream's v0.30.2 still has it. Negative numbers (counted from the end of the demo) are not affected.
+Upstream could count from the start of the level only when `-warp` is used.
+
+Code: `dsda_EvaluateSkipModeBuildTiccmd` in `prboom2/src/dsda/skip.cpp`.

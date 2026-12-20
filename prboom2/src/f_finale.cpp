@@ -245,7 +245,7 @@ dboolean F_Responder(event_t* event)
 		if(F_BlockingInput() && event->type == EventType::KeyDown)
 		{
 			finalestage = FinaleScreen::Title;
-			S_StartVoidSound(g_sfx_swtchx);
+			S_StartOptionalSound(g_sfx_mnucls, g_sfx_swtchx, false);
 			V_SetPlayPal(PlaypalIndex::Default);
 			V_DrawRawScreen("TITLEPIC");
 			return true;

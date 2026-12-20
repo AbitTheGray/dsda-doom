@@ -102,7 +102,7 @@ dboolean Heretic_F_Responder(event_t* event)
 	{
 		// we're showing the water pic, make any key kick to demo mode
 		finalestage = FinaleScreen::Cast; // Heretic has no cast: stage 2 shows the title screen (was finalestage++ from 1)
-		S_StartVoidSound(g_sfx_swtchx);
+		S_StartOptionalSound(g_sfx_mnucls, g_sfx_swtchx, false);
 		V_SetPlayPal(PlaypalIndex::Default);
 		V_DrawRawScreen("TITLE");
 		return true;
@@ -255,7 +255,7 @@ static void F_DrawUnderwater()
 	{
 		M_LeaveSetupMenu();
 		M_ClearMenus();
-		S_StartVoidSound(g_sfx_swtchx);
+		S_StartOptionalSound(g_sfx_mnucls, g_sfx_swtchx, false);
 	}
 
 	V_SetPlayPal(PlaypalIndex::HereticE2End);
