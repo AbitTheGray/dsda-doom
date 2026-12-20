@@ -471,6 +471,11 @@ int dsda_MaxKillRequirement()
 	return dsda_max_kill_requirement;
 }
 
+void dsda_SetMaxKillRequirement(const int32_t max_kills)
+{
+	dsda_max_kill_requirement = max_kills;
+}
+
 int32_t dsda_GetCurrentKills()
 {
 	int32_t kills = 0;

@@ -160,10 +160,11 @@ Two expressions overflowed `int`, which is undefined behaviour, and so behaved d
 | `G_CheckSpot` (Doom's respawn teleport fog, multiplayer): `(ANG45 * (angle / 45)) >> ANGLETOFINESHIFT` (here `Angle45`, `AngleToFineShift`) | wraps: spots facing 180...315 degrees give -4096...-1024 | no wrap: 4096...7168 |
 | polyobject speed (`EV_RotateZDoomPoly`, both halves of a swing door in `EV_OpenZDoomPolyDoor`): `(speed * direction * (ANG90 / 64)) >> 3` (here `Angle90`) | wraps for `speed` >= 128: only the low byte counts, read as signed (200 acts as -56, 256 as 0) | no wrap (linear up to 1023), except for the mirrored half of a swing door, which wrapped |
 
-Both now wrap as in vanilla for every build, computed without undefined behaviour (`SignedAngle(product) >> shift`).
+Both now wrap as in vanilla for every build, computed without undefined behaviour (an unsigned product for `G_CheckSpot`, `SignedAngle(product) >> shift` for the polyobjects).
+Upstream has fixed `G_CheckSpot` the same way since v0.30.1 ([PR 1036](https://github.com/kraflab/dsda-doom/pull/1036), [PR 1037](https://github.com/kraflab/dsda-doom/pull/1037)), so only the polyobjects still differ.
 For our optimised builds this changes:
 - `G_CheckSpot` in complevels up to Final Doom and PrBoom 4: the `switch` there emulates vanilla's reads for the wrapped values, but used to see 4096...7168 - 180 degrees took the plain `case 4096` instead of the emulated `case -4096`, and 225 degrees or more ended in `Log::Fatal("G_CheckSpot: unexpected angle")`. All eight directions now get the vanilla emulation.
-  The tables are read with `an & FINEMASK` (here `FineMask`), so newer complevels (no `switch`) keep the values our optimised builds read; GCC and Debug builds read before the start of the tables there.
+  The tables are read with the unsigned index, so newer complevels (no `switch`) keep the values our optimised builds read; GCC and Debug builds read before the start of the tables there.
 - Polyobject speeds 128...255 (the most a Hexen-format map can pass; UDMF can pass more) now behave as in vanilla, and both halves of a mirrored swing door turn alike.
 
 Verified by comparing every object file of the game, with debug info stripped, before and after: byte-identical except `G_CheckSpot`, `EV_RotateZDoomPoly` and `EV_OpenZDoomPolyDoor` (above), two jump tables in `g_game.cpp` that moved with `G_CheckSpot`'s, and `A_PotteryCheck`, where the same signed comparison is compiled the other way round.
@@ -405,3 +406,26 @@ Kept as it is; upstream's v0.30.2 still has it. Negative numbers (counted from t
 Upstream could count from the start of the level only when `-warp` is used.
 
 Code: `dsda_EvaluateSkipModeBuildTiccmd` in `prboom2/src/dsda/skip.cpp`.
+
+## Hexen's kill counts survive a new game
+
+Since v0.30.1 ([PR 840](https://github.com/kraflab/dsda-doom/pull/840)) Hexen keeps the kill counts of every map of a hub (`hub_mapstats`), so they are back when the players return to a map.
+They are cleared when the players enter another hub, but not when a new game starts, although the stored maps themselves are (`SV_Init`).
+The first visit to a map in the new game then shows the kills from the game before.
+Verified in v0.30.1 and here: 17 kills on `MAP02`, then a new game; `MAP02` starts with 17 kills.
+
+Kept as it is; upstream's v0.30.2 still has it. Only the statistics are affected, not the game.
+Upstream could clear `hub_mapstats` in `SV_Init`, which both cases call.
+
+Code: `SV_MapTeleport` in `prboom2/src/hexen/sv_save.cpp`, `dsda_HexenPrepareInitNew` in `prboom2/src/dsda/mapinfo/hexen.cpp`.
+
+## Hexen savegames from v0.30.0 stop v0.30.1
+
+The same change adds data to Hexen savegames, but the savegame version stays 7 (`SaveGameVersion`).
+A Hexen savegame from v0.30.0 therefore passes the version check and is read wrongly: the game stops with "G_DoLoadGame: Bad savegame" instead of asking first.
+Verified with upstream's builds of both versions.
+
+Kept as it is, also in upstream's v0.30.2. Savegames of the other games are not affected.
+Upstream should have increased the version.
+
+Code: `SaveGameVersion` in `prboom2/src/p_saveg.hpp`, `dsda_ArchiveAll` in `prboom2/src/dsda/save.cpp`.

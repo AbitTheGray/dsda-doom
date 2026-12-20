@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <array>
 #include <utility>
 
 #include <stdint.h>
@@ -21,6 +22,7 @@
 #include "lprintf.hpp"
 #include "heretic/def.hpp"
 
+#include "dsda.hpp"
 #include "dsda/map_format.hpp"
 #include "dsda/mapinfo.hpp"
 
@@ -35,6 +37,24 @@ static constexpr int32_t MaxTargetPlayers = 512;
 static constexpr int32_t MobjNull = -1;
 static constexpr int32_t MobjPlayer = -2;
 static constexpr int32_t MaxMaps = 99;
+
+// The statistics of a map of the current hub, kept while the players are on another map.
+// Savegames and the map archive store it as it is.
+struct HubMapStats
+{
+	dboolean visited; // whether to reset stats
+	std::array<int32_t, MaxMaxPlayers> killcount;
+	std::array<int32_t, MaxMaxPlayers> maxkilldiscount; // Hexen currently doesn't use this...
+	std::array<int32_t, MaxMaxPlayers> itemcount;       // Hexen doesn't have counted items
+	std::array<int32_t, MaxMaxPlayers> secretcount;     // Hexen doesn't have secrets
+
+	// per-map globals
+	int32_t totalkills;         // original map spawn kill count
+	int32_t maxkillrequirement; // dsda "dynamic" kill count
+};
+
+// By map number.
+static std::array<HubMapStats, MaxMaps> hub_mapstats {};
 
 enum struct GameArchiveSegment : int32_t
 {
@@ -1873,6 +1893,16 @@ static void UnarchivePolyobjs()
 	}
 }
 
+static void ArchiveStats()
+{
+	SV_Write(&hub_mapstats[gamemap], sizeof(hub_mapstats[gamemap]));
+}
+
+static void UnarchiveStats()
+{
+	SV_Read(&hub_mapstats[gamemap], sizeof(hub_mapstats[gamemap]));
+}
+
 static void SV_SaveMap()
 {
 	// Initialize the output buffer
@@ -1897,6 +1927,9 @@ static void SV_SaveMap()
 
 	// Place a termination marker
 	SV_WriteLong(std::to_underlying(GameArchiveSegment::End));
+
+	// DSDA Extra: stats per map
+	ArchiveStats();
 }
 
 static void SV_LoadMap()
@@ -1925,8 +1958,80 @@ static void SV_LoadMap()
 
 	AssertSegment(GameArchiveSegment::End);
 
+	// DSDA Extra: stats per map
+	UnarchiveStats();
+
 	// Free mobj list and save buffer
 	Z_Free(MobjList);
+}
+
+static void SV_SaveCurrentMapStats()
+{
+	if(gamemap >= MaxMaps)
+		return;
+
+	HubMapStats& stats = hub_mapstats[gamemap];
+	stats.visited = true;
+
+	// store global per-map data
+	stats.totalkills = totalkills;
+	stats.maxkillrequirement = dsda_MaxKillRequirement();
+
+	// store kill count
+	for(int32_t i = 0; i < g_maxplayers; ++i)
+	{
+		if(!playeringame[i]) continue;
+		stats.killcount[i] = players[i].killcount;
+		stats.maxkilldiscount[i] = players[i].maxkilldiscount;
+	}
+}
+
+static void SV_LoadCurrentMapStats()
+{
+	if(gamemap >= MaxMaps)
+		return;
+
+	const HubMapStats& stats = hub_mapstats[gamemap];
+
+	if(stats.visited)
+	{
+		// restore global per-map data
+		totalkills = stats.totalkills;
+		dsda_SetMaxKillRequirement(stats.maxkillrequirement);
+	}
+
+	for(int32_t i = 0; i < g_maxplayers; ++i)
+	{
+		if(!playeringame[i]) continue;
+
+		if(stats.visited)
+		{
+			// restore kill count
+			players[i].killcount = stats.killcount[i];
+			players[i].maxkilldiscount = stats.maxkilldiscount[i];
+		}
+		else
+		{
+			// First visit: reset
+			players[i].killcount = 0;
+			players[i].maxkilldiscount = 0;
+			players[i].itemcount = 0;
+			players[i].secretcount = 0;
+		}
+	}
+}
+
+// Hexen - store for keyframes
+void SV_StoreHexenMapStats()
+{
+	SV_SaveCurrentMapStats();
+	P_SAVE_SIZE(hub_mapstats.data(), sizeof(hub_mapstats));
+}
+
+// Hexen - restore for keyframes
+void SV_RestoreHexenMapStats()
+{
+	P_LOAD_SIZE(hub_mapstats.data(), sizeof(hub_mapstats));
 }
 
 void SV_MapTeleport(int map, int position)
@@ -1949,6 +2054,9 @@ void SV_MapTeleport(int map, int position)
 	memset(oldKeys, 0, sizeof(oldKeys));
 	memset(oldWeaponowned, 0, sizeof(oldWeaponowned));
 
+	// Save map stats (ex: kills)
+	SV_SaveCurrentMapStats();
+
 	if(!deathmatch)
 	{
 		if(dsda_MapCluster(gamemap) == dsda_MapCluster(map))
@@ -1960,6 +2068,7 @@ void SV_MapTeleport(int map, int position)
 		{
 			// Entering new cluster - clear map archive
 			SV_Init();
+			hub_mapstats.fill({}); // reset stats
 		}
 	}
 
@@ -2081,6 +2190,9 @@ void SV_MapTeleport(int map, int position)
 		}
 	}
 	randomclass = rClass;
+
+	// Load map stats (ex: kills)
+	SV_LoadCurrentMapStats();
 
 	// Redirect anything targeting a player mobj
 	if(TargetPlayerAddrs)

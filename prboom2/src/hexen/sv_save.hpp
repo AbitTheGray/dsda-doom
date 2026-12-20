@@ -11,6 +11,8 @@ void SV_Init();
 void SV_MapTeleport(int map, int position);
 void SV_StoreMapArchive();
 void SV_RestoreMapArchive();
+void SV_StoreHexenMapStats();
+void SV_RestoreHexenMapStats();
 
 #ifdef __cplusplus
 }

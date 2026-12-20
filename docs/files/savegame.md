@@ -111,8 +111,9 @@ Written by `G_DoSaveGame`.
 | 10 | `P_ArchiveMisc` | Partly | Hexen animation, quake and hub data. |
 | 11 | `P_ArchiveRNG` | Always | `rng_t rng`, a struct copy. |
 | 12 | `P_ArchiveMap` | Always | Automap state and marks. |
-| 13 | `dsda_ArchiveGameModifiers` | Always | Game modifiers. |
-| 14 | `dsda_ArchiveInternal` | Always | Kill requirement, damage tic, used features. |
+| 13 | `SV_StoreHexenMapStats` | Hexen | Kill counts of the hub's maps. Since v0.30.1. |
+| 14 | `dsda_ArchiveGameModifiers` | Always | Game modifiers. |
+| 15 | `dsda_ArchiveInternal` | Always | Kill requirement, damage tic, used features. |
 
 The file ends with one byte, `0xE6`, the consistency marker.
 
@@ -318,13 +319,20 @@ int32 `ActiveSequences`, then for each running sequence: int32 sequence, int32 d
 
 int32 `automap_full`, int32 `markpointnum`, then `x` and `y` of each mark (int32 each).
 
-#### 13. Game modifiers (`dsda_ArchiveGameModifiers`)
+#### 13. Hub statistics (`SV_StoreHexenMapStats`, Hexen)
+
+`hub_mapstats`: `MaxMaps` (99) entries of `HubMapStats` by map number, as a raw array: int32 visited, then `MaxMaxPlayers` (8) int32 each of kills, kill discounts, items and secrets, then int32 `totalkills` and int32 kill requirement.
+
+v0.30.1 added this section, and the same entry at the end of every [map buffer](#hexen), without a new savegame version.
+So a Hexen savegame from v0.30.0 is also version 7, but cannot be loaded: the game stops with "Bad savegame". Other games are not affected.
+
+#### 14. Game modifiers (`dsda_ArchiveGameModifiers`)
 
 Five int32: pistol start, respawn monsters, fast monsters, no monsters, co-op spawns.
 On load they are copied back into the configuration (`dsda_pistol_start` and the others) only when `allow_incompatibility` is set; the code comment says this keeps demos from touching the configuration.
 `dsda_pistol_start` is left alone when `dsda_always_pistol_start` is on.
 
-#### 14. Internal (`dsda_ArchiveInternal`)
+#### 15. Internal (`dsda_ArchiveInternal`)
 
 int32 `dsda_max_kill_requirement`, int32 `player_damage_last_tic`, then `FEATURE_SLOTS` (16) bytes of used-feature flags.
 On load the feature flags are merged into the current ones (`dsda_MergeFeatures`), not replaced.
@@ -337,7 +345,7 @@ The same writer is used for all games; the sections depend on the game and on `m
 | --- | --- |
 | Doom, Boom, MBF, MBF21 | None. |
 | Heretic | Ambient sound (9). |
-| Hexen | ACS (2), polyobjects (5), scripts (7), sound sequences (8), misc (10) with the map archive. |
+| Hexen | ACS (2), polyobjects (5), scripts (7), sound sequences (8), misc (10) with the map archive, hub statistics (13). |
 | Doom in Hexen format, UDMF | As set by the map format: `map_format.zdoom` adds the extended side fields; `polyobjs`, `acs`, `sndseq`, `animdefs` and `hexen` add the matching sections. |
 
 ### Hexen
@@ -364,7 +372,7 @@ Unlike the rest of the savegame, a map buffer is written field by field (`SV_Wri
 | 107 | `Scripts` | `ArchiveScripts` | Per script: state and wait value (16 bits each); then the map variables (int32). |
 | 109 | `Sounds` | `ArchiveSounds` | int32 count; per sequence: seven int32. |
 | 110 | `Misc` | `ArchiveMisc` | `localQuakeHappening` for each player (int32). |
-| 111 | `End` | `SV_SaveMap` | End of the map. |
+| 111 | `End` | `SV_SaveMap` | End of the map, then this map's entry of `hub_mapstats` (section 13). |
 
 101 (`GameHeader`) and 108 (`Players`) are defined but not written.
 Thing pointers in a map buffer are archive numbers (`archiveNum`), -1 for none and -2 for a player's thing; on return, pointers to a player's thing are redirected to the first player's new thing.

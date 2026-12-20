@@ -87,6 +87,7 @@ dboolean dsda_MovieComplete();
 void dsda_DecomposeILTime(dsda_level_time_t* level_time);
 void dsda_DecomposeMovieTime(dsda_movie_time_t* total_time);
 int dsda_MaxKillRequirement();
+void dsda_SetMaxKillRequirement(int32_t max_kills);
 int* dsda_PlayerActivatedLines();
 
 // The kills, items and secrets of all players on this map, and how many of each a player can get.

@@ -28,6 +28,8 @@
 #include "dsda/options.hpp"
 #include "dsda/settings.hpp"
 
+#include "hexen/sv_save.hpp"
+
 #include "save.hpp"
 
 static char* dsda_base_save_dir;
@@ -208,6 +210,9 @@ void dsda_ArchiveAll()
 	P_ArchiveRNG();
 	P_ArchiveMap();
 
+	if(hexen)
+		SV_StoreHexenMapStats();
+
 	dsda_ArchiveGameModifiers();
 	dsda_ArchiveInternal();
 }
@@ -229,6 +234,9 @@ void dsda_UnArchiveAll()
 	P_UnArchiveRNG();
 	P_UnArchiveMap();
 	P_MapEnd();
+
+	if(hexen)
+		SV_RestoreHexenMapStats();
 
 	dsda_UnArchiveGameModifiers();
 	dsda_UnArchiveInternal();
