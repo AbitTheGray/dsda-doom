@@ -1366,33 +1366,3 @@ SfxId S_GetSoundID(const char* name)
 	}
 	return SfxId::None;
 }
-
-void S_StartSongName(const char* songLump, dboolean loop)
-{
-	MusicId musicnum;
-
-	// lazy shortcut hack - this is a unique character
-	switch(songLump[1])
-	{
-		case 'e':
-			musicnum = MusicId::HexenHexen;
-			break;
-		case 'u':
-			musicnum = MusicId::HexenHub;
-			break;
-		case 'a':
-			musicnum = MusicId::HexenHall;
-			break;
-		case 'r':
-			musicnum = MusicId::HexenOrb;
-			break;
-		case 'h':
-			musicnum = MusicId::HexenChess;
-			break;
-		default:
-			musicnum = MusicId::HexenHub;
-			break;
-	}
-
-	S_ChangeMusic(musicnum, loop);
-}

@@ -132,7 +132,7 @@ static void InitStats()
 				ClusterMessage[msgSize] = '\0'; // Append terminator
 				HubText = ClusterMessage;
 				HubCount = strlen(HubText) * TextSpeed + TextWait;
-				S_StartSongName("hub", true);
+				S_ChangeMusic(MusicId::HexenHub, true);
 			}
 		}
 	}
@@ -174,7 +174,7 @@ static void InitStats()
 			// don't do the slaughter stuff if everyone is equal
 			slaughterboy = 0;
 		}
-		S_StartSongName("hub", true);
+		S_ChangeMusic(MusicId::HexenHub, true);
 	}
 }
 

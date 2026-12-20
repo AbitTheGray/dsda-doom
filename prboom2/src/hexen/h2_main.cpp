@@ -3,11 +3,12 @@
 #include "s_sound.hpp"
 #include "g_game.hpp"
 #include "d_main.hpp"
+#include "sounds.hpp"
 
 static void Hexen_D_DrawTitle(const char* _x)
 {
 	D_SetPage("TITLE", 280, MusicId::None);
-	S_StartSongName("hexen", true);
+	S_ChangeMusic(MusicId::HexenHexen, true);
 }
 
 static void Hexen_D_DrawTitle2(const char* _x)
