@@ -352,6 +352,8 @@ void T_VerticalHexenDoor(vldoor_t* door)
 				{
 					case VerticalDoorType::DrevNormal:
 					case VerticalDoorType::DrevClose:
+						// [AR] Hexen clears both floor and ceiling
+						door->sector->floordata = nullptr;
 						door->sector->ceilingdata = nullptr;
 						P_TagFinished(door->sector->tag);
 						P_RemoveThinker(&door->thinker); // unlink and free
@@ -390,6 +392,8 @@ void T_VerticalHexenDoor(vldoor_t* door)
 						break;
 					case VerticalDoorType::DrevClose30thenopen:
 					case VerticalDoorType::DrevOpen:
+						// [AR] Hexen clears both floor and ceiling
+						door->sector->floordata = nullptr;
 						door->sector->ceilingdata = nullptr;
 						P_TagFinished(door->sector->tag);
 						P_RemoveThinker(&door->thinker); // unlink and free
@@ -1170,6 +1174,7 @@ int Hexen_EV_DoDoor(line_t* line, byte* args, VerticalDoorType type)
 		memset(door, 0, sizeof(*door));
 		P_AddThinker(&door->thinker);
 		sec->ceilingdata = door;
+		sec->floordata = nullptr;
 		door->thinker.function = reinterpret_cast<think_t>(T_VerticalDoor);
 		door->sector = sec;
 		door->line = line;
@@ -1223,6 +1228,7 @@ dboolean Hexen_EV_VerticalDoor(line_t* line, mobj_t* thing)
 	memset(door, 0, sizeof(*door));
 	P_AddThinker(&door->thinker);
 	sec->ceilingdata = door;
+	sec->floordata = nullptr;
 	door->thinker.function = reinterpret_cast<think_t>(T_VerticalDoor);
 	door->sector = sec;
 	door->line = line;

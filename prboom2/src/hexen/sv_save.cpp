@@ -1519,12 +1519,14 @@ static void RestoreMoveFloor(floormove_t* th)
 static void RestorePlatRaise(plat_t* plat)
 {
 	plat->sector->floordata = reinterpret_cast<void*>(T_PlatRaise);
+	plat->sector->ceilingdata = nullptr;
 	P_AddActivePlat(plat);
 }
 
 static void RestoreMoveCeiling(ceiling_t* ceiling)
 {
 	ceiling->sector->ceilingdata = reinterpret_cast<void*>(T_MoveCeiling);
+	ceiling->sector->floordata = nullptr;
 	P_AddActiveCeiling(ceiling);
 }
 
