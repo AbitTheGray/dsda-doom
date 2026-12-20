@@ -267,8 +267,8 @@ void SpechitOverrun(spechit_overrun_param_t* params)
 						break;
 
 					default:
-						fprintf(stderr, "SpechitOverrun: Warning: unable to emulate"
-							" an overrun where numspechit=%i\n",
+						Log::Error("SpechitOverrun: Warning: unable to emulate"
+							" an overrun where numspechit={}\n",
 							numspechit);
 						break;
 				}
