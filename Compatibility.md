@@ -248,6 +248,11 @@ Upstream should do the same.
 
 Code: `dsda_UnArchiveCustomSkill` in `prboom2/src/dsda/save.cpp`, `dsda_skill_str` in `prboom2/src/m_cheat.cpp`.
 
+## Two small display differences
+
+- **`map_totals` in a deathmatch** (`dsda_PrintDMStats`, `prboom2/src/dsda/hud_components/stat_totals.cpp`): upstream's text has a space after the last player's frags, ours does not. It is invisible.
+- **Automap line traces** (`AM_drawLineTraces`, `prboom2/src/am_map.cpp`): when a trace has faded, upstream removes the earliest one in its list, ours removes the faded one. They are the same unless a trace has no length (it starts and ends at one point): upstream then removes another trace that may still be visible.
+
 # To report upstream
 
 Behaviour that looks like an upstream bug, kept as it is here for compatibility.
