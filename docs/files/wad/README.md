@@ -236,8 +236,8 @@ Both words only mean a file with a directory of many lumps, as opposed to a sing
 | # | Files | `WadSource` |
 | --- | --- | --- |
 | 1 | The IWAD (`IdentifyVersion`, `AddIWAD`) | `Iwad` |
-| 2 | `dsda-doom.wad` | `PortWad` |
-| 3 | Files named in the `CMDLINE` lump of a demo footer, when neither `-iwad` nor `-file` was given (`HandlePlayback`): its IWAD is added here and replaces entry 1; its PWADs join the `-file` list | `Iwad`, `Pwad` |
+| 2 | Files named in the `CMDLINE` lump of a demo footer, when neither `-iwad` nor `-file` was given (`HandlePlayback`): its IWAD is added here and replaces entry 1; its PWADs join the `-file` list | `Iwad`, `Pwad` |
+| 3 | `dsda-doom.wad` | `PortWad` |
 | 4 | Autoload: `all-all`, then the game's directory, then the IWAD's directory (`D_AutoloadIWadDir`) | `AutoLoad` |
 | 5 | `-file` and loose files, in command-line order (`dsda_Loadfiles`) | `Pwad` |
 | 6 | Autoload directory of each PWAD (`D_AutoloadPWadDir`) | `PwadAutoLoad` |

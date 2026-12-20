@@ -2049,15 +2049,16 @@ static void D_DoomMainSetup()
 	//e6y: some stuff from command-line should be initialised before ProcessDehFile()
 	e6y_InitCommandLine();
 
+	HandlePlayback(); // must come before autoload: may detect iwad in footer
+
+	EvaluateDoomVerStr(); // must come after HandlePlayback (may change iwad)
+
 	// Check arguments for demoplayback / demorecording
 	started_demo = dsda_Flag(ArgId::Record) || dsda_Flag(ArgId::Recordfromto) ||
 		dsda_Flag(ArgId::Playdemo) || dsda_Flag(ArgId::Timedemo) || dsda_Flag(ArgId::Fastdemo);
 
+	// Port wad must come after HandlePlayback (can change wad load order)
 	D_AddFile(port_wad_file, WadSource::PortWad);
-
-	HandlePlayback(); // must come before autoload: may detect iwad in footer
-
-	EvaluateDoomVerStr(); // must come after HandlePlayback (may change iwad)
 
 	// add wad files from autoload directory before wads from -file parameter
 	if(autoload)
