@@ -2000,42 +2000,40 @@ static dboolean G_CheckSpot(int playernum, mapthing_t* mthing)
 	{
 		// Teleport fog at respawn point
 		fixed_t xa, ya;
-		int an;
 		mobj_t* mo;
 
-		/* BUG: an can end up negative, because mthing->angle is (signed) short.
-		* We have to emulate original Doom's behaviour, deferencing past the start
-		* of the array, into the previous array (finetangent) */
-		// The product wraps for angles of 180 and more, as in vanilla, giving the negative values the switch below emulates.
-		an = SignedAngle(Angle45 * (static_cast<int32_t>(mthing->angle) / 45)) >> AngleToFineShift;
-		// Read the tables with the angle in range; for the old complevels the switch then replaces the values with vanilla's.
-		xa = finecosine[an & FineMask];
-		ya = finesine[an & FineMask];
+		// Vanilla's product wraps for angles of 180 and more and, being signed, gives a negative index there.
+		// It is unsigned here, so it always is in the range of the tables (0 to 8191).
+		const angle_t an = (Angle45 * static_cast<angle_t>(mthing->angle / 45)) >> AngleToFineShift;
+		xa = finecosine[an];
+		ya = finesine[an];
 
+		/* BUG: vanilla reads past the start of the tables with the negative index, into the previous array
+		* (finetangent). We have to emulate that: the comments have its index. */
 		if(compatibility_level <= CompLevel::Finaldoom || compatibility_level == CompLevel::Prboom4)
 			switch(an)
 			{
-				case -4096: xa = finetangent[2048]; // finecosine[-4096]
-					ya = finetangent[0];            // finesine[-4096]
+				case 4096: xa = finetangent[2048]; // finecosine[-4096]
+					ya = finetangent[0];           // finesine[-4096]
 					break;
-				case -3072: xa = finetangent[3072]; // finecosine[-3072]
-					ya = finetangent[1024];         // finesine[-3072]
+				case 5120: xa = finetangent[3072]; // finecosine[-3072]
+					ya = finetangent[1024];        // finesine[-3072]
 					break;
-				case -2048: xa = finesine[0]; // finecosine[-2048]
-					ya = finetangent[2048];   // finesine[-2048]
+				case 6144: xa = finesine[0]; // finecosine[-2048]
+					ya = finetangent[2048];  // finesine[-2048]
 					break;
-				case -1024: xa = finesine[1024]; // finecosine[-1024]
-					ya = finetangent[3072];      // finesine[-1024]
+				case 7168: xa = finesine[1024]; // finecosine[-1024]
+					ya = finetangent[3072];     // finesine[-1024]
 					break;
 				case 1024:
 				case 2048:
 				case 3072:
-				case 4096:
 				case 0: break; /* correct angles set above */
 				default: Log::Fatal("G_CheckSpot: unexpected angle {}\n", an);
 			}
 
-		mo = P_SpawnMobj(x + 20 * xa, y + 20 * ya, sec->floorheight, MobjType::Tfog);
+		// Vanilla wraps around here (20 * finetangent[0] overflows).
+		mo = P_SpawnMobj(WrappingAdd(x, WrappingMul(20, xa)), WrappingAdd(y, WrappingMul(20, ya)), sec->floorheight, MobjType::Tfog);
 
 		if(players[consoleplayer].viewz != 1)
 			S_StartMobjSound(mo, SfxId::Telept); // don't start sound on first frame

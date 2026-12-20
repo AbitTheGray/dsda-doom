@@ -248,9 +248,9 @@ Demo sync and savegame compatibility constrain every step; `fixed_t`/`angle_t` a
 ## G_CheckSpot respawn fog: vanilla or fixed, by flag
 
 For later.
-`G_CheckSpot` (`g_game.cpp`, Doom only, multiplayer starts and respawns) places the teleport fog 20 units in front of the spot, in the direction it faces: `an = SignedAngle(Angle45 * (angle / 45)) >> AngleToFineShift`.
+`G_CheckSpot` (`g_game.cpp`, Doom only, multiplayer starts and respawns) places the teleport fog 20 units in front of the spot, in the direction it faces: `an = (Angle45 * (angle / 45)) >> AngleToFineShift`, unsigned.
 - **Vanilla**: the product wraps, so spots facing 180 degrees or more give -4096...-1024, and vanilla reads `finecosine`/`finesine` before their start (into `finetangent`), placing the fog at a wrong offset.
-- **Now**: wraps as vanilla for every build (see `Compatibility.md`); complevels up to Final Doom and PrBoom 4 emulate vanilla's reads in a `switch`, newer complevels read the tables with `an & FineMask`, i.e. the correct direction.
+- **Now**: wraps as vanilla for every build (see `Compatibility.md`); complevels up to Final Doom and PrBoom 4 emulate vanilla's reads in a `switch`, newer complevels read the tables with the unsigned index, i.e. the correct direction.
 - **Fixed**: the correct direction for every spot.
 The choice is already tied to the complevel; a flag would make it independent of it. Constraint: the MBF compatibility vector (`CompOption`, stored in demo headers) is full - 32 of 32 slots (`MbfCompTotal`) - so a new option needs another home (a dsda option or a complevel rule), and demos must keep reproducing.
 The fog is a visual effect (it spawns the same way, only its position differs), so this does not affect demo sync; check that before relying on it.
