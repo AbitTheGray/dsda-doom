@@ -119,6 +119,22 @@ Demos are not affected.
 
 Code: `M_VerifyForcedLoadGame` in `prboom2/src/m_menu.cpp`.
 
+## Player starts outside the 8 slots are not stored
+
+A player start is stored in `playerstarts[arg1][player]`, which has 8 slots (`MaxPlayerStarts`), but upstream does not check `arg1`.
+HEXDD's `MAP36` has seven starts (players 2 to 8) with an `arg1` of 99, so upstream writes them far past the end of the array, over whatever the compiler put there.
+In the 0.30.0 build we tested that was `linespeciallist`, the list of scrolling walls; the game did not crash.
+
+A UDMF map can also give a negative `arg1`, which writes before the array. With a slot of -1 (set in the debugger on the same map), our build without this check crashed while loading the level.
+
+Here such starts are not stored.
+The 8 slots hold the same as in upstream, and nothing else is overwritten. The start can still place its player when the level begins, as upstream's does.
+
+Upstream does this in v0.29.0, v0.29.4, v0.30.0 and v0.30.2. [PR 982](https://github.com/kraflab/dsda-doom/pull/982) stored such starts in slot 0 instead, without a check for negative values, but it was reverted before v0.30.0 (commit `0fab2470d`, without a reason).
+Upstream should skip them too.
+
+Code: `P_TrySpawnPlayer` in `prboom2/src/p_mobj.cpp`.
+
 ## The `ANG*` (here `Angle*`) angle constants have one type
 
 The binary-angle constants in `tables.hpp` used to have mixed types: `ANG45`, `ANG90`, `ANG135` (and so `ANG1 = ANG45/45`; here `Angle45`, `Angle90`, `Angle135`, `Angle1`) were `int`, while `ANG180`...`ANG315`, `ANG60` and `ANGLE_MAX` (here `Angle180`...`Angle315`, `Angle60`, `AngleMax`) were `unsigned int`, because a hex literal is `unsigned` only when it does not fit in an `int`.
@@ -366,16 +382,3 @@ Code: `EV_SilentLineTeleport` in `prboom2/src/p_telept.cpp`, called by `P_Execut
 
 Here they are listed once, with the right names. `dsda-doom.wad` has the same lumps as the one from 0.30.0.
 Upstream could do the same.
-
-## A Hexen player start can be written outside its array
-
-A player start is stored in `playerstarts[arg1][player]`, which has 8 slots (`MaxPlayerStarts`), but nothing checks `arg1`.
-HEXDD's `MAP36` has seven starts (players 2 to 8) with an `arg1` of 99, so they are written far past the end of the array, over whatever the compiler put there.
-In the 0.30.0 build we tested that was `linespeciallist`, the list of scrolling walls; the game did not crash.
-
-Releases do this (checked in v0.29.0, v0.29.4, v0.30.0 and v0.30.2). [PR 982](https://github.com/kraflab/dsda-doom/pull/982) stored such starts in slot 0 instead, but it was reverted before v0.30.0 (commit `0fab2470d`, without a reason).
-Its check also let negative values through, which a UDMF map can contain.
-
-Upstream could skip starts outside the 8 slots: the slots then hold what they hold today, and nothing else is overwritten.
-
-Code: `P_TrySpawnPlayer` in `prboom2/src/p_mobj.cpp`.

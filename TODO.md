@@ -264,6 +264,14 @@ Rotating polyobjects and swing doors (`EV_RotateZDoomPoly`, `EV_OpenZDoomPolyDoo
 Where to switch: Hexen has no compatibility options at all and its demos need vanilla; the speed comes from Hexen-format maps (a byte, 0...255) and from ZDoom/UDMF maps (any value). The map format (`dsda/map_format.cpp`, `map_format_t`) may be a better switch than a flag: vanilla for Hexen, fixed for ZDoom/UDMF - check what ZDoom itself does first. Otherwise a dsda option, since the MBF compatibility vector is full (see above).
 Log the change in `Compatibility.md`; it changes gameplay (polyobject timing) for affected maps.
 
+## Player starts outside the 8 slots: skipped or in slot 0, by flag
+
+For later.
+A Hexen or UDMF player start names a slot (`arg1`) of `playerstarts`, which has 8. HEXDD's `MAP36` has starts of players 2 to 8 with slot 99 (`P_TrySpawnPlayer`, `p_mobj.cpp`).
+- **Now**: not stored, so slot 0 holds the same as in 0.30.0 (see `Compatibility.md`).
+- **Slot 0**: stored in slot 0, so players 2 to 8 have a start there in co-op. That is how older versions with upstream's PR 982 behave; only development builds between 2026-09-15 and 2026-09-28 (and ours of that time) had it, no release.
+A compatibility flag should bring the slot 0 behaviour back. Decide with it what happens when both a normal start and one outside the slots want slot 0 for the same player (PR 982: the later one wins).
+
 ## Remove the `extern "C"` blocks
 
 For later; see the rule in `CLAUDE.md`.

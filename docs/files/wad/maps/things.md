@@ -73,7 +73,7 @@ Polyobject types are recognised only where `map_format.polyobjs` is set: 3000 to
 
 ### Player starts
 
-A player start is stored in `playerstarts[arg1][player]` (`P_TrySpawnPlayer`; an `arg1` outside 0...7 is written outside the array, see [Compatibility.md](../../../../Compatibility.md)); the stored copy is used to spawn the player again (rebirth in co-op, `G_DoReborn` and `Hexen_G_DoReborn` in `g_game.cpp`).
+A player start is stored in `playerstarts[arg1][player]` (`P_TrySpawnPlayer`; a start with an `arg1` outside 0...7 is not stored, see [Compatibility.md](../../../../Compatibility.md)); the stored copy is used to spawn the player again (rebirth in co-op, `G_DoReborn` and `Hexen_G_DoReborn` in `g_game.cpp`).
 In the Doom format `arg1` is always 0.
 
 Unless the game is deathmatch, the start also spawns the player at once (`P_SpawnPlayer`), if:

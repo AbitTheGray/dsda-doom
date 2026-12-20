@@ -2336,20 +2336,22 @@ static dboolean P_ShouldSpawnMapThing(MapThingFlag options)
 
 static void P_TrySpawnPlayer(const mapthing_t* mthing, int player)
 {
-	mapthing_t* player_start;
-
-	player_start = &playerstarts[mthing->special_args[0]][player];
-	*player_start = *mthing;
-	player_start->type = player + 1;
+	mapthing_t player_start = *mthing;
+	player_start.type = player + 1;
 
 	/* cph 2006/07/24 - use the otherwise-unused options field to flag that
 	* this start is present (so we know which elements of the array are filled
 	* in, in effect). Also note that the call below to P_SpawnPlayer must use
-	* the playerstarts version with this field set */
-	player_start->options = MapThingFlag::Easy;
+	* the version with this field set */
+	player_start.options = MapThingFlag::Easy;
+
+	// The slot comes from the map and may not exist: HEXDD MAP36 has starts with slot 99.
+	const int32_t slot = mthing->special_args[0];
+	if(slot >= 0 && slot < MaxPlayerStarts)
+		playerstarts[slot][player] = player_start;
 
 	if(P_ShouldSpawnPlayer(mthing))
-		P_SpawnPlayer(player, player_start);
+		P_SpawnPlayer(player, &player_start);
 }
 
 static int P_TypeToPlayer(int type)
