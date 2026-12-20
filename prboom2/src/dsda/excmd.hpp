@@ -31,6 +31,7 @@ void dsda_ResetExCmdQueue();
 void dsda_PopExCmdQueue(ticcmd_t* cmd);
 void dsda_QueueExCmdJump();
 void dsda_QueueExCmdLook(short look);
+void dsda_QueueExCmdFreeLook();
 void dsda_QueueExCmdSave(int slot);
 void dsda_QueueExCmdLoad(int slot);
 void dsda_QueueExCmdGod();

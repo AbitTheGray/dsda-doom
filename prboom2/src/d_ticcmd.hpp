@@ -24,6 +24,7 @@ enum struct ExCmdAction : uint8_t
 	God = Bit<uint8_t>(3u),
 	NoClip = Bit<uint8_t>(4u),
 	Look = Bit<uint8_t>(5u),
+	FreeLook = Bit<uint8_t>(6u), // free look is on
 };
 ENUM_FLAGS_FUNC(ExCmdAction)
 

@@ -139,6 +139,11 @@ void dsda_QueueExCmdLook(short look)
 	excmd_queue.look = look;
 }
 
+void dsda_QueueExCmdFreeLook()
+{
+	excmd_queue.actions |= ExCmdAction::FreeLook;
+}
+
 void dsda_QueueExCmdSave(int slot)
 {
 	excmd_queue.actions |= ExCmdAction::Save;

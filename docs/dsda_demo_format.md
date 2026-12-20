@@ -37,6 +37,7 @@ Tics are recorded with the complevel default data first (forwardmove, sidemove, 
 | 3          | God Mode |
 | 4          | No Clip  |
 | 5          | Look     |
-| 6+         | Reserved |
+| 6          | Free look is on (since v0.30.2) |
+| 7          | Reserved |
 
 Save & Load are followed by 1 byte each that signifies the save slot used. Bits apply extra data in order and actions aren't mutually exclusive. This means that `0x06` signifies a save and a load on the same frame, and it would be followed by the save slot first and the load slot second. Look is followed by 2 bytes, low byte first, after the slots: a change of the view pitch in 1/65536 of a turn (a special value resets the pitch to level).

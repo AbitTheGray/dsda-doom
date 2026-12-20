@@ -429,3 +429,17 @@ Kept as it is, also in upstream's v0.30.2. Savegames of the other games are not 
 Upstream should have increased the version.
 
 Code: `SaveGameVersion` in `prboom2/src/p_saveg.hpp`, `dsda_ArchiveAll` in `prboom2/src/dsda/save.cpp`.
+
+## `-dsdademo` demos with free look from before v0.30.2 go out of sync
+
+Since v0.30.2 ([PR 1039](https://github.com/kraflab/dsda-doom/pull/1039)) every command of such a demo says whether free look is on (`ExCmdAction::FreeLook`), and playback follows it.
+Older demos do not have that bit, so free look counts as off in them: the pitch still changes, but shots no longer follow it.
+Before, the first look turned the setting on.
+
+Upstream did this on purpose (its commit says "removes compat with older dsdademos"), and the demo format promises no compatibility between versions for these demos (see [docs/dsda_demo_format.md](docs/dsda_demo_format.md)). It did not change the format version, so the game cannot tell the two kinds apart and gives no warning.
+Verified with a demo made for it, which looks up and shoots: in v0.30.2 and here, the random state differs from v0.30.1.
+
+Kept as it is.
+Upstream could have increased the format version and kept the old behaviour for the older ones.
+
+Code: `G_Ticker` and `G_BuildTiccmd` in `prboom2/src/g_game.cpp`.

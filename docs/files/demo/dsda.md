@@ -16,7 +16,7 @@ Points that are easy to miss (the first six are also in [`docs/dsda_demo_format.
 - The count after the end marker offset is the number of commands: one per player per tic, so it is the tics only in a one-player demo.
 - The flags byte (version 2) and the UDMF version byte (version 3) follow them, so the inner header starts at byte 16 only in version 1; it starts at 18 in the version written today.
 - The `FromKeyFrame` flag adds a key frame block before the commands.
-- The actions byte has a sixth bit, `Look` (bit 5), with two more bytes.
+- The actions byte has a sixth bit, `Look` (bit 5), with two more bytes, and since v0.30.2 a seventh, `FreeLook` (bit 6), without data.
 - The defunct `PR+UM` prefix shares the first byte, 255.
 
 ## Name and lookup

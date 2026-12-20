@@ -824,6 +824,10 @@ void G_BuildTiccmd(ticcmd_t* cmd)
 		}
 	}
 
+	// Track freelook status
+	if(dsda_ExCmdDemo() && dsda_IntConfig(ConfigId::Freelook))
+		dsda_QueueExCmdFreeLook();
+
 	if(dsda_InputActive(InputId::Fire))
 		cmd->buttons |= ButtonCode::Attack;
 
@@ -1647,10 +1651,9 @@ void G_Ticker()
 						M_CheatNoClip();
 					}
 
-					if((ex->actions & ExCmdAction::Look) != ExCmdAction{} && ex->look != k_ExCmdLookReset && !dsda_FreeAim())
-					{
-						dsda_UpdateIntConfig(ConfigId::Freelook, 1, false);
-					}
+					// Always track Freelook
+					if(dsda_ExCmdDemo())
+						dsda_UpdateIntConfig(ConfigId::Freelook, (ex->actions & ExCmdAction::FreeLook) != ExCmdAction{}, false);
 				}
 			}
 		}

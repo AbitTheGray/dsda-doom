@@ -161,12 +161,13 @@ When the extended commands are on, every command ends with these bytes, after th
 | 3 | `0x08` | `God` | Toggle god mode |
 | 4 | `0x10` | `NoClip` | Toggle no-clipping |
 | 5 | `0x20` | `Look` | Change the view pitch by the two bytes that follow |
-| 6, 7 | `0xc0` | (none) | Nothing. This game never sets them. When read they add no bytes, are kept in `actions` (and written back the same way), and no code tests them. |
+| 6 | `0x40` | `FreeLook` | The player has free look on. No data. Since v0.30.2. |
+| 7 | `0x80` | (none) | Nothing. This game never sets it. When read it adds no bytes, is kept in `actions` (and written back the same way), and no code tests it. |
 
 The look value is a change, not an absolute pitch: `P_HandleExCmdLook` (`p_user.cpp`) adds `look << 16` to the player's pitch (`mobj_t::pitch`, an `angle_t`), then `CheckPitch` limits it to just under a quarter turn up or down.
 So one unit of `look` is 1/65536 of a full turn, the same unit as `angleturn`; a positive value looks down, a negative one up.
 -32768 sets the pitch to 0 (straight ahead).
-A `Look` other than the reset also turns on the free-look setting when mouse look is off (`G_Ticker`).
+Every command also sets the free-look setting to its `FreeLook` bit, on or off (`G_Ticker`). Demos from before v0.30.2 do not have the bit, so free look counts as off in them: the pitch still changes, but shots no longer follow it, see [Compatibility.md](../../../Compatibility.md).
 With free look on, this game records the mouse's vertical movement (`mlooky`) as `look`; outside OpenGL mode it first cuts the value so the pitch stays inside the narrower Heretic and Hexen limits (`raven_angle_up_limit`, `raven_angle_down_limit`; `G_BuildTiccmd`).
 
 So a command in a DSDA demo is 1 to 5 bytes longer than the plain one.
