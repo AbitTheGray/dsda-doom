@@ -39,7 +39,7 @@ const char* finaleflat;
 const char* finalepatch;
 const char* endpic;
 const char* endpalette;
-UMapinfoFlags endgameflags;
+MapinfoFinale finaletype;
 
 // defines for the end mission display text                     // phares
 
@@ -66,7 +66,7 @@ void F_StartFinale()
 	finalepatch = nullptr;
 	endpic = nullptr;
 	endpalette = nullptr;
-	endgameflags = static_cast<UMapinfoFlags>(0);
+	finaletype = MapinfoFinale::None;
 
 	if(heretic) return Heretic_F_StartFinale();
 	if(hexen) return Hexen_F_StartFinale();

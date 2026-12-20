@@ -30,24 +30,27 @@
 
 enum struct MobjType : int32_t;
 
+// How a map ends the game.
+enum struct MapinfoFinale : int32_t
+{
+	Clear = -1, // it explicitly does not
+	None,       // not set: the map's default applies
+	// From here on, the map ends the game.
+	Standard, // the way the game normally ends this episode
+	Art,      // a picture (`endpic`)
+	Cast,     // the cast call
+	Scroll,   // the scrolling picture: Doom's bunny, Heretic's demon
+};
+
 enum struct UMapinfoFlags : uint32_t
 {
-	LabelClear = (1u << 0),
+	LabelClear = Bit<uint32_t>(0u),
 
-	EndGameClear    = (1u << 1),
-	EndGameArt      = (1u << 2),
-	EndGameStandard = (1u << 3),
-	EndGameCast     = (1u << 4),
-	EndGameScroll   = (1u << 5),
+	NoIntermission       = Bit<uint32_t>(1u),
+	InterTextClear       = Bit<uint32_t>(2u),
+	InterTextSecretClear = Bit<uint32_t>(3u),
 
-	NoIntermission       = (1u << 6),
-	InterTextClear       = (1u << 7),
-	InterTextSecretClear = (1u << 8),
-
-	BossActionClear = (1u << 9),
-
-	EndGameAny = (EndGameArt | EndGameStandard |
-		EndGameCast | EndGameScroll),
+	BossActionClear = Bit<uint32_t>(4u),
 };
 ENUM_FLAGS_FUNC(UMapinfoFlags)
 
@@ -84,6 +87,7 @@ extern "C"
 		char intermusic[9];
 		int partime;
 		UMapinfoFlags flags;
+		MapinfoFinale finale;
 
 		int numbossactions;
 		struct BossAction* bossactions;

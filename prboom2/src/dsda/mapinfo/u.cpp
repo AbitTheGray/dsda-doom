@@ -79,7 +79,7 @@ int dsda_UNextMap(int* episode, int* map)
 		name = gamemapinfo->nextsecret;
 	else if(gamemapinfo->nextmap[0])
 		name = gamemapinfo->nextmap;
-	else if((gamemapinfo->flags & UMapinfoFlags::EndGameAny) != UMapinfoFlags{})
+	else if(gamemapinfo->finale >= MapinfoFinale::Standard)
 	{
 		*episode = 1;
 		*map = 1;
@@ -127,11 +127,11 @@ int dsda_UShowNextLocBehaviour(ShowNextLocFlag* behaviour)
 	// Heretic: "finalintermission -> endgame"
 	// Doom:    "intermission -> next map or endgame"
 
-	const UMapinfoFlags intermission_end = heretic
-		? (gamemapinfo->flags & UMapinfoFlags::EndGameAny)
-		: (gamemapinfo->flags & (UMapinfoFlags::EndGameAny | UMapinfoFlags::EndGameClear));
+	const bool intermission_end = heretic
+		? gamemapinfo->finale >= MapinfoFinale::Standard
+		: gamemapinfo->finale != MapinfoFinale::None;
 
-	if(intermission_end != UMapinfoFlags{})
+	if(intermission_end)
 		*behaviour = ShowNextLocFlag::Done;
 	else
 		*behaviour = ShowNextLocFlag::Location | ShowNextLocFlag::Episodal;
@@ -144,7 +144,7 @@ int dsda_USkipDrawShowNextLoc(int* skip)
 	if(!gamemapinfo)
 		return false;
 
-	*skip = (gamemapinfo->flags & UMapinfoFlags::EndGameAny) != UMapinfoFlags{};
+	*skip = gamemapinfo->finale >= MapinfoFinale::Standard;
 
 	return true;
 }
@@ -260,7 +260,7 @@ int dsda_UStartFinale()
 
 	endpic = gamemapinfo->endpic;
 	endpalette = gamemapinfo->endpalette;
-	endgameflags = gamemapinfo->flags;
+	finaletype = gamemapinfo->finale;
 
 	if(gamemapinfo->endpalette[0])
 	{
@@ -306,22 +306,22 @@ int dsda_UFTicker()
 
 	if(next_level)
 	{
-		if(!secretexit && (gamemapinfo->flags & UMapinfoFlags::EndGameAny) != UMapinfoFlags{})
+		if(!secretexit && gamemapinfo->finale >= MapinfoFinale::Standard)
 		{
-			if((gamemapinfo->flags & UMapinfoFlags::EndGameCast) != UMapinfoFlags{})
+			if(gamemapinfo->finale == MapinfoFinale::Cast)
 			{
 				F_StartCast(nullptr, nullptr, true);
 				return false; // let go of finale ownership
 			}
 			else
 			{
-				if((gamemapinfo->flags & UMapinfoFlags::EndGameStandard) != UMapinfoFlags{})
+				if(gamemapinfo->finale == MapinfoFinale::Standard)
 					return false; // let legacy code select episode ending
 
 				finalecount = 0;
 				finalestage = FinaleScreen::Art;
 				wipegamestate = (GameState)-1; // force a wipe
-				if((gamemapinfo->flags & UMapinfoFlags::EndGameScroll) != UMapinfoFlags{})
+				if(gamemapinfo->finale == MapinfoFinale::Scroll)
 					F_StartScroll(nullptr, nullptr, nullptr, true);
 			}
 		}
@@ -349,7 +349,7 @@ void dsda_UFDrawer()
 				V_SetPlayPal(PlaypalIndex::Custom);
 			}
 
-			if((gamemapinfo->flags & UMapinfoFlags::EndGameScroll) != UMapinfoFlags{})
+			if(gamemapinfo->finale == MapinfoFinale::Scroll)
 			{
 				F_BunnyScroll();
 			}
@@ -469,7 +469,7 @@ int dsda_UPrepareIntermission(DoCompletedFlag* result)
 	if(!gamemapinfo)
 		return false;
 
-	if((gamemapinfo->flags & UMapinfoFlags::EndGameAny) != UMapinfoFlags{}
+	if(gamemapinfo->finale >= MapinfoFinale::Standard
 		&& (gamemapinfo->flags & UMapinfoFlags::NoIntermission) != UMapinfoFlags{})
 	{
 		*result = DoCompletedFlag::Victory;
@@ -536,7 +536,7 @@ int dsda_UPrepareFinale(WorldDoneFlag* result)
 			: WorldDoneFlag{};
 		return true;
 	}
-	else if((gamemapinfo->flags & UMapinfoFlags::EndGameAny) != UMapinfoFlags{} && !secretexit)
+	else if(gamemapinfo->finale >= MapinfoFinale::Standard && !secretexit)
 	{
 		*result = WorldDoneFlag::Victory;
 

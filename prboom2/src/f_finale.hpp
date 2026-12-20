@@ -27,7 +27,7 @@ extern const char* finaleflat;
 extern const char* finalepatch;
 extern const char* endpic;
 extern const char* endpalette;
-extern UMapinfoFlags endgameflags;
+extern MapinfoFinale finaletype;
 extern int midstage;
 
 // Tics per character while a finale text is written out.

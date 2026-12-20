@@ -214,34 +214,24 @@ static int ParseStandardProperty(Scanner& scanner, MapEntry* mape)
 	}
 	else if(!stricmp(pname, "endpic"))
 	{
-		mape->flags -= UMapinfoFlags::EndGameAny;
 		ParseLumpName(scanner, mape->endpic);
-		mape->flags |= UMapinfoFlags::EndGameArt;
+		mape->finale = MapinfoFinale::Art;
 	}
 	else if(!stricmp(pname, "endcast") && !raven)
 	{
 		scanner.MustGetToken(TokenType::BoolConst);
-		mape->flags -= UMapinfoFlags::EndGameAny;
-		mape->flags |= (scanner.boolean)
-			? UMapinfoFlags::EndGameCast
-			: UMapinfoFlags::EndGameClear;
+		mape->finale = scanner.boolean ? MapinfoFinale::Cast : MapinfoFinale::Clear;
 	}
 	else if((!stricmp(pname, "endbunny") && !raven) ||
 		(!stricmp(pname, "enddemon") && heretic))
 	{
 		scanner.MustGetToken(TokenType::BoolConst);
-		mape->flags -= UMapinfoFlags::EndGameAny;
-		mape->flags |= (scanner.boolean)
-			? UMapinfoFlags::EndGameScroll
-			: UMapinfoFlags::EndGameClear;
+		mape->finale = scanner.boolean ? MapinfoFinale::Scroll : MapinfoFinale::Clear;
 	}
 	else if(!stricmp(pname, "endgame"))
 	{
 		scanner.MustGetToken(TokenType::BoolConst);
-		mape->flags -= UMapinfoFlags::EndGameAny;
-		mape->flags |= (scanner.boolean)
-			? UMapinfoFlags::EndGameStandard
-			: UMapinfoFlags::EndGameClear;
+		mape->finale = scanner.boolean ? MapinfoFinale::Standard : MapinfoFinale::Clear;
 	}
 	else if(!stricmp(pname, "endpalette"))
 	{
@@ -448,36 +438,36 @@ int ParseUMapInfo(const unsigned char* buffer, size_t length, umapinfo_errorfunc
 
 		// Set default level progression here to simplify the checks elsewhere.
 		// Doing this lets us skip all normal code for this if nothing has been defined.
-		if(!parsed.nextmap[0] && (parsed.flags & (UMapinfoFlags::EndGameAny | UMapinfoFlags::EndGameClear)) == UMapinfoFlags{})
+		if(!parsed.nextmap[0] && parsed.finale == MapinfoFinale::None)
 		{
 			if(!raven)
 			{
 				if(!stricmp(parsed.lumpname, "MAP30"))
 				{
-					parsed.flags |= UMapinfoFlags::EndGameCast;
+					parsed.finale = MapinfoFinale::Cast;
 				}
 				else if(!stricmp(parsed.lumpname, "E1M8"))
 				{
-					parsed.flags |= UMapinfoFlags::EndGameArt;
+					parsed.finale = MapinfoFinale::Art;
 					strcpy(parsed.endpic, gamemode == GameMode::Retail && !pwad_help2_check ? "CREDIT" : "HELP2");
 				}
 				else if(!stricmp(parsed.lumpname, "E2M8"))
 				{
-					parsed.flags |= UMapinfoFlags::EndGameArt;
+					parsed.finale = MapinfoFinale::Art;
 					strcpy(parsed.endpic, "VICTORY2");
 				}
 				else if(!stricmp(parsed.lumpname, "E3M8"))
 				{
-					parsed.flags |= UMapinfoFlags::EndGameScroll;
+					parsed.finale = MapinfoFinale::Scroll;
 				}
 				else if(!stricmp(parsed.lumpname, "E4M8"))
 				{
-					parsed.flags |= UMapinfoFlags::EndGameArt;
+					parsed.finale = MapinfoFinale::Art;
 					strcpy(parsed.endpic, "ENDPIC");
 				}
 				else if(gamemission == GameMission::TcChex && !stricmp(parsed.lumpname, "E1M5"))
 				{
-					parsed.flags |= UMapinfoFlags::EndGameArt;
+					parsed.finale = MapinfoFinale::Art;
 					strcpy(parsed.endpic, "CREDIT");
 				}
 			}
@@ -485,28 +475,28 @@ int ParseUMapInfo(const unsigned char* buffer, size_t length, umapinfo_errorfunc
 			{
 				if(!stricmp(parsed.lumpname, "E1M8"))
 				{
-					parsed.flags |= UMapinfoFlags::EndGameArt;
+					parsed.finale = MapinfoFinale::Art;
 					strcpy(parsed.endpic, gamemode == GameMode::Shareware ? "ORDER" : "CREDIT");
 				}
 				else if(!stricmp(parsed.lumpname, "E2M8"))
 				{
-					parsed.flags |= UMapinfoFlags::EndGameArt;
+					parsed.finale = MapinfoFinale::Art;
 					strcpy(parsed.endpic, "E2END");
 					strcpy(parsed.endpalette, "E2PAL");
 				}
 				else if(!stricmp(parsed.lumpname, "E3M8"))
 				{
-					parsed.flags |= UMapinfoFlags::EndGameScroll;
+					parsed.finale = MapinfoFinale::Scroll;
 				}
 				else if(!stricmp(parsed.lumpname, "E4M8") || !stricmp(parsed.lumpname, "E5M8"))
 				{
-					parsed.flags |= UMapinfoFlags::EndGameArt;
+					parsed.finale = MapinfoFinale::Art;
 					strcpy(parsed.endpic, "CREDIT");
 				}
 			}
 
 			// If no default attribute, just go to the next map
-			if((parsed.flags & (UMapinfoFlags::EndGameAny | UMapinfoFlags::EndGameClear)) == UMapinfoFlags{})
+			if(parsed.finale == MapinfoFinale::None)
 			{
 				int ep, map;
 				if(G_ValidateMapName(parsed.lumpname, &ep, &map))

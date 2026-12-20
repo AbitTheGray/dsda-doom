@@ -88,7 +88,7 @@ void Heretic_F_StartFinale()
 static dboolean Heretic_F_BlockingInput() // Avoid bringing up menu when loading Heretic's custom E2 palette
 {
 	return (finalestage == FinaleScreen::Art) &&
-		(((endgameflags & (UMapinfoFlags::EndGameClear | UMapinfoFlags::EndGameAny)) != UMapinfoFlags{}) ? (endpalette && endpalette[0]) : gameepisode == 2);
+		(finaletype != MapinfoFinale::None ? (endpalette && endpalette[0]) : gameepisode == 2);
 }
 
 dboolean Heretic_F_Responder(event_t* event)
@@ -283,7 +283,7 @@ void Heretic_F_Drawer()
 				V_SetPlayPal(PlaypalIndex::Custom);
 			}
 
-			if((endgameflags & UMapinfoFlags::EndGameScroll) != UMapinfoFlags{})
+			if(finaletype == MapinfoFinale::Scroll)
 			{
 				F_DemonScroll();
 				return;
@@ -300,7 +300,7 @@ void Heretic_F_Drawer()
 				return;
 			}
 
-			if((endgameflags & UMapinfoFlags::EndGameClear) != UMapinfoFlags{})
+			if(finaletype == MapinfoFinale::Clear)
 				return;
 
 			switch(gameepisode)
