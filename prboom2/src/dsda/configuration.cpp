@@ -611,6 +611,10 @@ static constinit EnumArray<dsda_config_t, ConfigId> dsda_config = {
 		"use_mouse", ConfigId::UseMouse,
 		CONF_BOOL(1), nullptr, NOT_STRICT, I_InitMouse
 	}},
+	{At(ConfigId::MouseMenuNavigation), {
+		"mouse_menu_navigation", ConfigId::MouseMenuNavigation,
+		CONF_BOOL(1), nullptr, NOT_STRICT
+	}},
 	{At(ConfigId::MouseSensitivityHoriz), {
 		"mouse_sensitivity_horiz", ConfigId::MouseSensitivityHoriz,
 		ConfigType::Int, 0, INT_MAX, {10}, nullptr, NOT_STRICT, G_UpdateMouseSensitivity

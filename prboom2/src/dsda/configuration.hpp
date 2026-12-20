@@ -120,6 +120,7 @@ enum struct ConfigId : int32_t
 	GlUsevbo,
 	GlFadeMode,
 	UseMouse,
+	MouseMenuNavigation,
 	MouseSensitivityHoriz,
 	MouseSensitivityVert,
 	MouseAcceleration,

@@ -162,6 +162,7 @@ static cfg_def_t cfg_defs[] =
 
 	SETTING_HEADING("Mouse settings"),
 	MIGRATED_SETTING(ConfigId::UseMouse),
+	MIGRATED_SETTING(ConfigId::MouseMenuNavigation),
 	MIGRATED_SETTING(ConfigId::MouseStutterCorrection),
 	MIGRATED_SETTING(ConfigId::MouseSensitivityHoriz),
 	MIGRATED_SETTING(ConfigId::FineSensitivity),

@@ -3,6 +3,7 @@
 // DESCRIPTION:
 //	DSDA Scroll
 
+#include "m_fixed.hpp"
 #include "p_tick.hpp"
 #include "r_state.hpp"
 
@@ -115,16 +116,14 @@ static void dsda_UpdateControlScroller(control_scroll_t* s)
 {
 	fixed_t dx;
 	fixed_t dy;
-	fixed_t height;
-	fixed_t delta;
 
 	dx = s->scroll.dx;
 	dy = s->scroll.dy;
 
 	if(s->control != -1)
 	{
-		height = sectors[s->control].floorheight + sectors[s->control].ceilingheight;
-		delta = height - s->last_height;
+		const fixed_t height = WrappingAdd(sectors[s->control].floorheight, sectors[s->control].ceilingheight);
+		const fixed_t delta = WrappingSub(height, s->last_height);
 
 		s->last_height = height;
 

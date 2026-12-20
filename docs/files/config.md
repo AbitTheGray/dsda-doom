@@ -515,6 +515,7 @@ Recording a demo at 10, 12 or 18 to 20 stops the game with a fatal error ("compa
 | Key | Type | Range | Default | Strict mode | Meaning |
 | --- | --- | --- | --- | --- | --- |
 | `use_mouse` | int | 0 to 1 | 1 |  | "Enable Mouse". Read the mouse; `-nomouse` turns it off. |
+| `mouse_menu_navigation` | int | 0 to 1 | 1 |  | Use the mouse in the menus (`M_MouseResponder`), which also shows the pointer there. 0: the mouse does nothing in the menus, and in full screen the pointer stays hidden (`MouseShouldBeGrabbed`). The settings menus do not have it; it can only be changed in this file or in the console. |
 | `mouse_stutter_correction` | int | 0 to 1 | 1 |  | "Mouse Stutter Correction". Smooth mouse motion between tics: the part of each reading that falls into the next tic, by the time elapsed, is held back and added to the next reading (`CorrectMouseStutter`). |
 | `mouse_sensitivity_horiz` | int | 0 to 2147483647 (`INT_MAX`) | 10 |  | "Horizontal Sensitivity". Turning per count of horizontal mouse motion (after `dsda_mouse_acceleration`), in 1/65536 of a full turn; `dsda_fine_sensitivity` adds hundredths. With the strafe key held, the same amount divided by `movement_mousestrafedivisor` moves sideways instead (`G_Responder`, `G_BuildTiccmd`). 0: the mouse does not turn. |
 | `dsda_fine_sensitivity` | int | 0 to 99 | 0 |  | Hundredths added to `mouse_sensitivity_horiz`. |

@@ -1249,6 +1249,9 @@ static dboolean M_MouseResponder(event_t* ev)
 {
 	const std::optional<MenuAction> action = M_MouseWheelAction(ev);
 
+	if(!dsda_IntConfig(ConfigId::MouseMenuNavigation))
+		return false;
+
 	if(menuactive == MenuActive::Inactive && !messageToPrint)
 	{
 		dboolean click_to_open_menu = (gamestate == GameState::Demoscreen ||
