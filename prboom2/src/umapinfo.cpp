@@ -411,7 +411,7 @@ static int ParseStandardProperty(Scanner& scanner, MapEntry* mape)
 
 		if(mape->crouching == PlayerMovement::Require)
 			Log::Warn(
-				"Parsing UMAPINFO found a 'crouching = require' entry, but crouching is not supported, map {} may not work correctly.",
+				"Parsing UMAPINFO found a 'crouching = require' entry, but crouching is not supported, map {} may not work correctly.\n",
 				mape->lumpname
 			);
 	}
